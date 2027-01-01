@@ -299,11 +299,15 @@ SIX = {"327686": "686", "500613": "613", "2P3212": "212", "2P3213": "212", "3016
 SIX |= {"91694": "694", "91695": "695", "915509": "509", "8092297": "297"}
 
 
+# type 304 with two names. The tests of ORNL-5285 on 070 and 111 are those of 1975 on 737 and 390
+NAMES = {"9T2796": "796", "070": "737", "111": "390"}
+
+
 def heat_id(row, known):
     """Key of the heat in heats.csv, or an empty text if its composition is not known here."""
     heat, steel = row["heat"], row["steel"]
     if steel == "304":
-        name = "796" if heat == "9T2796" else re.sub(r"^(HEDL-|[KR])|[AP]$", "", heat)
+        name = NAMES.get(heat) or re.sub(r"^(HEDL-|[KR])|[AP]$", "", heat)
         key = "304-" + name.lstrip("0")
     elif steel == "316":
         key = "316-" + SIX.get(heat, heat)
@@ -321,38 +325,60 @@ def heat_id(row, known):
 
 
 def duplicates(rows):
-    """Marks a test that an earlier source gives as well.
+    """Marks a test that another source gives as well. Each test is used once.
 
-    Two rows of different sources are the same test if heat and temperature agree, the stress agrees
-    within 1.5 %, and both the life and the rate agree within 1.2 % where both are given. At least
-    one of the two must be given in both. If the life agrees within 0.3 %, it is the same test
-    whatever the rate: the sources evaluated or rounded the rate differently, which is noted. Each
-    test is used once.
+    Two rows of different sources with the same steel, temperature and ageing are the same test if
+
+    - heat and stress agree, and both the life and the rate agree within 1.2 % where both are given,
+      at least one of them in both rows;
+    - heat and stress agree, and the life agrees within 0.3 %: the sources evaluated or rounded the
+      rate differently;
+    - the heat agrees, the life within 0.3 % and the rate within 1.2 %: the stresses differ, and one
+      of them is wrong;
+    - the stress agrees, the life exactly and the rate within 1.2 %: the sources name two heats;
+    - heat and stress agree, the rate within 1.2 %, and the lives differ in one digit.
+
+    Equal stress: within 1.5 %. Life: the time at the end of the test. A difference is noted. The
+    earlier source is used, unless doubtful.csv excludes its stress.
     """
 
     def same(a, b, key, limit):
         x, y = a[key], b[key]
         return None if not x or not y else abs(float(x) / float(y) - 1) <= limit
 
+    def one(a, b):
+        """Whether two rows are the same test, and the columns in which they differ."""
+        heat = bool(a["heat_id"]) and a["heat_id"] == b["heat_id"]
+        stress = same(a, b, "stress_MPa", 0.015)
+        life, rate = (same(a, b, k, 0.012) for k in ("hours", "rate_percent_per_h"))
+        close = same(a, b, "hours", 0.003)
+        x, y = a["hours"], b["hours"]
+        digit = len(x) == len(y) and sum(p != q for p, q in zip(x, y, strict=True)) == 1
+        found = (
+            (heat and stress and False not in (life, rate) and (life or rate))
+            or (heat and close and (stress or rate))
+            or (stress and rate and x == y != "")
+            or (heat and stress and rate and digit)
+        )
+        other = {"heat": not heat, "stress_MPa": not stress, "hours": life is False}
+        other["rate_percent_per_h"] = rate is False
+        return found, [k for k, differs in other.items() if differs]
+
     used = set()
     for i, row in enumerate(rows):
         for other in rows[:i]:
             if other["source"] == row["source"] or other["duplicate_of"]:
                 continue
-            if (other["id"], row["source"]) in used or not row["heat_id"]:
+            if any(row[k] != other[k] for k in ("steel", "celsius", "aged_h")):
                 continue
-            if (other["heat_id"], other["celsius"]) != (row["heat_id"], row["celsius"]):
+            found, differ = one(row, other)
+            if not found or (other["id"], row["source"]) in used:
                 continue
-            if row["aged_h"] != other["aged_h"] or not same(row, other, "stress_MPa", 0.015):
-                continue
-            agree = [same(row, other, k, 0.012) for k in ("rupture_h", "rate_percent_per_h")]
-            one = same(row, other, "rupture_h", 0.003)
-            if (False in agree and not one) or agree == [None, None]:
-                continue
-            if one and agree[1] is False:
-                text = f"rate in {other['id']}: {other['rate_percent_per_h']}"
-                row["note"] = "; ".join(x for x in (row["note"], text) if x)
-            row["duplicate_of"] = other["id"]
+            left, kept = (other, row) if other["exclude"] == "stress" else (row, other)
+            words = {"stress_MPa": "stress", "hours": "life", "rate_percent_per_h": "rate"}
+            text = [f"{words.get(k, k)} in {kept['id']}: {kept[k]}" for k in differ]
+            left["note"] = "; ".join(x for x in (left["note"], *text) if x)
+            left["duplicate_of"] = kept["id"]
             used.add((other["id"], row["source"]))
             break
 
@@ -409,8 +435,8 @@ def build():
         row["heat_id"] = heat_id(row, known)
         if row["rate_percent_per_h"]:
             row["rate_per_s"] = f"{float(row['rate_percent_per_h']) / 100 / 3600:.5g}"
-    duplicates(rows)
     doubts(rows)
+    duplicates(rows)
     return rows
 
 
@@ -422,9 +448,36 @@ def write(rows):
         out.writerows(rows)
 
 
+def counts(rows):
+    """Writes the number of tests of each source into README.md."""
+
+    def number(rows, key):
+        return sum(bool(r[key]) for r in rows)
+
+    lines = []
+    for name in dict.fromkeys(r["source"] for r in rows):
+        of = [r for r in rows if r["source"] == name]
+        steels = ", ".join(dict.fromkeys(r["steel"] for r in of))
+        hot = [float(r["celsius"]) for r in of]
+        keys = ("rate_percent_per_h", "rupture_h", "duplicate_of")
+        cells = [f"`{name}`", steels, len(of), *(number(of, k) for k in keys)]
+        cells += [f"{min(hot):.0f} to {max(hot):.0f}"]
+        cells += [f"{max(float(r['hours']) for r in of if r['hours']):,.0f}"]
+        lines.append(f"| {' | '.join(map(str, cells))} |")
+    once = [r for r in rows if not r["duplicate_of"]]
+    total = (len(once), number(once, "rate_percent_per_h"), number(once, "rupture_h"))
+    lines.append("| **Different tests** | | " + " | ".join(f"**{n}**" for n in total) + " | | | |")
+    path = HERE / "README.md"
+    before, rest = path.read_text(encoding="utf-8").split("<!-- counts -->\n")
+    table, after = rest.split("<!-- /counts -->")
+    text = "\n".join([*table.splitlines()[:2], *lines, "<!-- /counts -->"])
+    path.write_text(f"{before}<!-- counts -->\n{text}{after}", encoding="utf-8")
+
+
 if __name__ == "__main__":
     tests = build()
     write(tests)
+    counts(tests)
     for name in dict.fromkeys(r["source"] for r in tests):
         of = [r for r in tests if r["source"] == name]
         twice = sum(bool(r["duplicate_of"]) for r in of)

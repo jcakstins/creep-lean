@@ -34,6 +34,21 @@ def contradictions(row):
             yield f"{name} = {number} is outside {low} to {high}"
 
 
+def twice(rows):
+    """Tests of two sources that agree in life and creep rate and are not marked as one test."""
+    seen = {}
+    for row in rows:
+        life, rate = value(row, "hours"), value(row, "rate_percent_per_h")
+        if row["duplicate_of"] or not life or not rate:
+            continue
+        others = seen.setdefault((row["steel"], row["celsius"], row["aged_h"]), [])
+        for other, hours, speed in others:
+            near = abs(life / hours - 1) < 0.01 and abs(rate / speed - 1) < 0.02
+            if near and other["source"] != row["source"]:
+                yield f"{row['id']} and {other['id']} seem to be the same test"
+        others.append((row, life, rate))
+
+
 def main():
     """Runs all checks and prints what they found."""
     rows, faults = build.build(), []
@@ -42,6 +57,7 @@ def main():
             faults.append("creep-tests.csv does not follow from the tables: run build.py")
     bib = set(re.findall(r"^@\w+\{([^,]+),", (build.HERE / "references.bib").read_text(), re.M))
     faults += [f"no reference {s}" for s in {r["source"] for r in rows} - bib]
+    faults += twice(rows)
     for row in rows:
         faults += [f"{row['id']} ({row['heat']}, {row['test']}): {x}" for x in contradictions(row)]
     print(*faults, sep="\n")

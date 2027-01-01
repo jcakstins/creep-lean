@@ -22,9 +22,9 @@ source states them.
 ## Number of tests
 
 <!-- counts -->
-| Source | Steel | Tests | With creep rate | With rupture life | Given by an earlier source | Temperature, °C | Longest time, h |
+| Source | Steel | Tests | With creep rate | With rupture life | Given by another source | Temperature, °C | Longest time, h |
 |---|---|---|---|---|---|---|---|
-| `ornl-5285` | 304 | 414 | 308 | 382 | 0 | 482 to 816 | 65,028 |
+| `ornl-5285` | 304 | 414 | 308 | 382 | 1 | 482 to 816 | 65,028 |
 | `ornl-tm-7110` | 316 | 273 | 174 | 215 | 0 | 482 to 871 | 31,980 |
 | `ornl-tm-9896` | 304, 316, CF8M, 2.25Cr-1Mo | 57 | 56 | 14 | 0 | 399 to 704 | 117,149 |
 | `conf-740606-9` | 2.25Cr-1Mo | 73 | 73 | 73 | 0 | 454 to 565 | 4,134 |
@@ -33,13 +33,12 @@ source states them.
 | `doe-id14712-5` | mod. 9Cr-1Mo | 205 | 151 | 205 | 0 | 450 to 650 | 43,918 |
 | `ornl-tm-2018-972` | optimised Grade 92 | 25 | 18 | 22 | 0 | 550 to 650 | 39,863 |
 | `ornl-5565` | 304 | 95 | 0 | 84 | 50 | 482 to 871 | 22,222 |
-| `sikka-1975` | 304, 316 | 131 | 129 | 131 | 91 | 538 to 649 | 5,260 |
-| **Different tests** | | **1341** | **1018** | **1128** | | | |
+| `sikka-1975` | 304, 316 | 131 | 129 | 131 | 106 | 538 to 649 | 5,260 |
+| **Different tests** | | **1325** | **1004** | **1112** | | | |
 <!-- /counts -->
 
-A test that two sources give appears twice. The second row names the first in `duplicate_of`. An
-evaluation uses the rows in which `duplicate_of` is empty and leaves out the field named in
-`exclude`.
+A test that two sources give appears twice. One row names the other in `duplicate_of`. An evaluation
+uses the rows in which `duplicate_of` is empty and leaves out the field named in `exclude`.
 
 ## Columns of `creep-tests.csv`
 
@@ -77,7 +76,7 @@ evaluation uses the rows in which `duplicate_of` is empty and leaves out the fie
 | `t5_h` | Time to 5 % creep strain, h |
 | `duplicate_of` | Row of another source that gives the same test |
 | `exclude` | Field that an evaluation should leave out, see `doubtful.csv` |
-| `note` | Remark on a doubtful value |
+| `note` | Remark on a doubtful value, and the values of the other source that differ |
 
 ## Method and verification
 
@@ -99,19 +98,42 @@ creep rate multiplied by the time between 1 and 2 % strain does not exceed 1 %. 
 35 % and 60 % more for rounding and for the reading of the creep curves. Values that fail are listed in
 [`doubtful.csv`](doubtful.csv). They are copied as printed and not corrected.
 
+**Tests in two sources.** Two rows of different sources with the same steel, temperature and ageing are
+one test in five cases, which [`build.py`](build.py) states with their tolerances:
+
+- heat, stress, life and creep rate agree;
+- heat, stress and life agree, and the creep rates were evaluated or rounded differently;
+- heat, life and creep rate agree, and the stresses differ;
+- stress, life and creep rate agree, and the heats differ;
+- heat, stress and creep rate agree, and the lives differ in one digit.
+
+In the last three cases one of the two printed values is wrong. `check.py` fails if two rows of
+different sources agree in life and creep rate and are not marked. ORNL-5285 (1977) is used before the
+compilation of the article of 1975. The differing values were compared with the figures of ORNL-5285,
+which show the same tests against the tensile strength of the heat, and with the other tests of the heat:
+
+| Heat | Temperature, °C | Life, h | ORNL-5285 | Compilation of 1975 | Used |
+|---|---|---|---|---|---|
+| 796 | 593 | 286.7 | 207 MPa | 241 MPa | 207 MPa |
+| 926 | 593 | 2580.2 | 207 MPa | 241 MPa | 207 MPa |
+| 414 | 593 | 1958.6 | 200 MPa | 207 MPa | 200 MPa, not decided |
+| 807 | 649 | 26.8 | 241 MPa | 172 MPa | 172 MPa |
+| 380 or 330 | 593 | 738.4 and 168.1 | heat 380 | heat 330 | heat 380 |
+| 330 or 283 | 593 | 91.2 | heat 330 | heat 283 | heat 330, not decided |
+
 ## Limitations
 
 - The article of 1975 (`sikka-1975`) was not seen. Its tests, compositions and grain sizes are taken
-  from a published compilation with the licence CC BY 4.0. Three of its values disagree with
-  ORNL-5285 or with each other and are listed as doubtful. The sulphur content of 0.11 % of heat 797
+  from a published compilation with the licence CC BY 4.0. Its values that disagree with ORNL-5285 or
+  with each other are listed as doubtful. The sulphur content of 0.11 % of heat 797
   is probably a misprint of 0.011 %.
 - The heats of data sheet ASTM DS 5S1 and of the other laboratories in ORNL/TM-7110, Table C1, have
   no composition here.
 - The sources define the strain at rupture and the onset of tertiary creep in different ways.
-- Duplicates are recognised by heat, temperature, stress, life and rate. Two tests of one heat under
-  the same conditions with equal results would be taken for one. Tests of two sources whose lives agree
-  within 0.3 % are taken as one test even if the sources state different creep rates; the column `note`
-  then gives the other rate.
+- Two different tests with equal results would be taken for one. A test that is printed with two
+  different values in two of the quantities is not recognised. Two such pairs are possible and remain
+  as four tests: heat 926 at 593 °C and 241 MPa (673.7 and 639.5 h, both 0.015 % per h), and heat 544 at
+  649 °C (47.0 h and 0.595 % per h, 45.6 h and 0.59 % per h).
 - ORNL-5285, ORNL-5565 and ORNL/TM-9896 carry an old notice that restricted their distribution. In the
   files that the United States Department of Energy now offers to the public the notice is crossed
   out, in one with the remark "approved for public release".

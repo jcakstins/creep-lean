@@ -44,3 +44,36 @@ reviewed by an independent reader.
 | "In the 9Cr and 12Cr steels the heats of high strength tend to have the lower exponent at equal stress" | At the reference stress found for the 12Cr steels and not for the 9Cr steels |
 | "No parameter is related to this outcome" | No relation was established |
 | "Both methods of estimation give this result" was given as a support of the effect | It uses the same data and is no independent test |
+
+## Errors found by an independent review of the whole study
+
+A reader who had not taken part in the study examined the version of commit a83bba6, with programs of their
+own. All findings were reproduced before they were corrected. The corrected version has not been reviewed
+again. The old numbers are those of that version.
+
+| Error | Correction |
+|---|---|
+| "A factor on time beside the factor on strength, both free at each temperature, is not rejected by the exact test in any group and with any of the five forms (p ≥ 0.770)." The test rejects this description hardly ever, also if the exponents of the heats differ by 50 %. The sentence did not say that P20 rejects both factors for 2.25Cr, 12Cr and Type 304 | The power of every test that does not reject is computed by `evaluate.py`. The statement was taken out of the results, and the test is said to give no information. The result of P20 for both factors is given instead |
+| "One strength … for the 9Cr steels it is not rejected (p = 1.000)", "For Type 304 at one temperature the exact test does not reject it (p = 0.945)", without the power | The power stands beside both. The tests give no information at the differences of exponents that the regression finds |
+| P19 and P20 were evaluated with independent constants of the heat, in the fits and in the simulated limits. The text said that correlations are estimated, and A3 named only the independence between heats | General covariance in both. A3 names it. The results with independent constants stand beside the others |
+| "9Cr, life: not distinguished" (P19 with activation energies, difference of AICc −4), "The number of groups in which a factor on time is the better one is 0", "a factor on time is better in 2 of the four variants" | With correlated constants a factor on time is the better single factor for the 9Cr steels in every variant. This reverses the planned comparison (69 in favour of a factor on strength) |
+| "9Cr, life: free exponent beside both factors (P20) 0.0 (4.7), p = 0.366" | With correlated constants P20 rejects both factors for the 9Cr steels too. The dependence on the correlation is stated in the result |
+| "304 at 593 °C, rate: free exponent beside both factors (P20) 21.7 (4.0), p = 0.002", without the planned variants. With a curve of one degree more the two factors together describe these creep rates as well as a free exponent does | The likelihood ratio, its limit and its power are given for this variant. The description is not rejected there, and no further quantity is concluded for Type 304 |
+| "A standard deviation of zero is rejected by P20 in each of the four groups", "The planned test P20 does (p = 0.002)" for Type 304. Both numbers belong to the comparison without a factor on time, which was not planned | P20 is the name of the planned test only. The two others are called tests of equal exponents at equal life and at equal stress, and are marked as not planned |
+| "For modified 9Cr-1Mo steel … no difference of exponents was found at equal creep rate" | The p value with correlated constants is given instead |
+| Tests of Type 304 that are given by ORNL-5285 and by the compilation of 1975 with another stress were counted twice, for heats 796, 926 and 414. The repair found more double tests that differ in the last digit or in the name of the heat: eight in the group of Type 304 at 593 °C, and others in Type 316 and at other temperatures | The table `creep-data` marks a test as repeated if heat, temperature, life and rate agree, whatever the stress is. `check.py` looks for such pairs. The values that could not be decided are evaluated in both ways |
+| "Where one strength is rejected, at least one further quantity differs between heats", without conditions, and "needs a second quantity" for the 9Cr steels. For these steels the exact test does not reject a factor on time alone with an activation energy (p = 0.116) | The conclusion is bound to the assumptions of the test. The result for a factor on time is given for every group |
+| "This is proved for a curve that is a polynomial of the stated degree and for independent, normally distributed scatter" | "With one standard deviation" and "tests not selected by their lives" added |
+| "Exact test in pairs of heats, 122 heats" | 110 heats have enough tests for this test. The number comes from the program |
+| "An equation for the creep life of the 2.25Cr steels needs …" | "Of these heats" |
+| "An effect is established", "The probability of any false declaration in the whole study is at most 5 %". T22 gives no bound for a parameter that is correlated within a grade with one that determines the values | "Association". The bound holds for the parameters that are not related to the values within a grade |
+| "m is the logarithm of the strength at the life that the average heat has at the reference stress", without the temperature. Result 6 had the same gap | "At the reference temperature" |
+| "Rejected with the curve of fewer terms only" for the 12Cr steels. The table also has p = 0.001 for lives from 100 h | The selection by life violates the conditions of T24. The text says why this column does not count |
+| The source of the lives contains ruptured tests only. Neither the assumptions nor the limitations named it | Named in both |
+| "Their effects cannot be examined with these data" (V, Mo, W) | "With this test". The grades are defined by these elements |
+| "Heat: one composition with one heat treatment", although the heats of Type 304 contain tests in two conditions | Definition by group |
+| T24 was printed without the condition that the curve contains all lower powers of the reduced stress and the terms with constants of the heats. All curves used meet it | Condition added |
+| Theorem 3: "other than 1", proved for a factor above 1 only | Proved for both |
+| The limit for both factors rested on T12 only, because T13 contains no factor on time | T25 |
+| A6: the observed ratio came from the nonlinear regression and the simulated ratios from its linear form | Both come from the nonlinear regression |
+| "This check is not part of `evaluate.py`" (finer grid), and the result with a strength ratio of at most 5 without a program | Both are parts of `evaluate.py` |

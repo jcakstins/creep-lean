@@ -1,13 +1,15 @@
 """Evaluates criteria P19 to P23 of plan.md and the exact test, and writes results.json.
 
-python3 evaluate.py             all parts, in two processes, about half an hour
-python3 evaluate.py limits      one or more parts: fits, limits, exact, checks
+python3 evaluate.py             all parts, in two processes, some hours
+python3 evaluate.py limits      one or more parts: fits, limits, exact, checks, values
+python3 evaluate.py limits "9Cr, life"    the same for one or more groups
 python3 evaluate.py --quick     few random draws, to test the program
 
 fits     regression of each group and variant, effects of the parameters, prediction
-limits   simulated limits of the likelihood ratios (P20)
-exact    exact test of one strength (Theorem 24 of StatisticalInference.lean)
+limits   likelihood ratios of a free exponent (P20 and two others), their simulated limits and power
+exact    exact test of one strength (Theorem 24 of StatisticalInference.lean) and its power
 checks   how often the permutation tests declare an effect if the values depend on the grade only
+values   Type 304 with the other possible values of three tests that could not be decided
 
 results.json contains one entry for each group and variant. A part replaces its own results there.
 Every task has a fixed seed and one thread, so that a second run gives the same file.
@@ -17,6 +19,7 @@ import json
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from itertools import combinations
 from multiprocessing import get_context
 from pathlib import Path
@@ -31,7 +34,9 @@ QUICK = "--quick" in sys.argv
 DRAWS = 200 if QUICK else 5000  # permutations
 SAMPLES = 9 if QUICK else 499  # simulated likelihood ratios
 SCATTER = 99 if QUICK else 999  # simulated data of the exact test
-REPEATS = 20 if QUICK else 400  # simulated groups of the checks
+REPEATS = 20 if QUICK else 400  # simulated groups of the checks and of the power
+REFITS = 9 if QUICK else 199  # the same for the power of the likelihood ratios
+SPREADS = (0.0, 0.15, 0.3, 0.5)  # standard deviation between heats of the exponent, for the power
 SEED = 20270101
 PLANNED = ("as planned", "lives from 100 h", "one degree more", "from 12 tests")
 LABELS = ("strength", "exponent at equal stress", "exponent at equal life")
@@ -50,11 +55,18 @@ LEVEL = 0.05  # of the permutation tests
 FAMILIES = 15  # five groups with effects, three quantities
 GAIN = 0.05  # smallest decrease of the error of prediction
 STRONGEST = 10.0  # largest ratio of the strengths of two heats in the exact test
+NARROWER = 5.0  # the same, for comparison
+FINE = 0.005  # finer step of the grid of ln strength, for comparison
 FULL = [(i, j) for i in range(5) for j in range(3)]  # richest curve of the exact test
 FACTORS = {  # has each unit a strength of its own, and a factor on time?
     "factor on time": (False, True),
     "factor on strength": (True, False),
     "both factors": (True, True),
+}
+TESTS = {  # heat constants without the free exponent. Only P20 was planned
+    "P20": "km",
+    "equal exponents at equal life": "m",
+    "equal exponents at equal stress": "k",
 }
 
 
@@ -69,7 +81,7 @@ def data(name, variant):
     if "life" in name:
         kept = ferritic(100.0 if variant == "lives from 100 h" else 0.0, fewest or 8)
         return kept[name]
-    return rates(fewest or 4)[name]
+    return rates(fewest or 4, variant == "other values")[name]
 
 
 def models(group):
@@ -92,6 +104,13 @@ def models(group):
                 best = min(tries, key=lambda f: f.minus2ll)
                 out[e + ", correlated" if joint else e] = best
     return out
+
+
+def set_degree(group, variant):
+    """Sets the degree of the common curve."""
+    degree(group)
+    if variant == "one degree more":
+        group.degree += 1
 
 
 def repeated(group):
@@ -319,9 +338,7 @@ def one(name, variant):
     """All results of one group and variant."""
     rng = np.random.default_rng(SEED)
     group, params, cluster = data(name, variant)
-    degree(group)
-    if variant == "one degree more":
-        group.degree += 1
+    set_degree(group, variant)
     q = "" if group.single else "q"
     fits = models(group)
     life, stress = (fits[x + q + "d, correlated"] for x in "mk")
@@ -404,19 +421,28 @@ def confirm(out, group, fits, params, q):
             }
 
 
-def simulated(name, _):
-    """P20: likelihood ratios of a free exponent and their simulated limits."""
-    rng = np.random.default_rng(SEED)
-    group = data(name, PLANNED[0])[0]
-    degree(group)
-    q = "" if group.single else "q"
-    fits = models(group)
-    out = {}
-    for key, base in (("P20", "km"), ("no d at equal life", "m"), ("no d at equal stress", "k")):
-        found = hs.bootstrap(fits[base + q], fits[base + q + "d"], rng, SAMPLES)
-        out[key] = dict(zip(("ratio", "limit", "p"), map(float, found), strict=True))
-    out["range of d"] = [float(x) for x in hs.interval(fits["km" + q + "d"], "d")]
-    return out
+def simulated(name, variant, key):
+    """Likelihood ratio of a free exponent, its simulated limit, and the power if not rejected.
+
+    The heat constants are correlated. The ratio with independent ones is given for comparison.
+    """
+    rng = np.random.default_rng([SEED, list(TESTS).index(key)])
+    group = data(name, variant)[0]
+    set_degree(group, variant)
+    base, fits = TESTS[key] + ("" if group.single else "q"), models(group)
+    null = fits[base + ", correlated" if len(base) > 1 else base]
+    full = fits[base + "d, correlated"]
+    found = hs.bootstrap(null, full, rng, SAMPLES)
+    out = dict(zip(("ratio", "limit", "p"), map(float, found), strict=True))
+    out["independent"] = float(fits[base].minus2ll - fits[base + "d"].minus2ll)
+    out["sd"] = float(full.sd["d"])
+    if out["p"] > 0.01:
+        out["power"] = {}
+        for spread in SPREADS:
+            sets = (hs.draw(null, rng, spread, full.sigma) for _ in range(REFITS))
+            over = [hs.ratio(null, full, *s) > out["limit"] for s in sets]
+            out["power"][f"{spread:.2f}"] = float(np.mean(over))
+    return {key: out}
 
 
 def strict(name, variant):
@@ -430,7 +456,8 @@ def exact_tests(name, variant):
     heat: one strength for each heat at all temperatures, and its own activation energy.
     heat and temperature: each heat has its own strength at each temperature, and the curve depends
     on the temperature in any way. The number of terms of the curve is that of the plan. Other forms
-    are evaluated with the planned data, and so are the three temperatures with most tests.
+    are evaluated with the planned data, and so are the three temperatures with most tests, a finer
+    grid, a smaller limit of the strength ratio, and the power.
     """
     rng = np.random.default_rng(SEED)
     group = data(name, variant)[0]
@@ -448,6 +475,8 @@ def exact_tests(name, variant):
     wide = {"planned": POWERS[group.degree], "fewer terms": POWERS[3], "more terms": FULL}
     narrow = dict(zip(("fewer terms", "planned", "more terms"), line, strict=True))
     out = {"degree": group.degree, "highest power": high}
+    fits = models(group) if variant == PLANNED[0] else {}
+    checks = {"finer grid": {"step": FINE}, "ratio up to 5": {"bound": np.log(NARROWER)}}
     both = np.unique(heat * 10000.0 + kelvin, return_inverse=True)[1]
     kinds = {"heat and temperature": (both, kelvin, narrow)}
     if not group.single:
@@ -469,10 +498,42 @@ def exact_tests(name, variant):
                 drawn = {k: e[:, keep] for k, e in scatter.items()}
                 for factor, (strength, time) in FACTORS.items():
                     terms = (curve, [(0, 0)] * time + energy)
-                    found[factor] = hs.pairs(
-                        part, number, family[keep], terms, strength, drawn, np.log(STRONGEST)
-                    )
+                    test = partial(hs.pairs, part, number, family[keep], terms, strength)
+                    found[factor] = test(drawn, np.log(STRONGEST))
+                    if variant != PLANNED[0] or place != "planned":
+                        continue
+                    levels = {"power": found[factor]["scatter"]}
+                    levels["power, scatter of the regression"] = largest(fits).sigma
+                    for key, level in levels.items():
+                        sets_ = alternatives(group, fits, (strength, time), level)
+                        found[factor][key] = test(drawn, np.log(STRONGEST), other=sets_)["power"]
+                    if not strength:
+                        continue
+                    for check, change in checks.items():
+                        again = test(drawn, **{"bound": np.log(STRONGEST), **change})
+                        out[kind].setdefault(check, {})[factor] = again
     return out
+
+
+def largest(fits):
+    """Fit with all constants of the heats, correlated."""
+    return fits["kmqd, correlated" if "kmqd, correlated" in fits else "kmd, correlated"]
+
+
+def alternatives(group, fits, factors, scatter):
+    """Simulated values for the power of the exact test, for each spread of the exponents.
+
+    The constants of the heats and the common curve are those of the regression with the description
+    under test. factors: whether it has a factor on strength and one on time. The scatter is that
+    about separate curves, as in the test, or the larger one about the common curve.
+    """
+    rng, (strength, time) = np.random.default_rng([SEED, 1]), factors
+    base = "k" * time + "m" * strength + "q" * (not group.single)
+    null = fits[base + ", correlated" if len(base) > 1 else base]
+    return {
+        f"{s:.2f}": np.array([hs.draw(null, rng, s, scatter)[0] for _ in range(REPEATS)])
+        for s in SPREADS
+    }
 
 
 def false(name, _):
@@ -498,6 +559,21 @@ def false(name, _):
             count += np.array(p) <= LEVEL
         out[f"{between:.1f}"] = [float(x) for x in count / REPEATS]
     return {"false declarations": out}
+
+
+def undecided(name, _):
+    """Likelihood ratios and associations with the other possible values of the undecided tests."""
+    rng = np.random.default_rng(SEED)
+    group, params, cluster = data(name, "other values")
+    degree(group)
+    fits = models(group)
+    out = {"tests": len(group.y)}
+    for key, base in TESTS.items():
+        null = fits[base + ", correlated" if len(base) > 1 else base]
+        out[key] = float(null.minus2ll - fits[base + "d, correlated"].minus2ll)
+    found = effects(group, fits, params, cluster, rng)
+    out["p"] = {x: {k: v["p"] for k, v in found[x]["within"]["parameters"].items()} for x in LABELS}
+    return {"other values": out}
 
 
 def independent(out):
@@ -530,7 +606,7 @@ def correlations():
 
 
 def example():
-    """Numbers of two illustrations in README.md, without any data.
+    """Numbers of two illustrations in record.md, without any data.
 
     Two heats creep with the rate (stress/S)^12 + 10^-3 (stress/100 MPa)^2. S is constant. And: the
     decrease of the rupture stress for each decade of life with a constant exponent.
@@ -566,13 +642,24 @@ SETTINGS = {  # of the evaluation, for the text
     "families": FAMILIES,
     "gain": GAIN,
     "largest ratio of strengths": STRONGEST,
+    "smaller ratio of strengths": NARROWER,
+    "step of the grid": hs.STEP,
+    "finer step of the grid": FINE,
+    "simulated groups, likelihood": REFITS,
+    "spreads of the exponent": SPREADS,
     "terms": {"fewer terms": POWERS[3], "planned": POWERS[4], "more terms": FULL},
 }
 PARTS = {
     "fits": (one, [(n, v) for n in NAMES for v in variants(n)]),
-    "limits": (simulated, [(n, PLANNED[0]) for n in NAMES]),
+    "limits": (
+        simulated,
+        [(n, PLANNED[0], k) for n in NAMES for k in TESTS]
+        # the only group in which the ratio of P20 depends on the degree of the curve
+        + [("304 at 593 °C, rate", PLANNED[2], "P20")],
+    ),
     "exact": (strict, [(n, v) for n in NAMES for v in variants(n) if v != PLANNED[2]]),
     "checks": (false, [(n, PLANNED[0]) for n in ("9Cr, life", "12Cr, life")]),
+    "values": (undecided, [("304 at 593 °C, rate", PLANNED[0])]),
 }
 
 
@@ -582,15 +669,34 @@ def main():
         os.environ[key] = "1"  # read by NumPy when a new process starts
     path = HERE / "results.json"
     chosen = [p for p in PARTS if p in sys.argv[1:]] or list(PARTS)
-    old = json.loads(path.read_text(encoding="utf-8")) if len(chosen) < len(PARTS) else {}
+    names = [n for n in NAMES if n in sys.argv[1:]] or NAMES
+    old = (
+        json.loads(path.read_text(encoding="utf-8"))
+        if names != NAMES or len(chosen) < len(PARTS)
+        else {}
+    )
     out = {n: {v: old.get(n, {}).get(v, {}) for v in variants(n)} for n in NAMES}
+    failed = []
     with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:
-        running = [(p, t, pool.submit(PARTS[p][0], *t)) for p in chosen for t in PARTS[p][1]]
-        for part, (name, variant), task in running:
+        tasks = [(p, t) for p in chosen for t in PARTS[p][1] if t[0] in names]
+        running = [(p, t, pool.submit(PARTS[p][0], *t)) for p, t in tasks]
+        for part, (name, variant, *rest), task in running:
+            if task.exception():
+                failed.append((part, name, variant, *rest))
+                print(*failed[-1], "failed:", repr(task.exception()), flush=True)
+                continue
             out[name][variant] |= task.result()
-            print(part, name, variant, flush=True)
+            save(path, out)
+            print(part, name, variant, *rest, flush=True)
+    if failed:
+        sys.exit(f"{len(failed)} tasks without a result")
     out |= {"other data": independent(out), "correlations": correlations()}
     out |= {"example": example(), "settings": SETTINGS}
+    save(path, out)
+
+
+def save(path, out):
+    """Writes the results, also those of a run that is not complete yet."""
     text = json.dumps(out, indent=1, ensure_ascii=False)
     path.write_text(text + "\n", encoding="utf-8")
 

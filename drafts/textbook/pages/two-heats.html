@@ -81,13 +81,14 @@ sigma
 <lean name="HeatsNotes.nortonBoth"></lean>
 <p>A third theorem shows that a constant exponent is the only case, as long as the exponent does not decrease with stress.</p>
 <div class="statement"><h3>Theorem 3</h3><status kind="proved" by="HeatFactors.bothOnlyIfConstant"></status>
-<p>Let $n(x)$ not decrease on the interval from $a$ to $b$, and let $m = \ln S \gt 0$ with $a + m \le b$. If $n(x - m) = n(x)$ for all $x$ from $a + m$ to $b$, then $n(x) = n(a)$ on the whole interval.</p></div>
+<p>Let $n(x)$ not decrease on the interval from $a$ to $b$, and let $m = \ln S \ne 0$ with $|m| \le b - a$. If $n(x - m) = n(x)$ whenever $x$ and $x - m$ both lie in the interval, then $n(x) = n(a)$ on the whole interval.</p></div>
 <symbols>
 $a, b$ | ends of the interval of the logarithm of stress | none
-$m$ | logarithm of the factor on strength | none
+$m$ | logarithm of the factor on strength $S$, positive for a stronger and negative for a weaker heat B | none
 n
 </symbols>
 <ol class="proof">
+<li><h4>Sign of $m$</h4><p>Let $m \lt 0$. With $x + m$ in the place of $x$, the condition reads $n(x) = n(x - |m|)$. It is the same condition for $|m|$. It is therefore sufficient to treat $m \gt 0$, where $a + m \le b$.</p></li>
 <li><h4>First piece, from $a$ to $a+m$</h4><p>The exponent does not decrease, and its value at $a + m$ equals that at $a$. For $a \le x \le a+m$,</p><eq>n(a) \le n(x) \le n(a+m) = n(a)</eq><p>so that $n(x) = n(a)$.</p></li>
 <li><h4>Next pieces</h4><p>Let the statement hold up to $a + jm$ for a whole number $j \ge 1$. For $x$ between $a + jm$ and $a + (j+1)m$, the point $x - m$ lies in the part that is settled, and</p><eq>n(x) = n(x-m) = n(a)</eq></li>
 <li><h4>End</h4><p>After a finite number of steps of the length $m$ the point $b$ is reached.</p></li>
@@ -114,7 +115,7 @@ $a, b$ | ends of the interval | none
 <div class="scroll"><table class="stack"><thead><tr><th>Observation</th><th>Conclusion</th></tr></thead><tbody>
 <tr><td>Equal exponents at equal stress on an interval</td><td>One factor on time describes the difference</td></tr>
 <tr><td>Equal exponents at equal creep rate on an interval</td><td>One factor on strength describes the difference</td></tr>
-<tr><td>Different exponents in both comparisons</td><td>Neither factor alone is sufficient. At least one further quantity differs between the heats</td></tr></tbody></table></div>
+<tr><td>Different exponents in both comparisons</td><td>Neither factor alone is sufficient. The heats differ by both factors, or by another quantity</td></tr></tbody></table></div>
 <p>The theorems speak of exact curves. Measured exponents have errors, so that "equal" and "different" become statistical statements. <a href="regression.html">[[^regression]]</a> treats this step.</p>
 
 <div class="box"><h3>Exercise</h3><p>Heat A follows $\minrate = B\exp(\sigma/s_A)$ and heat B follows the same law with $s_B = 1.25\,s_A$. Which factor describes the difference? Compare the exponents at $\sigma = 5 s_A$.</p>

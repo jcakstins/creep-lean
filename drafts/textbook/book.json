@@ -146,9 +146,9 @@
       },
       {
        "slug": "composition-results",
-       "title": "Effects of composition and heat treatment",
+       "title": "Strength and exponent of heats of four steels",
        "short": "Results",
-       "about": "Results for 122 heats and 2,138 tests, with graphs"
+       "about": "Results for heats of 2.25Cr, 9Cr and 12Cr steels and Type 304, with graphs"
       }
      ]
     },
@@ -306,9 +306,9 @@
       },
       {
        "slug": "open-heats",
-       "title": "Second quantity that differs between heats",
+       "title": "Further quantity that differs between heats",
        "short": "Heats",
-       "about": "Which property differs between heats, besides one factor on strength?"
+       "about": "Which property differs between heats, besides a factor on strength and a factor on time?"
       },
       {
        "slug": "open-states",

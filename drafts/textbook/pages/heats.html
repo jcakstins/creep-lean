@@ -15,11 +15,13 @@ $n_A, n_B$ | stress exponents of heats A and B at the same life | none
 
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Statement</th><th>Conditions</th><th>Status</th></tr></thead><tbody>
-<tr><td>Heats differ by one factor on time if and only if their exponents are equal at equal stress</td><td>Differentiable curves on an interval of stress, one temperature</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>Heats differ by one factor on strength if and only if their exponents are equal at equal creep rate or life</td><td>The stress is a continuous function of the rate, exponents not zero, on an interval that both heats reach</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>The ratio of the strengths of two heats changes with $\ln\tr$ at the rate $1/n_A - 1/n_B$, the exponents taken at equal life</td><td>The same</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>In the groups 2.25Cr, 9Cr, 12Cr and Type 304 one strength for each heat, constant in time, is not sufficient</td><td>Within the regression model and its assumptions on the scatter</td><td><status kind="data">Data</status></td></tr>
-<tr><td>Composition and heat treatment predict 73 % (9Cr), 88 % (12Cr) and 74 % (Type 304) of the variance of strength between heats</td><td>For a composition left out of the fit while other heats of its grade usually remain. With a grade left out: 57 % and 20 % for 9Cr and 12Cr</td><td><status kind="data">Data</status></td></tr>
+<tr><td>Heats differ by one factor on time if and only if their exponents are equal at equal stress (<a href="two-heats.html">Theorem 1</a>)</td><td>Differentiable curves on an interval of stress, one temperature</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>Heats differ by one factor on strength if and only if their exponents are equal at equal creep rate or life (<a href="two-heats.html">Theorem 2</a>)</td><td>The stress is a continuous function of the rate, exponents not zero, on an interval that both heats reach</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>The ratio of the strengths of two heats changes with $\ln\tr$ at the rate $1/n_A - 1/n_B$, the exponents taken at equal life (<a href="equal-life.html">Theorem 5</a>)</td><td>The same</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>In the groups 2.25Cr, 9Cr, 12Cr and Type 304 neither one factor on strength nor one factor on time for each heat is sufficient. In the 2.25Cr, 9Cr and 12Cr groups both together are not sufficient either</td><td>Likelihood ratio at the level of 1 %. The common curve is a polynomial, the scatter of $\ln\tr$ is normally distributed with one standard deviation, and the constants of the heats are normally distributed and can be correlated. One value of each factor for all temperatures. The source of the lives contains ruptured tests only, and the influence of this selection is not known</td><td><status kind="data">Data</status></td></tr>
+<tr><td>For the 2.25Cr steels one factor on strength is not sufficient, also if it has another value at each temperature</td><td>Exact test at the level of 1 %. The same conditions on the curve, the scatter and the selection of the tests, none on the distribution of the constants of the heats. For the other groups this test gives no or little information on a factor that depends on temperature</td><td><status kind="data">Data</status></td></tr>
+<tr><td>Composition and heat treatment predict most of the squared departure of the strength from the mean of the other compositions for 9Cr and 12Cr steels and Type 304. The fractions are given in [[composition-results]]</td><td>For a composition that is left out of the regression on composition while others of its grade usually remain. Less is predicted if a whole grade is left out</td><td><status kind="data">Data</status></td></tr>
+<tr><td>Heats of Type 304 with a higher tensile strength or niobium content have a higher creep strength. No association of a single parameter is established in the other groups</td><td>Permutation within the grades. The probability that the study declares any parameter without a relation within a grade is at most 5 %, under the conditions in [[regression]]</td><td><status kind="data">Data</status></td></tr>
 <tr><td>Which further quantity differs between heats</td><td></td><td><status kind="open">Unknown</status></td></tr></tbody></table></div>
 
 <h2>Pages of this chapter</h2>
@@ -27,7 +29,7 @@ $n_A, n_B$ | stress exponents of heats A and B at the same life | none
 
 <h2>Unknown</h2>
 <ul>
-<li>The further quantity that differs between heats. Candidates are a decrease of strength with time, a second mechanism of deformation, a threshold stress and damage.</li>
+<li>The further quantity that differs between heats. Candidates are a strength ratio that depends on temperature, a decrease of strength with time, a second mechanism of deformation, a threshold stress and damage.</li>
 <li>Whether composition itself or the grade, which composition identifies, determines the exponent. The parameters are correlated.</li>
 <li>Whether the result holds for heats with a measured microstructure. No such data were evaluated.</li>
 </ul>

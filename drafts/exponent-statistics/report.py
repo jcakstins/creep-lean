@@ -1,4 +1,4 @@
-"""Writes the numbers of results.json into README.md, assumptions.md and theory.html.
+"""Writes the numbers of results.json into record.md, assumptions.md and theory.html.
 
 Tables stand between <!-- name --> and <!-- /name -->, single numbers between <!-- =name --> and
 <!-- = -->. In the page the results stand in the element with the id "data".
@@ -10,13 +10,15 @@ import re
 from pathlib import Path
 
 import numpy as np
-from evaluate import FACTORS, LABELS, NAMES, PLANNED, WITHIN
+from evaluate import FACTORS, LABELS, NAMES, PLANNED, TESTS, WITHIN
 
 HERE = Path(__file__).parent
 STEELS = ("2.25Cr, life", "9Cr, life", "12Cr, life", "304 at 593 °C, rate")
 GRADE91 = "modified 9Cr-1Mo, rate"
 FIRST = PLANNED[0]
-NULLS = ("no d at equal life", "no d at equal stress")
+P20, LIFE, STRESS = TESTS  # names of the tests of a free exponent
+REGRESSION = "power, scatter of the regression"
+SHORT = ("2", "9", "12", "304", "r2", "m9")  # of the groups, in the names of single numbers
 
 
 def evaluable(sets):
@@ -61,6 +63,18 @@ def table(head, rows):
     """Table in Markdown."""
     lines = [head, ["---"] * len(head), *rows]
     return "\n".join("| " + " | ".join(map(str, line)) + " |" for line in lines)
+
+
+def most(value, digits=0):
+    """A number after "at most", rounded up."""
+    step = 10**digits
+    return f"{np.ceil(round(value * step, 6)) / step:.{digits}f}"
+
+
+def power_of_ten(value):
+    """The smallest power of ten that is not below a number."""
+    raised = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+    return "10" + str(int(np.ceil(np.log10(value)))).translate(raised)
 
 
 def span(values, form="{:.2f}"):
@@ -110,29 +124,43 @@ def groups(data):
     )
 
 
-def better(row, q="q"):
-    """Which single factor has the lower AICc by more than 10, and by how much."""
-    q = q if "kmq" in row["aicc"] else ""
-    gap = row["aicc"]["m" + q] - row["aicc"]["k" + q]
-    return "strength" if gap < -10 else "time" if gap > 10 else "not distinguished", gap
+def gap(row, joint=True):
+    """AICc with a factor on strength minus AICc with a factor on time, each with q."""
+    if "kmq" not in row["aicc"]:
+        return row["aicc"]["m"] - row["aicc"]["k"]
+    end = ", correlated" if joint else ""
+    return row["aicc"]["mq" + end] - row["aicc"]["kq" + end]
+
+
+def better(row):
+    """Which single factor has the lower AICc by more than 10, if the constants are correlated."""
+    return "strength" if gap(row) < -10 else "time" if gap(row) > 10 else "not distinguished"
+
+
+def free(row, test):
+    """Likelihood ratio of a free exponent in a variant, with correlated constants."""
+    base = TESTS[test] + ("q" if "kmq" in row["aicc"] else "")
+    null = base + ", correlated" if len(base) > 1 else base
+    return row["minus2ll"][null] - row["minus2ll"][base + "d, correlated"]
+
+
+def likelihood(x):
+    """Likelihood ratio, its limit and the p value."""
+    return f"{x['ratio']:.1f} ({x['limit']:.1f}), p = {small(x['p'])}"
 
 
 def factors(data):
-    """P19 and P20."""
+    """P19, P20 and the two tests of equal exponents."""
     rows = []
     for n in NAMES:
         r = data[n][FIRST]
-        single, gap = better(r)
         rows.append(
             [
                 n,
                 signed(r["aicc"]["m"] - r["aicc"]["k"], "{:.0f}"),
-                signed(gap, "{:.0f}"),
-                single,
-                *(
-                    f"{abs(r[k]['ratio']):.1f} ({r[k]['limit']:.1f}), p = {small(r[k]['p'])}"
-                    for k in (*NULLS, "P20")
-                ),
+                signed(gap(r), "{:.0f}"),
+                better(r),
+                *(likelihood(r[k]) for k in (P20, LIFE, STRESS)),
             ]
         )
     return table(
@@ -141,12 +169,28 @@ def factors(data):
             "AICc, strength minus time, as planned (P19)",
             "The same with an activation energy for each heat",
             "Better single factor in the second comparison",
-            "Free exponent at equal life",
-            "Free exponent at equal stress",
             "Free exponent beside both factors (P20)",
+            "Free exponent beside a factor on strength (equal exponents at equal life)",
+            "Free exponent beside a factor on time (equal exponents at equal stress)",
         ],
         rows,
     )
+
+
+def covariance(data):
+    """The same comparisons with independent and with correlated constants, and in all variants."""
+    rows = []
+    for n in NAMES:
+        r, sets = data[n][FIRST], [x for x in data[n].values() if x["heats"] > 4]
+        cells = [signed(gap(r, False), "{:.0f}"), signed(gap(r), "{:.0f}")]
+        cells += [span([gap(x) for x in sets], "{:.0f}")]
+        for k in (P20, LIFE):
+            cells += [f"{abs(r[k]['independent']):.1f}", f"{r[k]['ratio']:.1f}"]
+            cells += [span([free(x, k) for x in sets], "{:.1f}")]
+        rows.append([n, *cells])
+    kinds = ("independent", "correlated", "correlated, all variants")
+    names = ("AICc, strength minus time", "P20", "Equal exponents at equal life")
+    return table(["Group", *(f"{x}: {k}" for x in names for k in kinds)], rows)
 
 
 def outcome(found):
@@ -206,6 +250,55 @@ def temperatures(data):
     )
 
 
+def rejected(power):
+    """Fraction of the simulated groups that a test rejects, in %, without that for equal
+    exponents."""
+    return " / ".join(f"{100 * v:.0f}" for v in list(power.values())[1:])
+
+
+def power(data):
+    """Power of the exact test: p value, and how often simulated groups are rejected."""
+    rows = []
+    for n in NAMES:
+        q = "" if "kmq" not in data[n][FIRST]["aicc"] else "q"
+        sd = data[n][FIRST]["sd"]["m" + q + "d, correlated"]["d"]
+        for unit, kinds in units(data, n).items():
+            name = unit if "heat" in data[n][FIRST]["one strength"] else "heat"
+            wide = data[n][FIRST]["scatter"]["km" + q + "d, correlated"]
+            first, second = [n, f"{100 * sd:.0f} %", name], ["", "", ""]
+            first.append(f"{kinds['planned']['both factors']['scatter']:.2f}")
+            second.append(f"{wide:.2f}")
+            for f in FACTORS:
+                x = kinds["planned"][f]
+                p = "rejected" if x["normal"][1] <= 0.01 else f"p = {small(x['normal'][1])}"
+                first.append(f"{rejected(x['power'])} ({p})")
+                second.append(rejected(x[REGRESSION]))
+            rows += [first, second]
+    return table(
+        [
+            "Group",
+            "Standard deviation of d, estimated",
+            "Unit",
+            "Scatter",
+            *(f"One {f}".replace("One both", "Both") for f in FACTORS),
+        ],
+        rows,
+    )
+
+
+def likelihoodpower(data):
+    """Power of the likelihood ratios that are not rejected."""
+    words = {P20: "both factors (P20)", LIFE: LIFE, STRESS: STRESS}
+    rows = [
+        [n, words[k] + f", {v}" * (v != FIRST), small(x[k]["p"]), rejected(x[k]["power"])]
+        for n in NAMES
+        for v, x in data[n].items()
+        for k in TESTS
+        if "power" in x.get(k, {})
+    ]
+    return table(["Group", "Description", "p value", "Rejected, %"], rows)
+
+
 def strong(p):
     """p value, in bold where the description is rejected."""
     return f"**{small(p)}**" if p <= 0.01 else small(p)
@@ -234,6 +327,7 @@ def conditions(data):
                         else ""
                         for x in ("fewer terms", "more terms")
                     ]
+                    + [strong(kinds["ratio up to 5"][factor]["normal"][1])]
                     + [
                         strong(x[factor]["normal"][1]) if "normal" in x.get(factor, {}) else ""
                         for x in one.values()
@@ -249,6 +343,7 @@ def conditions(data):
             "Scatter larger at low stress",
             "Curve with fewer terms",
             "Curve with more terms",
+            "Strength ratio up to 5",
             "Lives from 100 h",
             "From 12 tests",
         ],
@@ -291,7 +386,7 @@ def spreads(data):
             "Quantity",
             "Standard deviation between heats",
             "The same within the grades",
-            "Detectable effect within the grades",
+            "Detectable slope within the grades",
             "Predicted, linear",
             "Predicted, nonlinear",
             "Linear, all variants",
@@ -406,8 +501,8 @@ def onestep(data):
             "Group",
             "Quantity",
             "Parameter",
-            "Effect from the values of the compositions",
-            "Effect in the regression of the tests",
+            "Slope from the values of the compositions",
+            "Slope in the regression of the tests",
         ],
         rows,
     )
@@ -493,7 +588,7 @@ def numbers(data):
         "amplified": span([r["at other stresses"][2] for r in ferrite], "{:.1f}"),
         "amplifiedmost": f"{max(r['at other stresses'][2] for r in ferrite):.0f}",
         "reduced": span([r["at other stresses"][0] for r in large], "{:.1f}"),
-        "opposite": f"{100 * max(r['at other stresses'][3] for r in large):.0f}",
+        "opposite": most(100 * max(r["at other stresses"][3] for r in large)),
         "few": span([r["heats"] for r in large], "{}"),
         "many": span([len(r["parameters"]) for r in large], "{}"),
         "detectable": span(
@@ -529,8 +624,8 @@ def numbers(data):
 
 
 def elsewhere():
-    """Results of the draft stress-exponent, from the tables of its README.md."""
-    text = (HERE / "../stress-exponent/README.md").read_text(encoding="utf-8")
+    """Results of the draft stress-exponent, from the tables of its record.md."""
+    text = (HERE / "../stress-exponent/record.md").read_text(encoding="utf-8")
     rows = [[c.strip() for c in r.split("|")[1:-1]] for r in text.splitlines() if r[:1] == "|"]
     out = {}
     for row in rows:
@@ -558,6 +653,10 @@ def settings(data):
         "strict": f"{s['level'] / s['families']:.4f}",
         "gain": f"{100 * s['gain']:.0f}",
         "strongest": f"{s['largest ratio of strengths']:.0f}",
+        "step": s["step of the grid"],
+        "fine": s["finer step of the grid"],
+        "refits": s["simulated groups, likelihood"],
+        "powererror": most(50 / np.sqrt(s["simulated groups, likelihood"]), 1),
         "fewer": len(s["terms"]["fewer terms"]),
         "terms": len(s["terms"]["planned"]),
         "more": len(s["terms"]["more terms"]),
@@ -571,27 +670,62 @@ def settings(data):
 
 
 def singles(data, first):
-    """Comparison of the single factors, limits of P20, and effects in Type 304."""
-    choice = [better(r)[0] for r in first.values()]
-    nine = [better(r) for r in data[STEELS[1]].values()]
-    gap = {
+    """Comparison of the single factors, tests of a free exponent, and associations in Type 304."""
+    choice = [better(r) for r in first.values()]
+    nine = data[STEELS[1]].values()
+    off = {
         n: max(abs(v[0] - r["minus2ll"][k]) for k, v in r["exact"].items())
         for n, r in first.items()
     }
+    other, more = first[STEELS[3]]["other values"], data[STEELS[3]][PLANNED[2]][P20]
+    three = [free(x, P20) for n in STEELS[:3] for x in data[n].values()]
+    grids = [
+        (kinds["planned"][f], kinds["finer grid"][f])
+        for n in NAMES
+        for kinds in units(data, n).values()
+        for f in kinds["finer grid"]
+    ]
+    if any(a["normal"][1] != b["normal"][1] for a, b in grids):
+        raise SystemExit("record.md says that the finer grid leaves the p values unchanged")
     out = {
         "ngroups": len(NAMES),
         "nstrength": choice.count("strength"),
         "ntime": choice.count("time"),
-        "ninetime": [x[0] for x in nine].count("time"),
-        "ninegap": listed(sorted(f"{x[1]:.0f}" for x in nine if x[0] == "time")),
-        "sampling": f"{max(gap[n] for n in STEELS):.1f}",
-        "samplingm9": f"{gap[GRADE91]:.0f}",
-        "pl304": small(first[STEELS[3]][NULLS[0]]["p"]),
+        "nninetime": [better(r) for r in nine].count("time"),
+        "ninegap": span([gap(r) for r in nine], "{:.0f}"),
+        "ninebefore": signed(gap(first[STEELS[1]], False), "{:.0f}"),
+        "nineplan": f"{first[STEELS[1]]['aicc']['k'] - first[STEELS[1]]['aicc']['m']:.0f}",
+        "sampling": most(max(off[n] for n in STEELS), 1),
+        "samplingm9": f"{off[GRADE91]:.0f}",
         "power304": first[STEELS[3]]["one strength"]["highest power"],
         "nr2": first["2.25Cr-1Mo, rate"]["heats"],
-        "plsr2": small(first["2.25Cr-1Mo, rate"][NULLS[1]]["p"]),
-        "plmax": small(max(first[n][NULLS[0]]["p"] for n in STEELS)),
+        "search": most(
+            max(abs(r[k]["ratio"] - free(r, k)) for r in first.values() for k in TESTS), 1
+        ),
+        "gridmost": power_of_ten(max(abs(a["ratio"] - b["ratio"]) for a, b in grids)),
+        "falsemost": most(100 * max(levels(data, "0.00")), 1),
+        "bothmost": most(100 * max(levels(data, "0.50", ("both factors",), True))),
+        "nineindependent": f"{abs(first[STEELS[1]][P20]['independent']):.1f}",
+        "ninejoint": f"{first[STEELS[1]][P20]['ratio']:.0f}",
+        "three": span(three, "{:.0f}"),
+        "threelimit": most(max(first[n][P20]["limit"] for n in STEELS[:3]), 1),
+        "more304": f"{more['ratio']:.1f}",
+        "morelimit304": f"{more['limit']:.1f}",
+        "pmore304": small(more["p"]),
+        "wmore304": rejected(more["power"]),
+        "degree304": first[STEELS[3]]["degree"],
+        "m9independent": f"{abs(first[GRADE91][P20]['independent']):.1f}",
+        "more2": f"{free(data['2.25Cr-1Mo, rate'][PLANNED[2]], P20):.1f}",
+        "m9variants": span([free(x, P20) for x in data[GRADE91].values()], "{:.1f}"),
+        "n304": first[STEELS[3]]["tests"],
+        "othertests": other["tests"],
+        "otherratio": span([other[k] for k in TESTS], "{:.0f}"),
+        "otherUTS": small(other["p"]["strength"]["tensile strength"]),
+        "otherNb": small(other["p"]["strength"]["Nb"]),
     }
+    for k, name in ((P20, "pp"), (LIFE, "pe"), (STRESS, "ps")):
+        out |= {name + s: small(first[n][k]["p"]) for n, s in zip(NAMES, SHORT, strict=True)}
+        out[name + "max"] = small(max(first[n][k]["p"] for n in STEELS))
     for key, name in (("tensile strength", "UTS"), ("Nb", "Nb")):
         found = [e["strength"]["within"]["parameters"][key] for e in evaluable(data[STEELS[3]])]
         out[name] = percent(found[0]["slope"])
@@ -599,10 +733,20 @@ def singles(data, first):
     return out
 
 
+def levels(data, spread, factors=FACTORS, free=False):
+    """Fraction of the simulated groups that an exact test rejects, for one spread of the exponents.
+    free: only tests in which each temperature has its own factors."""
+    for n in NAMES:
+        kinds = units(data, n)
+        for unit, x in kinds.items():
+            if not free or unit != "heat" or len(kinds) == 1:
+                yield from (x["planned"][f]["power"][spread] for f in factors)
+
+
 def exact(data):
     """p values of the exact test: p, group, kind of unit (h, t), factor (t, s, b), condition."""
     out, free = {}, []
-    for n, short in zip(NAMES, ("2", "9", "12", "304", "r2", "m9"), strict=True):
+    for n, short in zip(NAMES, SHORT, strict=True):
         for unit, kinds in units(data, n).items():
             for factor, letter in zip(FACTORS, "tsb", strict=True):
                 name = f"p{short}{unit[0] if unit == 'heat' else 't'}{letter}"
@@ -615,9 +759,15 @@ def exact(data):
                 out[name + "max"] = small(max(x["normal"][1], *every.values()))
                 out[name.replace("p", "x", 1)] = f"{x['ratio']:.1f}"
                 out[name.replace("p", "l", 1)] = f"{x['normal'][0]:.1f}"
+                out[name.replace("p", "w", 1)] = rejected(x["power"])
+                out[name.replace("p", "v", 1)] = rejected(x[REGRESSION])
+                out[name.replace("p", "w", 1) + "30"] = f"{100 * x['power']['0.30']:.0f}"
                 if factor == "both factors" and unit != "heat":
                     free += [x["normal"][1], *every.values()]
     same = [data[n][FIRST]["one strength"]["heat"]["planned"] for n in STEELS[:3]]
+    out["pairheats"] = sum(
+        next(iter(units(data, n).values()))["planned"]["both factors"]["units"] for n in NAMES
+    )
     out["phsmax"] = small(max(x["factor on strength"]["normal"][1] for x in same))
     return out | {"ptbmin": small(min(free))}
 
@@ -669,10 +819,11 @@ def page(data):
             "within": rows(inside, lambda e: e["within"]["parameters"]),
             "all": rows(whole, lambda e: e["parameters"]) if kinds else None,
             "power": r["one strength"]["highest power"],
+            "free": {k: [round(r[k][x], 4) for x in ("ratio", "limit", "p")] for k in TESTS},
             "exact": {
                 unit: {
-                    f: [round(x["planned"][f]["ratio"], 2), *x["planned"][f]["normal"]]
-                    for f in FACTORS
+                    f: [round(y["ratio"], 2), *y["normal"], list(y["power"].values())[1:]]
+                    for f, y in x["planned"].items()
                 }
                 for unit, x in units(data, n).items()
             },
@@ -689,7 +840,10 @@ def page(data):
 TABLES = (
     groups,
     factors,
+    covariance,
+    likelihoodpower,
     strict,
+    power,
     temperatures,
     conditions,
     spreads,
@@ -704,12 +858,12 @@ TABLES = (
 
 
 def main():
-    """Fills README.md, assumptions.md and theory.html."""
+    """Fills record.md, assumptions.md and theory.html."""
     data = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
     blocks = {f.__name__: f(data) for f in TABLES}
     single = numbers(data)
     packed = json.dumps(page(data), ensure_ascii=False, separators=(",", ":"))
-    for name in ("README.md", "assumptions.md", "theory.html"):
+    for name in ("record.md", "assumptions.md", "theory.html"):
         path = HERE / name
         if not path.exists():
             continue

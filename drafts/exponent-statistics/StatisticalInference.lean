@@ -17,7 +17,8 @@ Proved here, each from the conditions that stand in the theorem:
 * the probability that the permutation test declares an effect where there is none (8 to 11), and the
   form of it that the text uses, with permutations within the grades (22);
 * the probability that the ratio of likelihoods exceeds the simulated limit although one strength and
-  one activation energy for each heat are sufficient, for known constants (12, 13);
+  one activation energy for each heat are sufficient, for known constants (12, 13), and the same with a
+  factor on time beside them and with constants of a heat that are correlated in any way (25);
 * the same for an exact test that needs neither known constants nor a distribution of the constants of
   the heats (23, 24). The statements of the text on one strength rest on it;
 * what the predicted fraction says, for which new composition it holds, and what the errors of the
@@ -31,10 +32,11 @@ Not proved, and not provable here:
   the tests is independent and has the distribution that is simulated;
 * that the programs find the largest likelihood and, for each pair of heats, the smallest sum of squares
   over the one unknown of Theorem 24, and that their numbers are right;
-* that the linear form of the likelihood and the estimated constants of the simulation are good
-  enough for Theorem 13. It holds for known constants and for one function of the data. The program
-  estimates the constants, and it computes the observed ratio from the nonlinear regression and the
-  simulated ratios from the linear one. Theorem 24 has none of these conditions;
+* that the estimated constants of the simulation are good enough for Theorems 13 and 25. They hold for
+  known constants and for one function of the data. The program estimates the constants, and the search
+  for the largest likelihood begins at the constants that were drawn in the simulated data and at
+  estimates in the observed data. Theorem 24 has none of these conditions;
+* that a test rejects if a description is wrong. The power is computed by simulation;
 * any statement on a cause.
 -/
 
@@ -878,6 +880,36 @@ theorem oneStrength {I H : Type*} {B m : ℕ} {F : ℝ → ℝ → ℝ} {heat : 
   have h := congrArg (Measure.map (lives F heat x z)) (sameLaw i)
   rwa [Measure.map_map ml (hR i), Measure.map_map ml (hR 0)] at h
 
+/-- Logarithms of the lives of all tests if the heats have no exponent of their own. `F z` is the common
+curve at the temperature variable `z`. `r` contains the factors on time of the heats, their strengths,
+their activation energies and the scatter of the tests. -/
+def livesEqual {I H : Type*} (F : ℝ → ℝ → ℝ) (heat : I → H) (x z : I → ℝ)
+    (r : (H → ℝ) × (H → ℝ) × (H → ℝ) × (I → ℝ)) (i : I) : ℝ :=
+  lnLife (F (z i)) (r.1 (heat i) + r.2.2.1 (heat i) * z i) (r.2.1 (heat i)) 0 (x i) + r.2.2.2 i
+
+/-- **Theorem 25, no exponent of its own.** The factors on time, the strengths, the activation energies
+and the scatter of the observed tests, `R 0`, have the joint distribution from which the simulated
+ones, `R 1` to `R B`, are drawn, and the `B + 1` sets are independent of each other. Within a set nothing
+is assumed: the constants of a heat can be correlated in any way, and one of them can be zero in all
+heats. Then the ratio of the observed data exceeds the limit with a probability of at most
+`(B - m + 1) / (B + 1)`. Theorem 13 is the case without a factor on time. A ratio above the limit does not
+show which of the conditions is wrong: the description, the curve `F` or the distributions. -/
+theorem equalExponents {I H : Type*} {B m : ℕ} {F : ℝ → ℝ → ℝ} {heat : I → H} {x z : I → ℝ}
+    {R : Fin (B + 1) → Ω → (H → ℝ) × (H → ℝ) × (H → ℝ) × (I → ℝ)} {ratio : (I → ℝ) → ℝ}
+    {limit : Ω → ℝ} (hF : ∀ z, Measurable (F z)) (hR : ∀ i, Measurable (R i)) (hr : Measurable ratio)
+    (independent : iIndepFun R P) (sameLaw : ∀ i, P.map (R i) = P.map (R 0)) (hm : m ≤ B)
+    (below : ∀ ω, m ≤ (Finset.univ.filter fun b : Fin B =>
+      ratio (livesEqual F heat x z (R b.succ ω)) ≤ limit ω).card) :
+    P.real {ω | limit ω < ratio (livesEqual F heat x z (R 0 ω))} ≤ (B - m + 1) / (B + 1) := by
+  have ml : Measurable (livesEqual F heat x z) := Measurable.of_eval fun i => by
+    unfold livesEqual lnLife
+    have := hF (z i)
+    fun_prop
+  refine simulatedLimit P (Y := fun i ω => livesEqual F heat x z (R i ω)) (fun i => ml.comp (hR i))
+    hr (independent.comp _ fun _ => ml) (fun i => ?_) hm below
+  have h := congrArg (Measure.map (livesEqual F heat x z)) (sameLaw i)
+  rwa [Measure.map_map ml (hR i), Measure.map_map ml (hR 0)] at h
+
 /-! ## Exact test of one strength
 
 The test needs no distribution of the strengths and of the other constants of the heats, and no
@@ -1599,6 +1631,41 @@ theorem Example.exampleLimit_applied : (repeated 200).real {ω | ‖fun b : Fin 
       (lives (fun _ u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 0, 0] (ω 0) 0) ^ 2} ≤ 1 / 201 := by
   refine (exampleLimit 200 ![0, 0, 1] ![4, 5, 5] ![0, 0, 0]).trans ?_
   norm_num
+
+/-- Correlated constants of two heats from two independent normal values for each: the factor on time is
+the first value `a`, the strength is `a + b`, and the activation energy is `b`. -/
+def correlated (r : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 3 → ℝ)) :
+    (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 3 → ℝ) :=
+  (r.1, r.1 + r.2.1, r.2.1, r.2.2)
+
+/-- Theorem 25 for these constants and the curve `ln t = -5 u`, with 200 simulated data sets and the
+largest simulated value as the limit: probability at most 1/201. -/
+theorem Example.equalExponents_applied : (repeated 200).real {ω | ‖fun b : Fin 200 =>
+    (livesEqual (fun _ u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 1, 0] (correlated (ω b.succ)) 0) ^ 2‖ <
+      (livesEqual (fun _ u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 1, 0] (correlated (ω 0)) 0) ^ 2}
+        ≤ 1 / 201 := by
+  have mc : Measurable correlated := by unfold correlated; fun_prop
+  have h := equalExponents (repeated 200) (F := fun _ u => -5 * u) (heat := ![0, 0, 1])
+    (x := ![4, 5, 5]) (z := ![0, 1, 0]) (R := fun i ω => correlated (ω i)) (ratio := fun y => y 0 ^ 2)
+    (m := 200) (limit := fun ω => ‖fun b : Fin 200 => (livesEqual (fun _ u => -5 * u) ![0, 0, 1]
+      ![4, 5, 5] ![0, 1, 0] (correlated (ω b.succ)) 0) ^ 2‖)
+    (fun _ => by fun_prop) (fun i => mc.comp (measurable_pi_apply i)) (by fun_prop)
+    (iIndepFun_pi (X := fun _ r => correlated r) fun _ => mc.aemeasurable)
+    (fun i => by
+      have e (j : Fin 201) : (repeated 200).map (fun ω => correlated (ω j)) =
+          ((normal 2).prod ((normal 2).prod (normal 3))).map correlated := by
+        have one := (measurePreserving_eval
+          (fun _ : Fin 201 => (normal 2).prod ((normal 2).prod (normal 3))) j).map_eq
+        rw [← one, Measure.map_map mc (measurable_pi_apply j)]
+        rfl
+      rw [e, e]) le_rfl
+    (fun ω => by
+      rw [Finset.filter_true_of_mem]
+      · simp
+      · intro b _
+        exact (le_abs_self _).trans (norm_le_pi_norm (fun b : Fin 200 => (livesEqual
+          (fun _ u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 1, 0] (correlated (ω b.succ)) 0) ^ 2) b))
+  exact h.trans (by norm_num)
 
 /-- Six tests of two heats, observed once and simulated `B` times. The scatter is normal. -/
 noncomputable abbrev scattered (B : ℕ) : Measure (Fin (B + 1) → EuclideanSpace ℝ (Fin 6)) :=
