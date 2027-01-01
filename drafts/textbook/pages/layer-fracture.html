@@ -1,0 +1,159 @@
+<p class="lead">A surface layer can be stronger and more brittle than the steel behind it. A crack that has passed the layer is still opened by the high stress of the layer. Under a condition on the geometry of the crack, this page bounds this effect on the stress intensity factor by an additional depth. An assessment with the properties of the bulk and this depth is then conservative. The page also states when a crack that becomes unstable in the layer stops in the bulk.</p>
+
+<h2>Stress of a strong layer</h2>
+<p>A layer of the depth $\layerdepth$ is bonded to the bulk. Both have the same strain. After creep or yielding the stronger layer therefore carries a higher stress, $\layerratio$ times that of the bulk. At the place of the crack, without the crack, the stress at the depth $x$ is $\sigma+\extrastress(x)$. The bulk stress $\sigma$ is uniform over the depth of the crack. The additional stress $\extrastress$ of the layer does not increase with depth. It may end at a sharp edge or decrease gradually.</p>
+<symbols>
+sigma | Here of the bulk, perpendicular to the crack
+layerdepth
+layerratio
+extrastress
+$x$ | depth below the surface | m
+cracklength | Here the depth of a surface crack
+K
+</symbols>
+<figure data-figure="layer-weight"></figure>
+<p>The stress intensity factor of a crack under a stress that varies with depth is an integral over the crack. The weight $h(x)$ is the contribution of a unit of stress at the depth $x$. It depends on the geometry and the depth of the crack, and not on the stress:</p>
+<eq id="e1">\begin{aligned}K&=\int_0^{\cracklength}h(x)\,\bigl(\sigma+\plasticityfactor\,\extrastress(x)\bigr)\,\dd x,\\ \int_0^{\cracklength}h\,\dd x&=\geometryfactor\sqrt{\pi\cracklength}\end{aligned}</eq>
+<p><status kind="assumed">Assumption: elastic superposition, and the treatment of a residual stress in [[@zerbst-2007]], <work>Section 6.6.2</work></status></p>
+<p>The second equation defines the geometry factor $\geometryfactor$ for a uniform stress. The additional stress of the layer is not caused by the load alone. It is treated as the procedure treats a residual stress: its stress intensity factor is multiplied by the factor $\plasticityfactor$ for plasticity and added.</p>
+<symbols>
+$h(x)$ | weight: contribution of a unit of stress at the depth $x$ to the stress intensity factor, per depth | 1/$\sqrt{\mathrm{m}}$
+geometryfactor | Here for the actual depth of the crack
+plasticityfactor
+</symbols>
+
+<h2>Bound on the stress intensity factor</h2>
+<div class="statement" id="intensity"><h3>Theorem: strong layer as additional depth</h3><status kind="proved" by="Part6.extra_stress_le Part6.layer_as_extra_depth Part6.extra_depth_of_layer"></status>
+<p>Let $\sigma\gt0$, $\plasticityfactor\ge0$ and $\cracklength\gt0$. Let $\extrastress\ge0$ not increase with depth. Let the weight be at most its mean over the crack from the surface to some depth, and at least its mean from there to the tip. Then</p>
+<eq id="e2">\begin{aligned}K&\le\geometryfactor\,\sigma\sqrt{\pi\cracklength}\,\Bigl(1+\frac{\extralength}{\cracklength}\Bigr)=\geometryfactor\,\sigma\sqrt{\pi\,\equivalentdepth},\\ \extralength&=\frac{\plasticityfactor}{\sigma}\int_0^{\cracklength}\extrastress\,\dd x,\qquad \equivalentdepth=\frac{(\cracklength+\extralength)^2}{\cracklength}\end{aligned}</eq>
+<p>For a layer with a sharp edge that the crack has passed, $\cracklength\ge\layerdepth$, the additional length is $\extralength=\plasticityfactor\,(\layerratio-1)\,\layerdepth$.</p></div>
+<symbols>
+extralength
+equivalentdepth | The factor $\geometryfactor$ remains that of the actual depth
+$\bar h$ | mean of the weight over the crack | 1/$\sqrt{\mathrm{m}}$
+$c$ | depth at which the weight passes its mean | m
+</symbols>
+<p><b>Idea.</b> The additional stress is high near the surface, where the weight is low. Its effect is therefore not greater than that of the same force spread evenly over the crack.</p>
+<ol class="proof">
+<li><h4>Opposite signs</h4><p>Let the weight pass its mean $\bar h$ at the depth $c$. Above $c$ the weight is at most $\bar h$ and the additional stress at least $\extrastress(c)$. Below $c$ both relations are reversed. At every depth</p><eq>\bigl(h(x)-\bar h\bigr)\bigl(\extrastress(x)-\extrastress(c)\bigr)\le0</eq></li>
+<li><h4>Integration</h4><p>The integral of $h-\bar h$ over the crack is zero, so the constant $\extrastress(c)$ contributes nothing:</p><eq>\int_0^{\cracklength}h\,\extrastress\,\dd x\le\bar h\int_0^{\cracklength}\extrastress\,\dd x</eq></li>
+<li><h4>Insert in the stress intensity factor</h4><p>By [[:e1]] $\bar h=\geometryfactor\sqrt{\pi\cracklength}/\cracklength$. Hence</p><eq>K\le\geometryfactor\sqrt{\pi\cracklength}\,\Bigl(\sigma+\frac{\plasticityfactor}{\cracklength}\int_0^{\cracklength}\extrastress\,\dd x\Bigr)</eq><p>The bracket is $\sigma\,(1+\extralength/\cracklength)$.</p></li>
+<li><h4>Equivalent depth</h4><p>$\sqrt{\cracklength}\,(1+\extralength/\cracklength)=(\cracklength+\extralength)/\sqrt{\cracklength}=\sqrt{\equivalentdepth}$.</p></li>
+<li><h4>Sharp layer</h4><p>$\extrastress=(\layerratio-1)\,\sigma$ down to $\layerdepth$ and zero below it. Its integral is $(\layerratio-1)\,\sigma\,\layerdepth$.</p></li>
+</ol>
+<p>In Lean <code>w</code> is the weight $h$, <code>s</code> the additional stress, <code>t</code> the depth of the layer, and <code>M</code> the ratio $\layerratio$.</p>
+<lean name="Part6.extra_stress_le"></lean>
+<lean name="Part6.layer_as_extra_depth"></lean>
+<lean name="Part6.extra_depth_of_layer"></lean>
+<p>Only the additional force of the layer enters the bound, and not its distribution. The equivalent depth exceeds the actual one by $2\extralength+\extralength^2/\cracklength$.</p>
+
+<h3>Condition on the weight</h3><status kind="proved" by="Part6.rising_weight_crosses_mean"></status>
+<p>A weight that does not decrease from the surface to the tip meets the condition of the theorem.</p>
+<p><b>Proof.</b> Take for $c$ the smallest depth beyond which the weight is at least its mean. Since the weight does not decrease, it is at most the mean at every smaller depth. If it is below the mean everywhere, $c$ is the tip.</p>
+<lean name="Part6.rising_weight_crosses_mean"></lean>
+<p>In Lean the statement holds for any number <code>m</code> in place of the mean.</p>
+
+<h3>Example with numbers</h3><status kind="computed"></status>
+<p>A layer of 0.2 mm carries 2.7 times the stress of the bulk. This is the ratio of the proof stresses 516 and 189 MPa that were measured at 550 °C for carburised material and for the bulk ([[@eaton-mckay-2022]]). With $\plasticityfactor=1$ the additional length is $1.7\times0.2=0.34$ mm.</p>
+<ul>
+<li>A crack of 0.4 mm has the equivalent depth $(0.4+0.34)^2/0.4=1.37$ mm. The bound on $K$ is 1.85 times the value of the bulk stress. Integration of a handbook weight for an edge crack in a thick elastic wall gives 1.63.</li>
+<li>For a crack of 2 mm the equivalent depth is 2.74 mm, and the bound is 1.17 times the value of the bulk stress. The handbook weight gives 1.12.</li>
+</ul>
+<figure data-figure="equivalent-depth"></figure>
+<p>The effect of the layer remains after the crack has passed it, and decreases about in proportion to $\layerdepth/\cracklength$.</p>
+
+<h3>Cracks that violate the condition</h3><status kind="computed"></status>
+<p>The weight of the handbook formula is nearly constant over the first fifth of the crack and then increases to the tip. It crosses its mean once. In other geometries the weight can be higher at the surface than in the middle of the crack. Two cases are known in which the bound on the effect of the layer is exceeded slightly.</p>
+<ul>
+<li>In a tube with a crack ten times as long as deep, the tabulated factors of [[@zerbst-2007(Table 5.1)]] give up to 1.02 of the bound for a crack of 0.8 of the wall, and at most 0.93 for cracks up to half of the wall.</li>
+<li>If the wall can rotate at the crack, as at an axial crack along the whole tube, estimates from handbook factors give up to 1.09 of the bound at 0.6 of the wall.</li>
+</ul>
+<p>In both comparisons the additional stress decreases over the whole depth of the crack. For such cracks the weight has to be examined before the bound is used.</p>
+
+<h2>Assessment with the properties of the bulk</h2>
+<p>A wall fails by fracture or by yielding of the section that remains, the ligament. The assessment diagram combines both ([[load-history]]). A state is acceptable while</p>
+<eq id="e3">\toughnessratio\le\assessmentcurve(\loadratio),\qquad \toughnessratio=\frac{K}{\toughness},\qquad \loadratio=\frac{\load}{\limitload}</eq>
+<symbols>
+toughnessratio
+toughness | Here of the bulk, in which the tip lies
+loadratio
+load | Here per width of the wall, along the crack | MN/m
+limitload | Here per width of the wall | MN/m
+assessmentcurve
+wall
+proofstress
+$\sigma_{\mathrm{y}}(x)$ | proof stress at the depth $x$ | MPa
+$\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bulk | none
+</symbols>
+<h3>Limit load of the ligament</h3><status kind="proved" by="Part6.limit_load_ratio"></status>
+<p>In a wall that cannot rotate at the crack, the limit load is the proof stress integrated over the ligament, from $\cracklength$ to $\wall$. For a sharp layer that is not deeper than the wall, a bulk of uniform positive proof stress and $\cracklength\lt\wall$, it is, relative to a wall of bulk material,</p>
+<eq id="e4">\begin{aligned}&\frac{1}{\proofstress\,(\wall-\cracklength)}\int_{\cracklength}^{\wall}\sigma_{\mathrm{y}}(x)\,\dd x\\ &\quad=1+(\layerratio_{\mathrm{y}}-1)\,\frac{\max(\layerdepth-\cracklength,\,0)}{\wall-\cracklength}\end{aligned}</eq>
+<p><b>Proof.</b> The part of the ligament in the layer has the length $\max(\layerdepth-\cracklength,0)$ and carries the additional stress $(\layerratio_{\mathrm{y}}-1)\,\proofstress$.</p>
+<lean name="Part6.limit_load_ratio"></lean>
+<p>The strength of the layer contributes only until the crack has passed it. Its stress then still opens the crack, but it no longer carries load in the ligament.</p>
+
+<div class="statement" id="assessment"><h3>Theorem: conservative assessment with the bulk</h3><status kind="proved" by="Part6.bulk_assessment_safe"></status>
+<p>Let the conditions of [[:e2]] hold for a crack with $\cracklength\lt\wall$. Let $\load\ge0$ and $\toughness\gt0$, let the proof stress in the ligament be nowhere below the constant $\proofstress\gt0$, and let the assessment curve not increase for $\loadratio\ge0$. If</p>
+<eq id="e5">\frac{\geometryfactor\,\sigma\sqrt{\pi\,\equivalentdepth}}{\toughness}\le\assessmentcurve\!\left(\frac{\load}{\proofstress\,(\wall-\cracklength)}\right)</eq>
+<p>then the state with the layer is acceptable by [[:e3]], with the actual $K$ of [[:e1]] and the actual limit load of the ligament.</p></div>
+<ol class="proof">
+<li><h4>Toughness ratio</h4><p>By [[:e2]] the actual $K$ is not greater than the one in [[:e5]]. The actual $\toughnessratio$ is at most the left side.</p></li>
+<li><h4>Load ratio</h4><p>The limit load with the layer is the integral of $\sigma_{\mathrm{y}}(x)\ge\proofstress$ over the ligament. It is at least $\proofstress\,(\wall-\cracklength)$, so the actual $\loadratio$ is at most that in [[:e5]].</p></li>
+<li><h4>Assessment curve</h4><p>The curve does not increase. At the smaller load ratio it is at least as high as at the larger one, and [[:e3]] follows.</p></li>
+</ol>
+<lean name="Part6.bulk_assessment_safe"></lean>
+<figure data-figure="assessment-diagram"></figure>
+<p>In the graph the crack grows from 0.2 mm, the edge of the layer, and both ratios increase. At the values of the start the layer changes the critical depth only from 17.8 to 17.7 mm, because the critical crack is much deeper than the layer. At a high stress and a low toughness the critical depth is small and the layer matters more: for 170 MPa and 30 MPa√m it decreases from 3.1 to 2.5 mm.</p>
+
+<h2>Arrest behind the layer</h2>
+<p>The toughness of a carburised layer is rarely known. A crack may become unstable in the layer at any depth and run towards the bulk. In the procedure such a crack stops at the first depth at which</p>
+<eq id="e6">\dynamicfactor\,K\lt\arresttoughness</eq>
+<p><status kind="assumed">Assumption: [[@zerbst-2007]], <work>Eq. 6.114, Section 6.9.3</work>, with $\dynamicfactor=1.5$ for a crack that runs fast through a brittle zone</status></p>
+<symbols>
+dynamicfactor
+arresttoughness
+</symbols>
+<div class="statement" id="arrest"><h3>Theorem: arrest at the edge of the layer</h3><status kind="proved" by="Part6.run_stops_by_edge Part6.intensity_after_edge"></status>
+<ol>
+<li>Let a crack become unstable at a depth in the layer and stop at the first depth that meets [[:e6]]. If the bulk meets [[:e6]] at the edge $\layerdepth$, the crack stops there or before, whatever the toughness of the layer.</li>
+<li>For a sharp layer with $\layerratio\ge2$, $\plasticityfactor=1$, $\sigma\ge0$ and a constant factor $\geometryfactor\ge0$, the bound [[:e2]] is at most the stress intensity factor at the edge for every depth from $\layerdepth$ to $(\layerratio-1)^2\,\layerdepth$:</li>
+</ol>
+<eq id="e7">\begin{aligned}&\geometryfactor\,\sigma\sqrt{\pi\cracklength}\,\Bigl(1+\frac{(\layerratio-1)\,\layerdepth}{\cracklength}\Bigr)\\ &\quad\le\geometryfactor\,\layerratio\,\sigma\sqrt{\pi\layerdepth}\end{aligned}</eq></div>
+<ol class="proof">
+<li><h4>First depth of arrest</h4><p>The edge belongs to the depths that meet [[:e6]]. The smallest of these depths is therefore not beyond the edge.</p></li>
+<li><h4>Relative depth</h4><p>Let $y=\sqrt{\cracklength/\layerdepth}$. Divided by $\geometryfactor\,\sigma\sqrt{\pi\layerdepth}$, [[:e7]] is $y+(\layerratio-1)/y\le\layerratio$.</p></li>
+<li><h4>Product</h4><p>Multiplied by $y\gt0$ this is $(y-1)\bigl(y-(\layerratio-1)\bigr)\le0$. It holds for $1\le y\le\layerratio-1$, which is the range of depth in the statement.</p></li>
+</ol>
+<symbols>
+$y$ | square root of the relative depth $\cracklength/\layerdepth$ | none
+</symbols>
+<p>In Lean <code>K</code> and <code>Ka</code> are functions of the depth, <code>b</code> is the depth at which the crack becomes unstable and <code>t</code> that of the layer. <code>sInf</code> is the greatest lower bound of the depths that meet [[:e6]].</p>
+<lean name="Part6.run_stops_by_edge"></lean>
+<lean name="Part6.intensity_after_edge"></lean>
+<figure data-figure="arrest"></figure>
+<p>As long as the whole crack lies in the layer, all of it is opened by the stress $\layerratio\sigma$. Beyond the edge each further increment of the crack is opened only by $\sigma$, and $K$ first falls. By the second statement it does not exceed its value at the edge before the depth $(\layerratio-1)^2\layerdepth$.</p>
+<h3>Example: arrest toughness that is sufficient</h3><status kind="computed"></status>
+<p>A layer of 0.2 mm carries its proof stress of 516 MPa. For a long shallow crack $\geometryfactor=1.12$, and at the edge $K=1.12\times516\times\sqrt{\pi\times0.2\times10^{-3}}=14.5$ MPa√m. With $\dynamicfactor=1.5$ an arrest toughness of 22 MPa√m is sufficient. For $\layerratio=2.7$ the second statement reaches to 2.9 times the depth of the layer, here 0.58 mm.</p>
+<p>If the bulk can arrest the crack, the toughness of the layer is not required. A crack in the layer is then taken to be as deep as the layer, and the bulk is assessed. After the arrest the crack can grow on by creep ([[^growth-load]]).</p>
+
+<h2>Limits</h2>
+<ul>
+<li>The proof is for elastic stress. The effect of plasticity on the additional stress enters only through the factor $\plasticityfactor$.</li>
+<li>The stress of the bulk is uniform over the depth of the crack. A bulk stress that decreases with depth is not covered by the statements as they stand.</li>
+<li>The elastic properties of layer and bulk are equal. A stiffer layer carries more stress, which can be included in $\layerratio$.</li>
+<li>Stable tearing and residual stresses from other causes are not included.</li>
+<li>No published arrest toughness was found for Type 316H steel with a carburised surface or with creep damage. The fracture toughness is not the arrest toughness.</li>
+</ul>
+
+<h2>Exercises</h2>
+<p><b>1.</b> The additional stress of a layer decreases in proportion to the depth, from $(\layerratio-1)\,\sigma$ at the surface to zero at $\layerdepth$. The crack has passed the layer. What is the additional length?</p>
+<details class="more"><summary>Solution</summary>
+<p>The integral of the additional stress is half of that of a sharp layer, so $\extralength=\plasticityfactor\,(\layerratio-1)\,\layerdepth/2$. The theorem holds, because the additional stress does not increase with depth.</p>
+</details>
+<p><b>2.</b> A crack grows by creep from the edge of a sharp layer into the bulk. At which depth is the bound on $K$ smallest, if $\geometryfactor$ and $\extralength$ are constant and $\layerratio\gt2$, $\plasticityfactor=1$? How large is the equivalent depth there?</p>
+<details class="more"><summary>Solution</summary>
+<p>The bound increases with $\equivalentdepth=\cracklength+2\extralength+\extralength^2/\cracklength$. The derivative with respect to $\cracklength$ is $1-\extralength^2/\cracklength^2$. It is negative for $\cracklength\lt\extralength$ and positive beyond. The bound is smallest at $\cracklength=\extralength=(\layerratio-1)\,\layerdepth$, which is beyond the edge for $\layerratio\gt2$. There $\equivalentdepth=4\extralength$. For the layer of the example this is a crack of 0.34 mm with the equivalent depth 1.36 mm.</p>
+</details>
+
+<h2>References</h2>
+<references></references>

@@ -1,0 +1,184 @@
+<p class="lead">The speed of a crack that grows by creep is a product of two factors. One contains the depth, the geometry and the material, the other the stress and the creep rate. This page proves that one number, the growth load, then decides the depth, and derives what a low ductility, a layer and a step in the material do to the crack.</p>
+
+<h2>Separation of material and load</h2>
+<p>A surface crack of the depth $\cracklength(t)$ grows in a wall. Without the crack the wall has the stress $\sigma(t)$ and the creep rate $\rate(t)$ at this place. The crack tip parameter is $\Cstar=\pointpower\,\drivinglength(\cracklength)$ with the creep power $\pointpower=\sigma\,\rate$, and the growth law is ([[load-history]])</p>
+<eq id="e1">\frac{\dd\cracklength}{\dd t}=\frac{\ductilegrowth\,\bigl(\pointpower\,\drivinglength(\cracklength)\bigr)^{\growthexponent}}{\ductility(\cracklength)}</eq>
+<p>A crack with the depth $\initialcrack$ is present at the start. It does not change the stress and the creep rate that drive it.</p>
+<symbols>
+cracklength | Here the depth of a surface crack
+t
+sigma | Here in the wall without the crack, at the place of the crack
+rate
+Cstar
+pointpower
+drivinglength
+ductilegrowth
+growthexponent
+ductility | Here at the depth of the tip
+initialcrack
+</symbols>
+<div class="statement" id="separation"><h3>Theorem: separation</h3><status kind="proved" by="Part6.growth_law_separates"></status>
+<p>Let $\sigma$, $\rate$ and $\drivinglength$ not be negative. Then [[:e1]] is</p>
+<eq id="e2">\frac{\dd\cracklength}{\dd t}=\growthfunction(\cracklength)\;\pointpower(t)^{\growthexponent},\qquad \growthfunction(\cracklength)=\frac{\ductilegrowth\,\drivinglength(\cracklength)^{\growthexponent}}{\ductility(\cracklength)}</eq></div>
+<p><b>Proof.</b> The power of a product of two numbers that are not negative is the product of the powers.</p>
+<symbols>
+growthfunction
+</symbols>
+<lean name="Part6.growth_law_separates"></lean>
+<p>In Lean <code>r</code> is the creep rate $\rate$, <code>R</code> the driving length, <code>D</code> the constant $\ductilegrowth$ and <code>εf</code> the ductility as a function of the depth.</p>
+<p>The separation also holds for a wall whose stress differs from depth to depth, as in a layer that creeps more slowly than the bulk, if the creep powers at all depths keep their ratio. This ratio is then a factor of $\growthfunction$.</p>
+<figure data-figure="separation"></figure>
+
+<h2>Balance of resistance and growth load</h2>
+<p>The <em>growth load</em> belongs to the history, the <em>resistance</em> to the material:</p>
+<eq id="e3">\begin{aligned}\growthload(t)&=\int_0^{t}\pointpower(t')^{\growthexponent}\,\dd t',\\ \resistance(\initialcrack,\cracklength)&=\int_{\initialcrack}^{\cracklength}\frac{\dd x}{\growthfunction(x)}\end{aligned}</eq>
+<symbols>
+growthload
+resistance
+$t'$ | time as the variable of integration | h
+$x$ | depth as the variable of integration | m
+</symbols>
+<div class="statement" id="balance"><h3>Theorem: balance of resistance and growth load</h3><status kind="proved" by="Part6.resistance_eq_growthLoad Part6.depth_le_iff_growthLoad_le Part6.isGrowth_depthAt"></status>
+<p>Let $\growthfunction$ be positive in the range of depth considered and continuous but for steps, with a finite resistance over this range. At a step it has the value of the material ahead. Let $\pointpower\ge0$, and let the growth load be finite. Let the depth of the crack be continuous in time, stay in the range, and follow [[:e2]] at every time between the start and the end, where the derivative is taken to the right.</p>
+<ol>
+<li>At every time</li>
+</ol>
+<eq id="e4">\resistance\bigl(\initialcrack,\cracklength(t)\bigr)=\growthload(t)</eq>
+<ol start="2">
+<li>Of two cracks with the same initial depth in the same material, under any two histories, the first is not deeper than the second exactly if its growth load is not larger.</li>
+<li>If $\pointpower^{\growthexponent}$ is continuous to the right at every time after the start, and the growth load stays below the resistance up to the end of the range, such a crack exists.</li>
+</ol></div>
+<p><b>Idea.</b> The variables of the differential equation can be separated. Each increment of depth needs its own increment of growth load, whenever it comes.</p>
+<ol class="proof">
+<li><h4>Divide by the growth function</h4><p>Since $\growthfunction\gt0$,</p><eq>\frac{1}{\growthfunction(\cracklength)}\,\frac{\dd\cracklength}{\dd t}=\pointpower(t)^{\growthexponent}</eq></li>
+<li><h4>Recognise two derivatives</h4><p>The left side is the derivative of $\resistance(\initialcrack,\cracklength(t))$ with respect to time, by the chain rule. At a step in the material the derivative to the right is that of the material ahead, because the depth never decreases. The right side is the derivative of $\growthload$. Both functions are continuous and zero at the start. They are therefore equal, which is [[:e4]].</p></li>
+<li><h4>Order of two cracks</h4><p>$1/\growthfunction$ is positive, so the resistance increases strictly with the depth. A larger growth load thus belongs to a larger depth, and an equal one to an equal depth.</p></li>
+<li><h4>Existence</h4><p>The resistance is continuous and increases strictly from zero. Each growth load below its value at the end of the range therefore belongs to one depth. This depth, as a function of time, has the derivative to the right $\growthfunction\,\pointpower^{\growthexponent}$, by the rule for the inverse function.</p></li>
+</ol>
+<p>In Lean <code>IsGrowthProfile g l u</code> states the conditions on $\growthfunction$ between the depths <code>l</code> and <code>u</code>, and <code>IsGrowth g p q a₀ T a</code> that the function <code>a</code> starts at <code>a₀</code> and follows [[:e2]] up to the time <code>T</code>. <code>depthAt</code> is the depth that belongs to a growth load.</p>
+<lean name="Part6.resistance_eq_growthLoad"></lean>
+<lean name="Part6.depth_le_iff_growthLoad_le"></lean>
+<lean name="Part6.isGrowth_depthAt"></lean>
+<details class="more"><summary>Definitions in Lean: growth function, growth load, resistance and growth</summary>
+<lean name="Part6.growthFunction"></lean>
+<lean name="Part6.growthLoad"></lean>
+<lean name="Part6.resistance"></lean>
+<lean name="Part6.IsGrowth"></lean>
+<lean name="Part6.IsGrowthProfile"></lean>
+<lean name="Part6.depthAt"></lean>
+</details>
+<p>Three consequences are used in practice. Growth loads of successive periods are added. The depth has to be read only once, from the sum. And the sequence of the periods has no effect on the final depth, if neither the crack nor an earlier period changes the creep power of a later one.</p>
+
+<h3>Example with numbers</h3><status kind="computed"></status>
+<p>A crack starts with $\initialcrack=0.02$ mm in a layer of 0.15 mm with the ductility 1 %. The bulk has 21 %. The other values are $\ductilegrowth=3$ mm/h at $\Cstar=1$ MJ/(m² h), $\growthexponent=0.85$, $\drivinglength=10.4\,\cracklength$ and the mean creep law of Type 316H steel at 550 °C ([[@coules-2020]]). Stress and creep rate of the layer are taken as those of the bulk.</p>
+<ol>
+<li>The resistance of the layer is 0.21, and that of the bulk from 0.15 to 0.30 mm is 1.86, both in h (MJ/(m³ h))$^{0.85}$.</li>
+<li>At 220 MPa the creep rate is $8.5\times10^{-7}$ per hour and $\pointpower=1.9\times10^{-4}$ MJ/(m³ h). One hour adds $6.8\times10^{-4}$ to the growth load. The crack needs 310 h for the layer and another 2700 h to 0.30 mm.</li>
+<li>At the edge of the layer the speed falls from 0.84 to 0.040 µm/h, by the ratio 21 of the ductilities.</li>
+<li>Three dwells of 1000 h from 320, 280 and 240 MPa without elastic follow-up have the growth loads 0.60, 0.45 and 0.30. The sum 1.35 is the resistance up to 0.23 mm. In any other order the result is the same.</li>
+</ol>
+<p>At 220 MPa the crack tip parameter at the edge of the layer is $3\times10^{-7}$ MJ/(m² h). This is below the range of the tests to which the growth law was fitted ([[load-history]]). The example shows the calculation and does not predict a life.</p>
+<figure data-figure="two-histories"></figure>
+<p>In the graph against time the two cracks follow different curves. Against the growth load both lie on one curve, which belongs to the material.</p>
+
+<h2>Ductility that is not known</h2>
+<div class="statement" id="ductility"><h3>Theorem: mean and lower bound of the ductility</h3><status kind="proved" by="Part6.resistance_meanDuctility Part6.depth_le_of_ductility_ge"></status>
+<ol>
+<li>Let $\drivinglength$ be positive between the depths $\cracklength_1\lt\cracklength_2$ and let the integrals exist. Then the resistance is that of uniform material with the ductility</li>
+</ol>
+<eq id="e5">\meanductility=\int_{\cracklength_1}^{\cracklength_2}\frac{\ductility(x)}{\drivinglength(x)^{\growthexponent}}\,\dd x\;\Bigg/\int_{\cracklength_1}^{\cracklength_2}\frac{\dd x}{\drivinglength(x)^{\growthexponent}}</eq>
+<p>which lies between every lower and every upper bound of $\ductility$ in this range.</p>
+<ol start="2">
+<li>Let $\ductilegrowth\ge0$ and $\drivinglength\ge0$. Let the ductility at the tip of a crack change with depth, stress, creep rate and time in any way, and let it never be below a positive function $e(\cracklength)$ of the depth for which $\growthfunction$ meets the conditions of the balance. Then the crack is at no time deeper than a crack in material of the ductility $e(\cracklength)$, from the same depth and under the same creep power.</li>
+</ol></div>
+<symbols>
+meanductility
+$\cracklength_1$ | a depth of the crack | m
+$\cracklength_2$ | a greater depth of the crack | m
+$e(\cracklength)$ | lower bound of the ductility as a function of the depth | none
+$\growthfunction_e$ | growth function with the ductility $e(\cracklength)$ | as $\growthfunction$
+</symbols>
+<ol class="proof">
+<li><h4>Mean</h4><p>By [[:e2]], $1/\growthfunction=\ductility/(\ductilegrowth\drivinglength^{\growthexponent})$. Its integral is $\meanductility/\ductilegrowth$ times the second integral in [[:e5]]. The weight $1/\drivinglength^{\growthexponent}$ is positive, so the mean lies between the bounds.</p></li>
+<li><h4>Speed through the resistance of the lower bound</h4><p>Let $\growthfunction_e$ be the growth function with the ductility $e$. The actual crack passes the resistance of $\growthfunction_e$ at the rate</p><eq>\frac{1}{\growthfunction_e(\cracklength)}\,\frac{\dd\cracklength}{\dd t}=\frac{e(\cracklength)}{\ductility}\;\pointpower^{\growthexponent}\le\pointpower^{\growthexponent}</eq></li>
+<li><h4>Comparison</h4><p>The resistance of $\growthfunction_e$ that the actual crack has passed is thus at most $\growthload$. The crack in material of the ductility $e$ has passed exactly $\growthload$ by [[:e4]]. The resistance increases with the depth, so the actual crack is not deeper.</p></li>
+</ol>
+<lean name="Part6.resistance_meanDuctility"></lean>
+<lean name="Part6.depth_le_of_ductility_ge"></lean>
+<details class="more"><summary>Definition in Lean: mean ductility</summary>
+<lean name="Part6.meanDuctility"></lean>
+</details>
+<p>A layer in which the ductility increases gradually is an example of both statements.</p>
+<figure data-figure="unknown-ductility"></figure>
+<p>The growth load to a given depth is proportional to the ductility: half the ductility at every depth needs half the growth load. A lower bound of the ductility that is a function of the depth only gives a depth that is not too small, whatever the actual ductility depends on. In the opposite direction, a crack of known depth, growth load and driving length gives the mean ratio $\meanductility/\ductilegrowth$ of the material that it has passed.</p>
+
+<h2>Shape of the growth curve</h2>
+<div class="statement" id="curvature"><h3>Theorem: curvature of the depth</h3><status kind="proved" by="Part6.depth_convexOn_growthLoad Part6.depth_concaveOn_growthLoad"></status>
+<p>Let $\growthfunction$ meet the conditions of the balance. Regard the depth from a given start as a function of the growth load.</p>
+<ol>
+<li>If $\growthfunction$ does not decrease with depth, the function is convex.</li>
+<li>If $\growthfunction$ does not increase with depth, the function is concave.</li>
+</ol></div>
+<p><b>Idea.</b> The slope of the curve is $\growthfunction$ itself, where the slope exists. At a step in the material it does not, and chords take its place.</p>
+<ol class="proof">
+<li><h4>Slope of a chord</h4><p>Take three points of the curve with the depths $\cracklength_1\lt\cracklength_2\lt\cracklength_3$. By [[:e4]] the slope of the chord between the first two is</p><eq>\frac{\cracklength_2-\cracklength_1}{\int_{\cracklength_1}^{\cracklength_2}\dd x/\growthfunction(x)}</eq></li>
+<li><h4>First case</h4><p>Let $\growthfunction$ not decrease. Up to $\cracklength_2$ it is at most $\growthfunction(\cracklength_2)$, so the first slope is at most $\growthfunction(\cracklength_2)$. Beyond $\cracklength_2$ it is at least this value, and so is the slope of the second chord. The slopes do not decrease, which is convexity.</p></li>
+<li><h4>Second case</h4><p>If $\growthfunction$ does not increase, both inequalities are reversed.</p></li>
+</ol>
+<symbols>
+$\cracklength_3$ | a third depth, greater than $\cracklength_2$ | m
+</symbols>
+<lean name="Part6.depth_convexOn_growthLoad"></lean>
+<lean name="Part6.depth_concaveOn_growthLoad"></lean>
+<figure data-figure="curvature"></figure>
+<p>The theorem gives a test that needs only the exponent $\growthexponent$, and neither the ductility nor the driving length. A single crack in uniform material has a driving length that increases with the depth, so its curve is convex and lies below the straight line between its start and any later point. Measured depths that are clearly above this line exclude such a crack. In a brittle layer on a ductile bulk $\growthfunction$ increases within the layer and falls at its edge. Neither case then holds for the whole curve.</p>
+
+<h2>Passage and arrest</h2>
+<div class="statement" id="passage"><h3>Theorem: conditions for passage and for arrest</h3><status kind="proved" by="Part6.depth_passes Part6.depth_arrests"></status>
+<p>Let $\pointpower\ge0$ and let the growth load be finite at every time.</p>
+<ol>
+<li><b>Passage.</b> Let the conditions of the balance hold, and let $\growthfunction\ge\growthfunction_{\min}\gt0$ from $\initialcrack$ to $\stopdepth$. Then the crack is deeper than $\stopdepth$ as soon as $\growthload\gt(\stopdepth-\initialcrack)/\growthfunction_{\min}$.</li>
+<li><b>Arrest.</b> Let $\initialcrack\lt\stopdepth$ and $\growthfunction(x)\le\beta\,(\stopdepth-x)$ at every depth $x\lt\stopdepth$, with a constant $\beta\ge0$. Then the crack never reaches $\stopdepth$, however large the growth load:</li>
+</ol>
+<eq id="e6">\cracklength(t)\le\stopdepth-(\stopdepth-\initialcrack)\,\euler^{-\beta\,\growthload(t)}</eq></div>
+<symbols>
+stopdepth
+$\growthfunction_{\min}$ | positive lower bound of the growth function | as $\growthfunction$
+$\beta$ | bound of the growth function per length that remains to $\stopdepth$ | 1/(h (MJ/(m³ h))$^\growthexponent$)
+euler
+$u$ | remaining distance $\stopdepth-\cracklength$ | m
+</symbols>
+<ol class="proof">
+<li><h4>Passage</h4><p>The resistance from $\initialcrack$ to $\stopdepth$ is at most $(\stopdepth-\initialcrack)/\growthfunction_{\min}$. A larger growth load belongs to a larger depth by [[:e4]].</p></li>
+<li><h4>Remaining distance</h4><p>For the arrest let $u=\stopdepth-\cracklength$. While $u\gt0$,</p><eq>\frac{\dd u}{\dd t}=-\growthfunction(\cracklength)\,\pointpower^{\growthexponent}\ge-\beta\,u\,\pointpower^{\growthexponent}</eq></li>
+<li><h4>Product that does not decrease</h4><p>The derivative of $u\,\euler^{\beta\growthload}$ is therefore not negative, and $u\ge(\stopdepth-\initialcrack)\,\euler^{-\beta\growthload}$. This is [[:e6]]. The right side is positive, so $u$ never becomes zero, and step 2 holds at all times.</p></li>
+</ol>
+<lean name="Part6.depth_passes"></lean>
+<lean name="Part6.depth_arrests"></lean>
+<figure data-figure="passage-arrest"></figure>
+<p>A ductile bulk behind a brittle layer divides the speed by a finite number. This slows the crack, and the crack passes every depth down to which $\growthfunction$ stays above a positive number. In the example above the smallest growth function between 0.02 and 0.30 mm is that of the bulk at the edge. The theorem gives the sufficient growth load 4.8 for 0.30 mm. The exact resistance is 2.1. An arrest needs another cause, for instance a stress that falls to zero at some depth, or a growth law with a threshold.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>The crack is described by $\Cstar$. Cracks that are shorter than some grains, or whose fracture zone is not small, are not covered by this description.</li>
+<li>The driving length is a function of the depth only. This is exact for a power law of creep with one exponent in a fixed geometry. For other laws $\Cstar$ is not proportional to $\pointpower$.</li>
+<li>The transient after loading is not contained in [[:e1]]. [[^growth-in-a-dwell]] adds it.</li>
+<li>Strain hardening makes the creep power of a dwell depend on the earlier ones. The balance holds for the actual creep power, but the growth loads of single dwells can then not be exchanged.</li>
+<li>Initiation and growth by fatigue are not included.</li>
+</ul>
+
+<h2>Exercises</h2>
+<p><b>1.</b> A crack has grown from 0.02 to 0.50 mm through a layer of 0.15 mm with 1 % ductility into a bulk of 21 %. The driving length is proportional to the depth and $\growthexponent=0.85$. What is the mean ductility on its path?</p>
+<details class="more"><summary>Solution</summary>
+<p>The weight is $x^{-0.85}$ with the integral $x^{0.15}/0.15$. The values of $x^{0.15}$ at 0.02, 0.15 and 0.50 mm are 0.556, 0.752 and 0.901. By [[:e5]] $\meanductility=(0.01\times0.196+0.21\times0.149)/0.345=0.096$. The layer is a quarter of the path and has more than half of the weight, because the crack is slow while it is shallow.</p>
+</details>
+<p><b>2.</b> The stress of a wall falls with the depth in proportion to the distance from the depth $\stopdepth$, where it is zero, and the crack does not change it. The driving length is constant, the material uniform and creep follows the Norton law with the stress exponent $n$. For which $n$ and $\growthexponent$ does the crack stop before $\stopdepth$?</p>
+<symbols>
+n
+</symbols>
+<details class="more"><summary>Solution</summary>
+<p>The creep power at the depth of the tip is proportional to $(\stopdepth-\cracklength)^{n+1}$, so that $\growthfunction\propto(\stopdepth-\cracklength)^{(n+1)\growthexponent}$ with the creep power at the surface as $\pointpower$. For $(n+1)\,\growthexponent\ge1$ this is at most a constant times $\stopdepth-\cracklength$ beyond $\initialcrack$, and the crack stops by [[:e6]]. For $(n+1)\,\growthexponent\lt1$ the resistance up to $\stopdepth$ is finite, and by [[:e4]] the crack reaches $\stopdepth$. With $n\ge1$ and $\growthexponent=0.85$ it stops.</p>
+</details>
+
+<h2>References</h2>
+<references></references>
