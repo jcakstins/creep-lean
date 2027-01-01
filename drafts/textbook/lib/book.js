@@ -1,20 +1,26 @@
 // Graphs of the textbook. A figure is declared once and drawn from its controls:
 //   Book.figure("name", {height, controls: {n: {label, min, max, step, value, show}}, choices: {k: {label, options: [[value, name]], value}},
 //                        draw(v, g), legend(v), caption(v)})
-// Labels use a short markup: *italic*, _{subscript}, ^{superscript}, @ for the strain rate (epsilon with a dot).
+// Labels use a short markup: *italic*, _{subscript}, ^{superscript}, @ for the strain rate (epsilon with a dot). An index or an exponent
+// can contain italic letters and an index of its own: ^{*n*_{i}}.
 window.Book = (() => {
   const figures = {}, state = {}, $ = id => document.getElementById(id);
   const colour = { blue: "var(--blue)", red: "var(--red)", ink: "var(--ink)", soft: "var(--soft)", gold: "var(--gold)", violet: "var(--violet)", bg: "var(--bg)", wash: "var(--wash)" };
   const C = c => colour[c] || c || colour.ink;
-  const pieces = s => [...String(s).matchAll(/\^\{([^}]*)\}|_\{([^}]*)\}|\*([^*]+)\*|@|[^\^_*@]+|[\^_*]/g)];
+  const pieces = s => [...String(s).matchAll(/\^\{((?:[^{}]|\{[^{}]*\})*)\}|_\{((?:[^{}]|\{[^{}]*\})*)\}|\*([^*]+)\*|@|[^\^_*@]+|[\^_*]/g)];
 
   // markup to SVG text
   function text(x, y, s, o = {}) {
     let out = "", off = 0, last = "", wide = 0;
     const go = (to, t, a = "") => { out += `<tspan${to === off ? "" : ` dy="${to - off}"`}${a}>${t}</tspan>`; off = to; };
+    // an index or an exponent at the height `to`: its letters, and its own index or exponent in a smaller size
+    const script = (to, inner, first) => pieces(inner).forEach((m, i) => {
+      const a = i ? "" : first, [dy, t] = m[1] !== undefined ? [-3, m[1]] : m[2] !== undefined ? [3, m[2]] : [0, m[3] ?? m[0]];
+      go(to + dy, t, ` font-size="${dy ? 8.5 : 10.5}"${m[3] !== undefined ? ' font-style="italic"' : ""}${a}`);
+    });
     for (const m of pieces(s)) {
-      if (m[1] !== undefined) { go(-5, m[1], ` font-size="10.5"${last === "@" ? ' dx=".12em"' : ""}`); wide = m[1].length; last = "^"; }
-      else if (m[2] !== undefined) { go(4, m[2], ` font-size="10.5"${last === "^" ? ` dx="${-0.5 * wide}em"` : ""}`); last = "_"; }
+      if (m[1] !== undefined) { script(-5, m[1], last === "@" ? ' dx=".12em"' : ""); wide = m[1].length; last = "^"; }
+      else if (m[2] !== undefined) { script(4, m[2], last === "^" ? ` dx="${-0.5 * wide}em"` : ""); last = "_"; }
       else if (m[3] !== undefined) { go(0, m[3], ' font-style="italic"'); last = "*"; }
       else if (m[0] === "@") { go(0, "ε", ' font-style="italic"'); go(0, "˙", ' font-style="italic" dx="-.42em"'); last = "@"; }
       else { go(0, m[0]); last = ""; }
@@ -23,7 +29,7 @@ window.Book = (() => {
     return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${turn} class="${o.soft ? "s " : ""}${o.halo === false ? "" : "halo"}" text-anchor="${o.at || "start"}"${o.bold || o.colour ? ` style="${o.bold ? "font-weight:600;" : ""}${o.colour ? `fill:${C(o.colour)}` : ""}"` : ""}>${out}</text>`;
   }
   // markup to HTML
-  const html = s => pieces(s).map(m => m[1] !== undefined ? `<sup>${m[1]}</sup>` : m[2] !== undefined ? `<sub>${m[2]}</sub>` : m[3] !== undefined ? `<i>${m[3]}</i>` : m[0] === "@" ? '<i class="dot">ε</i>' : m[0]).join("");
+  const html = s => pieces(s).map(m => m[1] !== undefined ? `<sup>${html(m[1])}</sup>` : m[2] !== undefined ? `<sub>${html(m[2])}</sub>` : m[3] !== undefined ? `<i>${m[3]}</i>` : m[0] === "@" ? '<i class="dot">ε</i>' : m[0]).join("");
 
   const up = v => String(v).replace(/./g, c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]);
   const ten = v => v === 0 ? "1" : v === 1 ? "10" : "10" + up(v);                        // 10 to the power v
@@ -106,5 +112,5 @@ window.Book = (() => {
     addEventListener("pageshow", all); addEventListener("load", all); document.addEventListener("visibilitychange", () => document.hidden || all());
   }
   const data = name => JSON.parse($("data-" + name).textContent);
-  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html };
+  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html, text };
 })();
