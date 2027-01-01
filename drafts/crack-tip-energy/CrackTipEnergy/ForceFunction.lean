@@ -52,12 +52,6 @@ theorem upper_open (R : ℝ) : IsOpen (upper R) := by
   rw [this]
   exact (isOpen_lt continuous_const continuous_snd).inter (isOpen_lt (by fun_prop) continuous_const)
 
-/-- A linear function of the plane is fixed by its two values on the axes. -/
-theorem linear_eq (L : ℝ × ℝ →L[ℝ] ℝ) (w : ℝ × ℝ) : L w = w.1 * L (1, 0) + w.2 * L (0, 1) := by
-  have : w = w.1 • ((1, 0) : ℝ × ℝ) + w.2 • ((0, 1) : ℝ × ℝ) := by ext <;> simp
-  conv_lhs => rw [this]
-  simp only [map_add, map_smul, smul_eq_mul]
-
 /-- The upper half of the disc begins at once above every point of its diameter. -/
 theorem upper_above {x : ℝ} (hx : x ∈ Ioo (-R) R) : ∀ᶠ y in 𝓝[>] (0 : ℝ), (x, y) ∈ upper R := by
   have h0 : 0 < R ^ 2 - x ^ 2 := by nlinarith [hx.1, hx.2]
@@ -100,12 +94,8 @@ theorem exists_primitive_upper {S Q : ℝ × ℝ → ℝ} (hS : ∀ p ∈ upper 
         linear_eq (fderiv ℝ Q p) b]
       linear_combination (a.2 * b.1 - a.1 * b.2) * heq p hp)
   refine ⟨ψ, fun p hp => ⟨hψ p hp, ?_, ?_⟩⟩
-  · have := HasFDerivAt.comp_hasDerivAt (f := fun s => (s, p.2)) p.1 (hψ p hp)
-      ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
-    simpa [Function.comp_def] using this
-  · have := HasFDerivAt.comp_hasDerivAt (f := fun s => (p.1, s)) p.2 (hψ p hp)
-      ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2))
-    simpa [Function.comp_def] using this
+  · simpa using along (hψ p hp)
+  · simpa using across (hψ p hp)
 
 /-- The primitive has one limit `ℓ` on the whole face, because the face carries no normal
 traction. -/
@@ -452,12 +442,7 @@ theorem exists_force {n : ℝ} {S Q : ℝ × ℝ → ℝ} (hR : 0 < R) (hn : 1 <
     have hdx : ∀ p ∈ upper R, HasDerivAt (fun s => ψ₁ (s, p.2) - ψ₂ (s, p.2))
         (S p - S (p.1, -p.2)) p.1 := by
       intro p hp
-      have g1 := HasFDerivAt.comp_hasDerivAt (f := fun s => (s, p.2)) p.1 (d₁ p hp)
-        ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
-      have g2 := HasFDerivAt.comp_hasDerivAt (f := fun s => (s, p.2)) p.1 (d₂ p hp)
-        ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
-      have g3 := g1.sub g2
-      simpa [Function.comp_def, Pi.sub_def] using g3
+      simpa [Pi.sub_def] using (along (d₁ p hp)).sub (along (d₂ p hp))
     have hcont : ∀ y, (∀ s ∈ uIcc t x, (s, y) ∈ upper R) →
         ContinuousOn (fun s => S (s, y) - S (s, -y)) (uIcc t x) := fun y hy s hs' => by
       have h1 := hy s hs'

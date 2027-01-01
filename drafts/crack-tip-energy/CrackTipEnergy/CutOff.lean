@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import CrackTipEnergy.Lines
 
 /-!
 # The cut-off function of the weighted mean
@@ -49,16 +49,6 @@ noncomputable def w₁₂ (κ₁ : ℝ → ℝ) (r : ℝ) (p : ℝ × ℝ) : ℝ
 /-- The second derivative of the cut-off, twice in `y`. -/
 noncomputable def w₂₂ (κ κ₁ : ℝ → ℝ) (r : ℝ) (p : ℝ × ℝ) : ℝ :=
   2 / r ^ 2 * κ (sq r p) + 4 * p.2 ^ 2 / r ^ 4 * κ₁ (sq r p)
-
-theorem fderiv_fst_eq {f : ℝ × ℝ → ℝ} {x y d : ℝ} (hf : DifferentiableAt ℝ f (x, y))
-    (h : HasDerivAt (fun t => f (t, y)) d x) : fderiv ℝ f (x, y) (1, 0) = d :=
-  (HasFDerivAt.comp_hasDerivAt (f := fun t => (t, y)) x hf.hasFDerivAt
-    ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))).unique h
-
-theorem fderiv_snd_eq {f : ℝ × ℝ → ℝ} {x y d : ℝ} (hf : DifferentiableAt ℝ f (x, y))
-    (h : HasDerivAt (fun t => f (x, t)) d y) : fderiv ℝ f (x, y) (0, 1) = d :=
-  (HasFDerivAt.comp_hasDerivAt (f := fun t => (x, t)) y hf.hasFDerivAt
-    ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))).unique h
 
 variable {κ κ₁ κ₂ : ℝ → ℝ} {H r : ℝ}
 

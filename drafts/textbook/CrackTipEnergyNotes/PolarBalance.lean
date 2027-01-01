@@ -1,7 +1,7 @@
 module
 
 public import CrackTipEnergy.Flux
-public import CrackTipEnergy.ForceFunction
+public import CrackTipEnergy.Lines
 
 /-!
 # The balance of a vector field between two circles

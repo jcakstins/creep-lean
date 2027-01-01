@@ -4,6 +4,7 @@ public import CrackTipEnergy.Envelope
 public import CrackTipEnergy.MaterialLine
 public import CrackTipEnergy.Flux
 public import CrackTipEnergy.ElasticField
+public import CrackTipEnergy.Lines
 public import CrackTipEnergy.Divergence
 public import CrackTipEnergy.ForceFunction
 public import CrackTipEnergy.PlaneProblem
@@ -53,6 +54,7 @@ The files:
 * `CrackTipEnergy.Flux`: the energy flux in anti-plane shear, and T1.
 * `CrackTipEnergy.ElasticField`: the elastic field with the creep strain that it leaves behind, and
   T2.
+* `CrackTipEnergy.Lines`: functions of the plane on the lines parallel to the axes.
 * `CrackTipEnergy.Divergence`, `CrackTipEnergy.ForceFunction`: a divergence without net sum, and the
   force function.
 * `CrackTipEnergy.PlaneProblem`: the fields and the conditions of T3.

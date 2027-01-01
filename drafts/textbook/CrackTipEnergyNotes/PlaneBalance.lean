@@ -96,12 +96,6 @@ theorem grad_deriv {u : ℝ × ℝ → ℝ} {p : ℝ × ℝ} (h : ContDiffAt ℝ
   refine ⟨_, _, a, b, ?_⟩
   simpa using hs (0, 1) (1, 0)
 
-/-- The derivative along `x`. -/
-theorem along {f : ℝ × ℝ → ℝ} {f' : ℝ × ℝ →L[ℝ] ℝ} {x y : ℝ} (h : HasFDerivAt f f' (x, y)) :
-    HasDerivAt (fun s => f (s, y)) (f' (1, 0)) x :=
-  HasFDerivAt.comp_hasDerivAt (f := fun t => (t, y)) x
-    h ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
-
 /-- **The divergence of the energy flux is the dissipation**, `A·σ_e^(n+1)` per volume and time,
 divided by the speed. -/
 theorem plane_divergence (h : IsBalancedCrack E ν A v n R F czz) (hn : 1 ≤ n) {p : ℝ × ℝ}

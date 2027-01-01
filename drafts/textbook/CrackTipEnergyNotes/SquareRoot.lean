@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import CrackTipEnergy.Lines
 
 /-!
 # The square root in the plane
@@ -12,7 +12,7 @@ imaginary part of the square root of `x + i·y`, so that both can be differentia
 
 @[expose] public section
 
-open Real Set Filter Topology
+open Real Set Filter Topology GrowingCrack
 
 namespace CrackTipNotes
 
@@ -108,15 +108,8 @@ theorem root_lines {p : ℝ × ℝ} (hp : p.2 ≠ 0) :
     HasDerivAt (fun s => ra (p.1, s)) (rb p / (2 * (ra p ^ 2 + rb p ^ 2))) p.2 ∧
     HasDerivAt (fun s => rb (p.1, s)) (ra p / (2 * (ra p ^ 2 + rb p ^ 2))) p.2 := by
   obtain ⟨h1, h2⟩ := root_deriv hp
-  have lx : HasDerivAt (fun s : ℝ => (s, p.2)) ((1 : ℝ), (0 : ℝ)) p.1 :=
-    (hasDerivAt_id p.1).prodMk (hasDerivAt_const _ _)
-  have ly : HasDerivAt (fun s : ℝ => (p.1, s)) ((0 : ℝ), (1 : ℝ)) p.2 :=
-    (hasDerivAt_const _ _).prodMk (hasDerivAt_id p.2)
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact (HasFDerivAt.comp_hasDerivAt (f := fun s : ℝ => (s, p.2)) p.1 h1 lx).congr_deriv (by simp)
-  · exact (HasFDerivAt.comp_hasDerivAt (f := fun s : ℝ => (s, p.2)) p.1 h2 lx).congr_deriv (by simp)
-  · exact (HasFDerivAt.comp_hasDerivAt (f := fun s : ℝ => (p.1, s)) p.2 h1 ly).congr_deriv (by simp)
-  · exact (HasFDerivAt.comp_hasDerivAt (f := fun s : ℝ => (p.1, s)) p.2 h2 ly).congr_deriv (by simp)
+  exact ⟨(along h1).congr_deriv (by simp), (along h2).congr_deriv (by simp),
+    (across h1).congr_deriv (by simp), (across h2).congr_deriv (by simp)⟩
 
 /-- The square root on both sides of the line `y = 0`. -/
 theorem root_conj {x y : ℝ} (hy : y ≠ 0) : ra (x, -y) = ra (x, y) ∧ rb (x, -y) = -rb (x, y) := by

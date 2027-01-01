@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import CrackTipEnergy.Lines
 
 /-!
 # A divergence without net sum in a cut plane
@@ -15,13 +15,6 @@ the square is zero (`integral_div_eq_zero`).
 open Real Set Filter Topology MeasureTheory
 
 namespace GrowingCrack
-
-theorem ae_line : ∀ᵐ p : ℝ × ℝ, p.2 ≠ 0 :=
-  Measure.quasiMeasurePreserving_snd.ae (Measure.ae_ne volume (0 : ℝ))
-
-theorem continuousAt_line {f : ℝ × ℝ → ℝ} {x y : ℝ} (h : ContinuousAt f (x, y)) :
-    ContinuousAt (fun s => f (s, y)) x :=
-  ContinuousAt.comp (f := fun s : ℝ => (s, y)) h (by fun_prop)
 
 /-- No net divergence in the plane cut along `y = 0`, if nothing jumps over the cut. -/
 theorem integral_div_eq_zero {K G D : ℝ × ℝ → ℝ} {K' G' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ} {L C : ℝ}
