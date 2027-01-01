@@ -142,13 +142,13 @@ One proposal of a referee was not taken over. The critical depth calculated with
 
 **Second readings.** The referees read every repair. No substantial fault was left, and none in the text of a label. Minor were:
 
-- `growth-load`, the test of the curvature. Measured depths above the straight line exclude a single crack in uniform material only if the ductility does not depend on the creep rate. With the power of item 1, and with the same growth load first at 200 and then at 300 MPa, such a crack is at 0.033 mm where the line is at 0.028 mm.
+- `growth-load`, the test of the curvature. Measured depths above the straight line exclude a single crack in uniform material only if the ductility does not depend on the creep rate. With the power of item 1, a start at 0.02 mm and the growth load 0.2 first at 200 and then again 0.2 at 300 MPa, such a crack is at 0.033 mm where the line is at 0.028 mm.
 - `growth-load`, the solution of an exercise. The crack was said to reach the depth at which the stress is zero, without the growth load that it needs. The depth at which the stress intensity factor is zero was given without the compressive stress behind it. A stress that is zero there leaves it positive at every depth.
 - `growth-load`, the time with primary creep was given without the rule that joins the primary and the secondary creep rate. The larger one of the two gives about 1000 h to 0.30 mm, their sum less.
 - The caption of the equal areas said that they do not look equal. At some settings they do.
 - `layer-fracture`, the load in the example and in the assessment diagram left out the force of the layer, which is not conservative. For a wall of 2 mm at 120 MPa and a layer with four times the stress of the bulk this force reduces the calculated critical depth to less than half. The graph now contains it.
 - In the graph of the arrest the line of the unstable growth still ran beyond the layer to the depth of the arrest, which is only the latest one. It now ends at the edge, and a broken line goes on. A test expects this.
-- Two sentences on walls that can rotate at the crack were too general. The ligament of such a wall is not bent by every load, and the bound is not exceeded in every such wall.
+- Two sentences on walls that can rotate at the crack were too general. The ligament of such a wall is not bent by every load, and for a crack over the full circumference of the tube the bound is not exceeded down to 0.6 of the wall, the greatest depth calculated.
 - The toughness ratio was said to decrease first at every ratio of the stresses. For a ratio of at most 2 it does not.
 - The row on the arrest in the table of results left out the assumption that a running crack stops at the first depth that meets the condition.
 - Two entries of the record above had no geometry.

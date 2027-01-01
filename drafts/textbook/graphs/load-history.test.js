@@ -69,6 +69,7 @@ test("assessment: a layer never raises the critical depth, and the curve falls",
   near(curve(1), study.fracture.curve_at_yield, 1e-9, "curve at 1");
   for (let l = 0.01; l <= 1; l += 0.01) assert.ok(curve(l) < curve(l - 0.01));
   for (const { stress, wall, j, M } of settings(figures["assessment-diagram"])) {
+    for (const extra of [0, (M - 1) * 0.2]) { const [l, k] = assess(0.2, { wall, stress, tough: j, extra }); assert.ok(l < 1.4 && k < 1.2, `the path begins outside the axes: ${stress} ${wall} ${j} ${M}`); }
     const d = { wall, stress, tough: j, extra: 0 }, own = critical(d, 0.2), far = critical({ ...d, extra: (M - 1) * 0.2 }, 0.2);
     assert.ok(Number.isNaN(own) || far <= own + 1e-9, `${far} ${own}`);
     assert.ok(assess(0.3 * wall, d).every(Number.isFinite));
