@@ -113,21 +113,21 @@ The same kind of fault was then looked for on the other pages of the chapter. In
 | `path-theorems`, equal-stress-steps | The creep strain of a step is the area between two lines, which a reader took for the two curves | It is the whole area below one curve, between two dashed lines |
 | `crack-tip-fields`, creep-zone-growth | The estimate for the creep zone describes the line ahead of the tip | The equation inserts the stress across the crack plane in the laws of uniaxial tension. On this line the estimate with the equivalent stress is the same in plane stress and 0.16 of it in plane strain |
 
-**Pictures of the chapters on the energy at a crack tip and on the time of crack growth.** Two referees calculated the 39 pictures again. The drawn formulas and numbers were right. Six pictures had seven substantial faults.
+**Pictures of the chapters on the energy at a crack tip and on the time of crack growth.** Two referees calculated the 39 pictures again. The drawn formulas and numbers were right, except for the highest creep power at two areas in `arrangements`, which was up to 6 % too low because states were left out. Six pictures had seven substantial faults.
 
 | Picture or page | It said or showed | It says or shows now |
 |---|---|---|
-| `stepwise-bound`, arrangements | Steps of a lower estimate that do not meet the conditions of Theorem 2, and 678 arrangements of two cracks as all of them | Steps that meet the conditions. All 1,067 arrangements are calculated, and all lie below the bound of Theorem 3 |
-| `stepwise-bound`, step-balance | One cause for the difference between the bound and the calculated time | This cause is less than half of the difference. The others are named |
-| `creep-power-bound`, three-bars | The triangle is the set of all stress fields in equilibrium | It contains those with a uniform tension or no stress in each bar. The caption names the others |
+| `stepwise-bound`, arrangements | With three to five steps the slopes between the estimates fall, which Theorem 2 excludes. 678 arrangements of two cracks were given as all of them | Steps that meet the conditions. All 1,067 arrangements are calculated, and all lie below the bound of Theorem 3 |
+| `stepwise-bound`, step-balance | One cause for the rest of the true time, the change of *C*\* within the steps | The rest is 6.7 to 12.6 % of the true time, and this cause gives 3.8 %. The second cause, the change of the slopes by the errors of the estimates, is named too |
+| `creep-power-bound`, cut-bars (then three-bars) | The triangle is the set of all stress fields in equilibrium | It contains those with a uniform tension or no stress in each bar. The caption names the others |
 | `opening-mode-proof`, proof-map | The uses of each result in the proof, without three of them | The uses are compared with the proof in Lean by a test |
 | `exponent-three-limit`, strains-at-tip | The strains at the tip of a crack for *n* = 4 | The strains in the elastic field of a crack, which condition 3 excludes for this exponent |
 | `exponent-three-limit`, two-exponents | The red area contains the stresses that condition 3 excludes | It contains the powers of the distance that the condition excludes. The condition limits an integral and not the stress at one distance |
 
 **Later readings.** They found faults in older sentences too.
 
-- `open-life`: after an increase of the load the crack tip parameter was said not to be above that of the first loading, for the body with a stress intensity factor. At *t*₀ it is higher by 0.01 %. Four printed figures had hidden this. The body does not exactly fulfil the condition of the conjecture, so that the value does not refute it.
-- `open-rates`: an energy of the growth rate of cavities was compared with the energy of a diffusion coefficient. At equal σ/*G* they differ by 11 to 12 kJ/mol, because the rate contains the stress and the temperature. Heat 813 was said to agree with one of three measured values. With this difference it does not. 167 kJ/mol is none of the three values, and was said to be chosen among them.
+- `open-life`: after an increase of the load the crack tip parameter was said not to be above that of the first loading, for the body with a stress intensity factor. At *t*₀ it is higher by 0.01 %. The three figures of the table and the four of the data had hidden this. The body does not exactly fulfil the condition of the conjecture, so that the value does not refute it.
+- `open-rates`: an energy of the growth rate of cavities was compared with the energy of a diffusion coefficient. At equal σ/*G* and the mean temperatures of the tests they differ by 11 to 12 kJ/mol, because the rate contains the stress and the temperature. The tests were said to be at constant σ/*G*. Only the energies are, by a regression. Two new sentences, in words that a referee had proposed, were wrong too: heat 813 was said to lie within two standard errors of the value measured for iron, and with the difference it lies 2.5 above it. 167 kJ/mol was said to be chosen among three measured values, and is none of them.
 
 **Labels that were cut off.** A program measured every text of every picture at three widths of the window. Of 76 pages 16 places had a text that left its drawing or lay on another one. The function that draws all graphs now moves such a text inwards, and two figures place their sketches below each other when the window is narrow.
 

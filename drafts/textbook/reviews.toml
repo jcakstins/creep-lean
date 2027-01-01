@@ -2400,12 +2400,12 @@ lean = "247fc570582e9e63"
 [[review]]
 result = "open-life: Increase of the load before steady creep"
 verdict = "holds"
-tried = "Integrated both products over the rim: 0 to 2e-16, and π/2 for sin²(θ/2). Wrote the products as differences of cosines and integrated them by hand."
-compared = "The label claims only that the two integrals are zero, and noSingularStress is this statement for 0 ≤ θ ≤ π. That the stress intensity factor then vanishes follows from the series of the elastic field and is not in Lean. The table and the sentences on it have the label \"computed\"."
-unchecked = "The table of C(t), which was compared with the sentences below it and not calculated again."
+tried = "Integrated both products over the rim: 0 and 2e-17, against π/2 for sin²(θ/2). Calculated the table again with a program of my own (sine modes around the tip, linear elements in ln r, other time steps and meshes): K = 0 within 1.1 %, K > 0 within 2.3 % of all twelve values each. K = 0: up to 0.3 t_0 the increase gives 1.28 to 6.1 times the value of the first loading, and at t_0 and 3 t_0 the two values differ by 0.97 and 0.03 %, while the coarse mesh changes them by 2.6 %. K > 0: up to 0.3 t_0 the increase gives 4 to 82 % less. At t_0 it gives 0.011 % more (10.0034 against 10.0023), at 3 t_0 the same, and the first loading rises by 0.012 % from t_0 to 3 t_0. My program gives the same differences for all rings from 3e-4 to 0.1 and for smaller steps in time. An earlier wording, by which the value after the increase with K > 0 is never above that of the first loading, was false at t_0 and has been replaced."
+compared = "The label \"proved\" claims only that the two integrals over the rim are zero, and noSingularStress is this statement for 0 ≤ θ ≤ π, one integral for each of the two functions of the traction. That the stress intensity factor then vanishes follows from the series of the elastic field and is not in Lean. The table and all sentences on it have the label \"computed\". Harmless: the mean over the radii 0.003 to 0.01 is a mean over ln r, which the note does not say. A mean weighted with the area gives 4 % less at 0.3 t_0 for the first loading with K = 0."
+unchecked = "The change of the rings by at most 21 % was calculated again for K = 0 only. C(t) closer to the tip than 3e-4 was not calculated. The law of early-creep and equation (11) were not examined again."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "61313a68b718af6f"
+words = "7fa637d7e52e3b04"
 lean = "5fff1ed572fb6ae5"
 
 [[review]]
