@@ -25,6 +25,7 @@ mises
 <p>The second graph explains the sum. For one front of the length $\frontlength$ with the same $\Cstar$ at all points, the time per grown area is $1/(\growthfactor\,\frontlength\,(\Cstar)^\growthexponent)$, and the area below the line of $1/(\Cstar)^\growthexponent$ is in proportion to the time. The steps replace $\Cstar$ by the slopes $\slope_i$. A slope can be lower than $\Cstar$ at the end of its step. The sum is nevertheless a lower bound.</p>
 
 <h2>Statement</h2>
+<figure data-figure="arrangements"></figure>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="CrackLife.Growth.life"></status>
 <p>Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold: constant loads and steady creep, the speed $0\le \speed\le \growthfactor(\Cstar)^\growthexponent$ with $\growthfactor\gt0$ and $\growthexponent\gt0$, the energy balance, and fronts that are together at no time longer than $\frontlength\gt0$. Let further</p>
 <ul>
@@ -50,6 +51,7 @@ $i$ | number of a step or of an area | none
 <p>In each step, the inequality of Theorem 1 is used with the number $\slope_i$ of this step. The estimates $\estimate_i$ differ from the true creep power by errors. In the sum, the errors are rearranged by summation by parts. Each error then stands with a factor that has the safe sign, because the slopes do not fall.</p>
 
 <h2>Proof</h2>
+<figure data-figure="step-balance"></figure>
 <ol class="proof">
 <li><h4>The grown area is continuous in time</h4>
 <p>Between $t$ and $t+\delta$ the fronts sweep the integral of $\speed$ over a set of time and front length. The measure of this set is at most $\frontlength\,\delta$ by condition 4, and tends to 0 with $\delta$. Since $\speed$ is integrable, the integral tends to 0 too. The grown area $\grownarea(t)$ is therefore continuous. It does not decrease, because $\speed\ge0$.</p></li>
@@ -125,6 +127,7 @@ $y$ | any positive number | none
 <p><b>Estimates with falling slopes.</b> An estimate after which the slope falls is left out. Theorem 2 is then applied to the remaining estimates with fewer steps, once their slopes do not fall. The program of the draft keeps those points that form the lower convex boundary of all points $(\grownarea_i, \estimate_i)$.</p>
 
 <h2>Small steps</h2>
+<figure data-figure="step-error"></figure>
 <div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="CrackLifeNotes.partition_error CrackLifeNotes.sum_le_integral CrackLifeNotes.exact_time"></status>
 <p>Let a front of the constant length $\frontlength$ obey the growth law exactly, with $\growthfactor,\growthexponent,\frontlength\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates be exact: $\estimate_i=\creeppower$ at the grown area $\grownarea_i$. If no step is longer than $\delta_\grownarea$, the sum in [[:e1]] is at most the true time $\growthtime$, and</p>
 <eq id="e6">\begin{aligned}0&\le \growthtime-\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\Delta\grownarea_i}{\slope_i^{\,\growthexponent}}\\&\le\frac{\delta_\grownarea}{\growthfactor\,\frontlength}\left[\frac{1}{\Cstar(0)^{\growthexponent}}-\frac{1}{\Cstar(\grownarea_\steps)^{\growthexponent}}\right]\end{aligned}</eq>
