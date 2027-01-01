@@ -164,13 +164,47 @@ theorem noLoss {f : ℝ → ℝ → ℝ} {x₁ x₂ y₁ y₂ N : ℝ} (hx : x�
 
 /-! ## Common factor of all rates, and strength of the initial state -/
 
-/-- **Theorem 6 (common factor).** If all rates of change of the state are proportional to one factor `D`, the state at the
-time `t` is that of the test with `D = 1` at the time `D t`. The product of the creep rate `D ρ` and the time is then the same
-function of `D t` for all `D`. -/
-theorem commonFactor {G : V → V} {X : ℝ → V} {ρ : V → ℝ} {D : ℝ} (hX : ∀ u, HasDerivAt X (G (X u)) u) :
+/-- If `X` is a test with the factor 1, then `X (D t)` obeys the law with the factor `D`. -/
+theorem scaled {G : V → V} {X : ℝ → V} {ρ : V → ℝ} {D : ℝ} (hX : ∀ u, HasDerivAt X (G (X u)) u) :
     (∀ t, HasDerivAt (fun t => X (D * t)) (D • G (X (D * t))) t) ∧
       ∀ t, D * ρ (X (D * t)) * t = ρ (X (D * t)) * (D * t) :=
   ⟨fun t => (hX (D * t)).scomp t (by simpa using (hasDerivAt_id t).const_mul D), fun _ => by ring⟩
+
+/-- **Theorem 6 (common factor).** `X` and `Y` are the states of two creep tests, creep strain included, with the same stress and
+the same initial state. All rates of change are proportional to one factor, which is 1 for `X` and `D ≥ 0` for `Y`, and the law
+`G` is Lipschitz continuous. Then `Y` has at the time `t` the state that `X` has at the time `D t`, and the product of any rate
+`D ρ` and the time is the same. -/
+theorem commonFactor {G : V → V} {X Y : ℝ → V} {ρ : V → ℝ} {D U : ℝ} {K : NNReal} (hG : LipschitzWith K G)
+    (hX : ∀ u, HasDerivAt X (G (X u)) u) (hY : ∀ t ∈ Icc 0 U, HasDerivAt Y (D • G (Y t)) t) (start : Y 0 = X 0) :
+    ∀ t ∈ Icc 0 U, Y t = X (D * t) ∧ D * ρ (Y t) * t = ρ (X (D * t)) * (D * t) := by
+  have moved := (scaled (ρ := ρ) (D := D) hX).1
+  have e : EqOn Y (fun t => X (D * t)) (Icc 0 U) := ODE_solution_unique (v := fun _ y => D • G y) (K := ‖D‖₊ * K)
+    (fun _ => (lipschitzWith_smul D).comp hG) (fun u hu => (hY u hu).continuousAt.continuousWithinAt)
+    (fun u hu => (hY u (Ico_subset_Icc_self hu)).hasDerivWithinAt) (fun u _ => (moved u).continuousAt.continuousWithinAt)
+    (fun u _ => (moved u).hasDerivWithinAt) (by simpa using start)
+  exact fun t ht => ⟨e ht, by rw [e ht]; ring⟩
+
+/-- **Theorem 11 (one factor and one scale of strength).** `x = ln σ` and `v = -1/(R_g T)`, so that derivatives in `v` are
+activation energies. The logarithm of the creep rate is `a v + k x + φ (x - s v)`, where `a` belongs to the factor and `s` is the
+logarithm of the strength. That of the product of creep rate and time to rupture is `ψ (x - s v)`. `n` and `q` are the exponent
+and the activation energy of the rate, `m` and `p` those of the product. Then `p = θ m` with `θ = -s'`, and the activation
+energy of the factor is `q - (p/m) (n - k)`. -/
+theorem oneScale {a s φ ψ : ℝ → ℝ} {k x v n q m p Q θ : ℝ} (ha : HasDerivAt a Q v) (hs : HasDerivAt s (-θ) v)
+    (hφ : DifferentiableAt ℝ φ (x - s v)) (hψ : DifferentiableAt ℝ ψ (x - s v))
+    (hn : HasDerivAt (fun x => a v + k * x + φ (x - s v)) n x) (hq : HasDerivAt (fun v => a v + k * x + φ (x - s v)) q v)
+    (hm : HasDerivAt (fun x => ψ (x - s v)) m x) (hp : HasDerivAt (fun v => ψ (x - s v)) p v) (steep : m ≠ 0) :
+    p = θ * m ∧ Q = q - p / m * (n - k) := by
+  have inx : HasDerivAt (fun x => x - s v) 1 x := (hasDerivAt_id' x).sub_const _
+  have inv : HasDerivAt (fun v => x - s v) θ v := by simpa using hs.const_sub x
+  have e₁ := hn.unique ((((hasDerivAt_id' x).const_mul k).const_add (a v)).add
+    (HasDerivAt.comp (h := fun x => x - s v) x hφ.hasDerivAt inx))
+  have e₂ := hq.unique ((ha.add_const (k * x)).add (HasDerivAt.comp (h := fun v => x - s v) v hφ.hasDerivAt inv))
+  have e₃ := hm.unique (HasDerivAt.comp (h := fun x => x - s v) x hψ.hasDerivAt inx)
+  have e₄ := hp.unique (HasDerivAt.comp (h := fun v => x - s v) v hψ.hasDerivAt inv)
+  have e₅ : p = θ * m := by rw [e₄, e₃]; ring
+  refine ⟨e₅, ?_⟩
+  rw [e₅, mul_div_cancel_right₀ _ steep, e₁, e₂]
+  ring
 
 /-- **Theorem 7 (strength of the initial state).** If the creep rate depends on the stress `σ` and the strength `S₀` through
 `σ^k F(σ/S₀)`, its exponent is `n` in `σ` and `-(n - k)` in `S₀`. -/
@@ -268,6 +302,13 @@ private lemma line (c : ℝ) : HasDerivAt (fun u : ℝ => c * u) c 0 := by simpa
 private lemma slow : HasDerivAt (fun u : ℝ => -u) (-1 * exp (rate (-(0 : ℝ), 873, 3 * 0)) / exp (-(0 : ℝ))) 0 := by
   simpa [rate] using (hasDerivAt_id' (0 : ℝ)).fun_neg
 
+/-- Theorem 1. The stress decreases and the temperature increases at the rate 1. -/
+example : HasDerivAt (fun u : ℝ => rate (-u, 873 + u, 3 * u)) (10 * -1 + 0 * 1 + -3) 0 :=
+  chain (f := rate) (g := fun _ => 3) (x := fun u => -u) (τ := fun u => 873 + u) (X := fun u => 3 * u) (Y := fun u => 3 * u)
+    (s := 0) (rateDiff _) (hasDerivAt_neg 0) ((hasDerivAt_id' (0 : ℝ)).const_add 873) (line 3) rfl (line 3)
+    (by simpa [rate] using (line 3).fun_neg) (by simpa [rate] using ((hasDerivAt_id (-(0 : ℝ))).const_mul 10).sub_const (3 * 0))
+    (by simpa [rate] using hasDerivAt_const (873 + 0 : ℝ) (0 : ℝ))
+
 /-- Theorem 2. In this state the exponent of relaxation is `10 + 3 = 13`. -/
 example : HasDerivAt (fun u : ℝ => rate (-u, 873, 3 * u))
     ((10 - exp (-(0 : ℝ)) / 1 * -3) * (-1 * exp (rate (-(0 : ℝ), 873, 3 * 0)) / exp (-(0 : ℝ)))) 0 :=
@@ -309,11 +350,21 @@ example : (10 * 0.1 - 2) - (10 * 0 - 2) ≤ (10 : ℝ) * (0.1 - 0) :=
         simpa using ((hasDerivAt_id' x).const_mul (10 : ℝ)).sub_const 2
       exact this.deriv.le)
 
-/-- Theorem 6. The state `exp (-u)` with the law `X' = -X`, at doubled rates. -/
-example : (∀ t : ℝ, HasDerivAt (fun t => exp (-(2 * t))) ((2 : ℝ) • -exp (-(2 * t))) t) ∧
-    ∀ t : ℝ, 2 * exp (-(2 * t)) * t = exp (-(2 * t)) * (2 * t) :=
-  commonFactor (G := fun y => -y) (X := fun u : ℝ => exp (-u)) (ρ := fun y => y) fun u => by
-    simpa using (hasDerivAt_neg u).exp
+/-- Theorem 6. The states `exp (-u)` and `exp (-2 t)` with the law `X' = -D X` for `D = 1` and `D = 2`. -/
+example : ∀ t ∈ Icc (0 : ℝ) 5, exp (-(2 * t)) = exp (-(2 * t)) ∧ 2 * exp (-(2 * t)) * t = exp (-(2 * t)) * (2 * t) :=
+  commonFactor (G := fun y => -y) (X := fun u : ℝ => exp (-u)) (Y := fun t : ℝ => exp (-(2 * t))) (ρ := fun y => y) (K := 1)
+    (LipschitzWith.of_dist_le_mul fun a b => by simp [dist_neg_neg]) (fun u => by simpa using (hasDerivAt_neg u).exp)
+    (fun t _ => (((hasDerivAt_id' t).const_mul (2 : ℝ)).fun_neg).exp.congr_deriv (by simp; ring)) (by norm_num)
+
+/-- Theorem 11. With `θ = 50`, `k = 3`, the exponents 14 of the rate and 2 of the product and the activation energies 600 and 100
+in kJ/mol, the activation energy of the factor is `600 - 50 · 11 = 50`. -/
+example : (100 : ℝ) = 50 * 2 ∧ (50 : ℝ) = 600 - 100 / 2 * (14 - 3) :=
+  oneScale (a := fun v => 50 * v) (s := fun v => -50 * v) (φ := fun z => 11 * z) (ψ := fun z => 2 * z) (x := 0) (v := 0)
+    (line 50) (line (-50)) (by fun_prop) (by fun_prop)
+    (((line 14).congr_of_eventuallyEq (.of_forall fun x => by ring)))
+    (((line 600).congr_of_eventuallyEq (.of_forall fun v => by ring)))
+    ((line 2).congr_of_eventuallyEq (.of_forall fun x => by ring))
+    ((line 100).congr_of_eventuallyEq (.of_forall fun v => by ring)) two_ne_zero
 
 /-- Theorem 7. With `k = 3` and the exponent 10, a strength that is lower by 1 % gives a creep rate that is higher by 7 %. -/
 example : HasDerivAt (fun y : ℝ => 0 + 3 * 1 + 7 * (1 - y)) (-(10 - 3)) 0 :=

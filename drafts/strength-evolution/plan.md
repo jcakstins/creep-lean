@@ -67,3 +67,15 @@ Corollary: if the creep rate of the relaxation test is equal to a stationary cre
 - Theorem 9 (two relaxation tests) was derived after the curves of JAEA had been seen. The result for 550 °C is therefore not a test of a prediction.
 - The local fit of a power law within a factor of 1.3 of the stress, and the two other ranges used (1.2 and 1.35), were chosen after the data had been read. The program gives the results for factors between 1.1 and 1.5.
 - P13 does not fix how values from several sources are combined. They are given individually.
+
+## Third amendment: time scales of creep and of the change of microstructure
+
+**Order of work.** Two independent reviewers examined the first version. One of them found that source [2] (JAEA) contains a table of individual creep tests on Mod. 9Cr-1Mo steel with the steady-state creep rate and the time to rupture. It had been overlooked. Criterion P14 is evaluated with it as written, for each heat separately.
+
+**Comparison of descriptions.** It was formulated after the tests of [2] had been seen. ln R and ln(R t_r) are described together, where t_r is the time to rupture:
+
+ln R = a_h − Q_D/(R_g T) + 3 ln σ + φ(ln σ − ln s(T)), ln(R t_r) = b_h − ΔQ/(R_g T) + ψ(ln σ − ln s(T)).
+
+a_h and b_h are constants of the heat h. φ and ψ are polynomials. s(T) is proportional to the elastic modulus, or has a free constant θ. By Theorem 6, one factor D(T) for creep and for every change of the microstructure requires ΔQ = 0.
+
+**P17 (independent data), fixed before the search.** Used is a data set of another laboratory with the minimum creep rate and the time to rupture of at least 15 tests on one heat or product of a steel, at three temperatures or more. One factor D(T) with a strength proportional to the modulus is excluded if ΔQ differs from zero by more than two standard errors in the regression of ln(R t_r) on ln(σ/E) and 1/T. The prediction from [2] is ΔQ > 0. ΔQ < 0 by more than two standard errors, or ΔQ = 0 within two standard errors with an error below 30 kJ/mol, contradicts it. For austenitic steels no prediction is made.
