@@ -86,6 +86,20 @@ def store(record: Record, shown: list[str]) -> str:
     return json.dumps(entries, ensure_ascii=False, indent=1) + "\n"
 
 
+def outdated(text: str) -> str:
+    """The first difference between lean.json and what Lean says now, or nothing."""
+    stored = STORE.read_text(encoding="utf-8") if STORE.exists() else "{}"
+    if stored == text:
+        return ""
+    old, new = json.loads(stored), json.loads(text)
+    for name in sorted({*old, *new}):
+        was, now = old.get(name, {}), new.get(name, {})
+        for field in {**was, **now}:
+            if was.get(field) != now.get(field):
+                return f"{name}, {field}: {was.get(field)!r} is now {now.get(field)!r}"
+    return "its layout has changed"
+
+
 def problems(record: Record, labels: list[Label]) -> list[str]:
     """What is wrong with the theorems behind the labels."""
     found = []
@@ -115,8 +129,8 @@ def main() -> None:
     if options.write:
         STORE.write_text(text, encoding="utf-8")
         print(f"wrote {STORE.relative_to(REPOSITORY)}")
-    elif not STORE.exists() or STORE.read_text(encoding="utf-8") != text:
-        wrong.append("lean.json is not what Lean says now: python3 tools/book.py --write")
+    elif old := outdated(text):
+        wrong.append(f"lean.json is not what Lean says now: python3 tools/book.py --write\n  {old}")
     print(f"{len(labels)} labels, {len(named)} theorems, {len(wrong)} problems")
     if wrong:
         sys.exit("\n".join(wrong))

@@ -325,6 +325,19 @@ class TextbookLabels(unittest.TestCase):
         hole = statements.Declaration("N.hole", "M", False, ("sorryAx",), "theorem")
         self.assertIn("N.hole rests on sorryAx", self.problems(case, hole, names="N.hole"))
 
+    def test_lean_json_that_is_out_of_date(self):
+        new = '{"N.rate": {"line": 2, "doc": "Rate."}}'
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder) / "lean.json"
+            with mock.patch.object(book, "STORE", store):
+                self.assertIn("N.rate, line: None is now 2", book.outdated(new))
+                store.write_text(new.replace("2", "1"), encoding="utf-8")
+                self.assertIn("N.rate, line: 1 is now 2", book.outdated(new))
+                store.write_text(new.replace(" ", ""), encoding="utf-8")
+                self.assertIn("layout", book.outdated(new))
+                store.write_text(new, encoding="utf-8")
+                self.assertEqual(book.outdated(new), "")
+
     def test_what_breaks_the_seal_of_a_label(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(book, "BOOK", Path(folder)):
             (Path(folder) / "reviews.toml").write_text(
