@@ -61,7 +61,8 @@ theorem creepPower_le (hw : ∀ s, 0 ≤ w s) {σ : B → E} (h : Balances vol K
     (hi : Integrable (fun x => w (σ x)) vol) : creepPower vol w K ≤ ∫ x, w (σ x) ∂vol :=
   csInf_le (powers_bddBelow hw) ⟨σ, h, hi, rfl⟩
 
-/-- A crack, a longer crack or cracks that join allow more motions, and never lower the power. -/
+/-- A crack, a longer crack or cracks that join allow more motions. If a stress field with finite
+power is in equilibrium with the new cracks, they never lower the power. -/
 theorem creepPower_mono (hw : ∀ s, 0 ≤ w s) (h : K ⊆ K') (hne : (powers vol w K').Nonempty) :
     creepPower vol w K ≤ creepPower vol w K' :=
   csInf_le_csInf (powers_bddBelow hw) hne

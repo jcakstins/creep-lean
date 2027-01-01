@@ -245,8 +245,8 @@ theorem powers_bar_nonempty (hH : 0 < H) (hn : 0 ≤ n) {Z : Set Y}
   ⟨_, strips F P Z, strips_balances hH hZ hF hK,
     (uniform_power A hn hH.le hZ _ (strips_eq F P Z)).1, rfl⟩
 
-/-- **Theorem 3c.** For a bundle of wires, of which the cracks cut some, the bound of Theorem 3a is
-the creep power itself. -/
+/-- **Theorem 3c.** For a bundle of wires that are free to contract, of which the cracks cut some,
+the bound of Theorem 3a is the creep power itself. All axial motions are admitted. -/
 theorem creepPower_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y}
     (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) :
     creepPower (bar F H) (norton A n) {m | IsAxial F H P Z m} = barPower H P A n (F.real Zᶜ) := by

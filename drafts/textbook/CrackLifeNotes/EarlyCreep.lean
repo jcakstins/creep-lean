@@ -103,8 +103,8 @@ theorem redistribution {A E n σ₀ σm T : ℝ} {σ h : ℝ → ℝ} (hA : 0 < 
 
 /-! ## The cost of early and primary creep -/
 
-/-- If the least time in steady creep is equal to the redistribution time, the share `2^(1-q) - 1`
-of it is left. -/
+/-- If the least time in steady creep is equal to the redistribution time, the first bound of
+Theorem 6 is the share `2^(1-q) - 1` of it. It is a bound of the time only without primary creep. -/
 theorem least_self {q τ : ℝ} (q1 : q < 1) (hτ : 0 < τ) :
     least (1 / (1 - q)) τ τ = (2 ^ (1 - q) - 1) * τ := by
   have h : 0 < 1 - q := by linarith

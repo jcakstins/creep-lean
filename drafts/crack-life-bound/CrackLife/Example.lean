@@ -6,8 +6,8 @@ public import CrackLife.Transient
 /-!
 # Cases with numbers
 
-The conditions of Theorems 4 to 6 speak of all motions, all times and all points of the fronts.
-Here are cases that meet them.
+The conditions of Theorems 1 and 4 to 6 speak of all motions, all times and all points of the
+fronts. Here are cases that meet them.
 
 * `Wires`: a bundle of wires with the cross-section area 1 and the length 1, for `n = 3`, `A = 1`
   and `P = 1`. One front cuts more and more of them. Theorem 4 (`Wires.Example.bar_life_applied`),

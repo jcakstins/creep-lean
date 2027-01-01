@@ -54,3 +54,11 @@ and on the computed bounds:
 **Check of the citations of the textbook** (an independent reader, 240 citations against the sources). Corrected were:
 
 56. Linkens et al., said to have compared one formula for C(t). They compared three, and that of Ehlers and Riedel was mostly too low.
+
+**Referee of the labels "proved" in the textbook** (fresh context, two readings). Corrected were:
+
+57. the bound of the creep power said to be exact for every bundle of separate wires. It is exact if the ends are plane and parallel and each wire is free to
+    contract. Without strain along y the creep power is 0.193 and the bound 0.343, for n = 3 and an uncut section of 0.9 (README, textbook);
+58. the value that the tool prints with primary creep, called the time in which secondary creep gives as much creep strain. It is a lower bound of the integral
+    of the factor over the time, which is that time only at a constant reference stress (README, `calculix_life.py`);
+59. the descriptions of `sub_le_least` and `least_self`, which did not say that the cost of early creep has this limit only without primary creep.

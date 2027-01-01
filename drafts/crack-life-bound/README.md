@@ -72,7 +72,8 @@ equilibrium with the loads.
 - Ω is at least this value for a = F, the bar without cracks, if **nothing hinders the lateral contraction**.
   This excludes plane strain and clamped ends. In plane strain Ω of the bar without cracks is smaller by the factor
   (√3/2)^(n+1).
-- For a bundle of separate wires, of which the cracks cut some, the bound is Ω itself.
+- For a bundle of separate wires with plane, parallel ends and with free lateral contraction of each wire,
+  of which the cracks cut some, the bound is Ω itself.
 
 **Theorem 4 (guaranteed life of the bar).** Take the bar of Theorem 3 under conditions 1 to 4, with nothing
 that hinders its lateral contraction. The cracks cover at most the area a₀ at the start, and all further cracked
@@ -420,8 +421,10 @@ The least time with early creep holds if also
   R5 for the redistribution time that was given,
 - the body does not yield when it is loaded, and the load is constant from then on,
 - there is no primary creep. If there is, its rate must be that of secondary creep times one factor
-  for the whole body, which is never below 1. The printed value is then not a time, but the time in
-  which secondary creep gives as much creep strain. The cracks can be faster.
+  for the whole body, which is never below 1. The printed value is then not a time, but a
+  lower bound of the integral of this factor over the time. At a constant reference stress, this
+  integral is the time in which secondary creep alone gives the same creep strain. The cracks can
+  be faster.
 The redistribution time counts secondary creep only.
 Damage away from the cracks is left out. See README.md.
 ```

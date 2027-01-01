@@ -68,8 +68,10 @@ EARLY = """The least time with early creep holds if also
   R5 for the redistribution time that was given,
 - the body does not yield when it is loaded, and the load is constant from then on,
 - there is no primary creep. If there is, its rate must be that of secondary creep times one factor
-  for the whole body, which is never below 1. The printed value is then not a time, but the time in
-  which secondary creep gives as much creep strain. The cracks can be faster.
+  for the whole body, which is never below 1. The printed value is then not a time, but a
+  lower bound of the integral of this factor over the time. At a constant reference stress, this
+  integral is the time in which secondary creep alone gives the same creep strain. The cracks can
+  be faster.
 The redistribution time counts secondary creep only."""
 
 

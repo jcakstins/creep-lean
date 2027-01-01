@@ -128,7 +128,8 @@ theorem least_le {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s ≤ longer m �
   rw [least]
   linarith
 
-/-- Early creep costs at most the redistribution time. -/
+/-- Without primary creep, early creep costs at most the redistribution time: the first bound of
+Theorem 6 is at least `s - τ`. -/
 theorem sub_le_least {s : ℝ} (hs : 0 ≤ s) : s - τ ≤ least m τ s := by
   have hm0 : 0 < m := by linarith
   have h : (s ^ m) ^ (1 / m) ≤ (τ ^ m + s ^ m) ^ (1 / m) :=
