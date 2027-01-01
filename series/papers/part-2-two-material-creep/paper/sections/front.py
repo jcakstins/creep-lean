@@ -53,7 +53,7 @@ def section(paper: Context) -> list:
             f"the bulk and a modulus of {sig(paper.results['cases']['modulus_ratio'], 3)} times",
             "that of the bulk, the computed creep strain of the layer is within",
             f"{outward(min(allowances), 1)} to {outward(max(allowances))} % strain of that of the",
-            "steady state.",
+            "steady state if neither material yields again during the dwell.",
         ),
         text(
             "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",

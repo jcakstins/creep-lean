@@ -265,7 +265,7 @@ now = "Only from a depth of about 0.9 mm, or 18 % of the area,"
 [[fault]]
 found = "2027-01-01 by a referee of the textbook, who repeated the calculation"
 was = """The sharpness of the bound for a material that yields in every cycle is examined for"""
-why = """The thermal stress changes by 1.6 times the yield stress, which is less than twice the yield stress. In all eight rows the most adverse material found flows plastically at the first start-up only."""
+why = """In all eight rows the most adverse material found flows plastically at the first start-up only."""
 verdict = "repaired"
 severity = "substantial"
 now = """The sharpness of the bound for a material that yields is examined for"""

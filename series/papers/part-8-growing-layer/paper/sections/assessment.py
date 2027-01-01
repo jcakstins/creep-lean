@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from paperkit import Context, steps, text
+from paperkit import Context, sig, steps, text
 
 import tables
-from facts import FORMED, STRAIGHT, facts, whole
+from facts import FORMED, STRAIGHT, facts, thousands, whole
 from part7.carburised import BULK_YIELD
 from part8.thin import STIFFER
 
@@ -74,13 +74,20 @@ def section(paper: Context) -> list:
             "that the properties of the layer change simultaneously over its depth. If the",
             "specimen is loaded above the yield stress of the bulk, the creep strain of its",
             "layer can also be considerably larger because of plastic flow of the bulk",
-            "(@tbl:bars). Such tests therefore represent a severe condition for the layer. A",
-            "component whose layer formed in service, and which has the same area fraction of",
-            "layer or a bulk that creeps as little as in service, is not expected to crack at",
-            "the stress and time observed in these tests. The initial stress of its layer is",
-            "that of the bulk, and it approaches the stress of a pre-carburised layer only as",
-            "the bulk creeps. At the stresses of @tbl:walls the creep strain accumulated in 250",
-            "000 hours is too small for this.",
+            "(@tbl:bars).",
+        ),
+        text(
+            "The theorem orders the stresses and not the creep strains. If the layer forms over",
+            "most of the duration of the test, its creep strain can be larger than that of a",
+            "pre-carburised layer (@sec:before). Tests on pre-carburised specimens are therefore",
+            "severe with respect to the stress of the layer under the stated conditions, and they",
+            "are not shown to be conservative with respect to its creep damage. In the walls of",
+            f"@tbl:walls the layer forms during the first {thousands(FORMED)} of 250 000 hours.",
+            "Its damage is lower than that of a pre-carburised layer by a factor of",
+            f"{sig(min(f.all_times_less), 2)} to {sig(max(f.all_times_less), 2)}. Its initial",
+            "stress is that of the bulk, and it approaches the stress of a pre-carburised layer",
+            "only as the bulk creeps. The creep strain accumulated in these walls is too small",
+            "for this.",
         ),
         text(
             "This does not imply that the layer is benign. If a component in service is",

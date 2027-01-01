@@ -173,3 +173,19 @@ why = "The difference is 0.1021 %. A limit has to be rounded outwards, so that t
 verdict = "repaired"
 severity = "minor"
 now = "found a material within 0.11 % of this value."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who calculated the creep strains"
+was = "Such tests therefore represent a severe condition for the layer."
+why = "Theorem 12 orders the stresses only. With a layer that forms over the whole duration of the test, two bars with an area fraction of 1/12, a creep rate of the layer lower by a factor of 10 and a bulk creep strain of 0.5 elastic strains give a creep strain of the layer formed under load that is 2.4 times that of the pre-carburised one."
+verdict = "repaired"
+severity = "substantial"
+now = "The theorem orders the stresses and not the creep strains."
+
+[[fault]]
+found = "2027-01-01 by the author of the textbook chapter, while the same finding was repaired"
+was = "is not expected to crack at the stress and time observed in these tests."
+why = "It follows from no theorem, because the creep strain of the layer formed under load can be the larger one."
+verdict = "repaired"
+severity = "substantial"
+now = "they are not shown to be conservative with respect to its creep damage."
