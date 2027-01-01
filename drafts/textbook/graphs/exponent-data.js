@@ -130,7 +130,7 @@
   Book.figure("change-paths", {
     alt: "Creep rate after a rapid change of stress at constant microstructure and after adaptation of the microstructure", height: 400,
     controls: { b: { label: "Sensitivity to the ratio of stress and strength, β", min: 1, max: 12, step: 0.5, value: 7 }, g: { label: "Response of the strength: γ (or η of Theorem 13)", min: 0, max: 1, step: 0.05, value: 0.5 } },
-    choices: { w: { label: "Law of the strength", options: [["14", "strength follows [[$sigma]]/*s*([[$T]])"], ["13", "strength decreases with duration"]] } },
+    choices: { w: { label: "Law of the strength", options: [["14", "strength follows [[$sigma]]/[[$strength]]([[$T]])"], ["13", "strength decreases with duration"]] } },
     draw({ b, g: c, w }, g) {
       const ni = 3 + b, n = w === "14" ? 3 + b * (1 - c) : (3 + b) / (1 + b * c), q = 1.25, a = g.axes({ x: { from: 0.75, to: 1.5, log: true, ticks: ticks(0.8, 1, 1.25, 1.5), label: "stress [[$sigma]] / [[$sigma]]_{0}" }, y: { from: 0.05, to: 50, log: true, ticks: decades(-1, 1), label: "creep rate [[$rate]] / [[$rate]]([[$sigma]]_{0})" } });
       a.curve(x => x ** n, { colour: "red", width: 3 }).curve(x => x ** ni, { colour: "blue", width: 3 });

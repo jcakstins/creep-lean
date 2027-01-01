@@ -31,7 +31,7 @@
       });
     },
     legend: () => [["line", "blue", "Type 304: values of [[$strengthdrop]] with which one factor agrees with the tests (95 %)"], ["line", "violet", "Type 316"], ["line", "red", "Grade 91"], ["line", "gold", "2.25Cr-1Mo"], ["arrow", "soft", "the range extends beyond the graph"], ["dash", "ink", "[[$strengthdrop]] = 5 kJ/mol. Strengths proportional to the shear modulus have 3 to 7 kJ/mol"]],
-    caption: () => `Measured, ${SOURCE}. [[$strengthdrop]] = −[[$R]][[$T]]^{2} d ln *s*/d[[$T]]: decrease of the strength *s* with temperature, as an energy. A bar contains the values of [[$strengthdrop]] ≥ 0 for which [[$Q]] − [[$ruptureenergy]] = [[$strengthdrop]] ([[$n]] − [[$ruptureexponent]]) at constant stress is not rejected at the 95 % level (Fieller's limits). One factor for all heats of a steel with one strength law would need one vertical line through all its bars.`
+    caption: () => `Measured, ${SOURCE}. [[$strengthdrop]] = −[[$R]][[$T]]^{2} d ln [[$strength]]/d[[$T]]: decrease of the strength [[$strength]] with temperature, as an energy. A bar contains the values of [[$strengthdrop]] ≥ 0 for which [[$Q]] − [[$ruptureenergy]] = [[$strengthdrop]] ([[$n]] − [[$ruptureexponent]]) at constant stress is not rejected at the 95 % level (Fieller's limits). One factor for all heats of a steel with one strength law would need one vertical line through all its bars.`
   });
   const warm = ["soft", "gold", "blue", "red", "violet", "ink"];
   Book.figure("rupture-product", {
