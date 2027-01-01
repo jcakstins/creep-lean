@@ -1,0 +1,79 @@
+<!-- known: d i j -->
+<status kind="open"></status>
+<p class="lead">Can the guaranteed life of a body with cracks include hindered contraction, primary creep with strain hardening, and varying loads?</p>
+
+<h2>Known</h2>
+<ul>
+<li><b>Proved.</b> Under constant load and steady creep the time for a given crack growth has a lower bound $T_{\mathrm s}$ that follows from the creep power of the body (<a href="crack-life.html">chapter 3</a>).</li>
+<li><b>Proved.</b> If the growth law has a factor $g(t)$, the bound holds for $\int g\,\dd t$ in place of the time (<a href="early-creep.html">section 3.4</a>).</li>
+<li><b>Computed.</b> In plane strain the bound for a bar is false as it stands. One case gave 1.16 times the true time.</li></ul>
+<h2>Varying load with steady creep at each moment</h2>
+<p>Let all loads change by one factor $\lambda(t)\gt0$, and let the stress at each moment be that of steady power-law creep. The creep power and $\Cstar$ are then $\lambda^{n+1}$ times their values at the reference load, and the growth law has the factor $g=\lambda^{(n+1)q}$:</p>
+<eq n="1">\begin{aligned}&\Cstar = \lambda^{n+1}\,\Cstar_0,\\ &\int_0^T\lambda(t)^{(n+1)q}\,\dd t\;\ge\;T_{\mathrm s}\end{aligned}</eq>
+<p>For loads $\lambda_i$ during the times $t_i$, with the least life $T_i=T_{\mathrm s}/\lambda_i^{(n+1)q}$ at each load, this is a sum of life fractions:</p>
+<eq n="2">\sum_i\frac{t_i}{T_i}\;\ge\;1</eq>
+<symbols>
+$\lambda(t)$ | load divided by the reference load | none
+t
+$T$ | time in which the cracks grow by the given area | h
+$T_{\mathrm s}$ | least time at the constant reference load | h
+Cstar
+$\Cstar_0$ | value at the reference load for the same cracks | W/m²
+n
+$q$ | exponent of the growth law $v=D\,(\Cstar)^q$ | none
+$g(t)$ | factor of the growth law | none
+$\lambda_i,\ t_i$ | load factor and duration of the block number $i$ | none, h
+$T_i$ | least time at the constant load factor $\lambda_i$ | h
+$v$ | speed of crack growth | m/h
+$D$ | constant of the growth law | m/h per (MJ/(m² h))$^q$
+</symbols>
+<status kind="proved">Proved: bound (1) and (2), without redistribution of the stress after a change of the load</status>
+<ol class="proof">
+<li><h4>Creep power</h4><p>The creep power of a stress field has the degree $n+1$ in the stress. The fields in equilibrium with $\lambda$ times the loads are $\lambda$ times those at the reference load. The least creep power is therefore $\lambda^{n+1}$ times that at the reference load, and so is its derivative with respect to the crack area, $\Cstar$.</p></li>
+<li><h4>Growth law</h4><p>$D\,(\lambda^{n+1}\Cstar_0)^q = \lambda^{(n+1)q}\,D\,(\Cstar_0)^q$. This is the growth law at the reference load with the factor $g=\lambda^{(n+1)q}$, which depends on the time only.</p></li>
+<li><h4>Bound</h4><p>Theorem 5 of section 3.4 holds for each factor $g(t)\gt0$ that is measurable and integrable, if its other conditions hold with $\Cstar_0$ and the creep power at the reference load. It gives (1).</p></li>
+<li><h4>Life fractions</h4><p>For constant loads in blocks the integral is $\sum_i\lambda_i^{(n+1)q}\,t_i$. Division by $T_{\mathrm s}$ gives (2).</p></li></ol>
+<lean file="textbook/OpenNotes.lean" name="powerOfLoad"></lean>
+<lean file="textbook/OpenNotes.lean" name="loadFactor"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="Early.life"></lean>
+<lean file="textbook/OpenNotes.lean" name="lifeFractions"></lean>
+<h2>Blocks of load with redistribution</h2>
+<p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of section 3.4 without primary creep, with the time counted from the change and with the redistribution time $\tau_i$ of the load in this block.</p>
+<div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved"></status>
+<p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value (9) of section 3.4 for the times $\tau_i\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
+<eq n="3">\sum_i\frac{t_i+\tau_i}{T_i}\;\ge\;1</eq></div>
+<symbols>
+$\tau_i$ | redistribution time of section 3.4 after the change to the load $\lambda_i$ | h
+</symbols>
+<p>The reason is that (9) of section 3.4 is at most $t_i+\tau_i$. Each change of the load costs at most the life fraction $\tau_i/T_i$.</p>
+<lean file="textbook/OpenNotes.lean" name="blockTime"></lean>
+<lean file="textbook/OpenNotes.lean" name="loadBlocks"></lean>
+<h2>Not known</h2>
+<p>Whether a crack follows the assumed law after a change of the load. The stress before the change is not zero, as it is at the first loading, and after a reduction the stress at the tip can be compressive.</p>
+<div class="statement"><h3>Conjecture 10a (to be proved)</h3><status kind="open">Conjecture, not proved</status>
+<p>In an elastic body with power-law creep, let all loads increase at the time zero from $\lambda_1$ to $\lambda_2$ times the reference load after creep for any time at $\lambda_1$, with $0\le\lambda_1\le\lambda_2$. Then the crack tip parameter $C(t)$ at each time $t$ after the increase is not above its value at the time $t$ after a first loading to $\lambda_2$.</p></div>
+<symbols>
+$C(t)$ | crack tip parameter before steady creep, section 3.4 | W/m²
+$\lambda_1,\ \lambda_2$ | load factors before and after the increase | none
+</symbols>
+<p>For a reduction of the load no form is proposed.</p>
+<div class="statement"><h3>Conjecture 10b (to be proved)</h3><status kind="open">Conjecture, not proved</status>
+<p>In a bar whose contraction is fully hindered in one transverse direction, the guaranteed life of section 3.3 holds if the creep power at the start is multiplied by $(\sqrt3/2)^{n+1}$.</p></div>
+<p>The factor is that of the equivalent stress. Under the tension $\sigma$ without strain in one transverse direction, the stress there is $\sigma/2$ at constant volume, and the equivalent stress is</p>
+<eq n="4">\sigma_{\mathrm e} = \frac{\sqrt3}{2}\,\sigma</eq>
+<symbols>
+$\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
+sigma
+</symbols>
+<status kind="proved">Proved: equation (4)</status>
+<lean file="textbook/OpenNotes.lean" name="hindered"></lean>
+<h2>Significance</h2>
+<p>Power stations operate with many changes of the load. Hindered contraction is the usual state in thick walls. Both are outside the present theorems, which therefore do not yet apply to most components.</p>
+<h2>Investigation and decision</h2>
+<ul>
+<li><b>Proof.</b> Conjecture 10b needs a lower bound of the creep power by a motion with no strain along the front, in the way of section 3.3. Conjecture 10a needs a comparison of two solutions of the creep problem that differ in the initial stress. Together with (3) it would give a guaranteed life for loads that increase in steps, if the law of section 3.4 is an upper limit for a first loading.</li>
+<li><b>Attempt to refute.</b> Finite element calculations of a bar with a growing crack, first in plane strain, then with two loads and blocks of the length of $\tau_i$. One calculated life below a bound refutes the conjecture on which it rests.</li>
+<li><b>Strain hardening.</b> The present theorem for primary creep uses one factor for the whole body, which is time hardening. With strain hardening each point has its own factor. Whether a bound of the same form exists is not known, and no form is proposed here.</li>
+<li><b>Condition on real fronts.</b> The bound needs that the creep power rises by at least $\Cstar$ multiplied by the new area. For curved fronts in three dimensions this has not been derived.</li></ul>
+<h2>Literature</h2>
+<p>The sum of life fractions was introduced by Robinson (1952) as an assumption for rupture without cracks. Ainsworth and Goodall (1976, 1978) bound the life of structures without cracks under varying loads. Riedel (1983) treated cracks under varying load and left rapid unbalanced cycles open. A guaranteed life with cracks under varying load was not found.</p>

@@ -1,0 +1,31 @@
+<!-- known: d i j -->
+<status kind="open"></status>
+<p class="lead">Does creep of ferritic steels change to an exponent near 1 at the stresses of service, and by which mechanism?</p>
+
+<h2>Known</h2>
+<ul>
+<li><b>Proved.</b> The exponent of two mechanisms in parallel is the mean of their exponents, weighted with their rates. With constant exponents it does not decrease with stress (<a href="forms-of-law.html">section 4.4</a>).</li>
+<li><b>Proved.</b> In steady creep of parallel dislocations without other lengths and strengths than those counted, the exponent obeys the sum rule $n+\sum_jq_j-\sum_ip_i=m+2$ (<a href="sum-rule.html">section 4.2</a>). For $n=1$ and $m=1$,</li></ul>
+<eq n="1">\sum_i p_i-\sum_j q_j = -2</eq>
+<symbols>
+n
+$m$ | power of the stress in the velocity of a dislocation | none
+$p_i$ | sensitivity of the creep rate to the length number $i$ of the material: $\pd\ln\rate/\pd\ln l_i$ | none
+$q_j$ | sensitivity of the creep rate to the strength number $j$ of the material: $\pd\ln\rate/\pd\ln s_j$ | none
+$l_i$ | length of the material, for example the distance of dislocations | m
+$s_j$ | strength of the material | MPa
+rate
+</symbols>
+<status kind="proved">Proved: equation (1), from the sum rule</status>
+<lean file="textbook/OpenNotes.lean" name="lowStress"></lean>
+<p>An exponent of 1 by dislocations thus needs a length on which the rate depends with the power $-2$ in total, for example a distance of the dislocations that does not change with the stress.</p>
+<h2>Not known</h2>
+<p>The sources contradict each other. Shrestha et al. (2012) assign an exponent of 1 in modified 9Cr-1Mo steel to diffusion through the grains. Kloc et al. (2001, 2004) measured a low exponent at low stress and low strain. Sandström (2024, chapter 5) attributes such exponents to primary dislocation creep and finds that the usual law of diffusion along grain boundaries overestimates the rate by about an order of magnitude.</p>
+<h2>Significance</h2>
+<p>Pressure parts in service have lower stresses than most tests. If the exponent falls to 1, a life that is extrapolated with the exponent of the tests is too long.</p>
+<h2>Investigation and decision</h2>
+<ul>
+<li><b>Proposal.</b> Tests of one heat with two grain sizes at the same low stress, continued until the creep rate no longer changes within 20 % in a doubling of the time. The dislocation density is measured before and after.</li>
+<li><b>Diffusion</b> if the rate falls with the second or third power of the grain size. These powers belong to diffusion through the grains and along their boundaries (Frost and Ashby 1982, chapter 2).</li>
+<li><b>Dislocations at constant density</b> if the rate does not depend on the grain size, and is proportional to the measured density, which does not change with the stress.</li>
+<li><b>Primary creep</b> if the rate continues to fall during the test. The exponent of 1 then does not belong to a minimum creep rate.</li></ul>

@@ -1,0 +1,35 @@
+<!-- known: d i j -->
+<status kind="open"></status>
+<p class="lead">How many numbers describe the microstructure of a 9 % Cr steel well enough to predict its creep after any history, and what are they physically?</p>
+
+<h2>Known</h2>
+<ul>
+<li><b>Proved.</b> If the creep rate is a monotonic function of one state variable, it cannot decrease first and increase later at constant true stress and temperature (<a href="state-equation.html">section 5.1</a>). A minimum in such a test needs a second variable, or a creep rate that is not monotonic in the first.</li>
+<li><b>Proved.</b> With one variable, two tests that reach the same stress with the same creep rate are in the same state (<a href="equal-state.html">section 5.2</a>).</li>
+<li><b>Measured.</b> The relaxation data of P92 and Grade 91 have been evaluated under the condition of one variable. Two pairs of curves of Grade 91 at 550 °C have different slopes at equal stress and creep rate. One variable is excluded for this steel if the specimens had the same material functions and the recorded stresses did not drift. Neither was verified (<a href="relaxation-data.html">section 5.3</a>).</li></ul>
+<lean file="strength-evolution/StrengthEvolution.lean" name="noMinimum"></lean>
+<h2>Not known</h2>
+<p>Whether one variable is sufficient between the start of a test and the minimum, and which second variable controls the later stage: subgrain size, particle size, solutes or cavities.</p>
+<h2>Significance</h2>
+<p>Every calculation with varying stress, for example of relaxation with elastic follow-up or of cyclic operation, uses such a description. If it has too few variables, it can fit all creep curves and still fail after a change of the stress.</p>
+<h2>Investigation and decision</h2>
+<p>Let the microstructure have one variable $y$ with $\dot y = f(y)$ at constant stress and temperature, and let the creep rate $g(y)$ differ for different $y$. Two specimens with different histories that reach the same creep rate at the time zero then satisfy</p>
+<eq n="1">\rate_1(0)=\rate_2(0)\;\Longrightarrow\;\rate_1(t)=\rate_2(t)\ \text{ for } t\ge0</eq>
+<symbols>
+$y$ | state variable | none
+$\dot y$ | its rate of change | 1/h
+$f$ | rate of change as a function of the state, Lipschitz continuous | 1/h
+$g$ | creep rate as a function of the state | 1/h
+$\rate_1,\ \rate_2$ | creep rates of the two specimens at the same stress and temperature | 1/h
+t
+sigma
+</symbols>
+<status kind="proved">Proved: implication (1), for one variable</status>
+<lean file="textbook/OpenNotes.lean" name="oneVariable"></lean>
+<ul>
+<li><b>Proposal.</b> Creep one specimen at the stress $\sigma$. Let a second one relax from a higher stress to $\sigma$ and continue it at constant $\sigma$. Shift the time until both have the same creep rate, and compare the following curves.</li>
+<li><b>More than one variable</b> if the curves separate by more than the scatter between equal specimens.</li>
+<li><b>One variable is sufficient in this range</b> if they agree, and agree also for a second pair of histories. The agreement is a support and not a proof.</li>
+<li><b>Nature of the variable.</b> The number of dislocations in the subgrains, the subgrain size and the particles are measured at the moment of equal creep rate. A quantity that differs between the two specimens is not the variable that controls the creep rate alone.</li></ul>
+<h2>Literature</h2>
+<p>The use of equal states to define one variable is due to Hart (1970) and was applied by Alden (1977), Rohde and Swearengen (1979) and Guguloth et al. (2017). Blum and Götz (1999) describe creep of a 9 % Cr steel with the evolution of dislocations and subgrains. Creep after relaxation at constant final stress in a 9 % Cr steel was not found.</p>

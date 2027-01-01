@@ -567,7 +567,8 @@ theorem excluded {L : Steel V} {D₁ D₂ y t₁ t₂ r₁ r₂ m : ℝ} {x₁ x
 
 /-- A thermally activated factor `D₀ exp (-Q/(R T))` with `Q ≠ 0` has different values at different temperatures. -/
 theorem activated {D₀ Q R T₁ T₂ : ℝ} (hD : D₀ ≠ 0) (hQ : Q ≠ 0) (hR : R ≠ 0) (h₁ : T₁ ≠ 0) (h₂ : T₂ ≠ 0) (differ : T₁ ≠ T₂) :
-    D₀ * exp (-Q / (R * T₁)) ≠ D₀ * exp (-Q / (R * T₂)) := fun e => by
+    D₀ * exp (-Q / (R * T₁)) ≠ D₀ * exp (-Q / (R * T₂)) := by
+  intro e
   have a := exp_injective (mul_left_cancel₀ hD e)
   rw [div_eq_div_iff (mul_ne_zero hR h₁) (mul_ne_zero hR h₂)] at a
   have : Q * R * (T₁ - T₂) = 0 := by linarith

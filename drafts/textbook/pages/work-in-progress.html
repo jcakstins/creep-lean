@@ -1,0 +1,78 @@
+<!-- known: d -->
+<p class="lead">Two assumptions are common in calculations of creep life. A crack in a steel is described with one stress exponent, and a test at a higher temperature is converted to service with one activation energy. This chapter asks when each assumption holds. What follows from stated conditions is proved. The comparison with tests has only begun.</p>
+
+<h2>Questions</h2>
+<ol>
+<li>Which stress exponent applies to the material at the tip of a growing crack: the one at constant microstructure, or the smaller one of minimum creep rates?</li>
+<li>Do the minimum creep rate and the time to rupture have the same activation energy?</li></ol>
+<symbols>
+$n_{\mathrm i}$ | stress exponent at constant microstructure, from a rapid change of the stress. Also called exponent at constant state | none
+$n_{\mathrm m}$ | stress exponent of the minimum creep rate | none
+Q
+$Q_{\mathrm t}$ | apparent activation energy of the reciprocal time to rupture | kJ/mol
+</symbols>
+
+<h2>Component and test</h2>
+<p>A pipe of a 9 % Cr steel at 600 °C contains a crack that grows by creep. The growth is calculated from the field at the tip, and this field depends on the exponent. In one T91 tube the exponent is 12.4 at constant microstructure and 7.5 for minimum creep rates at 665 °C (<a href="rapid-changes.html">section 4.6</a>).</p>
+<p>The life of the same pipe without a crack is estimated from rupture tests of some thousand hours at 650 °C. The conversion to 600 °C needs the activation energy of rupture. Often that of the creep rate is used in its place, or one energy is assumed for both.</p>
+
+<h2>Classical theory</h2>
+<p>The fields at a crack tip in <a href="crack-tip-fields.html">section 1.3</a> are solutions for one creep law at all stresses:</p>
+<eq n="1">\rate = A\,\sigma^n</eq>
+<p>The conversion between temperatures follows from constitutive equations in which one factor $D(T)$ multiplies the creep rate and the rate of every change of the microstructure:</p>
+<eq n="2">D(T) = D_0\,e^{-Q_D/(R\,T)}</eq>
+<symbols>
+rate
+sigma
+A.norton
+n
+$D(T)$ | common factor of all rates | none
+$D_0,\ Q_D$ | constant and activation energy of this factor | none, kJ/mol
+$e$ | base of the natural logarithm | none
+R.gas
+T
+</symbols>
+<status kind="assumed">Assumed. Equation (1): section 1.3 and its sources. Equation (2): constitutive equations such as those of Kachanov and Rabotnov, section 7.2</status>
+
+<h2>Results</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Main conditions</th><th>Status</th></tr></thead><tbody>
+<tr><td>On the path of a material point towards a crack tip, the creep rate lies between the rate of a fully adapted microstructure and the rate at the start, increased with the highest exponent at constant microstructure (<a href="crack-tip-exponent.html">Theorem A</a>)</td><td>The stress does not decrease along the path, the exponent at constant microstructure is not below that of the adapted rate, the rate at the start is at least the adapted one. Creep at constant stress does not decrease a rate below the adapted one and does not increase one that is at or above it</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>After a small creep strain the exponent at constant microstructure applies, after a large one that of the minimum creep rate (<a href="crack-tip-exponent.html">Theorems B and C</a>)</td><td>Limits of the hardening or of the adaptation per creep strain</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>The group $\varPi$ of equation (3) decides between the two exponents</td><td>Linear adaptation, constant exponents and constant $\varPi$ on the path</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>If one factor $D(T)$ multiplies all rates, $\minrate\,\tr$ depends on $\sigma/s(T)$ only (<a href="rupture-time-scale.html">statement A</a>)</td><td>Same initial state and same criterion of rupture at all temperatures, regular law, rupture and minimum creep rate exist</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>Then $Q-Q_{\mathrm t}=\theta\,(n-n_{\mathrm t})$, and at constant $\sigma/s$ both energies are equal (<a href="rupture-time-scale.html">statement B</a>)</td><td>In addition differentiable functions</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>At equal $\sigma/G$, $Q$ is greater than $Q_{\mathrm t}$ by more than two standard errors in 12 of 16 heats of Types 304 and 316, Grade 91 and 2.25Cr-1Mo</td><td>Preliminary regression of individual tests. Strength proportional to the shear modulus</td><td><status kind="data">Data, preliminary</status></td></tr></tbody></table></div>
+<symbols>
+minrate
+tr
+$s(T)$ | characteristic strength of a steel at the temperature $T$ | MPa
+$\theta$ | temperature dependence of this strength: $\theta=-R\,T^2\,\dd\ln s/\dd T$ | kJ/mol
+$n_{\mathrm t}$ | stress exponent of the reciprocal time to rupture | none
+G
+</symbols>
+
+<h3>Group that decides at a crack tip</h3>
+<eq n="3">\varPi = \frac{h\,\rate\,r}{p\,v}</eq>
+<symbols>
+$\varPi$ | adaptation of the microstructure while $\ln\sigma$ increases by 1 | none
+$h$ | adaptation per unit of creep strain: decrease of $\ln\rate$ per creep strain at constant stress, divided by the excess of $\ln\rate$ over its adapted value | none
+r
+$p$ | power of the stress field at the tip, $\sigma\propto r^{-p}$ | none
+$v$ | speed of the crack tip | m/h
+</symbols>
+<figure data-figure="exponent-regimes"></figure>
+<p>For linear adaptation, and with the start in the adapted state, the mean exponent between two stresses changes from $n_{\mathrm i}$ for small $\varPi$ to $n_{\mathrm m}$ for large $\varPi$. With the values of the graph the transition extends over more than two decades.</p>
+<lean file="textbook/CrackTipExponentNotes.lean" name="meanExponent"></lean>
+<lean file="textbook/CrackTipExponentNotes.lean" name="meanLimits"></lean>
+
+<h2>What is not known</h2>
+<ul>
+<li>The value of $\varPi$ for a crack in any steel. The adaptation $h$ near a crack tip has not been measured.</li>
+<li>Whether the difference of the two activation energies belongs to two thermally activated processes or to a strength that decreases strongly with temperature. In two heats of Grade 91 both explanations remain possible.</li>
+<li>Which process controls rupture, if it has an energy of its own. A model with cavities is set up in <a href="open-rates.html">question 1 of chapter 8</a>.</li>
+<li>Whether the regression changes with a treatment of the scatter between tests, and with tests that were not ruptured. It has not been reviewed independently.</li></ul>
+
+<h2>Pages of this chapter</h2>
+<ul class="subpages">
+<li><a href="crack-tip-exponent.html">Stress exponent in the fracture zone of a crack</a><br>Four theorems on a material point that approaches a crack tip, and the group that decides between the exponents</li>
+<li><a href="rupture-time-scale.html">Temperature dependence of creep rate and rupture</a><br>One factor for the temperature: what follows from it, and sixteen heats that were compared with it</li></ul>

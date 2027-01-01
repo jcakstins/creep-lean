@@ -1,0 +1,54 @@
+<!-- known: d i j -->
+<status kind="open"></status>
+<p class="lead">Can the strength that controls creep of a steel, with its dependence on temperature, be derived from measured particles and solutes without a fitted constant?</p>
+
+<h2>Known</h2>
+<ul>
+<li><b>Measured.</b> If one strength that depends on temperature only controls the minimum creep rate of Grade 91, it has $\theta\approx47$ kJ/mol for tubes and 42 kJ/mol for plates, and 20 kJ/mol for one pipe (<a href="exponent-data.html">section 4.5</a>). The shear modulus has $\theta_G\approx6$ kJ/mol.</li>
+<li><b>Proved.</b> The change of the activation energy divided by that of the exponent between two stresses is $\theta$ for one strength that depends on temperature only, and at most $\theta$ for thermally activated bypass whose activation free energy does not increase with stress (<a href="temperature-test.html">section 4.3</a>). A strength that is proportional to the modulus and constant during the test therefore does not give 42 to 47 kJ/mol, with or without such bypass.</li></ul>
+<h2>Not known</h2>
+<p>The strength itself. A strength that is proportional to the modulus and decreases during the test, as with coarser particles, describes the tubes equally well (section 4.5). In the class of softening laws of section 4.3 the ratio is</p>
+<eq n="1">\frac{\Delta Q}{\Delta n} = \frac{Q_D+\beta\,\theta-Q_{\mathrm c}}{k+\beta}\;\le\;\theta\quad\text{if } Q_{\mathrm c}\ge Q_D</eq>
+<symbols>
+$\Delta Q,\ \Delta n$ | differences of the apparent activation energy and of the exponent of the minimum creep rate between two stresses at one temperature | kJ/mol, none
+$Q_D$ | activation energy of the process that controls the creep rate | kJ/mol
+$Q_{\mathrm c}$ | activation energy of the softening, for example of the coarsening | kJ/mol
+$\beta$ | sensitivity of the creep rate to the strength at constant microstructure, positive | none
+$k$ | exponent of the law without the strength, not negative | none
+$\theta$ | temperature dependence of the strength before softening, not negative | kJ/mol
+$\theta_G$ | temperature dependence of the shear modulus | kJ/mol
+G
+$s(T)$ | characteristic strength of the steel at the temperature $T$ | MPa
+R.gas
+T
+</symbols>
+<p>The equality holds if $k+\beta$ and $Q_D+\beta\,\theta$, the exponent and the activation energy at constant microstructure, are the same at both stresses.</p>
+<status kind="proved">Proved: equation (1), for the class of laws named</status>
+<lean file="stress-exponent/StressExponent.lean" name="twoStressesSoftening"></lean>
+<lean file="textbook/OpenNotes.lean" name="coarsening"></lean>
+<p>A ratio above $\theta$ thus needs a softening with a lower activation energy than the process that controls the creep rate. For $k=3$, $\beta=8$, $\theta=6$ kJ/mol and the measured ratio of 47 kJ/mol the difference $Q_D-Q_{\mathrm c}$ is 469 kJ/mol. Self-diffusion in ferrite has 251 kJ/mol (Frost and Ashby 1982, Table 8.1). Softening explains the ratio only with a rate-controlling process of a much higher activation energy.</p>
+<lean file="textbook/OpenNotes.lean" name="softeningNumber"></lean>
+<h2>Significance</h2>
+<p>A strength from first principles would replace the fit of each heat by a calculation from composition and heat treatment. It would also give the extrapolation to times that cannot be tested.</p>
+<h2>Proposal: particles that dissolve with increasing temperature</h2>
+<p>Let the strength be $s=c\,G\,\sqrt f$ with the volume fraction $f=f_0-w(T)$ of particles in equilibrium. The dissolved part $w$ has the heat of solution $H$, $\dd\ln w/\dd T=H/(R\,T^2)$. Then</p>
+<eq n="2">\theta = \theta_G+\frac H2\,\frac{w}{f_0-w}</eq>
+<symbols>
+$c$ | constant of the strength law at a constant number and arrangement of the particles | none
+$f$ | volume fraction of the particles | none
+$f_0$ | volume fraction if nothing is dissolved | none
+$w(T)$ | dissolved part of this fraction | none
+$H$ | heat of solution | kJ/mol
+</symbols>
+<status kind="proved">Proved: equation (2), for the strength law named</status>
+<lean file="textbook/OpenNotes.lean" name="dissolution"></lean>
+<p>With $\theta_G=6$ kJ/mol and half of the particles dissolved, $\theta=45$ kJ/mol needs $H=78$ kJ/mol. The strength law is a proposal. Its dependence on the volume fraction follows the usual form for particles that are bypassed, and has to be checked for each kind of particle.</p>
+<lean file="textbook/OpenNotes.lean" name="dissolutionNumber"></lean>
+<h2>Investigation and decision</h2>
+<ul>
+<li><b>Calculation.</b> Equilibrium fractions of carbides, nitrides and Laves phase of Grade 91 between 550 and 675 °C give $w(T)$, $H$ and, by (2), $\theta$ for each kind of particle. No creep test enters.</li>
+<li><b>Supported</b> if one kind of particle gives $\theta$ between 40 and 55 kJ/mol, and if the same calculation gives the lower value for the pipe and the order of the heats.</li>
+<li><b>Excluded</b> if all give values near $\theta_G$. The measured ratio then does not belong to one strength. Two parallel processes describe the same minimum creep rates (section 4.5). The tests of section 4.6 exclude two parallel power laws only for a microstructure that is the same at all stresses.</li>
+<li><b>Direct test.</b> Rapid changes of the temperature during creep give $\theta$ at constant microstructure. A value near 6 kJ/mol would show that the high value comes from a change of the microstructure between the tests.</li></ul>
+<h2>Literature</h2>
+<p>Models with particles are well developed: detachment of dislocations from particles (Rösler and Arzt 1988, Arzt and Rösler 1988), climb over particles in 9 % Cr steels (Magnusson and Sandström 2007) and the combination with a back stress (Zhao et al. 2018). Simulations of dislocations with climb exist in three dimensions (Liu et al. 2020, 2023), also with particles (Liu et al. 2021). The sources read take at least one constant from a fit or from another alloy, or do not predict the difference between heats.</p>

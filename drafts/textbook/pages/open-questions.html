@@ -1,0 +1,58 @@
+<!-- known: d i j -->
+<p class="lead">The preceding chapters prove what follows from stated assumptions and compare it with tests. This chapter collects what remains unknown and sets up eleven questions, ordered by their expected significance for the theory of creep and for components. The page of each question names what is proved, what is measured, what is not known, an investigation that could answer it, and the result that would decide it in either direction.</p>
+
+<figure data-figure="questions-map"></figure>
+<symbols>
+n
+$m$ | power of the stress in the velocity of a dislocation, $v\propto\sigma^m$. In section 7.2 and in section 8.1 the symbol is not used in this meaning | none
+Q
+$Q_{\mathrm t}$ | apparent activation energy of the reciprocal time to rupture | kJ/mol
+$\theta$ | temperature dependence of a strength $s(T)$: $\theta=-R\,T^2\,\dd\ln s/\dd T$ | kJ/mol
+$s(T)$ | characteristic strength of a steel at the temperature $T$ | MPa
+R.gas
+T
+$n_{\mathrm i}$ | stress exponent at constant microstructure, from a rapid change of the stress | none
+$n_{\mathrm m}$ | stress exponent of the minimum creep rate | none
+$\varPhi$ | energy flux through a circle around a crack tip, per new crack area | J/m²
+r
+</symbols>
+
+<h2>How to read this chapter</h2>
+<ul>
+<li><b>Proved</b> means proved in Lean from the conditions named there. A theorem marked in this way below says what a proposed mechanism or test would mean. It does not say that a steel has the mechanism.</li>
+<li><b>Measured</b> means that tests support the sentence, for the material and range named.</li>
+<li><b>Assumed</b> means a law from the literature, with its source.</li>
+<li><b>Conjecture</b> is a statement with an exact form that has not been proved. It may be false.</li>
+<li><b>Proposal</b> is an investigation that has not been carried out.</li></ul>
+<p>The literature was searched for each question, mainly by title, abstract and open full text. A solution that was not found can still exist. The order is a judgement and not a result.</p>
+
+<table class="stack"><thead><tr><th>Question</th><th>Result that would decide it</th><th>Work that is needed</th></tr></thead><tbody>
+<tr><td><a href="open-rates.html">8.1 One or two thermally activated rates</a></td><td>Energy of the growth of cavities from their number and size, compared with that from creep rate and life</td><td>Interrupted tests at two temperatures, metallography</td></tr>
+<tr><td><a href="open-exponent.html">8.2 Origin of the exponent of about 10</a></td><td>Curvature of the creep rate at constant microstructure</td><td>Stress reductions of 10 to 30 % from one state</td></tr>
+<tr><td><a href="open-fracture-zone.html">8.3 Energy and length of the fracture zone</a></td><td>Strain within a few grains of a growing crack</td><td>Theory of a zone with a rate-dependent strength, strain maps</td></tr>
+<tr><td><a href="open-tip-exponent.html">8.4 Exponent at a crack tip</a></td><td>Value of the group $\varPi$ of section 7.1</td><td>Evaluation of existing creep curves and crack growth tests</td></tr>
+<tr><td><a href="open-heats.html">8.5 Second quantity that differs between heats</a></td><td>Exponent at constant microstructure of two heats at equal creep rate</td><td>Rapid changes of stress on two heats</td></tr>
+<tr><td><a href="open-states.html">8.6 Number of state variables</a></td><td>Creep curves after two histories that lead to the same creep rate</td><td>Creep after relaxation</td></tr>
+<tr><td><a href="open-particles.html">8.7 Strength from particles and solutes</a></td><td>Prediction of $\theta$ and of the differences between heats without a fit</td><td>Theory, measured particle fractions</td></tr>
+<tr><td><a href="open-low-stress.html">8.8 Creep at low stress</a></td><td>Dependence on grain size and dislocation density</td><td>Long tests at low stress</td></tr>
+<tr><td><a href="open-flux.html">8.9 Energy flux without the envelope</a></td><td>Proof or counterexample</td><td>Mathematics only</td></tr>
+<tr><td><a href="open-life.html">8.10 Least life beyond steady creep</a></td><td>Proof or counterexample for hindered contraction and for changes of the load</td><td>Mathematics, finite element checks</td></tr>
+<tr><td><a href="open-dislocations.html">8.11 Steady state in three dimensions</a></td><td>Exponent and steady state of a simulation without fixed lengths</td><td>Dislocation dynamics with climb</td></tr>
+</tbody></table>
+<symbols>
+$\varPi$ | adaptation of the material at a crack tip per unit of $\ln\sigma$, equation (8) of section 7.1 | none
+</symbols>
+
+<h2>Proposed order of work</h2>
+<table class="stack"><thead><tr><th>Work</th><th>Questions</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Evaluation of existing data: $\varPi$ at crack tips, and energies of creep and rupture in further heats with both quantities recorded</td><td><a href="open-rates.html">8.1</a>, <a href="open-tip-exponent.html">8.4</a></td><td>No new tests. The criteria are written down</td></tr>
+<tr><td>Proofs: conjectures 9a, 10a and 10b</td><td><a href="open-flux.html">8.9</a>, <a href="open-life.html">8.10</a></td><td>Mathematics only. The results would remove conditions of chapters 2 and 3</td></tr>
+<tr><td>One test programme on two heats of Grade 91 with different exponents: reductions of the stress by 10 to 30 %, rapid changes of the temperature, creep after relaxation</td><td><a href="open-exponent.html">8.2</a>, <a href="open-heats.html">8.5</a>, <a href="open-states.html">8.6</a>, <a href="open-particles.html">8.7</a></td><td>One set of specimens serves four questions</td></tr>
+<tr><td>Equilibrium calculation of the particles between 550 and 675 °C</td><td><a href="open-particles.html">8.7</a></td><td>Gives $\theta$ without a creep test, before the tests are evaluated</td></tr>
+<tr><td>Theory of a fracture zone with a rate law, first in anti-plane shear</td><td><a href="open-fracture-zone.html">8.3</a></td><td>Needed before strain maps can be interpreted</td></tr>
+<tr><td>Interrupted tests with counts of cavities, long tests at low stress, dislocation dynamics in three dimensions</td><td><a href="open-rates.html">8.1</a>, <a href="open-low-stress.html">8.8</a>, <a href="open-dislocations.html">8.11</a></td><td>Long duration or large computations</td></tr>
+</tbody></table>
+<p>The criteria of each test should be written down before the evaluation, as in section 4.5 and section 7.2.</p>
+
+<h2>Literature of this chapter</h2>
+<p>The references are listed with their DOI in <a href="sources.html#references">chapter 9</a>.</p>

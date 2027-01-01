@@ -199,7 +199,64 @@
   {
    "slug": "open-questions",
    "title": "Open questions and next investigations",
-   "short": "8 Open questions"
+   "short": "8 Open questions",
+   "pages": [
+    {
+     "slug": "open-rates",
+     "title": "One or two thermally activated rates",
+     "short": "8.1 Creep and rupture"
+    },
+    {
+     "slug": "open-exponent",
+     "title": "Origin of the exponent of about 10 at constant microstructure",
+     "short": "8.2 Exponent about 10"
+    },
+    {
+     "slug": "open-fracture-zone",
+     "title": "Energy and length of the fracture zone of a growing crack",
+     "short": "8.3 Fracture zone"
+    },
+    {
+     "slug": "open-tip-exponent",
+     "title": "Exponent that applies at a crack tip",
+     "short": "8.4 Exponent at a tip"
+    },
+    {
+     "slug": "open-heats",
+     "title": "Second quantity that differs between heats",
+     "short": "8.5 Heats"
+    },
+    {
+     "slug": "open-states",
+     "title": "Number and nature of the state variables",
+     "short": "8.6 State variables"
+    },
+    {
+     "slug": "open-particles",
+     "title": "Strength from particles and solutes without fitting",
+     "short": "8.7 Particles, solutes"
+    },
+    {
+     "slug": "open-low-stress",
+     "title": "Creep at low stress",
+     "short": "8.8 Low stress"
+    },
+    {
+     "slug": "open-flux",
+     "title": "Energy flux without the envelope condition and its limit",
+     "short": "8.9 Flux, envelope"
+    },
+    {
+     "slug": "open-life",
+     "title": "Least life beyond plane stress, steady creep and constant load",
+     "short": "8.10 Least life"
+    },
+    {
+     "slug": "open-dislocations",
+     "title": "Steady state and sum rule for dislocations in three dimensions",
+     "short": "8.11 Three dimensions"
+    }
+   ]
   },
   {
    "slug": "sources",

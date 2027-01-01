@@ -1,0 +1,38 @@
+<!-- known: d i j -->
+<status kind="open"></status>
+<p class="lead">Does the material at the tip of a growing crack creep with the exponent at constant microstructure, with that of the minimum creep rate, or with neither?</p>
+
+<h2>Known</h2>
+<ul>
+<li><b>Proved.</b> Theorems A to D of <a href="crack-tip-exponent.html">section 7.1</a> bound the creep rate along the path of a material point. The group $\varPi=h\,\rate\,r/(p\,v)$ decides between the two exponents if the material adapts linearly.</li>
+<li><b>Measured.</b> The two exponents differ: 12.4 against 7.5 at 665 °C and 10.8 against 5.6 at 700 °C in one T91 tube.</li></ul>
+<h2>Not known</h2>
+<p>The adaptation $h$ at the stresses near a tip, and so the value of $\varPi$ for any crack in a steel. In the zone where elastic and creep strain rates have the same size, $\varPi=\omega\,h\,\sigma/E$. The criterion for the exponent of the minimum creep rate, $\varPi\gt10\,(n_{\mathrm i}-n_{\mathrm m})$, then requires</p>
+<eq n="1">h\gt\frac{10\,(n_{\mathrm i}-n_{\mathrm m})\,E}{\omega\,\sigma}</eq>
+<symbols>
+$\varPi$ | adaptation per unit of $\ln\sigma$ | none
+$h$ | adaptation per unit of creep strain: decrease of $\ln\rate$ per creep strain at constant stress, divided by the excess of $\ln\rate$ over its adapted value | none
+rate
+r
+$p$ | power of the stress field, $\sigma\propto r^{-p}$ | none
+$v$ | speed of the crack | m/h
+$\omega$ | creep strain rate divided by the elastic strain rate in the zone | none
+$n_{\mathrm i},\ n_{\mathrm m}$ | stress exponents at constant microstructure and of the minimum creep rate | none
+E
+sigma
+</symbols>
+<status kind="proved">Proved: equation (1), for linear adaptation</status>
+<lean file="textbook/OpenNotes.lean" name="adaptedZone"></lean>
+<p>For $E=150{,}000$ MPa, $\sigma=150$ MPa, $\omega=1$ and a difference of 5 the limit is 50,000: the material would have to adapt within a creep strain of the order of $10^{-5}$. The values are chosen for illustration.</p>
+<lean file="textbook/OpenNotes.lean" name="adaptedZoneNumber"></lean>
+<h2>Significance</h2>
+<p>The exponent determines the stress field at the tip, the exponent $n/(n+1)$ of the growth law in models with a critical strain, and whether the condition $n\ge3$ of chapter 2 refers to one exponent or the other.</p>
+<h2>Investigation and decision</h2>
+<ul>
+<li><b>Evaluation without new tests.</b> Take $h$ from the primary stage of published creep curves of Grade 91 or P92, and $\rate$, $r$ and $v$ from published crack growth tests. Plot $\varPi$ against $r$. Values below 0.1 or above $10\,(n_{\mathrm i}-n_{\mathrm m})$ decide the question for linear adaptation.</li>
+<li><b>Test.</b> Reduce the load of a growing crack rapidly by 10 %. The change of the speed directly after the reduction, and its slow change later, show which exponent acts at which time.</li></ul>
+<div class="statement"><h3>Conjecture 4 (to be proved)</h3><status kind="open">Conjecture, not proved</status>
+<p>Let the creep rate follow the law of linear adaptation with constant exponents $n_{\mathrm i}\ge n_{\mathrm m}\gt3$ and a constant $h\gt0$. Then the stress field of a steadily growing crack has, close to the tip, the power $1/(n_{\mathrm m}-1)$ and not $1/(n_{\mathrm i}-1)$.</p></div>
+<p>The reason for this form is that $\omega\,h\,\sigma/E$ increases without limit when $\sigma$ does, so that the material would adapt at the tip for every $h\gt0$. The radius inside which this holds is the quantity of interest. If it is smaller than a grain, the exponent at constant microstructure describes the field at all distances where the theory applies.</p>
+<h2>Literature</h2>
+<p>Maleki et al. (2013) compared crack growth models for P91 with exponents of the minimum rate, of the mean rate and of rupture. An evaluation with the exponent at constant microstructure was not found.</p>

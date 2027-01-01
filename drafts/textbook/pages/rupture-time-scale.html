@@ -1,0 +1,271 @@
+<!-- known: d i j -->
+<p class="lead">Creep tests are accelerated by a higher temperature. The result is then converted to the temperature of service with an activation energy. This page asks whether the minimum creep rate and the time to rupture have the same activation energy. It proves what follows if one thermally activated factor multiplies the creep rate and every change of the microstructure, and compares this with individual creep tests on sixteen heats. The evaluation of the tests is preliminary.</p>
+
+<figure data-figure="rupture-energies"></figure>
+<symbols>
+Q
+$Q_{\mathrm t}$ | apparent activation energy of rupture: dependence of $1/\tr$ on temperature at constant stress, or at constant $\sigma/G$ where stated | kJ/mol
+minrate
+tr
+sigma
+G
+</symbols>
+
+<h2>Question</h2>
+<p>Constitutive equations for creep with softening or damage usually contain one factor $D(T)$ for the temperature. It multiplies the creep rate and the rate of every change of the microstructure. Such an equation predicts a relation between the minimum creep rate and the time to rupture that can be tested without any further knowledge of the microstructure.</p>
+<symbols>
+$D(T)$ | factor of all rates that depends on temperature only, for example $D_0\,e^{-Q_D/(RT)}$ | none
+$D_0,\ Q_D$ | constant and activation energy of this factor | none, kJ/mol
+$e$ | base of the natural logarithm | none
+R.gas
+T
+</symbols>
+
+<h2>Model</h2>
+<p>A creep test has a constant stress $\sigma$ and a constant temperature $T$. The state of the material is $\boldsymbol z$, a list of numbers of any length, for example dislocation densities, particle sizes and the area of cavities. The state and the creep strain follow the equations</p>
+<eq n="1">\frac{\dd\boldsymbol z}{\dd t} = D_2(T)\,\boldsymbol f\!\left(\frac{\sigma}{s(T)},\boldsymbol z\right)</eq>
+<eq n="2">\rate = D_1(T)\,g\!\left(\frac{\sigma}{s(T)},\boldsymbol z\right)</eq>
+<symbols>
+$\boldsymbol z$ | state of the material | depends on the variable
+t
+$D_1(T)$ | factor of the creep rate | none
+$D_2(T)$ | factor of the changes of the state | none
+$\boldsymbol f$ | rate of change of the state for $D_2=1$ | unit of $\boldsymbol z$ per h
+$g$ | creep rate for $D_1=1$ | 1/h
+rate
+sigma
+$s(T)$ | characteristic strength: the stress enters all rates only through the ratio $\sigma/s$ | MPa
+</symbols>
+<p>The following are definitions.</p>
+<ul>
+<li><b>Rupture.</b> A criterion contains $\sigma/s$, the state and the creep strain, and not the temperature itself. The time to rupture $\tr$ is the first time at which it is met. Before rupture the state lies in a set $S$ of possible states.</li>
+<li><b>Minimum creep rate.</b> $\minrate$ is the smallest creep rate before rupture, and it is reached.</li>
+<li><b>One factor.</b> $D_1 = D_2 = D$.</li>
+<li><b>Regular law.</b> Each state of $S$ has a neighbourhood in $S$ in which $|\boldsymbol f(y,\boldsymbol z)-\boldsymbol f(y,\boldsymbol z')|\le K\,|\boldsymbol z-\boldsymbol z'|$ with some number $K$. Every continuously differentiable $\boldsymbol f$ has this property if $S$ is open.</li></ul>
+<symbols>
+$y$ | reduced stress $\sigma/s(T)$ | none
+$S$ | set of the states that are possible before rupture | none
+$K$ | Lipschitz constant of the law in the neighbourhood of a state. Not the stress intensity factor | 1/h
+$\boldsymbol z'$ | another state in this neighbourhood | as $\boldsymbol z$
+</symbols>
+<status kind="assumed">Assumptions about the steel</status>
+<p>That a steel follows (1) and (2), that its initial state and its criterion of rupture are the same at all temperatures, and that one factor is sufficient are assumptions. Constitutive equations of this kind are in common use, for example those of Kachanov and Rabotnov for damage. The statements below are proved for every $\boldsymbol f$, $g$, $S$ and every criterion, and the data at the end of the page test what follows.</p>
+
+<h2>Product of creep rate and life</h2>
+<div class="statement"><h3>Statement A (one factor)</h3><status kind="proved"></status>
+<p>Let a set of creep tests on one steel follow (1) and (2) with one factor $D(T)\gt0$. Let the initial state and the criterion of rupture be the same at all temperatures, let the law be regular, and let each test reach rupture and have a minimum creep rate. Then two functions $\tau$ and $\rho$ of $\sigma/s(T)$ exist with $D\,\tr=\tau$ and $\minrate=D\,\rho$ in all tests of the set, and</p>
+<eq n="3">\minrate\,\tr = \psi\!\left(\frac{\sigma}{s(T)}\right),\qquad \psi=\rho\,\tau</eq></div>
+<symbols>
+minrate
+tr
+$\tau$ | function of $\sigma/s$: time to rupture multiplied by $D$ | h
+$\rho$ | function of $\sigma/s$: minimum creep rate divided by $D$. Not a dislocation density | 1/h
+$\psi$ | product of the two functions | none
+</symbols>
+<p><b>Idea.</b> In the changed time $D\,t$ the temperature disappears from the equations. Two tests with the same $\sigma/s$ then pass through the same states.</p>
+<ol class="proof">
+<li><h4>Changed time</h4><p>Let two tests 1 and 2 at the temperatures $T_1$ and $T_2$ have the same $y=\sigma_1/s(T_1)=\sigma_2/s(T_2)$. For test $i$ let $u = D(T_i)\,t$ and $\boldsymbol Z_i(u)=\boldsymbol z_i(t)$. By the chain rule, division of (1) by $D$ gives</p><eq>\frac{\dd\boldsymbol Z_i}{\dd u} = \boldsymbol f(y,\boldsymbol Z_i)</eq></li>
+<li><h4>Same states</h4><p>The equation and the initial state are the same for both tests. The states passed until $u$ form a closed and bounded set of $S$ on which the law has one constant $K$. By the inequality of Gronwall</p><eq>\begin{aligned}&|\boldsymbol Z_1(u)-\boldsymbol Z_2(u)|\\ &\quad\le |\boldsymbol Z_1(0)-\boldsymbol Z_2(0)|\;e^{Ku} = 0\end{aligned}</eq><p>until one of the tests reaches rupture.</p></li>
+<li><h4>Same creep strain</h4><p>By (2) the derivative of the creep strain with respect to $u$ is $g(y,\boldsymbol Z_i)$, which is equal in the two tests. The creep strains start at zero and are equal at equal $u$.</p></li>
+<li><h4>Time to rupture</h4><p>The criterion contains $y$, the state and the creep strain. It is met in both tests at the same $u$. Hence $D(T_1)\,t_{\mathrm r1}=D(T_2)\,t_{\mathrm r2}$.</p></li>
+<li><h4>Minimum creep rate</h4><p>The smallest value of $g(y,\boldsymbol Z_i(u))$ before rupture is the same. Hence $\minrate/D$ is equal in the two tests.</p></li>
+<li><h4>Functions of the reduced stress</h4><p>Tests with the same $\sigma/s$ have the same $D\,\tr$ and the same $\minrate/D$. These quantities are functions $\tau$ and $\rho$ of $\sigma/s$. In the product the factor $D$ cancels:</p><eq>\minrate\,\tr = D\,\rho\cdot\frac{\tau}{D} = \rho\,\tau</eq></li>
+</ol>
+<symbols>
+$i$ | number of the test, 1 or 2 | none
+$u$ | changed time $D\,t$ | h
+$\boldsymbol Z_i$ | state of test $i$ as a function of the changed time | as $\boldsymbol z$
+$T_1,\ T_2$ | temperatures of the two tests | K
+$t_{\mathrm r1},\ t_{\mathrm r2}$ | times to rupture of the two tests | h
+</symbols>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="commonFactor"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="sameMinimum"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="oneFactor"></lean>
+<p>The number of state variables and the forms of $\boldsymbol f$ and $g$ do not enter. The unknown factor $D(T)$ drops out of the product $\minrate\,\tr$.</p>
+<h3>Need for a regular law</h3>
+<p>Without the condition on the law the statement is false. For $\dd z/\dd t = 2\sqrt z$ with $z(0)=0$ and rupture at $z=1$, both $z=t^2$ and the function that is zero until $t=1$ and $(t-1)^2$ afterwards satisfy the equation. They reach rupture at $t=1$ and at $t=2$ under the same stress and temperature.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="uniquenessNeeded"></lean>
+
+<h3>Measured products</h3>
+<figure data-figure="rupture-product"></figure>
+<p>If the strength of the steel is proportional to the shear modulus $G$, $\sigma/s$ is proportional to $\sigma/G$, and by statement A the points of all temperatures lie on one curve, apart from scatter. In Type 304, heat 796, the product at equal $\sigma/G$ increases with temperature. Under the condition that the strength follows $G$, these tests do not agree with one factor. Without this condition the next section is needed.</p>
+
+<h2>Difference of the activation energies</h2>
+<p>At a given stress and temperature the apparent values are defined as</p>
+<eq n="4">\begin{aligned} n &= \frac{\pd\ln\minrate}{\pd\ln\sigma}, & Q &= R\,T^2\,\frac{\pd\ln\minrate}{\pd T},\\ n_{\mathrm t} &= \frac{\pd\ln(1/\tr)}{\pd\ln\sigma}, & Q_{\mathrm t} &= R\,T^2\,\frac{\pd\ln(1/\tr)}{\pd T}\end{aligned}</eq>
+<symbols>
+n
+$n_{\mathrm t}$ | stress exponent of rupture | none
+Q
+$Q_{\mathrm t}$ | apparent activation energy of rupture at constant stress | kJ/mol
+R.gas
+T
+</symbols>
+<div class="statement"><h3>Statement B (apparent values under one factor)</h3><status kind="proved"></status>
+<p>Let $\sigma\gt0$. For all stresses and temperatures near the point considered let $\minrate = D\,\rho(\sigma/s)$ and $1/\tr = D/\tau(\sigma/s)$ with positive $D$, $s$, $\rho$ and $\tau$. Let $D$ and $s$ be differentiable functions of temperature, and $\rho$ and $\tau$ differentiable at $\sigma/s$. Then</p>
+<eq n="5">\begin{aligned}Q - Q_{\mathrm t} &= \theta\,(n-n_{\mathrm t}),\\ \theta &= -R\,T^2\,\frac{\dd\ln s}{\dd T}\end{aligned}</eq>
+<p>At constant $\sigma/s$, and for $s$ proportional to $G$ at constant $\sigma/G$, the minimum creep rate and the reciprocal time to rupture have the same activation energy, that of $D$. This needs no differentiability of $\rho$, $\tau$ and $s$, only continuity of $s$ and of $G$.</p></div>
+<symbols>
+$\theta$ | decrease of the strength with temperature, expressed as an energy. A value of 30 kJ/mol means 0.47 % per kelvin at 600 °C | kJ/mol
+$s$ | characteristic strength | MPa
+$Q_D$ | activation energy of the factor $D$: $R\,T^2\,\dd\ln D/\dd T$ | kJ/mol
+</symbols>
+<ol class="proof">
+<li><h4>Logarithm of the creep rate</h4><p>Near the point, $\ln\minrate = \ln D(T)+\ln\rho(y)$ with $y=\sigma/s(T)$.</p></li>
+<li><h4>Derivative with respect to the stress</h4><p>At constant temperature $\pd y/\pd\ln\sigma = y$, so that</p><eq>n = \frac{y\,\rho'(y)}{\rho(y)}</eq></li>
+<li><h4>Derivative with respect to the temperature</h4><p>At constant stress $\pd y/\pd T = -y\,\dd\ln s/\dd T = y\,\theta/(R\,T^2)$. Hence</p><eq>\begin{aligned} Q &= R\,T^2\left(\frac{\dd\ln D}{\dd T}+\frac{\rho'(y)}{\rho(y)}\,\frac{y\,\theta}{R\,T^2}\right)\\ &= Q_D+\theta\,n\end{aligned}</eq></li>
+<li><h4>Time to rupture</h4><p>The same steps for $\ln(1/\tr) = \ln D-\ln\tau(y)$ give $Q_{\mathrm t}=Q_D+\theta\,n_{\mathrm t}$.</p></li>
+<li><h4>Difference</h4><p>$Q-Q_{\mathrm t} = \theta\,n-\theta\,n_{\mathrm t}$. This is (5).</p></li>
+<li><h4>Constant reduced stress</h4><p>At constant $y$ the terms $\ln\rho(y)$ and $\ln\tau(y)$ do not change with temperature. Only $\ln D$ remains, for both rates.</p></li>
+</ol>
+<symbols>
+$\rho'$ | derivative of $\rho$ with respect to $y$ | 1/h
+</symbols>
+<p>The equations at the beginning of statement B follow from the model if every stress and temperature near the point is a creep test with the conditions of statement A, $s\gt0$ and a positive minimum creep rate.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="fromTests"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="difference"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="constantModulusRatio"></lean>
+<lean file="textbook/OpenNotes.lean" name="perKelvin"></lean>
+<p>In Lean the energies are derivatives with respect to $1/(RT)$. That this is the same as (4) is proved there as well.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="inTemperature"></lean>
+
+<h2>Monkman-Grant relation</h2>
+<p>Monkman and Grant found that the product of a power of the minimum creep rate and the life is nearly constant:</p>
+<eq n="6">(\minrate)^{m}\,\tr = C</eq>
+<symbols>
+$m$ | exponent of the Monkman-Grant relation. The fit for one heat in section 1.1 gives 0.73 | none
+$C$ | constant of the Monkman-Grant relation | h$^{1-m}$
+minrate
+tr
+</symbols>
+<div class="statement"><h3>Statement C (one relation excludes one factor)</h3><status kind="proved"></status>
+<p>Let two tests on one steel at the temperatures $T_1$ and $T_2$ have <b>the same value of $\sigma/s(T)$</b>. Let the conditions of statement A hold, let $D(T_1)\ne D(T_2)$, and let the minimum creep rate of the first test be positive. If $m\ne1$, no constant $C$ exists for which (6) holds in both tests.</p></div>
+<ol class="proof">
+<li><h4>Ratios of the rates and of the times</h4><p>Let $q = D(T_1)/D(T_2)$. By statement A the minimum creep rate of test 1 is $q$ times that of test 2, and its time to rupture is $1/q$ times that of test 2.</p></li>
+<li><h4>Ratio of the two sides of (6)</h4><p>The values of $(\minrate)^m\,\tr$ in the two tests have the ratio</p><eq>q^{m}\cdot\frac1q = q^{\,m-1}</eq></li>
+<li><h4>Conclusion</h4><p>If (6) held in both tests, $q^{m-1}=1$ and $(m-1)\ln q=0$. Since $m\ne1$, this gives $q=1$, which contradicts $D(T_1)\ne D(T_2)$.</p></li>
+</ol>
+<symbols>
+$q$ | ratio of the factor $D$ at the two temperatures | none
+</symbols>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="shift"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="excluded"></lean>
+<p>A factor $D_0\,e^{-Q_D/(RT)}$ with $D_0\ne0$ and $Q_D\ne0$ has different values at different temperatures.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="activated"></lean>
+<h3>Need for equal reduced stress</h3>
+<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. This is usual in test programmes, because the stresses are reduced when the temperature is raised. The Lean file contains a steel with one factor for which (6) holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="overlapNeeded"></lean>
+
+<h2>Two factors</h2>
+<p>Let the creep rate have the factor $D_1$ and the changes of the state the factor $D_2$, equations (1) and (2). Let the criterion of rupture contain $\sigma/s$ and the state, <b>but not the creep strain</b>. The proof of statement A then holds with $u = D_2\,t$ and without its step on the creep strain. It gives</p>
+<eq n="7">\minrate = D_1(T)\;\rho\!\left(\frac{\sigma}{s(T)}\right)</eq>
+<eq n="8">\frac1{\tr} = \frac{D_2(T)}{\tau(\sigma/s(T))}</eq>
+<symbols>
+$D_1(T)$ | factor of the creep rate | none
+$D_2(T)$ | factor of the changes of the state | none
+$\rho$ | function of $\sigma/s$: $\minrate/D_1$ | 1/h
+$\tau$ | function of $\sigma/s$: $D_2\,\tr$ | h
+</symbols>
+<status kind="proved"></status>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="twoFactors"></lean>
+<p>The condition on the criterion is needed. If rupture occurs at a given creep strain and the creep rate is constant, the time to rupture has the factor $D_1$ for every $D_2$.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="strainMatters"></lean>
+
+<div class="statement"><h3>Statement D (two factors)</h3><status kind="proved"></status>
+<p>Let (7) and (8) hold near the point considered with positive $D_1$, $D_2$, $s$, $\rho$ and $\tau$, let $D_1$ and $D_2$ be differentiable and $s$ continuous. Then at constant $\sigma/s$ the minimum creep rate and the reciprocal time to rupture have the activation energies</p>
+<eq n="9">\begin{aligned}Q_1 &= R\,T^2\,\frac{\dd\ln D_1}{\dd T},\\[6pt] Q_2 &= R\,T^2\,\frac{\dd\ln D_2}{\dd T}\end{aligned}</eq>
+<p>In a diagram of $\ln\tr$ against $\ln\minrate$ the slope is $-n_{\mathrm t}/n$ for a change of the stress at constant temperature, if $n$ and $n_{\mathrm t}$ exist and $n\ne0$. It is $-Q_2/Q_1$ for a change of the temperature at constant $\sigma/s$, if $Q_1\ne0$. If (6) holds with one $m$ and one $C$ for the tests in both directions near the point, and $n$ and $n_{\mathrm t}$ exist, then</p>
+<eq n="10">n_{\mathrm t} = m\,n,\qquad Q_2 = m\,Q_1</eq></div>
+<symbols>
+$Q_1,\ Q_2$ | activation energies of the two factors | kJ/mol
+$n,\ n_{\mathrm t}$ | stress exponents of the minimum creep rate and of rupture | none
+$m$ | exponent of the Monkman-Grant relation | none
+</symbols>
+<ol class="proof">
+<li><h4>Activation energies</h4><p>At constant $\sigma/s$ the functions $\rho$ and $\tau$ do not change. The derivatives of $\ln\minrate$ and $\ln(1/\tr)$ with respect to $T$, multiplied by $R\,T^2$, are $Q_1$ and $Q_2$.</p></li>
+<li><h4>Slope along the stress</h4><p>At constant temperature $\dd\ln\minrate = n\,\dd\ln\sigma$ and $\dd\ln\tr = -n_{\mathrm t}\,\dd\ln\sigma$. The quotient is $-n_{\mathrm t}/n$.</p></li>
+<li><h4>Slope along the temperature</h4><p>At constant $\sigma/s$, $\dd\ln\minrate = Q_1\,\dd T/(R\,T^2)$ and $\dd\ln\tr = -Q_2\,\dd T/(R\,T^2)$. The quotient is $-Q_2/Q_1$.</p></li>
+<li><h4>One relation</h4><p>The logarithm of (6) is $m\ln\minrate + \ln\tr = \ln C$. Its derivatives along the stress and along the temperature vanish:</p><eq>m\,n - n_{\mathrm t} = 0,\qquad m\,Q_1 - Q_2 = 0</eq></li>
+</ol>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="constantRatio"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="slopeStress"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="slopeTemperature"></lean>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="oneExponent"></lean>
+<figure data-figure="rupture-two-factors"></figure>
+<p>One Monkman-Grant relation for all stresses and temperatures thus requires that two ratios agree, $n_{\mathrm t}/n$ and $Q_2/Q_1$, for which the model gives no common reason. For Type 304, heat 796, at constant $\sigma/G$, the regressions below give $n_{\mathrm t}/n = 7.3/7.8 = 0.93$ and $Q_{\mathrm t}/Q = 305/408 = 0.75$. The single relation in <a href="creep-curve.html">section 1.1</a>, fitted to all temperatures of this heat, mixes the two slopes.</p>
+
+<h2>Evaluation of individual tests</h2>
+<status kind="data">Creep tests of chapter 9, preliminary evaluation</status>
+<p>The evaluation is preliminary because the results for five of the heats were known in an earlier form when the criterion below was written, because the regression assumes independent scatter of equal size, and because it has not been reviewed. For each heat the logarithm of the product was described by a plane:</p>
+<eq n="11">\begin{aligned}\ln(\minrate\,\tr) ={}& c_0 + (n-n_{\mathrm t})\,\ln\frac{\sigma}{G(T)}\\ &- \frac{Q-Q_{\mathrm t}}{R}\left(\frac1T-\frac1{\bar T}\right)\end{aligned}</eq>
+<symbols>
+$c_0$ | constant of the heat | none
+$\bar T$ | mean temperature of the tests | K
+$G(T)$ | shear modulus of the steel, linear in $T$ (Frost and Ashby 1982, Table 8.1) | MPa
+$Q-Q_{\mathrm t}$ | difference of the activation energies at constant $\sigma/G$ | kJ/mol
+$n-n_{\mathrm t}$ | difference of the stress exponents | none
+</symbols>
+<p>The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size. The table also contains the values of $n$, $Q$, $n_{\mathrm t}$ and $Q_{\mathrm t}$ from separate regressions, and the range of $\theta$ with which statement B agrees with the tests of the heat at the level of 95 %.</p>
+<div class="scroll"><table><thead><tr><th>Steel, heat</th><th class="n">Tests</th><th class="n">°C</th><th class="n"><i>n</i></th><th class="n"><i>n</i><sub>t</sub></th><th class="n"><i>Q</i></th><th class="n"><i>Q</i><sub>t</sub></th><th class="n"><i>Q</i> − <i>Q</i><sub>t</sub></th><th class="n"><i>θ</i> for one factor</th></tr></thead><tbody>
+<!-- heats -->
+<tr><td>Type 304, 796P</td><td class="n">58</td><td class="n">482 to 760</td><td class="n">7.8</td><td class="n">7.3</td><td class="n">408 ± 10</td><td class="n">305 ± 9</td><td class="n">103 ± 8</td><td class="n">124 to 456</td></tr>
+<tr><td>Type 304, HEDL-697</td><td class="n">43</td><td class="n">538 to 649</td><td class="n">9.6</td><td class="n">8.6</td><td class="n">402 ± 14</td><td class="n">299 ± 11</td><td class="n">103 ± 12</td><td class="n">71 to 206</td></tr>
+<tr><td>Type 304, K796</td><td class="n">21</td><td class="n">593 to 704</td><td class="n">9.4</td><td class="n">7.1</td><td class="n">572 ± 30</td><td class="n">350 ± 21</td><td class="n">221 ± 23</td><td class="n">87 to 117</td></tr>
+<tr><td>Type 304, 813</td><td class="n">18</td><td class="n">538 to 649</td><td class="n">17.8</td><td class="n">13.9</td><td class="n">630 ± 32</td><td class="n">467 ± 26</td><td class="n">163 ± 10</td><td class="n">43 to 50</td></tr>
+<tr><td>Type 316, HEDL-2990</td><td class="n">38</td><td class="n">538 to 760</td><td class="n">9.0</td><td class="n">8.1</td><td class="n">440 ± 14</td><td class="n">333 ± 15</td><td class="n">107 ± 12</td><td class="n">93 to 286</td></tr>
+<tr><td>Grade 91, F6</td><td class="n">34</td><td class="n">450 to 650</td><td class="n">14.6</td><td class="n">12.0</td><td class="n">562 ± 82</td><td class="n">450 ± 70</td><td class="n">112 ± 21</td><td class="n">44 to 58</td></tr>
+<tr><td>Grade 91, F4</td><td class="n">30</td><td class="n">500 to 650</td><td class="n">15.3</td><td class="n">13.1</td><td class="n">554 ± 68</td><td class="n">468 ± 66</td><td class="n">86 ± 10</td><td class="n">42 to 47</td></tr>
+<tr><td>Grade 91, F2</td><td class="n">23</td><td class="n">500 to 600</td><td class="n">13.4</td><td class="n">12.1</td><td class="n">547 ± 35</td><td class="n">472 ± 33</td><td class="n">75 ± 21</td><td class="n">48 to 186</td></tr>
+<tr><td>Grade 91, F9</td><td class="n">21</td><td class="n">500 to 600</td><td class="n">11.8</td><td class="n">10.5</td><td class="n">420 ± 108</td><td class="n">369 ± 104</td><td class="n">52 ± 41</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 56448</td><td class="n">28</td><td class="n">482 to 649</td><td class="n">4.4</td><td class="n">2.9</td><td class="n">157 ± 69</td><td class="n">147 ± 47</td><td class="n">10 ± 34</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 0.135 % C</td><td class="n">20</td><td class="n">454 to 565</td><td class="n">10.7</td><td class="n">10.6</td><td class="n">387 ± 39</td><td class="n">331 ± 29</td><td class="n">56 ± 19</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 0.030 % C</td><td class="n">19</td><td class="n">454 to 565</td><td class="n">5.4</td><td class="n">4.8</td><td class="n">394 ± 67</td><td class="n">310 ± 65</td><td class="n">85 ± 21</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 72768</td><td class="n">19</td><td class="n">482 to 649</td><td class="n">6.8</td><td class="n">4.9</td><td class="n">325 ± 44</td><td class="n">270 ± 26</td><td class="n">55 ± 28</td><td class="n">1 to 53</td></tr>
+<tr><td>2.25Cr-1Mo, 0.009 % C</td><td class="n">18</td><td class="n">454 to 565</td><td class="n">8.7</td><td class="n">7.7</td><td class="n">340 ± 74</td><td class="n">313 ± 55</td><td class="n">27 ± 36</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 36202</td><td class="n">17</td><td class="n">482 to 649</td><td class="n">8.0</td><td class="n">5.5</td><td class="n">383 ± 41</td><td class="n">282 ± 28</td><td class="n">101 ± 33</td><td class="n">31 to 59</td></tr>
+<tr><td>2.25Cr-1Mo, 0.120 % C</td><td class="n">16</td><td class="n">454 to 565</td><td class="n">10.5</td><td class="n">10.1</td><td class="n">405 ± 45</td><td class="n">357 ± 40</td><td class="n">48 ± 13</td><td class="n">not limited</td></tr>
+<!-- end of heats -->
+</tbody></table></div>
+<p class="note">Energies in kJ/mol, at constant $\sigma/G$. The shear modulus alone has $\theta$ of about 4 to 6 kJ/mol. "Not limited": the tests do not exclude any large value of $\theta$, or any small one.</p>
+
+<h3>Criterion and outcome</h3>
+<p>The criterion was written down before the compilation was evaluated in full. It applies to heats with at least 15 tests at three temperatures or more, without irradiation and cold work, below 800 °C. Prediction: $Q-Q_{\mathrm t}\gt 0$ by more than two standard errors. Contradiction: below zero by more than two standard errors, or within two standard errors of zero with a standard error below 30 kJ/mol.</p>
+<ul>
+<li>The prediction is met by 12 of 16 heats. Three are undecided. One contradicts it narrowly: 2.25Cr-1Mo, heat 72768, with 55 ± 28 kJ/mol.</li>
+<li>The results for Type 316, heat HEDL-2990, and for the four Grade 91 heats were known in an earlier form when the criterion was written. They are no test. Of the other 11 heats, 8 meet the prediction, 2 are undecided and 1 contradicts it.</li>
+<li>No heat has a difference below zero.</li>
+<li>Three materials from other sources were evaluated earlier and have not been recomputed: SA508 with 58 ± 15, SA533B with −7 ± 60, and Type 316L at 800 to 1,350 °C, outside the range of the criterion, with −30 ± 20 kJ/mol.</li></ul>
+
+<h3>Conclusions and their conditions</h3>
+<ol>
+<li><b>Strengths proportional to the shear modulus.</b> In 12 heats the tests differ by more than two standard errors from one common factor for creep and for all changes up to rupture. Rupture then depends less on temperature than the minimum creep rate.</li>
+<li><b>Strengths with a free $\theta$, Grade 91.</b> One factor remains possible if the strength decreases with $\theta$ of about 45 kJ/mol (heats F4 and F6). Values of the same size, 42 and 47 kJ/mol, follow from the minimum creep rates of other heats of this steel alone (<a href="exponent-data.html">section 4.5</a>).</li>
+<li><b>Strengths with a free $\theta$, Type 304.</b> The ranges of the heats do not have a common value: 43 to 50 kJ/mol for heat 813, and above 71 kJ/mol for heats 796P, K796 and HEDL-697. A value of 124 kJ/mol would mean a decrease of the strength by 1.8 % per kelvin at 646 °C. One factor then needs a different strength law for each heat.</li></ol>
+<p>It is not known which process has the smaller activation energy. <a href="open-rates.html">Question 1</a> of chapter 8 proposes a model and a test.</p>
+
+<h2>Literature</h2>
+<p>The observation itself is not new. Evans (2014) found for a 1CrMoV rotor steel, at equal ratio of stress to tensile strength, 284 kJ/mol from the minimum creep rate and 248 kJ/mol from the time to rupture. The two agreed after the Monkman-Grant relation had received a term with the temperature. The source states that the dependence of this relation on temperature has been known for a long time. Nakakuki et al. (1995) divided the rupture lives of 24 heats of austenitic steels into three regions with different activation energies. They attributed the region of long life to diffusion along grain boundaries. Maruyama et al. (2022) reported a decrease of the activation energy of rupture at long times in Grade 91.</p>
+<p>Not found in the literature searched: statements A to D as a general test that does not depend on the number of state variables, and the comparison of the ranges of $\theta$ between heats.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Lean proves the statements about the equations (1) and (2), not that a steel follows them. An initial state that differs between the temperatures, for example through ageing during heating, is excluded by a condition.</li>
+<li>The plane (11) is an approximation. Curved dependences on stress can appear as a temperature effect if the stresses differ between the temperatures.</li>
+<li>Errors of temperature and of stress are not separated from the scatter. Tests of one laboratory can share an error.</li>
+<li>The minimum creep rate and the life of a specimen are correlated. The regression of the product takes this into account, the separate values of $Q$ and $Q_{\mathrm t}$ do not.</li>
+<li>Necking shortens the life without a change of the material. It acts at a strain, so that (8) need not hold when rupture is controlled by necking.</li></ul>
+
+<div class="box"><h3>Exercises</h3>
+<p><b>1.</b> A material has one factor with the activation energy 300 kJ/mol, $n=6$, $n_{\mathrm t}=5$ and a strength with $\theta=5$ kJ/mol. Which $Q$ and $Q_{\mathrm t}$ are measured at constant stress?</p>
+<details class="more"><summary>Solution</summary><p>Steps 3 and 4 of the proof of statement B give $Q = 300 + 5\cdot6 = 330$ and $Q_{\mathrm t} = 300 + 5\cdot5 = 325$ kJ/mol. Their difference, 5 kJ/mol, is $\theta\,(n-n_{\mathrm t})$, as (5) states.</p>
+<lean file="rupture-time-scale/RuptureTimeScale.lean" name="twoEnergies"></lean>
+<lean file="textbook/OpenNotes.lean" name="exerciseEnergies"></lean>
+</details>
+<p><b>2.</b> Life is converted from 650 °C to 550 °C at constant $\sigma/s$. By which factor do the results differ if 408 kJ/mol, the energy of the creep rate, is used in place of 305 kJ/mol, that of rupture?</p>
+<details class="more"><summary>Solution</summary><p>With an activation energy $Q_a$ the life at the temperature $T_1$ is the life at $T_2$ multiplied by</p><eq>\exp\!\left[\frac{Q_a}{R}\left(\frac1{T_1}-\frac1{T_2}\right)\right]</eq><symbols>
+$Q_a$ | activation energy used for the conversion, constant between the two temperatures | kJ/mol
+$T_1,\ T_2$ | 823.15 K and 923.15 K | K
+</symbols><p>The quotient of the two results contains the difference of the energies, $408-305=103$ kJ/mol. With $R=0.008314$ kJ/(mol K) it lies between 5.0 and 5.2. The activation energy of the creep rate overestimates the life by this factor if rupture has the energy of 305 kJ/mol.</p>
+<lean file="textbook/OpenNotes.lean" name="conversion"></lean>
+<lean file="textbook/OpenNotes.lean" name="exerciseConversion"></lean>
+</details></div>
