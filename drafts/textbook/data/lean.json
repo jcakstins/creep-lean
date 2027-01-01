@@ -7358,6 +7358,105 @@
   ],
   "example": "CreepExponent.Wall.Example.trade_applied"
  },
+ "DwellNotes.Example.half_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/DwellNotes.lean",
+  "line": 91,
+  "doc": "`E = A = Z = σ₀ = 1` and `n = 2`: the stress decreases to one half at the time 1.",
+  "statement": "DwellNotes.Example.half_applied : Part1.nortonRelax 1 1 2 1 1 1 = 1 / 2 * 1",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "DwellNotes.Example.series_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/DwellNotes.lean",
+  "line": 79,
+  "doc": "A creeping bar of the length 1 and the section 1 in series with an elastic bar of the length 4\nand the section 2, both with the modulus 160000. The stress decreases from 300 to 220 while the\nbar creeps by 0.0015: the follow-up factor is 3.",
+  "statement": "DwellNotes.Example.series_applied :\n  3 / 2000 = (1 + 160000 * 1 * 4 / (160000 * 2 * 1)) * (300 - 220) / 160000",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "DwellNotes.Example.total_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/DwellNotes.lean",
+  "line": 87,
+  "doc": "With the numbers of `series_applied` the total strain increases by 0.001.",
+  "statement": "DwellNotes.Example.total_applied : 220 / 160000 + 3 / 2000 - 300 / 160000 = 1 / 1000",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "DwellNotes.relax_iff": {
+  "kind": "theorem",
+  "file": "drafts/textbook/DwellNotes.lean",
+  "line": 46,
+  "doc": "**Condition for a relaxation ratio.** The stress of a dwell with Norton creep, `n > 1`, has\ndecreased to `x σ₀` at the time `t` exactly if `(n - 1) E A σ₀^(n-1) t / Z = x^(1-n) - 1`.",
+  "statement": "DwellNotes.relax_iff {E A n Z σ₀ t x : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z)\n  (hσ₀ : 0 < σ₀) (ht : 0 ≤ t) (hx : 0 < x) :\n  Part1.nortonRelax E A n Z σ₀ t = x * σ₀ ↔\n    (n - 1) * E * A * σ₀ ^ (n - 1) * t / Z = x ^ (1 - n) - 1",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 ≤ t",
+   "0 < x"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "DwellNotes.Example.half_applied"
+ },
+ "DwellNotes.series_follow_up": {
+  "kind": "theorem",
+  "file": "drafts/textbook/DwellNotes.lean",
+  "line": 22,
+  "doc": "**Follow-up factor of two bars in series.** A bar of the length `L₁`, the section `F₁` and the\nmodulus `E` creeps. It is in series with an elastic bar of the length `L₂`, the section `F₂` and the\nmodulus `E₂`, and the ends are fixed. At the start the stress of the creeping bar is `σ₀`, later it\nis `σ`, and it has the creep strain `e`. The force is the same in both bars, so the elastic bar has\nthe stress `σ₀ F₁/F₂`, and later `σ F₁/F₂`. `fixed` says that the total length does not change. Then\n`e = Z (σ₀ - σ)/E` with `Z = 1 + E F₁ L₂/(E₂ F₂ L₁)`.",
+  "statement": "DwellNotes.series_follow_up {L₁ L₂ F₁ F₂ E E₂ σ₀ σ e : ℝ} (hL₁ : 0 < L₁) (hF₂ : 0 < F₂)\n  (hE : 0 < E) (hE₂ : 0 < E₂)\n  (fixed :\n    L₁ * (σ₀ / E) + L₂ * (σ₀ * F₁ / F₂ / E₂) = L₁ * (σ / E + e) + L₂ * (σ * F₁ / F₂ / E₂)) :\n  e = (1 + E * F₁ * L₂ / (E₂ * F₂ * L₁)) * (σ₀ - σ) / E",
+  "rests": [],
+  "needs": [
+   "0 < L₁",
+   "0 < F₂",
+   "0 < E",
+   "0 < E₂",
+   "L₁ * (σ₀ / E) + L₂ * (σ₀ * F₁ / F₂ / E₂) = L₁ * (σ / E + e) + L₂ * (σ * F₁ / F₂ / E₂)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "DwellNotes.Example.series_applied"
+ },
+ "DwellNotes.total_strain": {
+  "kind": "theorem",
+  "file": "drafts/textbook/DwellNotes.lean",
+  "line": 39,
+  "doc": "**Increase of the total strain.** The total strain is the elastic strain `σ/E` and the creep\nstrain `e`. If the creep strain is `Z` times the decrease of the elastic strain, the total strain\nincreases by `Z - 1` times this decrease.",
+  "statement": "DwellNotes.total_strain {E Z σ₀ σ e : ℝ} (he : e = Z * (σ₀ - σ) / E) :\n  σ / E + e - σ₀ / E = (Z - 1) * (σ₀ - σ) / E",
+  "rests": [],
+  "needs": [
+   "e = Z * (σ₀ - σ) / E"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "DwellNotes.Example.total_applied"
+ },
  "Foundations.Example.cStar_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/Example.lean",
@@ -12294,6 +12393,517 @@
   ],
   "example": ""
  },
+ "Part1.Example.both": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 654,
+  "doc": "**A dwell with both**: from the stress 2 towards 1, with the creep rate `σ²/ε`. The stress and\nthe creep strain are given functions of a clock `θ` that runs at the rate `1/ε`.",
+  "statement": "Part1.Example.both {Z : ℝ} (hZ : 0 < Z) (T : ℝ) :\n  ∃ θ,\n    Part1.IsSHFloorDwell 1 Z Part1.squareRate 1 2 0 T (fun t => Part1.clockStress (1 / Z) 2 (θ t))\n      fun t => Part1.clockStrain (1 / Z) 2 (θ t)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsSHFloorDwell",
+   "Part1.clockStress",
+   "Part1.clockStrain",
+   "Part1.squareRate"
+  ],
+  "needs": [
+   "0 < Z"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.both_applies"
+ },
+ "Part1.Example.both_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 664,
+  "doc": "`G8` and `G12`, `G9` and `G12a`: with the follow-up factor 2 in place of 1 the stress, the creep\nstrain and, for the ductility `1/σ`, the damage are not lower.",
+  "statement": "Part1.Example.both_applies (T : ℝ) (hT : 0 ≤ T) :\n  ∃ σ₁ ε₁ σ₂ ε₂,\n    Part1.IsSHFloorDwell 1 1 Part1.squareRate 1 2 0 T σ₁ ε₁ ∧\n      Part1.IsSHFloorDwell 1 2 Part1.squareRate 1 2 0 T σ₂ ε₂ ∧\n        ((∀ t ∈ Set.Icc 0 T, ε₁ t ≤ ε₂ t) ∧ ∀ t ∈ Set.Icc 0 T, σ₁ t ≤ σ₂ t) ∧\n          ∫ (t : ℝ) in 0..T, σ₁ t * Part1.squareRate (σ₁ t) (0 + ε₁ t) ≤\n            ∫ (t : ℝ) in 0..T, σ₂ t * Part1.squareRate (σ₂ t) (0 + ε₂ t)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsSHFloorDwell",
+   "Part1.squareRate"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": ""
+ },
+ "Part1.Example.bounds_apply": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 101,
+  "doc": "`A2` for `varying`.",
+  "statement": "Part1.Example.bounds_apply (T : ℝ) :\n  (∀ t ∈ Set.Icc 0 T,\n      0 ≤ (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ∧ (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ≤ 1) ∧\n    AntitoneOn (fun t => (1 + (1 + t - Real.exp (-t)) / 2)⁻¹) (Set.Icc 0 T)",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.clip_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 343,
+  "doc": "`D2`: the stress is above that of the older rule, which holds the relaxation without a primary\nload at the primary-load stress.",
+  "statement": "Part1.Example.clip_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T → max (2 * Real.exp (-(1 / 1 * t))) 1 ≤ 1 + 1 * Real.exp (-(1 / 1 * t))",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.closed_form": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 94,
+  "doc": "`A1` and `A4`: the closed form of Norton relaxation is `1/(1 + t)` here, for there is only one\nhistory.",
+  "statement": "Part1.Example.closed_form {t : ℝ} (ht : 0 ≤ t) : Part1.nortonRelax 1 1 2 1 1 t = (1 + 1 / 1 * t)⁻¹",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "0 ≤ t"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.creepStrain_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 121,
+  "doc": "`A3`: half of the start stress is gone after the time 1, so the creep strain is 1/2.",
+  "statement": "Part1.Example.creepStrain_applies :\n  Part1.creepStrain (Part1.norton 1 2) (fun t => (1 + 1 / 1 * t)⁻¹) 1 = 1 / 2",
+  "rests": [
+   "Part1.norton",
+   "Part1.creepStrain"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.cycle_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 241,
+  "doc": "`E7`: a cycle of two dwells with the factors 1 and 2 is bounded by two dwells with the\nfactor 2.",
+  "statement": "Part1.Example.cycle_applies : Real.log 2 + 2 * Real.log (3 / 2) ≤ 2 * (2 * Real.log (3 / 2))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.damage_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 182,
+  "doc": "`B4` and `E5`: the damage per dwell with a ductility that is the root of the creep rate, held\nbetween 1/10 and 10.",
+  "statement": "Part1.Example.damage_applies :\n  Part1.dwellDamage (Part1.smdeShelved 1 (1 / 2) 0 (1 / 10) 10) (Part1.norton 1 2)\n      (fun t => (1 + 1 / 1 * t)⁻¹) 1 ≤\n    Part1.dwellDamage (Part1.smdeShelved 1 (1 / 2) 0 (1 / 10) 10) (Part1.norton 1 2)\n      (fun t => (1 + 1 / 2 * t)⁻¹) 1",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.exists_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 108,
+  "doc": "`A7` for the follow-up factor `rising` and the start stress 3.",
+  "statement": "Part1.Example.exists_applies (T : ℝ) (hT : 0 ≤ T) :\n  ∃ σ, Part1.IsDwell 1 Part1.Example.rising (Part1.norton 1 2) 3 T σ",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell",
+   "Part1.Example.rising"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.Example.faster_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 268,
+  "doc": "`F6` and `F7`: with the ductility `1 + σ`, which rises with stress, twice the creep rate raises\nthe damage.",
+  "statement": "Part1.Example.faster_applies :\n  Part1.dwellDamage (fun x s => 1 + s) (fun s => 1 * Part1.norton 1 2 s)\n      (fun t => (1 + 1 / 1 * t)⁻¹) 1 ≤\n    Part1.dwellDamage (fun x s => 1 + s) (fun s => 2 * Part1.norton 1 2 s)\n      (fun t => (1 + 2 / 1 * t)⁻¹) 1",
+  "rests": [
+   "Part1.norton",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.floor_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 333,
+  "doc": "`D1`.",
+  "statement": "Part1.Example.floor_applies (T : ℝ) :\n  (∀ t ∈ Set.Icc 0 T, 1 ≤ 1 + 1 * Real.exp (-(1 / 1 * t)) ∧ 1 + 1 * Real.exp (-(1 / 1 * t)) ≤ 2) ∧\n    AntitoneOn (fun t => 1 + 1 * Real.exp (-(1 / 1 * t))) (Set.Icc 0 T)",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.floor_creepStrain_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 356,
+  "doc": "`D4`: the primary load adds the creep strain 1 in the time 1.",
+  "statement": "Part1.Example.floor_creepStrain_applies :\n  Part1.creepStrain (Part1.norton 1 1) (fun t => 1 + 1 * Real.exp (-(1 / 1 * t))) 1 =\n    2 - Real.exp (-1)",
+  "rests": [
+   "Part1.norton",
+   "Part1.creepStrain"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.convert_applies"
+ },
+ "Part1.Example.floor_damage_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 392,
+  "doc": "`E9` and `D7`: the damage per dwell with the shelved ductility of `damage_applies`.",
+  "statement": "Part1.Example.floor_damage_applies :\n  Part1.dwellDamage (Part1.smdeShelved 1 (1 / 2) 0 (1 / 10) 10) (Part1.norton 1 1)\n      (fun t => 1 + 1 * Real.exp (-(1 / 1 * t))) 1 ≤\n    Part1.dwellDamage (Part1.smdeShelved 1 (1 / 2) 0 (1 / 10) 10) (Part1.norton 1 1)\n      (fun t => 1 + 1 * Real.exp (-(1 / 2 * t))) 1",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.floor_faster_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 411,
+  "doc": "`F8`: with a primary load too, a faster creep rate raises the damage when the ductility depends\non stress only.",
+  "statement": "Part1.Example.floor_faster_applies :\n  Part1.dwellDamage (fun x s => 1 + s) (fun s => 1 * Part1.norton 1 1 s)\n      (fun t => 1 + 1 * Real.exp (-(1 / 1 * t))) 1 ≤\n    Part1.dwellDamage (fun x s => 1 + s) (fun s => 2 * Part1.norton 1 1 s)\n      (fun t => 1 + 1 * Real.exp (-(2 / 1 * t))) 1",
+  "rests": [
+   "Part1.norton",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.floor_follow_up_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 377,
+  "doc": "`D5` and `D6`: a larger follow-up factor keeps the stress higher.",
+  "statement": "Part1.Example.floor_follow_up_applies (T : ℝ) (hT : 0 ≤ T) :\n  (∀ t ∈ Set.Icc 0 T, 1 + 1 * Real.exp (-(1 / 1 * t)) ≤ 1 + 1 * Real.exp (-(1 / 2 * t))) ∧\n    ∫ (t : ℝ) in 0..T, 1 + 1 * Real.exp (-(1 / 1 * t)) ≤\n      ∫ (t : ℝ) in 0..T, 1 + 1 * Real.exp (-(1 / 2 * t))",
+  "rests": [],
+  "needs": [
+   "0 ≤ T",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.follow_up_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 171,
+  "doc": "`B1` and `B3`: with the factor 2 in place of 1 the creep strain rises from 1/2 to 2/3.",
+  "statement": "Part1.Example.follow_up_applies :\n  Part1.creepStrain (Part1.norton 1 2) (fun t => (1 + 1 / 1 * t)⁻¹) 1 ≤\n      Part1.creepStrain (Part1.norton 1 2) (fun t => (1 + 1 / 2 * t)⁻¹) 1 ∧\n    Part1.creepStrain (Part1.norton 1 2) (fun t => (1 + 1 / 2 * t)⁻¹) 1 = 2 / 3",
+  "rests": [
+   "Part1.norton",
+   "Part1.creepStrain"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.long_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 339,
+  "doc": "`D3`: a long dwell settles at the stress of the primary load.",
+  "statement": "Part1.Example.long_applies :\n  Filter.Tendsto (fun t => 1 + 1 * Real.exp (-(1 / 1 * t))) Filter.atTop (nhds 1)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.mean_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 156,
+  "doc": "`C2` and `B5`: the mean stress over the time 1 lies between `log 2` and `2·log(3/2)`, and below\nthe start stress.",
+  "statement": "Part1.Example.mean_applies :\n  Real.log 2 ≤ ∫ (t : ℝ) in 0..1, (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ∧\n    ∫ (t : ℝ) in 0..1, (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ≤ 2 * Real.log (3 / 2) ∧\n      ∫ (t : ℝ) in 0..1, (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ≤ 1 * 1",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.norton_two": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 35,
+  "doc": "",
+  "statement": "Part1.Example.norton_two {k s : ℝ} (hs : 0 ≤ s) : Part1.norton k 2 s = k * s ^ 2",
+  "rests": [
+   "Part1.norton"
+  ],
+  "needs": [
+   "0 ≤ s"
+  ],
+  "traps": [],
+  "example": "Part1.Example.steady"
+ },
+ "Part1.Example.primary_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 386,
+  "doc": "`D8`: a higher primary load, with the same drop above it, keeps the stress higher.",
+  "statement": "Part1.Example.primary_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T → 1 + 1 * Real.exp (-(1 / 1 * t)) ≤ 3 / 2 + 1 * Real.exp (-(1 / 1 * t))",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.proportion_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 224,
+  "doc": "`E11`: per unit of the follow-up factor the damage falls from 7/8 to 11/18.",
+  "statement": "Part1.Example.proportion_applies :\n  Part1.dwellDamage (fun x s => (1 + s)⁻¹) (Part1.norton 1 2) (fun t => (1 + 1 / 2 * t)⁻¹) 1 / 2 ≤\n    7 / 8",
+  "rests": [
+   "Part1.norton",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.range_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 217,
+  "doc": "`E1`: the damage per dwell is the integral of `1 + σ` over the stresses from 1/2 to 1.",
+  "statement": "Part1.Example.range_applies :\n  Part1.dwellDamage (fun x s => (1 + s)⁻¹) (Part1.norton 1 2) (fun t => (1 + 1 / 1 * t)⁻¹) 1 =\n    7 / 8",
+  "rests": [
+   "Part1.norton",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.proportion_applies"
+ },
+ "Part1.Example.restarted": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 449,
+  "doc": "**Primary creep restarted at the start of the dwell**, with the rate `σ³/ε`.",
+  "statement": "Part1.Example.restarted {Z : ℝ} (hZ : 0 < Z) (T : ℝ) :\n  Part1.IsSHDwell 1 Z Part1.Example.cubicRate 1 0 T (Part1.Example.grown Z)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsSHDwell",
+   "Part1.Example.cubicRate",
+   "Part1.Example.grown"
+  ],
+  "needs": [
+   "0 < Z"
+  ],
+  "traps": [],
+  "example": "Part1.Example.restarted_applies"
+ },
+ "Part1.Example.restarted_twoStage": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 605,
+  "doc": "**Primary and secondary creep in one law.** With a secondary rate `σ/10` the primary rate is\nthe larger one up to the time 2, so the history is that of `restarted`.",
+  "statement": "Part1.Example.restarted_twoStage {Z : ℝ} (hZ : 1 ≤ Z) :\n  Part1.IsSHDwell 1 Z (Part1.twoStageRate 1 3 1 (1 / 10) 1) 1 0 2 (Part1.Example.grown Z)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsSHDwell",
+   "Part1.Example.grown",
+   "Part1.twoStageRate"
+  ],
+  "needs": [
+   "1 ≤ Z"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.twoStage_applies"
+ },
+ "Part1.Example.sandwich_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 149,
+  "doc": "`C1`: the dwell with the rising factor lies between those with the factors 1 and 2.",
+  "statement": "Part1.Example.sandwich_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    (1 + 1 / 1 * t)⁻¹ ≤ (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ∧\n      (1 + (1 + t - Real.exp (-t)) / 2)⁻¹ ≤ (1 + 1 / 2 * t)⁻¹",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.shelf_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 234,
+  "doc": "`E12`: a ductility that equals the creep rate, but is never below 1/10.",
+  "statement": "Part1.Example.shelf_applies :\n  Part1.dwellDamage (fun r x => max (1 / 10) r) (Part1.norton 1 2) (fun t => (1 + 1 / 1 * t)⁻¹)\n      1 ≤\n    10",
+  "rests": [
+   "Part1.norton",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.slower_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 278,
+  "doc": "`F16a`: the law with twice the creep rate has the lower stress, and over the time 1 the mean\nstress `log(3)/2` against `log 2`.",
+  "statement": "Part1.Example.slower_applies : Real.log 3 / 2 ≤ Real.log 2",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.Example.squareRate_floorLaw": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 646,
+  "doc": "The law `σ²/ε` meets the conditions of `G12` and `G12a` for the primary-load stress 1.",
+  "statement": "Part1.Example.squareRate_floorLaw :\n  Part1.FloorLaw Part1.squareRate 1 0 ∧\n    ContinuousOn (fun q => Part1.squareRate q.1 q.2) (Set.Ici 1 ×ˢ Set.Ioi 0)",
+  "rests": [
+   "Part1.norton",
+   "Part1.FloorLaw",
+   "Part1.squareRate"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part1.Example.both_applies"
+ },
+ "Part1.Example.steady": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 58,
+  "doc": "**A constant follow-up factor**: the stress is `1/(1 + k·t/Z)`.",
+  "statement": "Part1.Example.steady {k Z : ℝ} (hk : 0 ≤ k) (hZ : 0 < Z) (T : ℝ) :\n  Part1.IsDwell 1 (fun x => Z) (Part1.norton k 2) 1 T fun t => (1 + k / Z * t)⁻¹",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 ≤ k",
+   "0 < Z"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.closed_form"
+ },
+ "Part1.Example.twoStage_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Example.lean",
+  "line": 629,
+  "doc": "`G11a`, and with it `G11`: the damage per dwell for the law of `restarted_twoStage`.",
+  "statement": "Part1.Example.twoStage_applies :\n  ∫ (t : ℝ) in 0..2,\n      Part1.twoStageRate 1 3 1 (1 / 10) 1 (1 - 1 / 1 * Part1.Example.grown 1 t)\n          (0 + Part1.Example.grown 1 t) /\n        Part1.smdeShelved 1 (1 / 2) 0 (1 / 10) 10\n          (Part1.twoStageRate 1 3 1 (1 / 10) 1 (1 - 1 / 1 * Part1.Example.grown 1 t)\n            (0 + Part1.Example.grown 1 t))\n          (1 - 1 / 1 * Part1.Example.grown 1 t) ≤\n    ∫ (t : ℝ) in 0..2,\n      Part1.twoStageRate 1 3 1 (1 / 10) 1 (1 - 1 / 2 * Part1.Example.grown 2 t)\n          (0 + Part1.Example.grown 2 t) /\n        Part1.smdeShelved 1 (1 / 2) 0 (1 / 10) 10\n          (Part1.twoStageRate 1 3 1 (1 / 10) 1 (1 - 1 / 2 * Part1.Example.grown 2 t)\n            (0 + Part1.Example.grown 2 t))\n          (1 - 1 / 2 * Part1.Example.grown 2 t)",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.Example.grown",
+   "Part1.twoStageRate"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.FloorLaw": {
+  "kind": "structure",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningPrimaryLoadGeneral.lean",
+  "line": 156,
+  "doc": "What `G12` asks of the creep law: non-decreasing in stress, positive from the stress of the\nprimary load on, and, with its excess over the rate at that stress, non-increasing in creep\nstrain.",
+  "statement": "Part1.FloorLaw (F : ℝ → ℝ → ℝ) (σss ε₀ : ℝ) : Prop where\n  mono : ∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e\n  pos : ∀ (e : ℝ), ε₀ < e → 0 < F σss e\n  anti : ∀ (s : ℝ), σss ≤ s → AntitoneOn (F s) (Set.Ioi ε₀)\n  excess_anti : ∀ (s : ℝ), σss ≤ s → AntitoneOn (fun e => F s e - F σss e) (Set.Ioi ε₀)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part1.Example.squareRate_floorLaw"
+ },
  "Part1.IsDwell": {
   "kind": "structure",
   "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
@@ -12320,6 +12930,206 @@
   "traps": [],
   "example": "Part1.Example.exists_applies"
  },
+ "Part1.IsSHDwell": {
+  "kind": "structure",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 119,
+  "doc": "**Strain-hardening dwell**, written for the creep strain `ε` accumulated *in this dwell*:\n\n    dε/dt = F(σ₀ − (E/Z)·ε, ε₀ + ε)   for 0 < t < T (right derivative),     ε(0) = 0,\n\nwhere `F σ e` is the creep rate at stress `σ` after total creep strain `e`, and `ε₀` is creep\nstrain carried in from earlier dwells (hardening memory). The stress is `σ₀ − (E/Z)·ε`.\n\n`ε₀ = 0` models primary creep that is re-initiated at the start of the dwell. The rate may\nthen be infinite at `t = 0`, so the equation is only required for `t > 0`. The field `pos`\n(creep strain is positive after the start) rules out the spurious solution `ε ≡ 0`, which\nLean's convention `0 ^ (−k) = 0` would otherwise admit for a power-law hardening term.",
+  "statement": "Part1.IsSHDwell (E Z : ℝ) (F : ℝ → ℝ → ℝ) (σ₀ ε₀ T : ℝ) (ε : ℝ → ℝ) : Prop where\n  init : ε 0 = 0\n  cont : ContinuousOn ε (Set.Icc 0 T)\n  pos : ∀ t ∈ Set.Ioc 0 T, 0 < ε t\n  deriv : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt ε (F (σ₀ - E / Z * ε t) (ε₀ + ε t)) (Set.Ici t) t",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.restarted"
+ },
+ "Part1.IsSHFloorDwell": {
+  "kind": "structure",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningPrimaryLoad.lean",
+  "line": 31,
+  "doc": "**Relaxation with a primary load and strain hardening.** `F σ e` is the creep rate at the\nstress `σ` and the creep strain `e`, `σss` the stress of the primary load, and `ε₀` the creep\nstrain carried in (`0` for primary creep restarted).",
+  "statement": "Part1.IsSHFloorDwell (E Z : ℝ) (F : ℝ → ℝ → ℝ) (σss σ₀ ε₀ T : ℝ) (σ ε : ℝ → ℝ) : Prop where\n  init_stress : σ 0 = σ₀\n  init_strain : ε 0 = 0\n  cont_stress : ContinuousOn σ (Set.Icc 0 T)\n  cont_strain : ContinuousOn ε (Set.Icc 0 T)\n  pos : ∀ t ∈ Set.Ioc 0 T, 0 < ε t\n  deriv_stress : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * (F (σ t) (ε₀ + ε t) - F σss (ε₀ + ε t))) (Set.Ici t) t\n  deriv_strain : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt ε (F (σ t) (ε₀ + ε t)) (Set.Ici t) t",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.both"
+ },
+ "Part1.band_worst_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 122,
+  "doc": "**F15 (which end of a band of creep laws is the worst).** Let `0 < n₁ < 1` and `m₁ ≥ 0`,\nand let `x*` be the root of the equation of `F10`. Over the creep coefficients of a band\n`[A₁, A₂]`, the fastest law gives the most damage exactly when it leaves a stress of at least\n`x*·σ₀`, and the slowest law gives the most damage exactly when it takes the stress to\n`x*·σ₀` or below.",
+  "statement": "Part1.band_worst_iff {n n₁ m₁ xstar : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)\n  (hm₁ : 0 ≤ m₁) (hx : xstar ∈ Set.Ioo 0 1)\n  (hroot :\n    xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) =\n      n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁))\n  {E Z σ₀ T C A₁ A₂ : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C)\n  (hA₁ : 0 < A₁) (hA : A₁ < A₂) :\n  (IsMaxOn (fun A => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Icc A₁ A₂) A₂ ↔\n      xstar * σ₀ ≤ Part1.nortonRelax E A₂ n Z σ₀ T) ∧\n    (IsMaxOn (fun A => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Icc A₁ A₂) A₁ ↔\n      Part1.nortonRelax E A₁ n Z σ₀ T ≤ xstar * σ₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < n₁",
+   "n₁ < 1",
+   "0 ≤ m₁",
+   "xstar ∈ Set.Ioo 0 1",
+   "xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) = n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁)",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < A₁",
+   "A₁ < A₂"
+  ],
+  "traps": [
+   "integral",
+   "real power"
+  ],
+  "example": ""
+ },
+ "Part1.bound_lt_lower_shelf_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 68,
+  "doc": "**F14 (when the bound improves on the lower-shelf estimate).** Let `0 < εL < εU`. The\nsecond term of the bound of `F13` is below the first exactly when the ductility at the\nreference strain rate and the start stress exceeds the lower shelf by more than the factor\n`κ/(1 − εL/εU)`.",
+  "statement": "Part1.bound_lt_lower_shelf_iff {E Z σ₀ T C n₁ m₁ εL εU κ : ℝ} (hE : 0 < E) (hZ : 0 < Z)\n  (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hεL : 0 < εL) (hεLU : εL < εU) :\n  κ * Part1.dwellRefDamage E Z σ₀ T C n₁ m₁ + Z * σ₀ / (E * εU) < Z * σ₀ / (E * εL) ↔\n    κ / (1 - εL / εU) < Part1.smde C n₁ m₁ (Z * σ₀ / (E * T)) σ₀ / εL",
+  "rests": [
+   "Part1.smde",
+   "Part1.dwellRefDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < εL",
+   "εL < εU"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.bounding_cycle": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 441,
+  "doc": "**E7 (bounding cycle for varied operation).** Consider `N` dwells with different\nstart-of-dwell stresses `σ₀ᵢ`, follow-up factors `Zᵢ` and dwell times `Tᵢ`, for example\ncycles separated by outages of different lengths. If each parameter is at most its envelope\nvalue (`σbar`, `Zbar`, `Tbar`), the total damage is at most `N ×` the damage of the envelope\ndwell. Here `h` is any non-negative, stress-monotone damage rate. All dwells share one creep\nlaw and one damage-rate function, so they are at one temperature.",
+  "statement": "Part1.bounding_cycle {N : ℕ} {E Zbar σbar Tbar : ℝ} {f h : ℝ → ℝ} {Z σ₀ T : Fin N → ℝ}\n  {σ : Fin N → ℝ → ℝ} {σenv : ℝ → ℝ} (hE : 0 < E) (hf : Monotone f) (hf0 : f 0 = 0)\n  (hh : MonotoneOn h (Set.Icc 0 σbar)) (hh0 : ∀ x ∈ Set.Icc 0 σbar, 0 ≤ h x)\n  (hZ : ∀ (i : Fin N), 0 < Z i ∧ Z i ≤ Zbar) (hσ₀ : ∀ (i : Fin N), 0 ≤ σ₀ i ∧ σ₀ i ≤ σbar)\n  (hT : ∀ (i : Fin N), 0 ≤ T i ∧ T i ≤ Tbar)\n  (hσ : ∀ (i : Fin N), Part1.IsDwell E (fun x => Z i) f (σ₀ i) (T i) (σ i))\n  (henv : Part1.IsDwell E (fun x => Zbar) f σbar Tbar σenv) :\n  ∑ i, ∫ (t : ℝ) in 0..T i, h (σ i t) ≤ ↑N * ∫ (t : ℝ) in 0..Tbar, h (σenv t)",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "Monotone f",
+   "f 0 = 0",
+   "MonotoneOn h (Set.Icc 0 σbar)",
+   "∀ x ∈ Set.Icc 0 σbar, 0 ≤ h x",
+   "∀ (i : Fin N), 0 < Z i ∧ Z i ≤ Zbar",
+   "∀ (i : Fin N), 0 ≤ σ₀ i ∧ σ₀ i ≤ σbar",
+   "∀ (i : Fin N), 0 ≤ T i ∧ T i ≤ Tbar",
+   "∀ (i : Fin N), Part1.IsDwell E (fun x => Z i) f (σ₀ i) (T i) (σ i)",
+   "Part1.IsDwell E (fun x => Zbar) f σbar Tbar σenv"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.cycle_applies"
+ },
+ "Part1.creepStrain": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 138,
+  "doc": "Creep strain accumulated over `[0, t]`: `∫₀ᵗ f(σ(s)) ds`.",
+  "statement": "Part1.creepStrain (f σ : ℝ → ℝ) (t : ℝ) : ℝ :=\n  ∫ (s : ℝ) in 0..t, f (σ s)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.creepStrain_applies"
+ },
+ "Part1.creepStrain_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 93,
+  "doc": "**A3 (the R5 creep-strain relation).** Under constant follow-up, the creep strain\naccumulated by time `t` is `Z·(σ₀ − σ(t))/E`.",
+  "statement": "Part1.creepStrain_eq {E Z σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z) (hf : Continuous f)\n  (h : Part1.IsDwell E (fun x => Z) f σ₀ T σ) (t : ℝ) :\n  t ∈ Set.Icc 0 T → Part1.creepStrain f σ t = Z / E * (σ₀ - σ t)",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.creepStrain"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Continuous f",
+   "Part1.IsDwell E (fun x => Z) f σ₀ T σ",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.creepStrain_applies"
+ },
+ "Part1.creepStrain_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 295,
+  "doc": "**B3 (creep strain per dwell is monotone in Z).**",
+  "statement": "Part1.creepStrain_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)\n  (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)\n  (h₁ : Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁) (h₂ : Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂) :\n  Part1.creepStrain f σ₁ T ≤ Part1.creepStrain f σ₂ T",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.creepStrain"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁",
+   "Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂"
+  ],
+  "traps": [],
+  "example": "Part1.Example.follow_up_applies"
+ },
+ "Part1.critical_constraint": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ConstraintThreshold.lean",
+  "line": 248,
+  "doc": "**H6 (the critical constraint).** For `0 < n₁ < 1` and `m₁ ≥ 0` there is a critical\nconstraint `a_c`, with `0 < a_c ≤ 1 + m₁ − n₁`, that depends on the exponents alone. The damage\nper dwell never falls as the creep coefficient grows exactly when the constraint `a = c/σ₀` is at\nleast `a_c`. Below it, some faster creep law gives less damage than a slower one.",
+  "statement": "Part1.critical_constraint {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)\n  (hm₁ : 0 ≤ m₁) :\n  ∃ ac ∈ Set.Ioc 0 (1 + m₁ - n₁),\n    ∀ (E Z σ₀ T C a : ℝ),\n      0 < E →\n        0 < Z →\n          0 < σ₀ →\n            0 < T →\n              0 < C →\n                0 ≤ a →\n                  (MonotoneOn\n                      (fun A => Part1.nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ (a * σ₀))\n                      (Set.Ioi 0) ↔\n                    ac ≤ a)",
+  "rests": [
+   "Part1.smdeConstrained",
+   "Part1.nortonConstrainedDamage",
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < n₁",
+   "n₁ < 1",
+   "0 ≤ m₁",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 ≤ a"
+  ],
+  "traps": [],
+  "example": ""
+ },
  "Part1.damageRate": {
   "kind": "def",
   "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
@@ -12332,6 +13142,574 @@
    "division"
   ],
   "example": "Part1.Example.damage_applies"
+ },
+ "Part1.dwellDamage": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 171,
+  "doc": "**Creep damage accumulated over a dwell** `[0, T]`: `d_c = ∫₀ᵀ ε̇/ε_f dt`.",
+  "statement": "Part1.dwellDamage (εf : ℝ → ℝ → ℝ) (f σ : ℝ → ℝ) (T : ℝ) : ℝ :=\n  ∫ (t : ℝ) in 0..T, Part1.damageRate εf f (σ t)",
+  "rests": [
+   "Part1.damageRate"
+  ],
+  "needs": [],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.damage_applies"
+ },
+ "Part1.dwellDamage_div_Z_antitone": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 524,
+  "doc": "**E11 (damage per dwell grows at most in proportion to the follow-up factor).** Under\nconstant follow-up, with no primary load and a creep law without strain hardening, damage per\ndwell divided by `Z` does not increase with `Z`: for `Z₁ ≤ Z₂`, `d(Z₂)/Z₂ ≤ d(Z₁)/Z₁`. So a\nfollow-up factor that is too large by a factor `r` over-estimates the damage per dwell by a\nfactor of at most `r`. The ductility may depend on strain rate and on stress. All that is\nasked of it is that `1/ε_f` is continuous and non-negative over the stresses passed through.",
+  "statement": "Part1.dwellDamage_div_Z_antitone {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ}\n  (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0)\n  (hfc : Continuous f) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T) (h₁ : Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁)\n  (h₂ : Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂)\n  (hεf : ContinuousOn (fun s => 1 / εf (f s) s) (Set.Icc (σ₁ T) σ₀))\n  (hnn : ∀ s ∈ Set.Icc (σ₁ T) σ₀, 0 ≤ 1 / εf (f s) s) :\n  Part1.dwellDamage εf f σ₂ T / Z₂ ≤ Part1.dwellDamage εf f σ₁ T / Z₁",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "Monotone f",
+   "f 0 = 0",
+   "Continuous f",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁",
+   "Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂",
+   "ContinuousOn (fun s => 1 / εf (f s) s) (Set.Icc (σ₁ T) σ₀)",
+   "∀ s ∈ Set.Icc (σ₁ T) σ₀, 0 ≤ 1 / εf (f s) s"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.proportion_applies"
+ },
+ "Part1.dwellDamage_eq_stress_integral": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 33,
+  "doc": "**E1 (damage depends only on the stress range traversed).** Under constant follow-up and\nno primary load, damage per dwell = `(Z/E) × ∫ 1/ε_f` over the stresses passed through, from\n`σ(T)` up to `σ₀`. The dwell time enters only through the end-of-dwell stress `σ(T)`.",
+  "statement": "Part1.dwellDamage_eq_stress_integral {E Z σ₀ T : ℝ} {f σ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ} (hE : 0 < E)\n  (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hfc : Continuous f) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)\n  (h : Part1.IsDwell E (fun x => Z) f σ₀ T σ)\n  (hεf : ContinuousOn (fun s => 1 / εf (f s) s) (Set.Icc (σ T) σ₀)) :\n  Part1.dwellDamage εf f σ T = Z / E * ∫ (s : ℝ) in σ T..σ₀, 1 / εf (f s) s",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Monotone f",
+   "f 0 = 0",
+   "Continuous f",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "Part1.IsDwell E (fun x => Z) f σ₀ T σ",
+   "ContinuousOn (fun s => 1 / εf (f s) s) (Set.Icc (σ T) σ₀)"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part1.Example.range_applies"
+ },
+ "Part1.dwellDamage_le_of_shelf": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 563,
+  "doc": "**E12 (a lower shelf bounds the damage).** If the ductility is never below `εL` during the\ndwell, the damage per dwell is at most the whole follow-up strain `Z·σ₀/E` over `εL`. This holds for\nevery creep law and for every ductility, so also for one that falls under constraint.",
+  "statement": "Part1.dwellDamage_le_of_shelf {E Z σ₀ T εL : ℝ} {f σ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ} (hE : 0 < E)\n  (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hfc : Continuous f) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)\n  (hεL : 0 < εL) (h : Part1.IsDwell E (fun x => Z) f σ₀ T σ)\n  (hεf : ∀ t ∈ Set.Icc 0 T, εL ≤ εf (f (σ t)) (σ t)) :\n  Part1.dwellDamage εf f σ T ≤ Z * σ₀ / E / εL",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Monotone f",
+   "f 0 = 0",
+   "Continuous f",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "0 < εL",
+   "Part1.IsDwell E (fun x => Z) f σ₀ T σ",
+   "∀ t ∈ Set.Icc 0 T, εL ≤ εf (f (σ t)) (σ t)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.shelf_applies"
+ },
+ "Part1.dwellDamage_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 303,
+  "doc": "**B4 (damage per dwell is monotone in Z)**, for any ductility law whose damage rate\n`ε̇/ε_f` is non-decreasing in stress. Part E (`E4`, `E5`, `E8`) gives the exact SMDE\ncondition.",
+  "statement": "Part1.dwellDamage_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ} (hE : 0 < E)\n  (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)\n  (hg : MonotoneOn (Part1.damageRate εf f) (Set.Icc 0 σ₀))\n  (h₁ : Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁) (h₂ : Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂) :\n  Part1.dwellDamage εf f σ₁ T ≤ Part1.dwellDamage εf f σ₂ T",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "MonotoneOn (Part1.damageRate εf f) (Set.Icc 0 σ₀)",
+   "Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁",
+   "Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂"
+  ],
+  "traps": [],
+  "example": "Part1.Example.damage_applies"
+ },
+ "Part1.dwellDamage_mono_creepRate_of_stressOnly": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 1211,
+  "doc": "**F7 (rate-independent ductility, no primary load: faster creep never gives less\ndamage).** If the ductility is a positive, continuous function of stress only (a constant shelf,\nfor example), then scaling the creep law up cannot reduce the damage per dwell. The ductility may\nrise or fall with stress.",
+  "statement": "Part1.dwellDamage_mono_creepRate_of_stressOnly {E Z σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}\n  (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)\n  (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂) (he : ContinuousOn e (Set.Icc 0 σ₀))\n  (hepos : ∀ s ∈ Set.Icc 0 σ₀, 0 < e s)\n  (h₁ : Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁)\n  (h₂ : Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂) :\n  Part1.dwellDamage (fun x s => e s) (fun s => k₁ * f s) σ₁ T ≤\n    Part1.dwellDamage (fun x s => e s) (fun s => k₂ * f s) σ₂ T",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "0 < k₁",
+   "k₁ ≤ k₂",
+   "ContinuousOn e (Set.Icc 0 σ₀)",
+   "∀ s ∈ Set.Icc 0 σ₀, 0 < e s",
+   "Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁",
+   "Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂"
+  ],
+  "traps": [],
+  "example": "Part1.Example.faster_applies"
+ },
+ "Part1.dwellRefDamage": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 180,
+  "doc": "**Reference damage of a dwell.** The damage if the whole elastic follow-up strain `Z·σ₀/E`\nwere exhausted at the SMDE ductility of the reference strain rate `Z·σ₀/(E·T)` (that strain\nspread evenly over the dwell) and the start-of-dwell stress. It contains no creep law.",
+  "statement": "Part1.dwellRefDamage (E Z σ₀ T C n₁ m₁ : ℝ) : ℝ :=\n  Z * σ₀ / E / Part1.smde C n₁ m₁ (Z * σ₀ / (E * T)) σ₀",
+  "rests": [
+   "Part1.smde"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.cubic_load"
+ },
+ "Part1.dwell_bounds": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 85,
+  "doc": "**A2 (bounds).** Starting from `σ₀ ≥ 0`, the stress stays in `[0, σ₀]` and never increases\nduring the dwell.",
+  "statement": "Part1.dwell_bounds {E σ₀ T : ℝ} {Z f σ : ℝ → ℝ} (hE : 0 < E) (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t)\n  (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (h : Part1.IsDwell E Z f σ₀ T σ) :\n  (∀ t ∈ Set.Icc 0 T, 0 ≤ σ t ∧ σ t ≤ σ₀) ∧ AntitoneOn σ (Set.Icc 0 T)",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "∀ t ∈ Set.Ico 0 T, 0 < Z t",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "Part1.IsDwell E Z f σ₀ T σ",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.bounds_apply"
+ },
+ "Part1.dwell_unique": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 33,
+  "doc": "**A1 (uniqueness).** With a monotone creep law, a dwell has at most one stress history.\nNo Lipschitz condition is needed: relaxation is dissipative.",
+  "statement": "Part1.dwell_unique {E σ₀ T : ℝ} {Z f σ σ' : ℝ → ℝ} (hE : 0 < E) (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t)\n  (hf : Monotone f) (h : Part1.IsDwell E Z f σ₀ T σ) (h' : Part1.IsDwell E Z f σ₀ T σ') :\n  Set.EqOn σ σ' (Set.Icc 0 T)",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "∀ t ∈ Set.Ico 0 T, 0 < Z t",
+   "Monotone f",
+   "Part1.IsDwell E Z f σ₀ T σ",
+   "Part1.IsDwell E Z f σ₀ T σ'"
+  ],
+  "traps": [],
+  "example": "Part1.Example.closed_form"
+ },
+ "Part1.exists_dwell": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Existence.lean",
+  "line": 30,
+  "doc": "**A7 (a dwell has a history).** Let the creep law be non-decreasing, zero at a stress `σeq`,\nand locally Lipschitz between `σeq` and the start stress. Let the follow-up factor be positive and\ncontinuous in time. Then a stress history exists for the whole dwell, however long it is.",
+  "statement": "Part1.exists_dwell {E σeq σ₀ T : ℝ} {Z f : ℝ → ℝ} (hE : 0 < E) (hT : 0 ≤ T)\n  (hZ : ∀ t ∈ Set.Icc 0 T, 0 < Z t) (hZc : ContinuousOn Z (Set.Icc 0 T)) (hf : Monotone f)\n  (hlip : LocallyLipschitzOn (Set.Icc σeq σ₀) f) (hfeq : f σeq = 0) (hσ₀ : σeq ≤ σ₀) :\n  ∃ σ, Part1.IsDwell E Z f σ₀ T σ",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 ≤ T",
+   "∀ t ∈ Set.Icc 0 T, 0 < Z t",
+   "ContinuousOn Z (Set.Icc 0 T)",
+   "Monotone f",
+   "LocallyLipschitzOn (Set.Icc σeq σ₀) f",
+   "f σeq = 0",
+   "σeq ≤ σ₀"
+  ],
+  "traps": [],
+  "example": "Part1.Example.exists_applies"
+ },
+ "Part1.floor_bounds": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 36,
+  "doc": "**D1 (no undershoot).** With primary load the stress never drops below the primary-load\nstress `σss`, never rises above `σ₀`, and never increases.",
+  "statement": "Part1.floor_bounds {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs) (hf : Monotone f)\n  (hσ : σss ≤ σ₀) (h : Part1.IsFloorDwell E Zs f σss σ₀ T σ) :\n  (∀ t ∈ Set.Icc 0 T, σss ≤ σ t ∧ σ t ≤ σ₀) ∧ AntitoneOn σ (Set.Icc 0 T)",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Zs",
+   "Monotone f",
+   "σss ≤ σ₀",
+   "Part1.IsFloorDwell E Zs f σss σ₀ T σ",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.floor_applies"
+ },
+ "Part1.floor_creepStrain_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 124,
+  "doc": "**D4 (creep strain with primary load).** The creep strain accumulated by time `t` is the\nforward creep at the primary-load stress plus the relaxation part:\n\n    ε_c(t) = f(σss)·t + Zs·(σ₀ − σ(t))/E.\n\nEquivalently `Zs = E·(ε_c − f(σss)·t)/(σ₀ − σ)`: the follow-up factor obtained after\nsubtracting the steady-state creep strain.",
+  "statement": "Part1.floor_creepStrain_eq {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs)\n  (hf : Continuous f) (h : Part1.IsFloorDwell E Zs f σss σ₀ T σ) (t : ℝ) :\n  t ∈ Set.Icc 0 T → Part1.creepStrain f σ t = f σss * t + Zs / E * (σ₀ - σ t)",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell",
+   "Part1.creepStrain"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Zs",
+   "Continuous f",
+   "Part1.IsFloorDwell E Zs f σss σ₀ T σ",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.floor_creepStrain_applies"
+ },
+ "Part1.floor_dominates_clip": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 45,
+  "doc": "**D2 (relaxing to zero and clipping under-estimates the stress).** With the same follow-up\nfactor, the stress with primary load is at least `max(σ_old(t), σss)`, where `σ_old` is the\nstress history calculated as if there were no primary load.",
+  "statement": "Part1.floor_dominates_clip {E Z σss σ₀ T : ℝ} {f σ σold : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z)\n  (hf : Monotone f) (hf0 : f 0 = 0) (hss : 0 ≤ σss) (hσ : σss ≤ σ₀)\n  (h : Part1.IsFloorDwell E Z f σss σ₀ T σ) (hold : Part1.IsDwell E (fun x => Z) f σ₀ T σold)\n  (t : ℝ) : t ∈ Set.Icc 0 T → max (σold t) σss ≤ σ t",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σss",
+   "σss ≤ σ₀",
+   "Part1.IsFloorDwell E Z f σss σ₀ T σ",
+   "Part1.IsDwell E (fun x => Z) f σ₀ T σold",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.clip_applies"
+ },
+ "Part1.floor_dwellDamage_mono_Zs": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 167,
+  "doc": "**D7 (damage per dwell is monotone in the follow-up factor, with primary load)**, for any\nductility law whose damage rate `ε̇/ε_f` is non-decreasing in stress on `[σss, σ₀]`. The damage\nrate uses the full creep rate `f(σ)`, forward creep included.",
+  "statement": "Part1.floor_dwellDamage_mono_Zs {E Z₁ Z₂ σss σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ}\n  (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hσ : σss ≤ σ₀) (hT : 0 ≤ T)\n  (hg : MonotoneOn (Part1.damageRate εf f) (Set.Icc σss σ₀))\n  (h₁ : Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁) (h₂ : Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂) :\n  Part1.dwellDamage εf f σ₁ T ≤ Part1.dwellDamage εf f σ₂ T",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "Monotone f",
+   "σss ≤ σ₀",
+   "0 ≤ T",
+   "MonotoneOn (Part1.damageRate εf f) (Set.Icc σss σ₀)",
+   "Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁",
+   "Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂"
+  ],
+  "traps": [],
+  "example": "Part1.Example.floor_damage_applies"
+ },
+ "Part1.floor_dwellDamage_mono_creepRate_of_stressOnly": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 1231,
+  "doc": "**F8 (rate-independent ductility, with primary load).** As `F7` for the relaxation\nequation with primary load. The damage rate uses the full creep rate `k·f(σ)`.",
+  "statement": "Part1.floor_dwellDamage_mono_creepRate_of_stressOnly {E Z σss σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}\n  (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hfss : 0 ≤ f σss) (hσ : σss ≤ σ₀) (hT : 0 ≤ T)\n  (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂) (he : ContinuousOn e (Set.Icc σss σ₀))\n  (hepos : ∀ s ∈ Set.Icc σss σ₀, 0 < e s)\n  (h₁ : Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁)\n  (h₂ : Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂) :\n  Part1.dwellDamage (fun x s => e s) (fun s => k₁ * f s) σ₁ T ≤\n    Part1.dwellDamage (fun x s => e s) (fun s => k₂ * f s) σ₂ T",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Monotone f",
+   "0 ≤ f σss",
+   "σss ≤ σ₀",
+   "0 ≤ T",
+   "0 < k₁",
+   "k₁ ≤ k₂",
+   "ContinuousOn e (Set.Icc σss σ₀)",
+   "∀ s ∈ Set.Icc σss σ₀, 0 < e s",
+   "Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁",
+   "Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂"
+  ],
+  "traps": [],
+  "example": "Part1.Example.floor_faster_applies"
+ },
+ "Part1.floor_stress_mono_Zs": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 147,
+  "doc": "**D5 (stress is monotone in the follow-up factor, with primary load).**",
+  "statement": "Part1.floor_stress_mono_Zs {E Z₁ Z₂ σss σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)\n  (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hσ : σss ≤ σ₀) (h₁ : Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁)\n  (h₂ : Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂) (t : ℝ) : t ∈ Set.Icc 0 T → σ₁ t ≤ σ₂ t",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "Monotone f",
+   "σss ≤ σ₀",
+   "Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁",
+   "Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.floor_follow_up_applies"
+ },
+ "Part1.floor_stress_mono_primary": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 177,
+  "doc": "**D8 (a higher primary stress or start-of-dwell stress gives a higher stress history).**\nSo an upper bound on either is conservative for every stress-monotone integral.",
+  "statement": "Part1.floor_stress_mono_primary {E Zs σss₁ σss₂ σ₀₁ σ₀₂ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E)\n  (hZs : 0 < Zs) (hf : Monotone f) (hss : σss₁ ≤ σss₂) (hσ₁ : σss₁ ≤ σ₀₁) (hσ₀ : σ₀₁ ≤ σ₀₂)\n  (h₁ : Part1.IsFloorDwell E Zs f σss₁ σ₀₁ T σ₁) (h₂ : Part1.IsFloorDwell E Zs f σss₂ σ₀₂ T σ₂)\n  (t : ℝ) : t ∈ Set.Icc 0 T → σ₁ t ≤ σ₂ t",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Zs",
+   "Monotone f",
+   "σss₁ ≤ σss₂",
+   "σss₁ ≤ σ₀₁",
+   "σ₀₁ ≤ σ₀₂",
+   "Part1.IsFloorDwell E Zs f σss₁ σ₀₁ T σ₁",
+   "Part1.IsFloorDwell E Zs f σss₂ σ₀₂ T σ₂",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.primary_applies"
+ },
+ "Part1.floor_tendsto": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/PrimaryLoad.lean",
+  "line": 74,
+  "doc": "**D3 (convergence).** If the dwell never ends and the creep law is strictly increasing in\nstress, the stress tends to the primary-load stress `σss`.",
+  "statement": "Part1.floor_tendsto {E Zs σss σ₀ : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs)\n  (hf : StrictMono f) (hσ : σss ≤ σ₀) (h : ∀ (T : ℝ), Part1.IsFloorDwell E Zs f σss σ₀ T σ) :\n  Filter.Tendsto σ Filter.atTop (nhds σss)",
+  "rests": [
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Zs",
+   "StrictMono f",
+   "σss ≤ σ₀",
+   "∀ (T : ℝ), Part1.IsFloorDwell E Zs f σss σ₀ T σ"
+  ],
+  "traps": [],
+  "example": "Part1.Example.long_applies"
+ },
+ "Part1.integral_le_no_relaxation": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 353,
+  "doc": "**B5 (neglecting relaxation is an upper bound).** Whatever the follow-up factor does during\nthe dwell, the integral of a stress-monotone rate `h` is at most `T·h(σ₀)`, its value for a\nstress that does not relax.",
+  "statement": "Part1.integral_le_no_relaxation {E σ₀ T : ℝ} {Z f h σ : ℝ → ℝ} (hE : 0 < E)\n  (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)\n  (hh : MonotoneOn h (Set.Icc 0 σ₀)) (h' : Part1.IsDwell E Z f σ₀ T σ) :\n  ∫ (t : ℝ) in 0..T, h (σ t) ≤ T * h σ₀",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "∀ t ∈ Set.Ico 0 T, 0 < Z t",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "MonotoneOn h (Set.Icc 0 σ₀)",
+   "Part1.IsDwell E Z f σ₀ T σ"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.mean_applies"
+ },
+ "Part1.integral_mono_of_slower_law": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 246,
+  "doc": "**F16a (a damage rate that depends on stress only, for any two creep laws).** Take two\ncreep laws that do not fall with stress and are zero at zero stress. If law 2 is the slower one\nalong its own stress history, dwell 2 has the higher stress at every instant and gives at least\nas much of the integral of any stress-monotone `h`: the slower creep law is the conservative\none.",
+  "statement": "Part1.integral_mono_of_slower_law {E Z σ₀ T : ℝ} {f₁ f₂ h σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z)\n  (hf₁ : Monotone f₁) (hf₁0 : f₁ 0 = 0) (hf₂ : Monotone f₂) (hf₂0 : f₂ 0 = 0) (hσ₀ : 0 ≤ σ₀)\n  (hT : 0 ≤ T) (hle : ∀ t ∈ Set.Ico 0 T, f₂ (σ₂ t) ≤ f₁ (σ₂ t)) (hh : MonotoneOn h (Set.Icc 0 σ₀))\n  (h₁ : Part1.IsDwell E (fun x => Z) f₁ σ₀ T σ₁) (h₂ : Part1.IsDwell E (fun x => Z) f₂ σ₀ T σ₂) :\n  (∀ t ∈ Set.Icc 0 T, σ₁ t ≤ σ₂ t) ∧ ∫ (t : ℝ) in 0..T, h (σ₁ t) ≤ ∫ (t : ℝ) in 0..T, h (σ₂ t)",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "Monotone f₁",
+   "f₁ 0 = 0",
+   "Monotone f₂",
+   "f₂ 0 = 0",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "∀ t ∈ Set.Ico 0 T, f₂ (σ₂ t) ≤ f₁ (σ₂ t)",
+   "MonotoneOn h (Set.Icc 0 σ₀)",
+   "Part1.IsDwell E (fun x => Z) f₁ σ₀ T σ₁",
+   "Part1.IsDwell E (fun x => Z) f₂ σ₀ T σ₂",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.slower_applies"
+ },
+ "Part1.integral_sandwich": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 331,
+  "doc": "**C2 (a constant upper-bound Z is conservative).** Creep strain, damage and any other\nstress-monotone integral for the time-varying case are bounded by the constant-`Zhi` case\n(and bounded below by the constant-`Zlo` case).",
+  "statement": "Part1.integral_sandwich {E Zlo Zhi σ₀ T : ℝ} {Z f h σ σlo σhi : ℝ → ℝ} (hE : 0 < E)\n  (hZlo : 0 < Zlo) (hZ : ∀ t ∈ Set.Ico 0 T, Zlo ≤ Z t ∧ Z t ≤ Zhi) (hf : Monotone f)\n  (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T) (hh : MonotoneOn h (Set.Icc 0 σ₀))\n  (h' : Part1.IsDwell E Z f σ₀ T σ) (hlo : Part1.IsDwell E (fun x => Zlo) f σ₀ T σlo)\n  (hhi : Part1.IsDwell E (fun x => Zhi) f σ₀ T σhi) :\n  ∫ (t : ℝ) in 0..T, h (σlo t) ≤ ∫ (t : ℝ) in 0..T, h (σ t) ∧\n    ∫ (t : ℝ) in 0..T, h (σ t) ≤ ∫ (t : ℝ) in 0..T, h (σhi t)",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Zlo",
+   "∀ t ∈ Set.Ico 0 T, Zlo ≤ Z t ∧ Z t ≤ Zhi",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "0 ≤ T",
+   "MonotoneOn h (Set.Icc 0 σ₀)",
+   "Part1.IsDwell E Z f σ₀ T σ",
+   "Part1.IsDwell E (fun x => Zlo) f σ₀ T σlo",
+   "Part1.IsDwell E (fun x => Zhi) f σ₀ T σhi"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.mean_applies"
+ },
+ "Part1.inverse_stress_rupture_exponents": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Records.lean",
+  "line": 204,
+  "doc": "**R3 (a rupture time inversely proportional to the stress, as a pair of exponents).** A\nrupture time `R/σ` is the damage rate `σ/R`. For a Norton creep law it is reproduced by the\nductility with `n₁ = 1`, `m₁ = 1`, `C = R` and by the one with `n₁ = (n − 1)/n`, `m₁ = 0`,\n`C = R·A^(1/n)`. Both pairs give `q = 1 + m₁ − n·n₁ = 2 − n`.",
+  "statement": "Part1.inverse_stress_rupture_exponents {A n R s : ℝ} (hA : 0 < A) (hn : 1 < n) (hR : 0 < R)\n  (hs : 0 < s) :\n  Part1.damageRate (Part1.smde R 1 1) (Part1.norton A n) s = s / R ∧\n    Part1.damageRate (Part1.smde (R * A ^ (1 / n)) ((n - 1) / n) 0) (Part1.norton A n) s = s / R ∧\n      1 + 1 - n * 1 = 2 - n ∧ 1 + 0 - n * ((n - 1) / n) = 2 - n",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate"
+  ],
+  "needs": [
+   "0 < A",
+   "1 < n",
+   "0 < R",
+   "0 < s"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.masterCurve": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 186,
+  "doc": "**Master curve** for the damage of a relaxation dwell with Norton creep and SMDE ductility,\nas a function of the relaxation ratio `x = σ(T)/σ₀`:\n`Φ(x) = ((x^(1−n) − 1)/(n−1))^(−n₁) · ∫ₓ¹ s^(m₁ − n·n₁) ds`.\nFor rate-independent ductility (`n₁ = 0`, `m₁ = 0`) it is `1 − x`. Statement `F9` says that\nthe damage per dwell is `dwellRefDamage` times this function of the relaxation ratio.",
+  "statement": "Part1.masterCurve (n n₁ m₁ x : ℝ) : ℝ :=\n  ((x ^ (1 - n) - 1) / (n - 1)) ^ (-n₁) * ∫ (s : ℝ) in x..1, s ^ (m₁ - n * n₁)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.cubic_load"
+ },
+ "Part1.masterCurve_constant_ductility": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 277,
+  "doc": "**F9a (a constant ductility).** For a ductility that depends on neither strain rate nor\nstress the master curve is `1 − x`, the lower-shelf estimate.",
+  "statement": "Part1.masterCurve_constant_ductility (n x : ℝ) : Part1.masterCurve n 0 0 x = 1 - x",
+  "rests": [
+   "Part1.masterCurve"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.multiaxialFactor": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 574,
+  "doc": "A multiaxial ductility factor of exponential form, of the three principal stresses:\n`exp[α·(1 − σ₁/σ) + β·(1/2 − 3·σ_m/(2σ))]` with `σ₁` the largest principal stress, `σ_m` the\nmean stress and `σ` the equivalent stress. It is 1 in uniaxial tension. `α = 0` gives the form\nof Rice and Tracey.",
+  "statement": "Part1.multiaxialFactor (α β s₁ s₂ s₃ : ℝ) : ℝ :=\n  Real.exp\n  (α * (1 - max s₁ (max s₂ s₃) / Part1.vonMises s₁ s₂ s₃) +\n    β * (1 / 2 - 3 * ((s₁ + s₂ + s₃) / 3) / (2 * Part1.vonMises s₁ s₂ s₃)))",
+  "rests": [
+   "Part1.vonMises"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
  },
  "Part1.norton": {
   "kind": "def",
@@ -12346,6 +13724,726 @@
   ],
   "example": "Part1.Example.norton_two"
  },
+ "Part1.nortonConstrainedDamage": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 51,
+  "doc": "**Per-dwell damage for Norton creep under constraint**, with constant follow-up `Z`.",
+  "statement": "Part1.nortonConstrainedDamage (E A n Z σ₀ T C n₁ m₁ c : ℝ) : ℝ :=\n  Part1.dwellDamage (Part1.smdeConstrained C n₁ m₁ c) (Part1.norton A n) (Part1.nortonRelax E A n Z σ₀) T",
+  "rests": [
+   "Part1.smdeConstrained",
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonConstrainedDamage_strictMono_A": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 280,
+  "doc": "**H2 (under enough constraint the fastest creep law is the worst case).** If the\nconstrained part of the mean stress is large enough that `c/σ₀ ≥ 1 + m₁ − n₁`, the damage per\ndwell rises strictly with the creep coefficient `A`, for every `A > 0`. Compare `F4`: without\nconstraint (`c = 0`) the damage has a single maximum in `A` and falls beyond it.",
+  "statement": "Part1.nortonConstrainedDamage_strictMono_A {E n Z σ₀ T C n₁ m₁ c : ℝ} (hE : 0 < E) (hn : 1 < n)\n  (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hn₁ : n₁ < 1) (hc : 0 ≤ c)\n  (hcb : (1 + m₁ - n₁) * σ₀ ≤ c) :\n  StrictMonoOn (fun A => Part1.nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c) (Set.Ioi 0)",
+  "rests": [
+   "Part1.smdeConstrained",
+   "Part1.nortonConstrainedDamage",
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "n₁ < 1",
+   "0 ≤ c",
+   "(1 + m₁ - n₁) * σ₀ ≤ c"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonConstrainedDamage_unbounded": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 349,
+  "doc": "**H3 (no bound without a creep coefficient under constraint).** For any constraint\n`c > 0` and any number `M`, some creep coefficient gives a damage per dwell above `M`.\nCompare `F10`: without constraint the damage never exceeds `κ` times the reference damage.",
+  "statement": "Part1.nortonConstrainedDamage_unbounded {E n Z σ₀ T C n₁ m₁ c : ℝ} (hE : 0 < E) (hn : 1 < n)\n  (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hn₁ : n₁ ≤ 1) (hc : 0 < c) (M : ℝ) :\n  ∃ A, 0 < A ∧ M < Part1.nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c",
+  "rests": [
+   "Part1.smdeConstrained",
+   "Part1.nortonConstrainedDamage",
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "n₁ ≤ 1",
+   "0 < c"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonRelax": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 67,
+  "doc": "**Closed-form Norton relaxation** under constant elastic follow-up `Z`:\n\n    σ(t) = (σ₀^(1−n) + (n−1)·(E·A/Z)·t)^(1/(1−n)).\n\nIt is the solution only for `n > 1`, `σ₀ > 0` and `t ≥ 0`; statement `A4` says so. Outside\nthat range the formula is not meaningful and no theorem uses it.",
+  "statement": "Part1.nortonRelax (E A n Z σ₀ t : ℝ) : ℝ :=\n  (σ₀ ^ (1 - n) + (n - 1) * (E * A / Z) * t) ^ (1 / (1 - n))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "DwellNotes.Example.half_applied"
+ },
+ "Part1.nortonRelax_isDwell": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 130,
+  "doc": "**A4 (Norton closed form).** `nortonRelax` solves the dwell equation for Norton creep with\n`n > 1`, starting from a positive stress.",
+  "statement": "Part1.nortonRelax_isDwell {E A n Z σ₀ T : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z)\n  (hσ₀ : 0 < σ₀) :\n  Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T (Part1.nortonRelax E A n Z σ₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀"
+  ],
+  "traps": [],
+  "example": "Part1.Example.closed_form"
+ },
+ "Part1.nortonSmdeDamage": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 175,
+  "doc": "**Per-dwell SMDE damage for Norton creep** under constant follow-up `Z`, as an explicit\nfunction of every parameter. It is used in the sensitivity statements (Part F).",
+  "statement": "Part1.nortonSmdeDamage (E A n Z σ₀ T C n₁ m₁ : ℝ) : ℝ :=\n  Part1.dwellDamage (Part1.smde C n₁ m₁) (Part1.norton A n) (Part1.nortonRelax E A n Z σ₀) T",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part2.Example.damage_applies"
+ },
+ "Part1.nortonSmdeDamage_anti_A": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 206,
+  "doc": "**F16 (`n₁ ≥ 1`: the slowest law is the worst).** If the ductility rises with the strain\nrate at least in proportion to it (`n₁ ≥ 1`) and the damage rate does not fall with stress\n(`n(1−n₁) + m₁ ≥ 0`), the damage per dwell is non-increasing in the creep coefficient. The case\n`n₁ = 1`, `m₁ ≥ 0` is the time-fraction rule with rupture time `C·σ^(−m₁)`.",
+  "statement": "Part1.nortonSmdeDamage_anti_A {E n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z)\n  (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hn₁ : 1 ≤ n₁) (hp : 0 ≤ n * (1 - n₁) + m₁) :\n  AntitoneOn (fun A => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Ioi 0)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 ≤ T",
+   "0 < C",
+   "1 ≤ n₁",
+   "0 ≤ n * (1 - n₁) + m₁"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 597,
+  "doc": "**F3 (long dwells: at a given creep coefficient, faster creep gives less damage).**\nIf ductility rises with strain rate (`0 < n₁ < 1 + m₁`), then for each creep coefficient `A`\nthere is a dwell length beyond which the derivative of damage per dwell with respect to `A`\nis negative. The threshold `T₀` depends on `A` and the other parameters.",
+  "statement": "Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell {E A n Z σ₀ C n₁ m₁ : ℝ} (hE : 0 < E)\n  (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hC : 0 < C) (hn₁ : 0 < n₁)\n  (hn₁m : n₁ < 1 + m₁) :\n  ∃ T₀, ∀ T ≥ T₀, deriv (fun A' => Part1.nortonSmdeDamage E A' n Z σ₀ T C n₁ m₁) A < 0",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < C",
+   "0 < n₁",
+   "n₁ < 1 + m₁",
+   "T ≥ T₀"
+  ],
+  "traps": [
+   "deriv"
+  ],
+  "example": ""
+ },
+ "Part1.nortonSmdeDamage_eq_masterCurve": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 754,
+  "doc": "**F9 (master curve).** For Norton creep and SMDE ductility without shelves, the damage of a\ndwell is the reference damage `dwellRefDamage` (elastic follow-up strain `Z·σ₀/E` over the\nductility at the reference strain rate `Z·σ₀/(E·T)`) times a function `masterCurve` of the\nrelaxation ratio `σ(T)/σ₀` alone. The creep coefficient, the follow-up factor, the start\nstress and the dwell time enter only through that ratio and through the reference damage.\nFor rate-independent ductility the function is `1 − x`, the lower-shelf estimate\n`Z·(σ₀ − σ(T))/(E·ε_L)`.",
+  "statement": "Part1.nortonSmdeDamage_eq_masterCurve {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A)\n  (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) :\n  Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁ =\n    Part1.dwellRefDamage E Z σ₀ T C n₁ m₁ *\n      Part1.masterCurve n n₁ m₁ (Part1.nortonRelax E A n Z σ₀ T / σ₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage",
+   "Part1.dwellRefDamage",
+   "Part1.masterCurve"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.cubic_load"
+ },
+ "Part1.nortonSmdeDamage_eq_of_same_exponent": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 266,
+  "doc": "**F17 (what the damage of a dwell depends on, for one creep coefficient).** Two sets of\nductility constants with the same `q = 1 + m₁ − n·n₁` and the same `C·A^n₁` give the same damage\nin every dwell of the material: for every follow-up factor, start stress and dwell length.",
+  "statement": "Part1.nortonSmdeDamage_eq_of_same_exponent {E A n Z σ₀ T C C' n₁ n₁' m₁ m₁' : ℝ} (hE : 0 < E)\n  (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hC' : 0 < C')\n  (hq : 1 + m₁ - n * n₁ = 1 + m₁' - n * n₁') (hCA : C * A ^ n₁ = C' * A ^ n₁') :\n  Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁ = Part1.nortonSmdeDamage E A n Z σ₀ T C' n₁' m₁'",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 ≤ T",
+   "0 < C",
+   "0 < C'",
+   "1 + m₁ - n * n₁ = 1 + m₁' - n * n₁'",
+   "C * A ^ n₁ = C' * A ^ n₁'"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": ""
+ },
+ "Part1.nortonSmdeDamage_hasDerivAt_A": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 125,
+  "doc": "**F1 (sensitivity to the creep coefficient `A`).**\n\n∂d_c/∂A = (T · ḋ_end − n₁ · d_c) / A,\n\nwhere `ḋ_end` is the damage rate at the end of the dwell.",
+  "statement": "Part1.nortonSmdeDamage_hasDerivAt_A {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A)\n  (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) :\n  HasDerivAt (fun A' => Part1.nortonSmdeDamage E A' n Z σ₀ T C n₁ m₁)\n    ((T *\n          Part1.damageRate (Part1.smde C n₁ m₁) (Part1.norton A n)\n            (Part1.nortonRelax E A n Z σ₀ T) -\n        n₁ * Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) /\n      A)\n    A",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 ≤ T",
+   "0 < C"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.cubic_below_worst"
+ },
+ "Part1.nortonSmdeDamage_le_worst": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 889,
+  "doc": "**F10 (a bound on the damage per dwell that needs no creep coefficient).** For `0 < n₁ < 1`\nand `m₁ ≥ 0` there is exactly one relaxation ratio `x* ∈ (0, 1)` that solves\n\n    x^q · (1 − x^(n−1)) = n₁ · (n−1) · ∫ₓ¹ s^(q−1) ds,   q = 1 + m₁ − n·n₁,\n\nand it depends only on the exponents `n`, `n₁`, `m₁`. Whatever the creep coefficient `A`, the\ndamage per dwell is at most the reference damage times the master curve at `x*`, and it\nreaches that value exactly when the stress has relaxed to `x*·σ₀` by the end of the dwell.\nThis `x*` is the worst-case relaxation ratio of `F5`.",
+  "statement": "Part1.nortonSmdeDamage_le_worst {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)\n  (hm₁ : 0 ≤ m₁) :\n  ∃ xstar ∈ Set.Ioo 0 1,\n    xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) =\n        n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁) ∧\n      (∀ x ∈ Set.Ioo 0 1,\n          x ^ (1 + m₁ - n * n₁) * (1 - x ^ (n - 1)) =\n              n₁ * (n - 1) * ∫ (s : ℝ) in x..1, s ^ (m₁ - n * n₁) →\n            x = xstar) ∧\n        ∀ (E Z σ₀ T C A : ℝ),\n          0 < E →\n            0 < Z →\n              0 < σ₀ →\n                0 < T →\n                  0 < C →\n                    0 < A →\n                      Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁ ≤\n                          Part1.dwellRefDamage E Z σ₀ T C n₁ m₁ *\n                            Part1.masterCurve n n₁ m₁ xstar ∧\n                        (Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁ =\n                            Part1.dwellRefDamage E Z σ₀ T C n₁ m₁ *\n                              Part1.masterCurve n n₁ m₁ xstar ↔\n                          Part1.nortonRelax E A n Z σ₀ T = xstar * σ₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage",
+   "Part1.dwellRefDamage",
+   "Part1.masterCurve"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < n₁",
+   "n₁ < 1",
+   "0 ≤ m₁",
+   "x ∈ Set.Ioo 0 1",
+   "x ^ (1 + m₁ - n * n₁) * (1 - x ^ (n - 1)) = n₁ * (n - 1) * ∫ (s : ℝ) in x..1, s ^ (m₁ - n * n₁)",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < A"
+  ],
+  "traps": [
+   "integral",
+   "real power"
+  ],
+  "example": "Part6.Example.cubic_below_worst"
+ },
+ "Part1.nortonSmdeDamage_mono_A": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 181,
+  "doc": "**F2 (ductility that does not rise with strain rate: upper-bound creep is conservative).**\nIf `n₁ ≤ 0`, damage per dwell is non-decreasing in `A`. `n₁ = 0` is a ductility that depends\non stress only.",
+  "statement": "Part1.nortonSmdeDamage_mono_A {E n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z)\n  (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hn₁ : n₁ ≤ 0) :\n  MonotoneOn (fun A => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Ioi 0)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 ≤ T",
+   "0 < C",
+   "n₁ ≤ 0"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonSmdeDamage_mono_Z_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 353,
+  "doc": "**E6 (exact criterion: damage per dwell vs follow-up).** For Norton creep and\n(unshelved) SMDE, damage per dwell is non-decreasing in `Z` **if and only if**\n`n(1−n₁) + m₁ ≥ 0`.",
+  "statement": "Part1.nortonSmdeDamage_mono_Z_iff {E A n σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)\n  (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) :\n  MonotoneOn (fun Z => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Ioi 0) ↔\n    0 ≤ n * (1 - n₁) + m₁",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonSmdeDamage_unimodal_A": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 623,
+  "doc": "**F4 (unimodality).** For `0 < n₁ < 1` and `m₁ ≥ 0`, damage per dwell rises with `A` up to\na single worst-case value `A*` and falls beyond it. Over a creep-rate scatter band\n`[A_lo, A_hi]` the worst case is therefore `A*` whenever `A*` lies inside the band.",
+  "statement": "Part1.nortonSmdeDamage_unimodal_A {E n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z)\n  (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1) (hm₁ : 0 ≤ m₁) :\n  ∃ Astar > 0,\n    StrictMonoOn (fun A => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Ioc 0 Astar) ∧\n      StrictAntiOn (fun A => Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Set.Ici Astar)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < n₁",
+   "n₁ < 1",
+   "0 ≤ m₁"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonSmdeR5Damage_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 1007,
+  "doc": "**F11 (the R5-form lower branch only lowers the damage).** With the ductility\n`max{C·ε̇^n₁·σ^(−m₁), min[εL, C₂·σ^(−m₂)]}` the damage per dwell is at most the damage with the\ntransition term `C·ε̇^n₁·σ^(−m₁)` alone. So the master curve of `F9` and the bound of `F10`\nare upper bounds for the R5-form ductility.",
+  "statement": "Part1.nortonSmdeR5Damage_le {E A n Z σ₀ T C n₁ m₁ εL C₂ m₂ : ℝ} (hE : 0 < E) (hA : 0 < A)\n  (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) :\n  Part1.dwellDamage (Part1.smdeR5 C n₁ m₁ εL C₂ m₂) (Part1.norton A n)\n      (Part1.nortonRelax E A n Z σ₀) T ≤\n    Part1.nortonSmdeDamage E A n Z σ₀ T C n₁ m₁",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.smdeR5",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 ≤ T",
+   "0 < C"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part1.nortonSmdeShelvedDamage_hasDerivAt_A": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterShelves.lean",
+  "line": 526,
+  "doc": "**F18a (Norton creep).** For Norton creep and constant shelves the derivative of the damage\nper dwell with respect to the creep coefficient is that of `F1`, with the damage accumulated\nbetween the shelves in place of the damage: on a shelf a faster creep rate does not raise the\nductility. `n·n₁ ≠ m₁` says that the ductility changes as the stress relaxes.",
+  "statement": "Part1.nortonSmdeShelvedDamage_hasDerivAt_A {E A n Z σ₀ T C n₁ m₁ εL εU : ℝ} (hE : 0 < E)\n  (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hεL : 0 < εL)\n  (hLU : εL < εU) (hne : n * n₁ ≠ m₁) :\n  HasDerivAt\n    (fun A' =>\n      Part1.dwellDamage (Part1.smdeShelved C n₁ m₁ εL εU) (Part1.norton A' n)\n        (Part1.nortonRelax E A' n Z σ₀) T)\n    ((T *\n          Part1.damageRate (Part1.smdeShelved C n₁ m₁ εL εU) (Part1.norton A n)\n            (Part1.nortonRelax E A n Z σ₀ T) -\n        n₁ *\n          ∫ (t : ℝ) in 0..T,\n            if\n                εL <\n                    Part1.smde C n₁ m₁ (Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t))\n                      (Part1.nortonRelax E A n Z σ₀ t) ∧\n                  Part1.smde C n₁ m₁ (Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t))\n                      (Part1.nortonRelax E A n Z σ₀ t) <\n                    εU then\n              Part1.damageRate (Part1.smdeShelved C n₁ m₁ εL εU) (Part1.norton A n)\n                (Part1.nortonRelax E A n Z σ₀ t)\n            else 0) /\n      A)\n    A",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < εL",
+   "εL < εU",
+   "n * n₁ ≠ m₁"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.nortonSmdeShelvedDamage_le_bound": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/ScatterBand.lean",
+  "line": 38,
+  "doc": "**F13 (a bound for constant shelves that needs no creep coefficient).** Let `x*` be the\nroot in `(0, 1)` of the equation of `F10`, and `κ` the value of the master curve there. With\nthe ductility clamped to `[εL, εU]`, the damage per dwell is at most\n\n    min( Z·σ₀/(E·εL),  κ·d_ref + Z·σ₀/(E·εU) )\n\nfor every creep coefficient `A`.",
+  "statement": "Part1.nortonSmdeShelvedDamage_le_bound {n n₁ m₁ xstar : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁)\n  (hn₁1 : n₁ < 1) (hm₁ : 0 ≤ m₁) (hx : xstar ∈ Set.Ioo 0 1)\n  (hroot :\n    xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) =\n      n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁))\n  {E Z σ₀ T C A εL εU : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C)\n  (hA : 0 < A) (hεL : 0 < εL) (hεU : 0 < εU) :\n  Part1.dwellDamage (Part1.smdeShelved C n₁ m₁ εL εU) (Part1.norton A n)\n      (Part1.nortonRelax E A n Z σ₀) T ≤\n    min (Z * σ₀ / (E * εL))\n      (Part1.masterCurve n n₁ m₁ xstar * Part1.dwellRefDamage E Z σ₀ T C n₁ m₁ +\n        Z * σ₀ / (E * εU))",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.dwellRefDamage",
+   "Part1.masterCurve"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < n₁",
+   "n₁ < 1",
+   "0 ≤ m₁",
+   "xstar ∈ Set.Ioo 0 1",
+   "xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) = n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁)",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < A",
+   "0 < εL",
+   "0 < εU"
+  ],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.norton_exists_dwell": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Existence.lean",
+  "line": 93,
+  "doc": "**A7b (Norton creep has a history).** For Norton creep with an exponent of at least one, every\ndwell has a stress history: from every start stress `σ₀ ≥ 0`, for every positive continuous\nfollow-up factor and every length, and also with a primary load.",
+  "statement": "Part1.norton_exists_dwell {E A n T : ℝ} (hE : 0 < E) (hA : 0 ≤ A) (hn : 1 ≤ n) (hT : 0 ≤ T) :\n  LocallyLipschitz (Part1.norton A n) ∧\n    (∀ (Z : ℝ → ℝ) (σ₀ : ℝ),\n        Continuous Z →\n          (∀ (t : ℝ), 0 < Z t) → 0 ≤ σ₀ → ∃ σ, Part1.IsDwell E Z (Part1.norton A n) σ₀ T σ) ∧\n      ∀ (Zs σss σ₀ : ℝ),\n        0 < Zs → σss ≤ σ₀ → ∃ σ, Part1.IsFloorDwell E Zs (Part1.norton A n) σss σ₀ T σ",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 ≤ A",
+   "1 ≤ n",
+   "0 ≤ T",
+   "Continuous Z",
+   "∀ (t : ℝ), 0 < Z t",
+   "0 ≤ σ₀",
+   "0 < Zs",
+   "σss ≤ σ₀"
+  ],
+  "traps": [],
+  "example": "Part1.Example.exists_applies"
+ },
+ "Part1.norton_smdeShelved_floor_damage_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 491,
+  "doc": "**E9 (headline: Norton creep, SMDE ductility with constant shelves, primary load).**\nIn the relaxation equation with primary load, damage per dwell is non-decreasing in the\nelastic follow-up factor, provided `n(1−n₁) + m₁ ≥ 0`.",
+  "statement": "Part1.norton_smdeShelved_floor_damage_mono_Z {E A n Z₁ Z₂ σss σ₀ T C n₁ m₁ εL εU : ℝ}\n  {σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 0 < n) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂)\n  (hss : 0 ≤ σss) (hσ : σss ≤ σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hL : 0 < εL)\n  (hp : 0 ≤ n * (1 - n₁) + m₁) (h₁ : Part1.IsFloorDwell E Z₁ (Part1.norton A n) σss σ₀ T σ₁)\n  (h₂ : Part1.IsFloorDwell E Z₂ (Part1.norton A n) σss σ₀ T σ₂) :\n  Part1.dwellDamage (Part1.smdeShelved C n₁ m₁ εL εU) (Part1.norton A n) σ₁ T ≤\n    Part1.dwellDamage (Part1.smdeShelved C n₁ m₁ εL εU) (Part1.norton A n) σ₂ T",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell",
+   "Part1.IsFloorDwell",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.damageRate",
+   "Part1.dwellDamage"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "0 < n",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "0 ≤ σss",
+   "σss ≤ σ₀",
+   "0 ≤ T",
+   "0 < C",
+   "0 < εL",
+   "0 ≤ n * (1 - n₁) + m₁",
+   "Part1.IsFloorDwell E Z₁ (Part1.norton A n) σss σ₀ T σ₁",
+   "Part1.IsFloorDwell E Z₂ (Part1.norton A n) σss σ₀ T σ₂"
+  ],
+  "traps": [],
+  "example": "Part1.Example.floor_damage_applies"
+ },
+ "Part1.recordCurve": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Records.lean",
+  "line": 30,
+  "doc": "The damage of a record over its reference damage, as a function of the constant `B` of the\nfit and the relaxation ratio `x`.",
+  "statement": "Part1.recordCurve (n₁ m₁ B x : ℝ) : ℝ :=\n  B ^ (1 - n₁) * (Real.exp ((1 - x) / B) - 1) ^ (-n₁) * ∫ (u : ℝ) in 0..(1 - x) / B, Real.exp (n₁ * u) * (1 - B * u) ^ m₁",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.recordRate": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Records.lean",
+  "line": 27,
+  "doc": "The creep rate of the record, `−(Z/E)·dσ/dt`.",
+  "statement": "Part1.recordRate (E Z B β σ₀ t : ℝ) : ℝ :=\n  Z * σ₀ / E * (B * β / (1 + β * t))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.recordStress": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Records.lean",
+  "line": 24,
+  "doc": "The fitted stress of a relaxation record.",
+  "statement": "Part1.recordStress (B β σ₀ t : ℝ) : ℝ :=\n  σ₀ * (1 - B * Real.log (1 + β * t))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm"
+  ],
+  "example": ""
+ },
+ "Part1.record_damage_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Records.lean",
+  "line": 36,
+  "doc": "**R1 (the damage of a logarithmic relaxation record).** Let the stress of a dwell be\n`σ₀·(1 − B·ln(1 + β·t))`, positive to the end, so that its creep rate is\n`(Z·σ₀/E)·B·β/(1 + β·t)`. For the ductility `C·ε̇^n₁·σ^(−m₁)` the damage of the dwell is the\nreference damage times a function of `B` and of the relaxation ratio `x = σ(T)/σ₀` alone.",
+  "statement": "Part1.record_damage_eq {E Z B β σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hB : 0 < B)\n  (hβ : 0 < β) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hpos : 0 < Part1.recordStress B β σ₀ T) :\n  (∀ (t : ℝ),\n      0 ≤ t →\n        HasDerivAt (Part1.recordStress B β σ₀) (-(E / Z) * Part1.recordRate E Z B β σ₀ t) t) ∧\n    ∫ (t : ℝ) in 0..T,\n        Part1.recordRate E Z B β σ₀ t /\n          Part1.smde C n₁ m₁ (Part1.recordRate E Z B β σ₀ t) (Part1.recordStress B β σ₀ t) =\n      Part1.dwellRefDamage E Z σ₀ T C n₁ m₁ *\n        Part1.recordCurve n₁ m₁ B (Part1.recordStress B β σ₀ T / σ₀)",
+  "rests": [
+   "Part1.smde",
+   "Part1.dwellRefDamage",
+   "Part1.recordStress",
+   "Part1.recordRate",
+   "Part1.recordCurve"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "0 < B",
+   "0 < β",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < Part1.recordStress B β σ₀ T",
+   "0 ≤ t"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.shFloor_damage_not_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningPrimaryLoadLimit.lean",
+  "line": 419,
+  "doc": "**G10 (primary load and strain hardening: more follow-up can give less damage).** Creep rate\n`σ²/e` with primary creep restarted, modulus 100, start stress 201, stress of the primary load 1,\ndwell length 240, and a ductility equal to the creep rate between the shelves 1 and 100. With\n`Z = 1` the damage is at least 19. With `Z = 10` it is less than 15. Without the primary load\n`G6a` excludes this.",
+  "statement": "Part1.shFloor_damage_not_mono_Z :\n  ∃ σ₁ ε₁ σ₂ ε₂,\n    Part1.IsSHFloorDwell 100 1 (fun s e => Part1.norton 1 2 s / e ^ 1) 1 201 0 240 σ₁ ε₁ ∧\n      Part1.IsSHFloorDwell 100 10 (fun s e => Part1.norton 1 2 s / e ^ 1) 1 201 0 240 σ₂ ε₂ ∧\n        ∫ (t : ℝ) in 0..240,\n              Part1.norton 1 2 (σ₂ t) / (0 + ε₂ t) ^ 1 /\n                Part1.smdeShelved 1 1 0 1 100 (Part1.norton 1 2 (σ₂ t) / (0 + ε₂ t) ^ 1) (σ₂ t) <\n            15 ∧\n          19 ≤\n            ∫ (t : ℝ) in 0..240,\n              Part1.norton 1 2 (σ₁ t) / (0 + ε₁ t) ^ 1 /\n                Part1.smdeShelved 1 1 0 1 100 (Part1.norton 1 2 (σ₁ t) / (0 + ε₁ t) ^ 1) (σ₁ t)",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.IsSHFloorDwell"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.shFloor_general_damage_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningPrimaryLoadGeneral.lean",
+  "line": 357,
+  "doc": "**G12a (the same: ductility a function of stress only).** For the creep laws of `G12`, also\ncontinuous, and a damage per unit creep strain `g = 1/ε_f` that is continuous, non-negative and\nnon-decreasing in stress between the stress of the primary load and the start stress, the damage\nper dwell is non-decreasing in `Z`.",
+  "statement": "Part1.shFloor_general_damage_mono_Z {E Z₁ Z₂ σss σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ}\n  {σ₁ σ₂ ε₁ ε₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hss : σss ≤ σ₀) (hT : 0 ≤ T)\n  (hF : Part1.FloorLaw F σss ε₀)\n  (hFc : ContinuousOn (fun q => F q.1 q.2) (Set.Ici σss ×ˢ Set.Ioi ε₀)) {g : ℝ → ℝ}\n  (hg : MonotoneOn g (Set.Icc σss σ₀)) (hgc : ContinuousOn g (Set.Icc σss σ₀)) (hg0 : 0 ≤ g σss)\n  (h₁ : Part1.IsSHFloorDwell E Z₁ F σss σ₀ ε₀ T σ₁ ε₁)\n  (h₂ : Part1.IsSHFloorDwell E Z₂ F σss σ₀ ε₀ T σ₂ ε₂) :\n  ∫ (t : ℝ) in 0..T, g (σ₁ t) * F (σ₁ t) (ε₀ + ε₁ t) ≤\n    ∫ (t : ℝ) in 0..T, g (σ₂ t) * F (σ₂ t) (ε₀ + ε₂ t)",
+  "rests": [
+   "Part1.IsSHFloorDwell",
+   "Part1.FloorLaw"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "σss ≤ σ₀",
+   "0 ≤ T",
+   "Part1.FloorLaw F σss ε₀",
+   "ContinuousOn (fun q => F q.1 q.2) (Set.Ici σss ×ˢ Set.Ioi ε₀)",
+   "MonotoneOn g (Set.Icc σss σ₀)",
+   "ContinuousOn g (Set.Icc σss σ₀)",
+   "0 ≤ g σss",
+   "Part1.IsSHFloorDwell E Z₁ F σss σ₀ ε₀ T σ₁ ε₁",
+   "Part1.IsSHFloorDwell E Z₂ F σss σ₀ ε₀ T σ₂ ε₂"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part1.Example.both_applies"
+ },
+ "Part1.sh_damage_not_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningLimits.lean",
+  "line": 501,
+  "doc": "**G7 (a hardening law for which more follow-up gives less damage).** `steppedRate` does not\nfall with stress, is zero at zero stress and does not rise with creep strain. The ductility\n`max(1, 2·ε̇)` rises with the creep rate. With `E = σ₀ = T = 1` the damage of the dwell is\n`2/5` for `Z = 1`, `3/10` for `Z = 2` and `1/4` without relaxation (`E/Z = 0`). So `G5` does not\nextend to every hardening law.",
+  "statement": "Part1.sh_damage_not_mono_Z :\n  (∀ (e : ℝ), Monotone fun s => Part1.steppedRate s e) ∧\n    (∀ (e : ℝ), Part1.steppedRate 0 e = 0) ∧\n      (∀ (s : ℝ), Antitone (Part1.steppedRate s)) ∧\n        (∃ ε,\n            Part1.IsSHDwell 1 1 Part1.steppedRate 1 0 1 ε ∧\n              ∫ (t : ℝ) in 0..1,\n                  Part1.steppedRate (1 - 1 / 1 * ε t) (0 + ε t) /\n                    max 1 (2 * Part1.steppedRate (1 - 1 / 1 * ε t) (0 + ε t)) =\n                2 / 5) ∧\n          (∃ ε,\n              Part1.IsSHDwell 1 2 Part1.steppedRate 1 0 1 ε ∧\n                ∫ (t : ℝ) in 0..1,\n                    Part1.steppedRate (1 - 1 / 2 * ε t) (0 + ε t) /\n                      max 1 (2 * Part1.steppedRate (1 - 1 / 2 * ε t) (0 + ε t)) =\n                  3 / 10) ∧\n            ∃ ε,\n              Part1.IsSHDwell 0 1 Part1.steppedRate 1 0 1 ε ∧\n                ∫ (t : ℝ) in 0..1,\n                    Part1.steppedRate (1 - 0 / 1 * ε t) (0 + ε t) /\n                      max 1 (2 * Part1.steppedRate (1 - 0 / 1 * ε t) (0 + ε t)) =\n                  1 / 4",
+  "rests": [
+   "Part1.IsSHDwell",
+   "Part1.steppedRate"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.sh_twoStage_damage_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningTwoStage.lean",
+  "line": 270,
+  "doc": "**G11a (primary and secondary creep: damage with shelves).** For the creep law of `G11` and\nthe ductility `C·ε̇^n₁·σ^(−m₁)` with `n₁ ≤ 1` and `m₁ ≥ 0`, clamped to `[εL, εU]`, the damage per\ndwell without primary load is non-decreasing in `Z`. Primary creep restarted at the start of the\ndwell is included.",
+  "statement": "Part1.sh_twoStage_damage_mono_Z {E Z₁ Z₂ σ₀ ε₀ T A n m B k : ℝ} {ε₁ ε₂ : ℝ → ℝ}\n  {C n₁ m₁ εL εU : ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hσ₀ : 0 < σ₀) (hε₀ : 0 ≤ ε₀)\n  (hT : 0 ≤ T) (hA : 0 < A) (hB : 0 < B) (hk : 1 ≤ k) (hkn : k ≤ n) (hm : 0 ≤ m) (hC : 0 < C)\n  (hn₁ : n₁ ≤ 1) (hm₁ : 0 ≤ m₁) (hεL : 0 < εL) (hεU : 0 < εU)\n  (h₁ : Part1.IsSHDwell E Z₁ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₁)\n  (h₂ : Part1.IsSHDwell E Z₂ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₂) :\n  ∫ (t : ℝ) in 0..T,\n      Part1.twoStageRate A n m B k (σ₀ - E / Z₁ * ε₁ t) (ε₀ + ε₁ t) /\n        Part1.smdeShelved C n₁ m₁ εL εU\n          (Part1.twoStageRate A n m B k (σ₀ - E / Z₁ * ε₁ t) (ε₀ + ε₁ t)) (σ₀ - E / Z₁ * ε₁ t) ≤\n    ∫ (t : ℝ) in 0..T,\n      Part1.twoStageRate A n m B k (σ₀ - E / Z₂ * ε₂ t) (ε₀ + ε₂ t) /\n        Part1.smdeShelved C n₁ m₁ εL εU\n          (Part1.twoStageRate A n m B k (σ₀ - E / Z₂ * ε₂ t) (ε₀ + ε₂ t)) (σ₀ - E / Z₂ * ε₂ t)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsSHDwell",
+   "Part1.smde",
+   "Part1.smdeShelved",
+   "Part1.twoStageRate"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "0 < σ₀",
+   "0 ≤ ε₀",
+   "0 ≤ T",
+   "0 < A",
+   "0 < B",
+   "1 ≤ k",
+   "k ≤ n",
+   "0 ≤ m",
+   "0 < C",
+   "n₁ ≤ 1",
+   "0 ≤ m₁",
+   "0 < εL",
+   "0 < εU",
+   "Part1.IsSHDwell E Z₁ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₁",
+   "Part1.IsSHDwell E Z₂ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₂"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part1.Example.twoStage_applies"
+ },
  "Part1.smde": {
   "kind": "def",
   "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
@@ -12358,6 +14456,188 @@
    "real power"
   ],
   "example": "Part1.Example.damage_applies"
+ },
+ "Part1.smdeConstrained": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 44,
+  "doc": "**SMDE ductility under constraint.** The ductility `smde` times `exp(−c/σ)`: the effect of\na mean stress that does not relax, in a multiaxial ductility model of exponential form.\n`c = λ·σ_c`, with `σ_c` the constrained part of the mean stress and `λ` the constant of the\nmodel (`p + 3q/2` for Spindler's model, `3/2` for Rice and Tracey).",
+  "statement": "Part1.smdeConstrained (C n₁ m₁ c rate σ : ℝ) : ℝ :=\n  Part1.smde C n₁ m₁ rate σ * Real.exp (-(c / σ))",
+  "rests": [
+   "Part1.smde"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.smdeR5": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 154,
+  "doc": "**SMDE ductility in the form quoted from R5 Volume 2/3 Issue 3 (Revision 002)** in public\ntutorial notes: the transition term bounded below by a lower branch that is itself the smaller\nof a shelf value and a stress-dependent term,\n\n    ε_f = max{ C·ε̇^n₁·σ^(−m₁),  min[ εL, C₂·σ^(−m₂) ] }.\n\nThere is no upper shelf in this form: the notes say the upper-shelf term is used when fitting\ntest data and is not recommended for plant assessments. One can be added with `E5a`–`E5c`.",
+  "statement": "Part1.smdeR5 (C n₁ m₁ εL C₂ m₂ rate σ : ℝ) : ℝ :=\n  max (Part1.smde C n₁ m₁ rate σ) (min εL (C₂ * σ ^ (-m₂)))",
+  "rests": [
+   "Part1.smde"
+  ],
+  "needs": [],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part1.Example.r5_applies"
+ },
+ "Part1.smdeShelved": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 149,
+  "doc": "**SMDE ductility with constant lower and upper shelves**: `ε_f` clamped to `[εL, εU]`.\nIntended for `εL ≤ εU`.",
+  "statement": "Part1.smdeShelved (C n₁ m₁ εL εU rate σ : ℝ) : ℝ :=\n  max εL (min εU (Part1.smde C n₁ m₁ rate σ))",
+  "rests": [
+   "Part1.smde"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part1.Example.damage_applies"
+ },
+ "Part1.smde_damageRate_monotone_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Damage.lean",
+  "line": 180,
+  "doc": "**E4 (when does SMDE damage rate rise with stress?).** For Norton creep the SMDE damage\nrate is `(A^(1−n₁)/C)·σ^(n(1−n₁)+m₁)`. It is non-decreasing in stress exactly when\n`n(1−n₁) + m₁ ≥ 0`.",
+  "statement": "Part1.smde_damageRate_monotone_iff {A n C n₁ m₁ : ℝ} (hA : 0 < A) (hC : 0 < C) :\n  MonotoneOn (Part1.damageRate (Part1.smde C n₁ m₁) (Part1.norton A n)) (Set.Ioi 0) ↔\n    0 ≤ n * (1 - n₁) + m₁",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate"
+  ],
+  "needs": [
+   "0 < A",
+   "0 < C"
+  ],
+  "traps": [],
+  "example": "Part1.Example.damage_applies"
+ },
+ "Part1.smde_mul_multiaxialFactor": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 582,
+  "doc": "**H5 (the ductility of a dwell with a held mean stress).** Let the deviatoric stress keep its\ndirection as it relaxes: the principal stresses are `σ·dᵢ + σ_m`, where `d` is deviatoric and\nhas unit equivalent stress. Let the mean stress be `σ_m = g·σ + σ_h`, with `σ_h` held. Then `σ`\nis the equivalent stress, and the ductility `C·ε̇^n₁·σ^(−m₁)` times the multiaxial factor is\n`smdeConstrained` with `c = (α + 3β/2)·σ_h`: everything else in the factor is a constant and\njoins `C`.",
+  "statement": "Part1.smde_mul_multiaxialFactor {C n₁ m₁ α β g σh σ rate d₁ d₂ d₃ : ℝ} (hσ : 0 < σ)\n  (hdev : d₁ + d₂ + d₃ = 0) (hunit : Part1.vonMises d₁ d₂ d₃ = 1) :\n  Part1.vonMises (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh)) (σ * d₃ + (g * σ + σh)) = σ ∧\n    Part1.smde C n₁ m₁ rate σ *\n        Part1.multiaxialFactor α β (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh))\n          (σ * d₃ + (g * σ + σh)) =\n      Part1.smdeConstrained\n        (C * Real.exp (α * (1 - max d₁ (max d₂ d₃) - g) + β * (1 / 2 - 3 * g / 2))) n₁ m₁\n        ((α + 3 * β / 2) * σh) rate σ",
+  "rests": [
+   "Part1.smdeConstrained",
+   "Part1.vonMises",
+   "Part1.multiaxialFactor",
+   "Part1.smde"
+  ],
+  "needs": [
+   "0 < σ",
+   "d₁ + d₂ + d₃ = 0",
+   "Part1.vonMises d₁ d₂ d₃ = 1"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.steppedRate": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningLimits.lean",
+  "line": 382,
+  "doc": "The creep rate of the counterexample: 1 above the stress `4/5`, `1/2` at lower positive\nstress, and no creep once the creep strain has reached `1/2`.",
+  "statement": "Part1.steppedRate (s e : ℝ) : ℝ :=\n  if e < 1 / 2 then if 4 / 5 < s then 1 else if 0 < s then 1 / 2 else 0 else 0",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part1.stress_mono_Z": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 275,
+  "doc": "**B1 (stress is monotone in Z).** More elastic follow-up means the stress is at least as\nhigh at every instant of the dwell.",
+  "statement": "Part1.stress_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)\n  (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀)\n  (h₁ : Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁) (h₂ : Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂)\n  (t : ℝ) : t ∈ Set.Icc 0 T → σ₁ t ≤ σ₂ t",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z₁",
+   "Z₁ ≤ Z₂",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁",
+   "Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.follow_up_applies"
+ },
+ "Part1.stress_sandwich": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Relaxation.lean",
+  "line": 316,
+  "doc": "**C1 (sandwich).** If the follow-up factor varies in time but stays in `[Zlo, Zhi]`, the\nstress lies between the constant-`Zlo` and constant-`Zhi` histories at every instant.",
+  "statement": "Part1.stress_sandwich {E Zlo Zhi σ₀ T : ℝ} {Z f σ σlo σhi : ℝ → ℝ} (hE : 0 < E) (hZlo : 0 < Zlo)\n  (hZ : ∀ t ∈ Set.Ico 0 T, Zlo ≤ Z t ∧ Z t ≤ Zhi) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀)\n  (h : Part1.IsDwell E Z f σ₀ T σ) (hlo : Part1.IsDwell E (fun x => Zlo) f σ₀ T σlo)\n  (hhi : Part1.IsDwell E (fun x => Zhi) f σ₀ T σhi) (t : ℝ) :\n  t ∈ Set.Icc 0 T → σlo t ≤ σ t ∧ σ t ≤ σhi t",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Zlo",
+   "∀ t ∈ Set.Ico 0 T, Zlo ≤ Z t ∧ Z t ≤ Zhi",
+   "Monotone f",
+   "f 0 = 0",
+   "0 ≤ σ₀",
+   "Part1.IsDwell E Z f σ₀ T σ",
+   "Part1.IsDwell E (fun x => Zlo) f σ₀ T σlo",
+   "Part1.IsDwell E (fun x => Zhi) f σ₀ T σhi",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part1.Example.sandwich_applies"
+ },
+ "Part1.twoStageRate": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningTwoStage.lean",
+  "line": 27,
+  "doc": "The larger of a primary rate `A·σⁿ/e^m` and a secondary rate `B·σ^k`.",
+  "statement": "Part1.twoStageRate (A n m B k s e : ℝ) : ℝ :=\n  max (Part1.norton A n s / e ^ m) (Part1.norton B k s)",
+  "rests": [
+   "Part1.norton"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part1.Example.restarted_twoStage"
+ },
+ "Part1.twoStageRate_floorLaw": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/HardeningPrimaryLoadGeneral.lean",
+  "line": 481,
+  "doc": "**G12b (primary and secondary creep in one law).** The larger of a primary rate `A·σⁿ/e^m`\nand a secondary rate `B·σ^k`, with `0 < k ≤ n` and `m ≥ 0`, has the properties that `G12` asks\nfor, and is continuous as `G12a` asks, for every stress `σss > 0` of the primary load.",
+  "statement": "Part1.twoStageRate_floorLaw {σss ε₀ A n m B k : ℝ} (hA : 0 < A) (hB : 0 < B) (hk : 0 < k)\n  (hkn : k ≤ n) (hm : 0 ≤ m) (hσss : 0 < σss) (hε₀ : 0 ≤ ε₀) :\n  Part1.FloorLaw (Part1.twoStageRate A n m B k) σss ε₀ ∧\n    ContinuousOn (fun q => Part1.twoStageRate A n m B k q.1 q.2) (Set.Ici σss ×ˢ Set.Ioi ε₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.FloorLaw",
+   "Part1.twoStageRate"
+  ],
+  "needs": [
+   "0 < A",
+   "0 < B",
+   "0 < k",
+   "k ≤ n",
+   "0 ≤ m",
+   "0 < σss",
+   "0 ≤ ε₀"
+  ],
+  "traps": [],
+  "example": ""
  },
  "Part1.vonMises": {
   "kind": "def",
@@ -12372,6 +14652,35 @@
    "division"
   ],
   "example": "Part4.Example.flowRate_two"
+ },
+ "Part1.worst_case_relaxation_ratio": {
+  "kind": "theorem",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/CreepScatter.lean",
+  "line": 640,
+  "doc": "**F5 (the worst case is a fixed relaxation ratio).** There is a number `x* ∈ (0, 1)`\ndepending only on the exponents `n, n₁, m₁` (not on `E, Z, σ₀, T, C`) such that a creep\ncoefficient `A` maximises damage per dwell exactly when it relaxes the stress to `x*·σ₀` by\nthe end of the dwell.",
+  "statement": "Part1.worst_case_relaxation_ratio {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)\n  (hm₁ : 0 ≤ m₁) :\n  ∃ xstar ∈ Set.Ioo 0 1,\n    ∀ (E Z σ₀ T C A : ℝ),\n      0 < E →\n        0 < Z →\n          0 < σ₀ →\n            0 < T →\n              0 < C →\n                0 < A →\n                  (IsMaxOn (fun A' => Part1.nortonSmdeDamage E A' n Z σ₀ T C n₁ m₁) (Set.Ioi 0)\n                      A ↔\n                    Part1.nortonRelax E A n Z σ₀ T = xstar * σ₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < n₁",
+   "n₁ < 1",
+   "0 ≤ m₁",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < C",
+   "0 < A"
+  ],
+  "traps": [],
+  "example": ""
  },
  "Part2.Example.bounds_apply": {
   "kind": "theorem",
@@ -12441,6 +14750,29 @@
    "t ∈ Set.Icc 0 T"
   ],
   "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part2.Example.damage_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Example.lean",
+  "line": 630,
+  "doc": "`N5` for the partner of the coefficient 3: a quarter of the creep rate, and with the exponent\n`1 − n₁ = 1/2` half of the damage of the single point.",
+  "statement": "Part2.Example.damage_applies {T : ℝ} (hT : 0 ≤ T) :\n  T / (1 + 2 * T) =\n    (1 / (1 + 3)) ^ (1 - 1 / 2) * Part1.nortonSmdeDamage 1 (1 + 3) 2 2 1 T 1 (1 / 2) 1",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part1.dwellDamage",
+   "Part1.nortonSmdeDamage"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "real power",
    "division"
   ],
   "example": ""
@@ -13686,6 +16018,27 @@
    "division"
   ],
   "example": "Part3.Example.rates"
+ },
+ "Part4.Example.flowRate_two": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 40,
+  "doc": "The flow rule for the exponent 2 at a point where the axial stress is the mean of the others.",
+  "statement": "Part4.Example.flowRate_two {κ σr σt σz : ℝ} (hκ : 0 < κ) (hlt : σr < σt)\n  (hz : σz = (σr + σt) / 2) :\n  Part1.vonMises σr σt σz = √3 / 2 * (σt - σr) ∧\n    ∀ (s : ℝ),\n      Part4.flowRate κ 2 σr σt σz s = 3 * √3 / 4 * (σt - σr) / κ ^ 2 * (s - (σr + σt) / 2)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate"
+  ],
+  "needs": [
+   "0 < κ",
+   "σr < σt",
+   "σz = (σr + σt) / 2"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": "Part4.Example.graded_mises"
  },
  "Part4.Example.graded_damage": {
   "kind": "theorem",
@@ -15195,6 +17548,40 @@
    "division"
   ],
   "example": "Part5.Example.once_applies"
+ },
+ "Part6.Example.cubic_below_worst": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 732,
+  "doc": "`W7`: no dwell of this length from this stress has a greater growth load than the one that\nrelaxes to the worst ratio, so the greatest value is at least 1/2.",
+  "statement": "Part6.Example.cubic_below_worst :\n  ∃ xstar ∈ Set.Ioo 0 1, 1 / 2 ≤ (3 / 2) ^ (1 / 4) * Part1.masterCurve 3 (1 / 4) (3 / 4) xstar",
+  "rests": [
+   "Part1.masterCurve"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.cubic_load": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 697,
+  "doc": "`W8`: the stress falls to one half, and with the growth exponent 3/4 the growth load is 1/2.",
+  "statement": "Part6.Example.cubic_load :\n  Part6.growthLoad (fun t => Part6.Example.cubic t * Part1.norton 1 3 (Part6.Example.cubic t))\n      (3 / 4) (3 / 2) =\n    1 / 2",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part6.Example.cubic",
+   "Part6.growthLoad"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.cubic_below_worst"
  },
  "Part8.Example.creep_le_plain_applies": {
   "kind": "theorem",
