@@ -59,6 +59,10 @@ test("a list of symbols has symbol, meaning and unit, and a bar inside a formula
   const html = render(model, "a", folder);
   assert.equal(html.match(/<dt>/g).length, 3);
   assert.ok(html.includes("here [MPa]") && html.includes("number (no dimension)") && html.includes("applied stress [MPa]"));
+  const other = small([part("One", chapter("a"))], { a: "<symbols>\nsigma | Divided by the yield stress | none\n</symbols>" });
+  assert.ok(render(other.model, "a", other.folder).includes("applied stress. Divided by the yield stress (no dimension)"), "a page can give another unit");
+  const same = small([part("One", chapter("a"))], { a: "<symbols>\nsigma | In tension | MPa\n</symbols>" });
+  assert.throws(() => render(same.model, "a", same.folder), /this unit of sigma stands in symbols.json/);
   const wrong = small([part("One", chapter("a"))], { a: "<symbols>\n$x$\n</symbols>" });
   assert.throws(() => render(wrong.model, "a", wrong.folder), /symbol line/);
 });
@@ -213,6 +217,8 @@ test("rules: undefined symbols and typed numbers", () => {
   assert.match(defined("$\\sigma^k\\,\\speed$")[0], /: sigma k speed$/);
   assert.match(defined("<symbols>\nspeed\n</symbols>$v$")[0], /: v$/, "a typed letter is not the quantity");
   assert.deepEqual(defined("<symbols>\nsigma\nspeed\n</symbols>$\\sigma_{v}$"), [], "but it is a label in an index");
+  const slope = { ...SYMBOLS, n: { ...SYMBOLS.n, meaning: "slope of $\\rate$ against $\\sigma$" } };
+  assert.match(rules.symbolsAreDefined("<symbols>\nn\nrate\n</symbols>$n$", slope)[0], /: sigma$/, "the meaning of n contains both");
   assert.equal(rules.numbersAreNotTyped("In 1982, see section 4.1 and equation (3)").length, 2);
   assert.deepEqual(rules.numbersAreNotTyped("Frost and Ashby 1982, <work>chapter 2</work>, and [[a]]"), []);
 });
@@ -255,7 +261,7 @@ test("symbols.json: a name is a word that KaTeX does not know, and an entry is c
   assert.throws(() => show({ width: { symbol: "w", meaning: "width" } }), /needs a symbol, a meaning and a unit/);
   assert.throws(() => show({}, list("width")), /unknown symbol width/);
   assert.throws(() => show({}, list("speed", "speed | Constant")), /speed: it stands twice in one list/);
-  assert.throws(() => show({}, list("speed | Constant | mm/h")), /the unit of speed stands in symbols.json/);
+  assert.throws(() => show({}, list("speed | Constant | m/h")), /this unit of speed stands in symbols.json/);
 });
 
 test("a formula keeps its words, and a symbol can be that of another quantity with a sign", () => {
