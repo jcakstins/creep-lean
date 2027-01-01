@@ -30,6 +30,7 @@ $f_{ij}(\azimuth)$ | angular functions of the elastic field. $f_{yy}$ is that of
 $\sigma_\infty$ | tensile stress far from the crack | MPa
 cracklength | Here half of the length of the crack
 </symbols>
+<figure data-figure="elastic-contours"></figure>
 <div class="statement"><h3>Product of elastic stress and strain</h3><status kind="proved" by="Foundations.elasticProduct"></status>
 <p>If the stress is that of equation [[:e1]] and the elastic strain $\elasticstrain_{ij}$ is a linear function of the stress components, then at every distance $r>0$</p>
 <eq>\sigma_{ij}\,\elasticstrain_{ij} = \frac{K^2}{2\pi r}\;f_{ij}\,g_{ij}</eq>
@@ -57,6 +58,7 @@ kronecker
 norton
 n
 </symbols>
+<figure data-figure="stress-ellipse"></figure>
 <div class="statement"><h3>Powers of the creep law</h3><status kind="proved" by="Foundations.creepRate_smul Foundations.creepRate_tension"></status>
 <p>If every stress component is multiplied by a number $\lambda>0$, every component of the creep rate [[:e2]] is multiplied by $\lambda^n$. In tension with the stress $\sigma>0$ the creep rate in the direction of the stress is $\norton\,\sigma^n$.</p></div>
 <p><b>Proof.</b> $\devstress$ and $\mises$ are multiplied by $\lambda$. The creep rate is multiplied by $\lambda^{n-1}\cdot\lambda=\lambda^n$. In tension $s_{xx}=\tfrac23\sigma$ and the two other normal components are $-\tfrac13\sigma$. This gives $\mises = \sigma$ and $\tfrac32\norton\,\sigma^{n-1}\cdot\tfrac23\sigma = \norton\,\sigma^n$.</p>
@@ -217,6 +219,8 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 </ol>
 <lean name="Foundations.integrand"></lean>
 <lean name="Foundations.orderOfField"></lean>
+<p>The next statement compares two circles around the tip.</p>
+<figure data-figure="circle-integral"></figure>
 <div class="statement"><h3>Exponent of the field at a stationary tip</h3><status kind="proved" by="Foundations.fieldExponent"></status>
 <p>Let stress and velocities near the tip be the powers of the previous statement with its conditions, and let $n>0$. If $\Cstar = r\,F(r)$ has the same value on all sufficiently small circles and is not zero, then</p>
 <eq id="e9">\fieldpower = \frac{1}{n+1}</eq></div>
@@ -278,6 +282,7 @@ $k$ | factor by which the distance is divided | none
 <lean name="Foundations.nearer"></lean>
 <h2>Creep zone after loading</h2>
 <p>Directly after loading the whole body is elastic and equation [[:e1]] holds. The stress is highest at the tip, so that creep strain exceeds elastic strain there first. This region is the creep zone. Its size is estimated by the distance at which the creep strain at the stress of the elastic field equals the elastic strain. The redistribution of the stress by creep is left out of this estimate.</p>
+<figure data-figure="creep-zone-growth"></figure>
 <div class="statement"><h3>Distance of equal strains</h3><status kind="proved" by="Foundations.creepZone"></status>
 <p>Let $n>1$ and let $\norton$, $E$, $K$, $t$ and $r_{\mathrm{c}}$ be positive. Let $\sigma=K/\sqrt{2\pi r_{\mathrm{c}}}$ be the stress $\sigma_{yy}$ of the elastic field at the distance $r_{\mathrm{c}}$ ahead of the tip. If the creep strain $\norton\,\sigma^n t$ at this stress equals the elastic strain $\sigma/E$, then</p>
 <eq id="e12">r_{\mathrm{c}} = \frac{K^2}{2\pi}\,\big(E\,\norton\,t\big)^{\frac{2}{n-1}}</eq></div>
@@ -301,6 +306,7 @@ sigma | Here at this distance
 <eq id="e13">\Ct = \frac{K^2}{(n+1)\,E'\,t}</eq>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.74 to 4.79, pp. 112 and 113, for t → 0, and [[@riedel-1980]], eqs 29 to 32 of the report of 1979</status></p>
 <p>Riedel and Rice derive equation [[:e13]] with the approximation that the integral $J$ does not depend on the path. The transition time $t_{\mathrm{T}}$ is defined as the time at which the formula [[:e13]] gives $\Cstar$. Near this time and later the formula does not hold. The amplitude approaches $\Cstar$ only asymptotically ([[@webster-1994]], p. 113).</p>
+<figure data-figure="transition-time"></figure>
 <div class="statement"><h3>Transition time</h3><status kind="proved" by="Foundations.transitionTime"></status>
 <p>For $K\ne0$ and positive $\Cstar$, $E'$ and $n$ the value of formula [[:e13]] equals $\Cstar$ at exactly one positive time:</p>
 <eq id="e14">t_{\mathrm{T}} = \frac{K^2}{(n+1)\,E'\,\Cstar}</eq></div>

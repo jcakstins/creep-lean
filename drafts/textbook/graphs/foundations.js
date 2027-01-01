@@ -361,5 +361,101 @@
     caption: () => "Calculation. [[$sigma]]_{0}: any reference stress. In logarithmic axes a product is a sum of distances, so that the slopes add up. [[$velocitypower]] = 1 is the law of equation [[:e3]] and gives [[$n]] = 3. The other values belong to the exercise, in which the velocity is proportional to [[$sigma]]^{[[$velocitypower]]}."
   });
 
-  if (typeof module !== "undefined") module.exports = { curved, curvedExponent, chord, FIRST, errorOf, slopes, TRUE };
+  // --- [[crack-tip-fields]] --------------------------------------------------------------------------------------------
+  const angular = q => Math.cos(q / 2) * (1 + Math.sin(q / 2) * Math.sin(3 * q / 2)); // f_yy of [[crack-tip-fields:e1]]
+  /** Line of equal stress across the crack plane that crosses the line ahead of the tip at the distance r. Points as [x, y]. */
+  const contour = r => Book.range(-178, 178, 2).map(d => d * Math.PI / 180).map(q => { const k = r * angular(q) ** 2; return [k * Math.cos(q), k * Math.sin(q)]; });
+  const split = (g, h) => g.width < 600 ? { small: true, w: g.width, right: [54, h + 34, g.width - 14, g.height - 50] } : { small: false, w: g.width * 0.45, right: [g.width * 0.45 + 62, 34, g.width - 14, g.height - 50] };
+  const body = (g, w, h) => g.raw(`<rect x="2" y="6" width="${w - 4}" height="${h - 12}" fill="var(--wash)" stroke="var(--line)"/>`);
+  Book.figure("elastic-contours", {
+    alt: "Lines of equal stress around a crack tip, and the product of stress and strain at one distance as the area of a rectangle", height: w => w < 600 ? 700 : 390,
+    controls: { r: { label: "Distance from the tip [[$r]]/[[$r]]_{1}", min: 0.15, max: 1, step: 0.05, value: 0.25 } },
+    draw({ r }, g) {
+      const H = 330, { w, right } = split(g, H), x0 = w * 0.4, y0 = H / 2, unit = Math.min(94, w * 0.43), path = k => "M" + contour(k).map(([x, y]) => `${(x0 + x * unit).toFixed(1)} ${(y0 - y * unit).toFixed(1)}`).join("L");
+      body(g, w, H); g.raw(`<path d="${path(1)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="${path(r)}" fill="var(--red)" fill-opacity=".12" stroke="var(--red)" stroke-width="2.5"/>`); wedge(g, x0, y0, 2, 9); g.text(8, y0 + 28, "crack");
+      g.raw(`<path d="M${x0} ${y0}H${w - 8}" stroke="var(--soft)" stroke-dasharray="3 4"/>`); g.dot(x0 + unit, y0, { colour: "blue" }); g.dot(x0 + r * unit, y0, { colour: "red" }); g.text(x0 + unit + 9, y0 - 8, "[[$r]]_{1}");
+      const k = r ** -0.5, a = g.axes({ box: right, x: { from: 0, to: 2.8, ticks: Book.ticks(0, 1, 2), label: "elastic strain / its value at [[$r]]_{1}" }, y: { from: 0, to: 2.8, ticks: Book.ticks(0, 1, 2), label: "stress / its value at [[$r]]_{1}" } }), box = (s, colour, fade) => a.area([[0, 0], [s, 0], [s, s], [0, s]], { colour, fade });
+      box(k, "red", 0.16); box(1, "blue", 0.35); a.curve(x => x, { colour: "ink", width: 1.5 }); a.point(1, 1, { colour: "blue" }); a.point(k, k, { colour: "red" });
+    },
+    legend: () => [["line", "blue", "line of equal stress [[$sigma]]_{yy} through the point at [[$r]]_{1} ahead of the tip"], ["line", "red", "line of equal stress [[$sigma]]_{yy} through the point at [[$r]] ahead of the tip"], ["area", "blue", "graph: product of stress and strain at [[$r]]_{1}"], ["area", "red", "graph: the same product at [[$r]], the whole square"], ["line", "ink", "elastic law: strain in proportion to the stress"]],
+    values: ({ r }) => [[Book.num(r ** -0.5, 2), "[[$sigma]]_{yy}([[$r]])/[[$sigma]]_{yy}([[$r]]_{1}) = ([[$r]]_{1}/[[$r]])^{1/2}"], [Book.num(1 / r, 2), "ratio of the products of stress and strain, [[$r]]_{1}/[[$r]]"]],
+    caption: () => "Calculation from equation [[:e1]]. [[$r]]_{1}: any reference distance. All lines of equal stress have the same form. The graph shows a stress component and the strain component that belongs to it at a fixed angle. Both increase in the same proportion."
+  });
+
+  /** Plane stress with the principal stresses at the angle q of their plane and the equivalent stress of von Mises s. */
+  const onEllipse = (q, s) => { const c = Math.cos(q), d = Math.sin(q), k = s / Math.sqrt(c * c - c * d + d * d); return [k * c, k * d]; };
+  /** Creep rates along x, y and z by [[crack-tip-fields:e2]], divided by the rate in tension at the same equivalent stress. */
+  const flow = ([x, y]) => { const s = Math.sqrt(x * x - x * y + y * y), mean = (x + y) / 3; return [x, y, 0].map(v => 1.5 * (v - mean) / s); };
+  Book.figure("stress-ellipse", {
+    alt: "Two ellipses of equal equivalent stress in plane stress with the direction of the creep rate, and a stressed element that deforms", height: w => w < 600 ? 590 : 410,
+    controls: { q: { label: "State of stress: angle in the graph in degrees", min: -90, max: 180, step: 5, value: 25 }, c: { label: "Factor *λ* on all stresses", min: 1, max: 1.5, step: 0.05, value: 1.4 } },
+    draw({ q, c }, g) {
+      const small = g.width < 600, side = small ? Math.min(g.width - 100, 290) : 312, a = g.axes({ box: [54, 34, 54 + side, 34 + side], x: { from: -1.8, to: 1.8, ticks: Book.ticks(-1, 0, 1), label: "[[$sigma]]_{xx} / equivalent stress of the blue line" }, y: { from: -1.8, to: 1.8, ticks: Book.ticks(-1, 0, 1), label: "[[$sigma]]_{yy} / equivalent stress of the blue line" } });
+      const ring = s => Book.range(0, 120).map(i => onEllipse(2 * Math.PI * i / 120, s)), t = q * Math.PI / 180, p = onEllipse(t, 1), r = onEllipse(t, c), e = flow(p), len = Math.hypot(e[0], e[1]);
+      a.across(0, { colour: "soft", dash: false, width: 1 }); a.up(0, { colour: "soft", dash: false, width: 1 }); a.line([[0, 0], r], { colour: "soft", dash: true, width: 1.5 }); a.line(ring(1), { colour: "blue" }); a.line(ring(c), { colour: "red" });
+      for (const s of [p, r]) { const X = a.X(s[0]), Y = a.Y(s[1]); if (s === r || c > 1.25) g.arrow(X, Y, X + 38 * e[0] / len, Y - 38 * e[1] / len, { colour: "ink", width: 2 }); } a.point(...p, { colour: "blue" }); a.point(...r, { colour: "red" });
+      // element with its stresses, and its outline after creep
+      const cx = small ? g.width / 2 : (54 + side + g.width) / 2, cy = small ? 500 : 190, h = 34, long = 26, W = h * (1 + 0.45 * e[0]), T = h * (1 + 0.45 * e[1]);
+      g.raw(`<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.5"/><rect x="${(cx - W).toFixed(1)}" y="${(cy - T).toFixed(1)}" width="${(2 * W).toFixed(1)}" height="${(2 * T).toFixed(1)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>`);
+      const pull = (dx, dy, s) => { const k = long * Math.abs(s), o = 52, [n, f] = s > 0 ? [o, o + k] : [o + k, o]; if (k > 3) g.arrow(cx + dx * n, cy + dy * n, cx + dx * f, cy + dy * f, { colour: "red", width: 2.5 }); };
+      for (const d of [-1, 1]) { pull(d, 0, r[0]); pull(0, d, r[1]); } g.text(cx + 54, cy - 14, "[[$sigma]]_{xx}"); g.text(cx + 12, cy - 60, "[[$sigma]]_{yy}");
+    },
+    legend: () => [["line", "blue", "states with the same equivalent stress of von Mises"], ["line", "red", "states with *λ* times this equivalent stress"], ["arrow", "ink", "direction of the creep rate ([[$rate]]_{xx}, [[$rate]]_{yy}), not its size"], ["arrow", "red", "stresses on an element of the material"], ["dash", "blue", "element after creep, strain exaggerated"]],
+    values: ({ q, c }) => { const e = flow(onEllipse(q * Math.PI / 180, 1)); return [[e.map(v => Book.num(Math.abs(v) < 0.005 ? 0 : v, 2)).join(", "), "creep rates along [[$ahead]], [[$across]] and *z*, divided by the rate in tension at the same equivalent stress"], [Book.num(c ** 5, 1), "factor *λ*^{[[$n]]} on all of them for [[$n]] = 5"]]; },
+    caption: () => "Calculation from equation [[:e2]] for plane stress without shear, [[$sigma]]_{zz} = [[$sigma]]_{xy} = 0, and the assumed exponent [[$n]] = 5. At an angle of 0 the element is in tension along [[$ahead]]. The factor *λ* changes the size of the creep rates and not their ratio."
+  });
+
+  /** Integral over the angle on a circle and its product with the radius, relative to r = 1. k is (n + 1) times the power of the stress. */
+  const overCircle = k => r => r ** -k, throughCircle = k => r => r ** (1 - k);
+  Book.figure("circle-integral", {
+    alt: "Two circles around a crack tip, and the path length, the integral over the angle and their product against the radius", height: w => w < 600 ? 640 : 420,
+    controls: { k: { label: "Power [[$fieldpower]] of the stress, as a multiple of 1/([[$n]] + 1)", min: 0.5, max: 1.5, step: 0.05, value: 1 } },
+    draw({ k }, g) {
+      const H = 220, { w, right, small } = split(g, H), x0 = w * 0.5, y0 = small ? H / 2 : 170, R = 82, part = 0.25, thick = 3; body(g, w, small ? H : 340);
+      wedge(g, x0, y0, 2, 7); for (const [q, colour] of [[1, "blue"], [part, "red"]]) g.raw(`<circle cx="${x0}" cy="${y0}" r="${R * q}" fill="none" stroke="var(--${colour})" stroke-opacity=".6" stroke-width="${(thick * overCircle(k)(q)).toFixed(1)}"/>`);
+      g.text(x0 + R * 0.72 + 8, y0 - R * 0.72 - 4, "[[$r]]_{1}"); g.text(x0 + 24, y0 - 36, "[[$r]]_{1}/4"); g.text(8, y0 + 26, "crack");
+      const a = g.axes({ box: right, x: { from: 0.01, to: 1, log: true, ticks: [[0.01, "0.01"], [0.1, "0.1"], [1, "1"]], label: "radius [[$r]] / [[$r]]_{1}" }, y: { from: 0.01, to: 1000, log: true, ticks: Book.decades(-2, 3), label: "value / value at [[$r]]_{1}" } });
+      a.curve(r => r, { colour: "soft", width: 2 }); a.curve(overCircle(k), { colour: "gold" }); for (const q of [0.7, 1.3]) a.curve(throughCircle(q), { colour: "soft", width: 1.3, dash: true }); a.curve(throughCircle(k), { colour: Math.abs(k - 1) < 1e-9 ? "blue" : "red", width: 3.5 });
+      a.point(1, 1, { colour: "blue" }); a.point(part, throughCircle(k)(part), { colour: "red" });
+    },
+    legend: ({ k }) => [["line", "soft", "length of the circle, in proportion to [[$r]]"], ["line", "gold", "integral over the angle *F*([[$r]]) ∝ [[$r]]^{−([[$n]]+1)[[$fieldpower]]}"], ["line", Math.abs(k - 1) < 1e-9 ? "blue" : "red", "product [[$r]] *F*([[$r]]), equation [[:e8]]. It has to be [[$Cstar]] on every circle"], ["dash", "soft", "the same product for 0.7 and 1.3 times the power 1/([[$n]] + 1)"], ["thick", "blue", "circle [[$r]]_{1}. The width of both circles is proportional to *F*"], ["thick", "red", "circle [[$r]]_{1}/4"]],
+    values: ({ k }) => [[`${Book.num(k, 2)}/([[$n]] + 1)`, "power [[$fieldpower]] of the stress"], [Math.abs(k - 1) < 1e-9 ? "equal" : Book.num(throughCircle(k)(0.25), 2), Math.abs(k - 1) < 1e-9 ? "[[$r]] *F* on both circles, as it has to be" : "[[$r]] *F* on the small circle divided by that on the large one: excluded"]],
+    caption: () => "Calculation with the order of *F* from the statement above, which depends on the product ([[$n]] + 1)[[$fieldpower]] only. A circle with a quarter of the radius has a quarter of the length, so that *F* must be four times as large. This is the case for [[$fieldpower]] = 1/([[$n]] + 1) only."
+  });
+
+  /** Strains ahead of a crack at the distance r in mm after t hours, and the distance at which they are equal, [[crack-tip-fields:e12]]. */
+  const STEEL = (() => { const f = Book.data("foundations").norton["593"]; return { n: f.slope, A: Math.exp(f.intercept), E: 150000, K: 15, top: f.to }; })();
+  const elasticStress = r => STEEL.K / Math.sqrt(2 * Math.PI * r / 1000), elasticPart = r => elasticStress(r) / STEEL.E, creepPart = t => r => STEEL.A * elasticStress(r) ** STEEL.n * t;
+  const zone = t => 1000 * STEEL.K ** 2 / (2 * Math.PI) * (STEEL.E * STEEL.A * t) ** (2 / (STEEL.n - 1)), hours = v => v < 1 ? String(+v.toPrecision(2)) : v < 1000 ? Book.num(v, v < 10 ? 1 : 0) : Math.round(v).toLocaleString("en-GB");
+  Book.figure("creep-zone-growth", {
+    alt: "Crack tip with a creep zone that grows with time, and the elastic strain and the creep strain against the distance from the tip", height: w => w < 600 ? 660 : 420,
+    controls: { e: { label: "Time after loading [[$t]] in h (logarithmic)", min: -2, max: 1, step: 0.1, value: 0, show: v => hours(10 ** v) } },
+    draw({ e }, g) {
+      const t = 10 ** e, H = 236, { w, right, small } = split(g, H), x0 = w * 0.44, y0 = small ? H / 2 : 170, unit = 92; body(g, w, small ? H : 340);
+      g.raw(`<circle cx="${x0}" cy="${y0}" r="${(unit * zone(t)).toFixed(1)}" fill="var(--blue)" fill-opacity=".22" stroke="var(--blue)" stroke-width="2"/>`); for (const k of [0.01, 0.1, 1, 10]) g.raw(`<circle cx="${x0}" cy="${y0}" r="${(unit * zone(k)).toFixed(1)}" fill="none" stroke="var(--soft)" stroke-dasharray="3 4"/>`);
+      wedge(g, x0, y0, 2, 7); g.text(8, y0 + 26, "crack"); const s = (small ? H : 340) - 22; g.raw(`<path d="M${w - 16 - unit} ${s}h${unit}m0 -4v8m${-unit} -8v8" stroke="var(--ink)" fill="none"/>`); g.text(w - 16 - unit / 2, s - 8, "1 mm", { at: "middle" }); g.dot(x0 + unit * zone(t), y0, { colour: "blue" });
+      const a = g.axes({ box: right, x: { from: 0.1, to: 5, log: true, ticks: Book.ticks(0.1, 0.2, 0.5, 1, 2, 5), label: "distance ahead of the tip [[$r]] in mm" }, y: { from: 1e-4, to: 1, log: true, ticks: Book.decades(-4, 0), label: "strain" } });
+      a.area([[0.1, 1e-4], [0.1, 1], [zone(t), 1], [zone(t), 1e-4]], { colour: "blue", fade: 0.14 }); for (const k of [0.01, 0.1, 1, 10]) a.curve(creepPart(k), { colour: "soft", width: 1.3, dash: true, points: 400 });
+      a.curve(elasticPart, { colour: "ink" }); a.curve(creepPart(t), { colour: "red", width: 3, points: 600 }); a.point(zone(t), elasticPart(zone(t)), { colour: "blue" }); a.label(zone(t), elasticPart(zone(t)), "[[$r]]_{c}", { dx: 9, dy: -8 });
+    },
+    legend: () => [["line", "ink", "elastic strain [[$sigma]]/[[$E]]"], ["line", "red", "creep strain [[$norton]] [[$sigma]]^{[[$n]]} [[$t]] at the stress of the elastic field"], ["dot", "blue", "distance [[$r]]_{c} at which both are equal, equation [[:e12]]"], ["area", "blue", "estimated creep zone: the creep strain is the larger one"], ["dash", "soft", "after 0.01, 0.1, 1 and 10 h"]],
+    values: ({ e }) => [[`${Book.num(zone(10 ** e), 2)} mm`, "distance [[$r]]_{c}"], [Book.num(10 ** (2 / (STEEL.n - 1)), 2), "factor on [[$r]]_{c} for ten times the time, 10^{2/([[$n]] − 1)}"]],
+    caption: () => `Calculation for the values of the example below: [[$n]] = ${Book.num(STEEL.n, 2)}, [[$K]] = ${STEEL.K} MPa√m and [[$E]] = 150,000 MPa. The redistribution of the stress is left out, as in the text. Equation [[:e12]] holds for the line ahead of the tip. The circle shows the size and not the true form of the zone. All times are short against the transition time of the example. At distances below ${Book.num(1000 * (STEEL.K / STEEL.top) ** 2 / (2 * Math.PI), 1)} mm the stress is higher than in the tests from which [[$norton]] and [[$n]] are taken.`
+  });
+  /** Amplitude of [[crack-tip-fields:e13]] in MJ/(m² h) at the time t in h, and the time of [[crack-tip-fields:e14]], for plane stress. */
+  const amplitude = t => STEEL.K ** 2 / ((STEEL.n + 1) * STEEL.E * t), transition = C => STEEL.K ** 2 / ((STEEL.n + 1) * STEEL.E * C), tenth = v => { const [m, e] = v.toExponential(1).split("e"); return `${m}·10^{${e.replace("-", "−").replace("+", "")}}`; };
+  Book.figure("transition-time", {
+    alt: "Formula for the amplitude of the crack tip field after loading against time, and the constant value of steady creep", height: 410,
+    controls: { c: { label: "Steady value [[$Cstar]] in MJ/(m² h) (logarithmic)", min: -7, max: -4.5, step: 0.1, value: -5.6, show: v => tenth(10 ** v) } },
+    draw({ c }, g) {
+      const C = 10 ** c, T = transition(C), a = g.axes({ box: [54, 34, g.width - 28, g.height - 50], x: { from: 0.1, to: 1e4, log: true, ticks: [[0.1, "0.1"], [1, "1"], [10, "10"], [100, "100"], [1000, "1,000"], [1e4, "10,000"]], label: "time after loading [[$t]] in h" }, y: { from: 1e-8, to: 1e-2, log: true, ticks: Book.decades(-8, -2), label: "amplitude in MJ/(m² h)" } });
+      a.area([[T / 5, 1e-8], [T / 5, 1e-2], [Math.min(T * 5, 1e4), 1e-2], [Math.min(T * 5, 1e4), 1e-8]], { colour: "gold", fade: 0.16 }); a.up(T, { colour: "soft" });
+      a.curve(amplitude, { to: T / 5, colour: "red", width: 3 }); a.curve(amplitude, { from: T / 5, colour: "red", width: 1.8, dash: true }); a.across(C, { colour: "blue", dash: false, width: 2.5 }); a.point(T, C, { colour: "ink" }); a.label(T, 2.2e-8, "[[$t]]_{T}", { dx: 7 });
+    },
+    legend: () => [["line", "red", "formula [[:e13]], valid for times that are short against [[$t]]_{T}"], ["dash", "red", "continuation of the formula, which does not describe the field"], ["line", "blue", "steady value [[$Cstar]], which the amplitude approaches at long times"], ["dot", "ink", "transition time [[$t]]_{T}, equation [[:e14]]"], ["area", "gold", "times near [[$t]]_{T}, drawn from [[$t]]_{T}/5 to 5 [[$t]]_{T}: neither line holds"]],
+    values: ({ c }) => [[`${hours(transition(10 ** c))} h`, "transition time [[$t]]_{T}"], [tenth(amplitude(1)), "formula [[:e13]] after 1 h, in MJ/(m² h)"]],
+    caption: () => `Calculation for [[$n]] = ${Book.num(STEEL.n, 2)}, [[$K]] = ${STEEL.K} MPa√m and [[$E]]′ = [[$E]] = 150,000 MPa (plane stress). The first value of [[$Cstar]] is close to that of the example below. The limits of the gold range are chosen for the picture. The amplitude between the two lines is not calculated here.`
+  });
+
+  if (typeof module !== "undefined") module.exports = { curved, curvedExponent, chord, FIRST, errorOf, slopes, TRUE, angular, contour, onEllipse, flow, overCircle, throughCircle, STEEL, elasticPart, creepPart, zone, amplitude, transition };
 }
