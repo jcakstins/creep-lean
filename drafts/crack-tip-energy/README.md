@@ -343,7 +343,7 @@ Four faults stood in the textbook only:
 
 ## Commands
 
-From `series/`: `lake env lean ../drafts/crack-tip-energy/CrackTipEnergy.lean`.
+From `series/`: `lake build CrackTipEnergy`.
 From this folder: `python3 tip_numbers.py --write` (numpy and scipy) and `python3 opening_mode.py --write` (sympy as well).
 
 [1] C. Y. Hui, H. Riedel, "The asymptotic stress and strain field near the tip of a growing crack under creep conditions",

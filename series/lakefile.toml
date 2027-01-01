@@ -3,11 +3,13 @@
 name = "Series"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7", "Part8", "Part9"]
+defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7", "Part8", "Part9", "CrackLife", "CrackTipEnergy", "CrackTipExponent", "CreepExponent", "ExponentStatistics", "RuptureTimeScale", "StrengthEvolution", "StressExponent", "Textbook"]
+lintDriver = "batteries/runLinter"
+testDriver = "Checks"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
-relaxedAutoImplicit = false
+autoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 weak.linter.style.header = false # personal project: no Mathlib copyright header
@@ -52,3 +54,56 @@ srcDir = "papers/part-8-growing-layer/lean"
 [[lean_lib]]
 name = "Part9"
 srcDir = "papers/part-9-probabilistic-creep/lean"
+
+# The newer research. Each folder is a library of its own with the same options as the papers.
+[[lean_lib]]
+name = "CrackLife"
+srcDir = "../drafts/crack-life-bound"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "CrackTipEnergy"
+srcDir = "../drafts/crack-tip-energy"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "CrackTipExponent"
+srcDir = "../drafts/crack-tip-exponent"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "CreepExponent"
+srcDir = "../drafts/creep-exponent"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "ExponentStatistics"
+srcDir = "../drafts/exponent-statistics"
+leanOptions = {weak.linter.style.longLine = false}
+roots = ["HeatFactors", "StatisticalInference"]
+
+[[lean_lib]]
+name = "RuptureTimeScale"
+srcDir = "../drafts/rupture-time-scale"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "StrengthEvolution"
+srcDir = "../drafts/strength-evolution"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "StressExponent"
+srcDir = "../drafts/stress-exponent"
+leanOptions = {weak.linter.style.longLine = false}
+
+[[lean_lib]]
+name = "Textbook"
+srcDir = "../drafts/textbook"
+leanOptions = {weak.linter.style.longLine = false}
+roots = ["CrackLifeNotes", "CrackTipEnergyNotes", "CrackTipExponentNotes", "Foundations", "HeatsNotes", "OpenNotes", "RuptureNotes", "StrengthNotes", "StressExponentNotes"]
+
+# what `lake test` builds
+[[lean_lib]]
+name = "Checks"
+srcDir = "checks"
