@@ -112,3 +112,21 @@ The minimum creep rates of one heat of Grade 91 pipe (NIMS heat MGQ) were read f
 **Correction of the state of knowledge, added after the evaluation.** The statement above that the tests of tubes and plates had not been evaluated is incomplete. The individual tests had not been read. Values of θ of 43 and 39 kJ/mol had been calculated before from the fits of the source to the same tests and stood in Table 7 of README.md at that time. P9 is therefore not a blind test.
 
 The bypass and the strength that decreases with the duration of the test, descriptions (iv) and (v) of README.md, were formulated after the data had been seen.
+
+## Sixth amendment: P10, changes of stress and temperature during a test of Grade 91
+
+**State of knowledge.** Written before the literature was searched for such tests. No rate after a change of stress or temperature had been read. Known were Tables 1 to 3 of README.md: in description (v), n₀ is 17, 12 and 11 and Q₀ is 779, 819 and 669 kJ/mol for pipe, tubes and plates. It was also known in general that in pure metals the exponent after a rapid change of stress is often higher than that of the minimum creep rate.
+
+**Theory.** In the classes (a) to (d) of Theorem 7 the strengths depend on temperature only, so that R is a function of σ and T alone. The creep rate after a change is then that of a test carried out at the new stress and temperature from the start. Let n_i be the exponent and Q_i the activation energy from the rates immediately before and after a small rapid change, and n_m and Q_m those of the minimum creep rate at the same stress and temperature.
+
+- Classes (a) to (d): n_i = n_m and Q_i = Q_m.
+- Class (e): n_i = n₀ = (1 + βη) n_m, so that n_i > n_m where the strength decreases with the duration, and Q_i = Q₀.
+- A strength that depends on the stress through the dislocation substructure also gives n_i ≠ n_m. It is not one of the classes (a) to (e). A difference between n_i and n_m therefore excludes (a) to (d) and does not prove (e).
+- Class (e) is supported against a substructure that depends on stress only if the rate at constant stress and temperature also depends on the duration of a previous exposure without stress or at a lower stress.
+
+**P10.** Only rates measured on Grade 91 or on another tempered martensitic steel with 9 to 12 % Cr are used. Results for other steels than Grade 91 are reported separately. n_i and n_m are compared only at a stress and a temperature inside the ranges of both measurements.
+
+- P10a: the classes (a) to (d) are excluded for a data set if n_i differs from n_m by more than two standard errors of the difference, or, where the source gives no errors, if the two differ by a factor above 1.5 at every stress compared. They are supported if the difference is below this limit at every stress.
+- P10b: if Q_i is available at two stresses, class (e) with a strength proportional to the modulus requires ΔQ_i/Δn_i = θ_μ within two standard errors.
+- P10c: if rates after a previous exposure at the same temperature are available, class (e) requires a higher rate after a longer exposure at the same stress and temperature.
+- Each data set that is found is listed, also if it is not used, with the reason.
