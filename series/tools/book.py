@@ -52,15 +52,15 @@ def claims() -> tuple[list[Label], list[str]]:
 
 
 def read() -> Record:
-    """Ask Lean about the drafts."""
-    roots = [root for root, folder in lean_modules().items() if DRAFTS in folder.parents]
+    """Ask Lean about every library of the project: a page can show a theorem of a paper."""
+    roots = list(lean_modules())
     return Record(roots, *ask(roots))
 
 
 def entry(record: Record, declaration: Declaration) -> dict:
     """What the book keeps of one declaration."""
     root = Path(*declaration.module.split(".")).with_suffix(".lean")
-    file = (lean_modules()[declaration.root] / root).relative_to(DRAFTS)
+    file = (lean_modules()[declaration.root] / root).relative_to(REPOSITORY)
     return {
         "kind": declaration.kind,
         "file": str(file),

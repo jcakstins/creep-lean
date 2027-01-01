@@ -436,6 +436,18 @@ theorem Example.loadBlocks_applied : (1 : ℝ) ≤ ∑ i ∈ Finset.range 2, (((
     (fun _ => one_pos) (fun _ => le_rfl) (by simp) (fun i _ => by push_cast; linarith)
     (fun _ _ => intervalIntegrable_const) (fun i _ => by norm_num) (by norm_num)
 
+/-- The least time is 1000 h at the reference load. The body is 600 h at this load and 280 h at a load that is 10 % higher, with
+`j = 4`. The life fractions 0.60 and 0.41 have the sum 1.01. -/
+theorem Example.lifeFractions_applied : (1 : ℝ) ≤ 600 / (1000 / 1 ^ (4 : ℝ)) + 280 / (1000 / 1.1 ^ (4 : ℝ)) := by
+  have h := lifeFractions (k := 2) (l := ![1, 1.1] ∘ Fin.ofNat 2) (t := ![600, 280] ∘ Fin.ofNat 2) (s := 1000) (j := 4)
+    (by norm_num)
+    (fun i => by rcases Nat.mod_two_eq_zero_or_one i with h | h <;> simp [Fin.ofNat, h]; norm_num)
+    (by
+      rw [show (4 : ℝ) = (4 : ℕ) by norm_num]
+      simp only [rpow_natCast]
+      norm_num [Finset.sum_range_succ])
+  simpa [Finset.sum_range_succ] using h
+
 /-- **Hindered contraction.** Under the tension `σ` with no strain in one transverse direction, the stress in this direction is
 `σ/2` at constant volume, and the equivalent stress is `√3/2 σ`. -/
 theorem hindered {σ : ℝ} (hσ : 0 ≤ σ) : σ / 2 - (σ + σ / 2 + 0) / 3 = 0 ∧

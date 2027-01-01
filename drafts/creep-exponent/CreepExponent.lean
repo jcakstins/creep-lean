@@ -726,5 +726,38 @@ theorem Example.sum_rule_applied : ∃ D : ℝ × (Unit → ℝ) × (Empty → �
     (hR ▸ D.hasFDerivAt)⟩
   positivity
 
+/-- `bulkRate` with all constants 1 and the exponent 2 of the length, for which the creep rate is `σ³ (σ l)²`. -/
+theorem Example.rate {σ l : ℝ} (q : Empty → ℝ) (hσ : 0 < σ) (hl : 0 < l) :
+    BulkRate (law 1 1 1 1 2 3) σ (fun _ => l) q (σ ^ 3 * (σ * l) ^ 2) := by
+  have h := bulkRate (b := 1) (B := 1) (M := 1) (a := 1) (p := 2) 3 (l := fun _ => l) q one_pos hσ hl
+  simpa using h
+
+/-- Theorem 1, applied to the wall with the creep rate `σ³ (σ l)²`. With the length 5 and the stress 2 the creep rate is 800.
+With the length 10 and the stress 1 it is 100. The factor between them is `2 ^ 3`. -/
+theorem Example.trade_applied : (800 : ℝ) = 2 ^ (1 + 2 : ℝ) * 100 :=
+  trade (covariant 1 1 1 1 2 3) (σ := 1) (l := fun _ => 5) (p := Empty.elim) two_pos
+    (by have h := Example.rate (σ := 2 * 1) (l := 5) Empty.elim (by norm_num) (by norm_num); norm_num at h ⊢; exact h)
+    (by have h := Example.rate (σ := 1) (l := 2 * 5) (fun k => Empty.elim k / 2) one_pos (by norm_num); norm_num at h ⊢; exact h)
+
+/-- Theorem 2, applied to a wall with the mobility 2, whose number of dislocations is set by the stress alone. The creep rate
+is `2 σ³` for every fixed length. -/
+theorem Example.natural_applied : (∀ σ > 0, ∀ l : Unit → ℝ, ∀ q : Empty → ℝ, (∀ i, 0 < l i) → (∀ k, 0 < q k) →
+      BulkRate (law 1 1 2 1 0 3) σ l q (2 * σ ^ 3)) ∧
+    ∀ σ > (0 : ℝ), 2 * σ ^ 3 = 2 * 1 ^ 3 * σ ^ (1 + 2 : ℝ) := by
+  have h : ∀ σ > 0, ∀ l : Unit → ℝ, ∀ q : Empty → ℝ, (∀ i, 0 < l i) → (∀ k, 0 < q k) →
+      BulkRate (law 1 1 2 1 0 3) σ l q (2 * σ ^ 3) := fun σ hσ l q hl _ => by
+    simpa using bulkRate (b := 1) (B := 1) (M := 2) (a := 1) (p := 0) 3 q one_pos hσ (hl ())
+  exact ⟨h, fun σ hσ => natural (covariant 1 1 2 1 0 3) (R := fun σ => 2 * σ ^ 3) h hσ⟩
+
+/-- Theorem 3, applied to the wall of `Example.trade_applied`: with the length 5 the creep rate is 25 at the stress 1, and 32
+times as large at the stress 2. The measured exponent is 5. The length 10 then makes the creep rate `2 ^ (5 - 3) = 4` times as
+large. -/
+theorem Example.structure_pays_applied : (100 : ℝ) = 2 ^ (5 - (1 + 2) : ℝ) * 25 :=
+  structure_pays (covariant 1 1 1 1 2 3) (n := 5) (σ := 1) (l := fun _ => 5) (p := Empty.elim) two_pos
+    (by
+      have h := Example.rate (σ := 2 * 1) (l := 5) Empty.elim (by norm_num) (by norm_num)
+      rw [show (5 : ℝ) = (5 : ℕ) by norm_num, Real.rpow_natCast]; norm_num at h ⊢; exact h)
+    (by have h := Example.rate (σ := 1) (l := 2 * 5) (fun k => Empty.elim k / 2) one_pos (by norm_num); norm_num at h ⊢; exact h)
+
 end Wall
 end CreepExponent

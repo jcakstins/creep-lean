@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const { open } = require("./lib/model"), { document } = require("./lib/page"), { onEachPage, errorsDuring } = require("./lib/browser");
 
-const HERE = __dirname, DRAFTS = path.dirname(HERE), SITE = process.env.SITE || path.join(HERE, "site");
+const HERE = __dirname, REPOSITORY = path.join(HERE, "../.."), SITE = process.env.SITE || path.join(HERE, "site");
 
 /** Does one piece of work. A fault is returned with its place and does not stop the others. */
 function attempt(place, work) {
@@ -47,7 +47,7 @@ async function main(asked) {
   for (const { slug } of model.pages.filter((p) => !asked.length || asked.includes(p.slug))) {
     const wrong = attempt(slug, () => {
       if (!model.written.has(slug)) throw new Error("the page is missing");
-      fs.writeFileSync(path.join(SITE, `${slug}.html`), document(model, slug, DRAFTS));
+      fs.writeFileSync(path.join(SITE, `${slug}.html`), document(model, slug, REPOSITORY));
       done.push(slug);
     });
     faults.push(...wrong);

@@ -1589,6 +1589,81 @@ theorem Example.rectangleOfLaw_applied (density' : ℝ) (h : density' = density 
     (fun p _ => by rw [rate]; simp only [dx, dy, e₁, e₂]; norm_num [Matrix.of_apply])
     (Or.inl fun p _ => by rw [rate]; simp) (subset_univ _)
 
+/-- Stress in a cantilever between `y = -1` and `y = 1` in plane stress, loaded by a transverse force at its end `x = 0`. -/
+noncomputable def Example.beam (p : ℝ × ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![p.1 * p.2, (1 - p.2 ^ 2) / 2, 0; (1 - p.2 ^ 2) / 2, 0, 0; 0, 0, 0]
+
+/-- Velocity along the cantilever for the creep law with `A = 1` and `n = 1`. -/
+noncomputable def Example.along (p : ℝ × ℝ) : ℝ := p.1 ^ 2 * p.2 / 2 + 3 / 2 * p.2 - 5 / 12 * p.2 ^ 3
+
+/-- Velocity across the cantilever. -/
+noncomputable def Example.across (p : ℝ × ℝ) : ℝ := -(p.1 * p.2 ^ 2 / 4) - p.1 ^ 3 / 6
+
+/-- A cantilever with shear and bending, for `n = 1` and `A = 1`. The rectangle is from `x = 1` to 2 and from `y = 0` to 1/2. The
+stress differs from point to point. The upper side contributes 9/32, and the other three sides together cancel it. -/
+theorem Example.rectangleOfLaw_applied_2 :
+    (∫ y in (0 : ℝ)..(1 / 2), (density 1 1 (Example.beam (2, y)) -
+        (2 * y * dx Example.along (2, y) + (1 - y ^ 2) / 2 * dx Example.across (2, y)))) -
+      (∫ x in (1 : ℝ)..2, ((1 - (1 / 2) ^ 2) / 2 * dx Example.along (x, 1 / 2) + 0 * dx Example.across (x, 1 / 2))) -
+      (∫ y in (0 : ℝ)..(1 / 2), (density 1 1 (Example.beam (1, y)) -
+        (1 * y * dx Example.along (1, y) + (1 - y ^ 2) / 2 * dx Example.across (1, y)))) +
+      (∫ x in (1 : ℝ)..2, ((1 - 0 ^ 2) / 2 * dx Example.along (x, 0) + 0 * dx Example.across (x, 0))) = 0 ∧
+    ∫ x in (1 : ℝ)..2, ((1 - (1 / 2) ^ 2) / 2 * dx Example.along (x, 1 / 2) + 0 * dx Example.across (x, 1 / 2)) = 9 / 32 := by
+  have X : ∀ p : ℝ × ℝ, HasFDerivAt (fun p : ℝ × ℝ => p.1) (ContinuousLinearMap.fst ℝ ℝ ℝ) p := fun _ => hasFDerivAt_fst
+  have Y : ∀ p : ℝ × ℝ, HasFDerivAt (fun p : ℝ × ℝ => p.2) (ContinuousLinearMap.snd ℝ ℝ ℝ) p := fun _ => hasFDerivAt_snd
+  have d₁ : ∀ p a : ℝ × ℝ, fderiv ℝ Example.along p a = p.1 * p.2 * a.1 + (p.1 ^ 2 / 2 + 3 / 2 - 5 / 4 * p.2 ^ 2) * a.2 := by
+    intro p a
+    have h := ((((((X p).pow 2).mul (Y p)).mul_const (1 / 2)).add ((Y p).const_mul (3 / 2))).sub
+      (((Y p).pow 3).const_mul (5 / 12))).congr_of_eventuallyEq (f₁ := Example.along)
+        (Eventually.of_forall fun q => by simp [Example.along]; ring)
+    rw [h.fderiv]; simp; ring
+  have d₂ : ∀ p a : ℝ × ℝ, fderiv ℝ Example.across p a = (-(p.2 ^ 2 / 4) - p.1 ^ 2 / 2) * a.1 - p.1 * p.2 / 2 * a.2 := by
+    intro p a
+    have h := ((((X p).mul ((Y p).pow 2)).const_mul (-1 / 4)).sub (((X p).pow 3).const_mul (1 / 6))).congr_of_eventuallyEq
+      (f₁ := Example.across) (Eventually.of_forall fun q => by simp [Example.across]; ring)
+    rw [h.fderiv]; simp; ring
+  have s₁ : ∀ p a : ℝ × ℝ, fderiv ℝ (fun p : ℝ × ℝ => p.1 * p.2) p a = p.1 * a.2 + p.2 * a.1 := by
+    intro p a
+    have h : HasFDerivAt (fun p : ℝ × ℝ => p.1 * p.2) _ p := (X p).mul (Y p)
+    rw [h.fderiv]; simp
+  have s₂ : ∀ p a : ℝ × ℝ, fderiv ℝ (fun p : ℝ × ℝ => (1 - p.2 ^ 2) / 2) p a = -(p.2 * a.2) := by
+    intro p a
+    have h := ((((Y p).pow 2).const_sub 1).mul_const (1 / 2)).congr_of_eventuallyEq
+      (f₁ := fun p : ℝ × ℝ => (1 - p.2 ^ 2) / 2) (Eventually.of_forall fun q => by ring)
+    rw [h.fderiv]; simp; ring
+  have rate : ∀ p, creepRate 1 1 (Example.beam p) =
+      !![p.1 * p.2, 3 / 4 * (1 - p.2 ^ 2), 0; 3 / 4 * (1 - p.2 ^ 2), -(p.1 * p.2 / 2), 0; 0, 0, -(p.1 * p.2 / 2)] := by
+    intro p
+    rw [creepRate, sub_self, rpow_zero]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Example.beam, deviator, Matrix.trace_fin_three] <;> ring
+  constructor
+  · refine rectangleOfLaw 1 one_pos (U := {p | 0 < p.1}) (isOpen_lt continuous_const continuous_fst) (s₁₁ := fun p => p.1 * p.2)
+      (s₁₂ := fun p => (1 - p.2 ^ 2) / 2) (s₂₂ := fun _ => 0) (s₃₃ := fun _ => 0) (S := Example.beam) (fun _ => rfl)
+      (by fun_prop) (by fun_prop) contDiffOn_const contDiffOn_const (by unfold Example.along; fun_prop)
+      (by unfold Example.across; fun_prop) (fun p hp h => ?_) (fun p _ => ?_) (fun p _ => ?_) (Or.inr fun _ _ => rfl) ?_
+    · have r : 2 / 3 * (p.1 * p.2) ^ 2 + (1 - p.2 ^ 2) ^ 2 / 2 = 0 := by
+        refine Eq.trans ?_ ((mises_sq (Example.beam p)).trans (by rw [h]; ring))
+        simp [Example.beam, deviator, Fin.sum_univ_three, Matrix.trace_fin_three]; ring
+      have hp : 0 < p.1 := hp
+      have y0 : p.1 * p.2 = 0 := by nlinarith [sq_nonneg (p.1 * p.2), sq_nonneg (1 - p.2 ^ 2)]
+      have y1 : (1 - p.2 ^ 2) ^ 2 = 0 := by nlinarith [sq_nonneg (p.1 * p.2), sq_nonneg (1 - p.2 ^ 2)]
+      rcases mul_eq_zero.1 y0 with h | h
+      · exact hp.ne' h
+      · rw [h] at y1; norm_num at y1
+    · simp only [dx, dy, s₁, s₂]; simp
+    · simp only [rate, dx, dy, d₁, d₂]
+      refine ⟨by simp, by simp, ?_⟩
+      simp; ring
+    · rintro p ⟨h, -⟩
+      rw [uIcc_of_le one_le_two] at h
+      exact zero_lt_one.trans_le h.1
+  · simp only [dx, d₁]
+    have : ∫ x in (1 : ℝ)..2, ((1 - (1 / 2) ^ 2) / 2 * (x * (1 / 2) * 1 + (x ^ 2 / 2 + 3 / 2 - 5 / 4 * (1 / 2) ^ 2) * 0) +
+        0 * fderiv ℝ Example.across (x, 1 / 2) (1, 0)) = ∫ x in (1 : ℝ)..2, 3 / 16 * x := by
+      congr 1; funext x; ring
+    rw [this, intervalIntegral.integral_const_mul, integral_id]; norm_num
+
 /-- A stress in the direction `x` that depends on the angle, with the exponent `n = 1` and `A
 = 1`: `C* = π / 2` on every circle, and the exponent of the stress is 1/2. -/
 theorem Example.fieldExponent_applied : (1 / 2 : ℝ) = 1 / (1 + 1) := by
@@ -1680,5 +1755,57 @@ theorem Example.strongerNotSmaller_applied : deriv (fun x : ℝ => -(x ^ 2 / 2))
   refine strongerNotSmaller (f := fun x => -(x ^ 2 / 2)) (a := 1) (b := 3) zero_le_one
     (fun _ _ => rfl) ?_ ⟨by norm_num, by norm_num⟩
   rw [h]; exact fun _ _ _ _ h => neg_le_neg h
+
+/-- The creep rate `2 |σ| ^ 3`, which is the same in tension and in compression. At positive stresses it meets the condition with
+`m = 1`, and its exponent is 3 at each of them. -/
+theorem Example.scalingExponent_applied : ∀ σ > 0, exponent (fun σ => 2 * |σ| ^ 3) σ = 1 + 2 :=
+  scalingExponent (m := 1)
+    (fun σ h => by rw [abs_of_pos h, show (1 : ℝ) + 2 = (3 : ℕ) by norm_num, rpow_natCast]; simp) (by simp)
+
+/-- Dislocations with the density `(σ / 3) ^ 2`, which belongs to `b = 2`, `G = 3` and `α = 1 / 2`, and the velocity `10 σ ^ 2`:
+the creep rate has the exponent 4. -/
+theorem Example.quartic_applied : ∀ σ > 0, exponent (fun σ => (σ / 3) ^ 2 * 2 * (5 * 2 * σ ^ 2)) σ = 4 :=
+  quartic (b := 2) (G := 3) (M := 5) (α := 1 / 2) (ρ := fun σ => (σ / 3) ^ 2) (v := fun σ => 5 * 2 * σ ^ 2) two_pos three_pos
+    (by norm_num) (by norm_num) (fun σ _ => sq_nonneg _) (fun _ _ => rfl)
+    (fun σ h => by rw [sqrt_sq (by positivity)]; ring) (fun _ _ => rfl)
+
+/-- A plate of the thickness 2 with a crack of the length 1. The displacement rate is the square of the crack length times the
+third power of the load. Under the load 2 its derivative with respect to the crack length is 16, and `C*` is 4. -/
+theorem Example.cStar_applied : HasDerivAt (fun a : ℝ => (∫ x in (0 : ℝ)..2, a ^ 2 * x ^ (3 : ℝ)) / 2) 4 1 := by
+  have rate : HasDerivAt (fun a : ℝ => a ^ 2 * (2 : ℝ) ^ (3 : ℝ)) 16 1 := by
+    refine ((hasDerivAt_pow 2 (1 : ℝ)).mul_const _).congr_deriv ?_
+    rw [show (3 : ℝ) = (3 : ℕ) by norm_num, rpow_natCast]; norm_num
+  exact (cStar (B := 2) (by norm_num) two_pos rate).congr_deriv (by norm_num)
+
+/-- Tension in the direction `x` that is equal to the coordinate `x`, with the exponent `n = 3` and `A = 1`. At `x = 2` the
+density of the creep power rises by 24 per length. This is the stress 2 times the rise of the creep rate, which is 12 per
+length. -/
+theorem Example.densityOfLaw_applied :
+    dx (fun q => density 1 3 (q.1 • !![1, 0, 0; 0, 0, 0; 0, 0, 0])) (2, 0) = ∑ i, ∑ j,
+      ((2 : ℝ) • !![1, 0, 0; 0, 0, 0; 0, 0, 0]) i j *
+        dx (fun q => creepRate 1 3 (q.1 • !![1, 0, 0; 0, 0, 0; 0, 0, 0]) i j) (2, 0) ∧
+    dx (fun q => density 1 3 (q.1 • !![1, 0, 0; 0, 0, 0; 0, 0, 0])) (2, 0) = 24 := by
+  let s : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, 0, 0; 0, 0, 0]
+  have hm : mises s = 1 := by
+    rw [mises, sqrt_eq_one]; simp [s, deviator, Fin.sum_univ_three, Matrix.trace_fin_three]; norm_num
+  refine ⟨densityOfLaw 1 (n := 3) three_pos (S := fun q => q.1 • s) (p := (2, 0))
+    (fun i j => by simp only [Matrix.smul_apply, smul_eq_mul]; fun_prop)
+    (by rw [mises_smul zero_le_two, hm]; norm_num), ?_⟩
+  have e : (fun q : ℝ × ℝ => density 1 3 (q.1 • s)) =ᶠ[𝓝 (2, 0)] fun q => 3 / 4 * q.1 ^ 4 := by
+    filter_upwards [continuous_fst.continuousAt.eventually (lt_mem_nhds (zero_lt_two' ℝ))] with q hq
+    rw [density_eq 1 3 (sqrt_nonneg _) three_pos, mises_smul hq.le, hm, mul_one, show (3 : ℝ) + 1 = (4 : ℕ) by norm_num,
+      rpow_natCast]; norm_num
+  have d : HasFDerivAt (fun q : ℝ × ℝ => 3 / 4 * q.1 ^ 4) _ (2, 0) :=
+    ((hasFDerivAt_fst (𝕜 := ℝ) (p := ((2 : ℝ), (0 : ℝ)))).pow 4).const_mul (3 / 4)
+  rw [dx, e.fderiv_eq, d.fderiv]; norm_num
+
+/-- The stress is `12 / √ξ` at the distance `ξ` ahead of a tip that moves with the speed 2. At the time 3 the tip is 4 away
+from the point `X = 10`. There the field falls by 3/4 per length, and the stress at this point rises by 3/2 per time. -/
+theorem Example.fixedPoint_applied : HasDerivAt (fun t : ℝ => 12 / √(10 - 2 * t)) (3 / 2) 3 := by
+  have h : √(10 - 2 * 3 : ℝ) = 2 := by rw [show (10 - 2 * 3 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq zero_le_two]
+  have field : HasDerivAt (fun ξ : ℝ => 12 / √ξ) (-(3 / 4)) (10 - 2 * 3) := by
+    refine ((hasDerivAt_const _ (12 : ℝ)).div (hasDerivAt_sqrt (by norm_num)) (by rw [h]; norm_num)).congr_deriv ?_
+    rw [h]; norm_num
+  exact (fixedPoint (σ := fun ξ => 12 / √ξ) (v := 2) (X := 10) (t := 3) field).congr_deriv (by norm_num)
 
 end Foundations

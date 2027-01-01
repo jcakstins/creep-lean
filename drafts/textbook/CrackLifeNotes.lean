@@ -246,6 +246,19 @@ theorem Example.exact_time_applied : ∫ x in (0 : ℝ)..12, (fun _ => (2 : ℝ)
       have := ((hasDerivAt_id t).const_mul (6 : ℝ)).hasDerivWithinAt (s := Icc 0 2)
       refine this.congr_deriv ?_; norm_num
 
+/-- With numbers: `C*` rises from 1 to 4 while the front sweeps the area 3, and `q = 1`. The integral of `1/C*` is `ln 4 = 1.39`.
+Theorem 1, which knows only the mean value 2.5 of `C*`, gives 1.2. -/
+theorem Example.one_front_applied : (3 : ℝ) ^ (1 + (1 : ℝ)) / (∫ x in (0 : ℝ)..3, (1 + x)) ^ (1 : ℝ)
+      ≤ ∫ x in (0 : ℝ)..3, (1 + x) ^ (-(1 : ℝ)) ∧
+    (3 : ℝ) ^ (1 + (1 : ℝ)) / (∫ x in (0 : ℝ)..3, (1 + x)) ^ (1 : ℝ) = 1.2 ∧
+    ∫ x in (0 : ℝ)..3, (1 + x) ^ (-(1 : ℝ)) = Real.log 4 := by
+  refine ⟨one_front (C := fun x => 1 + x) one_pos three_pos (by fun_prop) fun x hx => by linarith [hx.1], ?_, ?_⟩
+  · rw [intervalIntegral.integral_add (by simp) (by simp)]
+    norm_num
+  · rw [intervalIntegral.integral_comp_add_left (fun x => x ^ (-(1 : ℝ))) 1]
+    simp_rw [Real.rpow_neg_one]
+    rw [integral_inv_of_pos (by norm_num) (by norm_num)]; norm_num
+
 /-- With numbers: twice the front length halves the least time. -/
 theorem Example.least_scaling_applied : (4 : ℝ) ^ (1 + (1 : ℝ)) / (1 * (2 * 1) * 1 ^ (1 : ℝ)) = 2⁻¹ * (4 ^ (1 + (1 : ℝ)) / (1 * 1 * 1 ^ (1 : ℝ))) :=
   (least_scaling (q := 1) (α := 4) (E := 1) (D := 1) (S := 1) (r := 2) (by norm_num) one_pos).2
@@ -882,6 +895,23 @@ theorem plane_strain_lower {n : ℝ} (hn : 0 < n) : (√3 / 2) ^ (n + 1) < 1 := 
 
 end Bar
 
+/-- A bar of the section 1 and the length 1 under the load 1, with `A = 1` and `n = 3`. Its walls prevent all strain along the
+second axis, and it can only stretch uniformly. The creep power is 9/64. This is 9/16 of the value 1/4 for free contraction. -/
+theorem Example.plane_strain_applied :
+    creepPower (bar (volume.restrict (Ioc (0 : ℝ) 1)) (1 / 2)) (norton 1 3)
+      {m | ∃ e : ℝ, m = ⟨fun _ => squeeze e, 1 * (2 * (1 / 2) * e)⟩} = 9 / 64 := by
+  have F1 : (volume.restrict (Ioc (0 : ℝ) 1)).real univ = 1 := by simp [Measure.real]
+  refine (plane_strain _ (1 / 2) 1 one_pos three_pos (by norm_num) one_pos (by rw [F1]; exact one_pos) ?_ ?_).trans ?_
+  · rintro m ⟨e, rfl⟩
+    refine ⟨⟨fun x => e * x.2, 2 * (1 / 2) * e, rfl, integrable_const _, fun y _ => ⟨by ring, fun z _ => ?_, ?_⟩⟩,
+      fun x => by simp [squeeze]⟩
+    · simpa [squeeze] using ((hasDerivAt_id z).const_mul e).hasDerivWithinAt
+    · exact intervalIntegrable_const
+  · exact fun e => ⟨e, rfl⟩
+  · rw [F1, barPower, show (3 : ℝ) + 1 = (4 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_natCast, div_pow,
+      show √3 ^ 4 = (√3 ^ 2) ^ 2 by ring, Real.sq_sqrt zero_le_three]
+    norm_num
+
 /-! ### The slopes of Theorem 4 -/
 
 section Slopes
@@ -1356,6 +1386,19 @@ theorem redistribution {A E n σ₀ σm T : ℝ} {σ h : ℝ → ℝ} (hA : 0 < 
     _ ≤ _ := by
       have : 0 ≤ ∫ s in (0 : ℝ)..t, h s * (A * σ s ^ n) := le_trans (by positivity) k
       gcongr
+
+/-- A front whose reference stress rises from 100 to 120 MPa within 1000 h, with `E = 150,000` MPa, the creep rate `1e-14 σ⁵` per
+hour and a creep rate at the start that is twice the rate of secondary creep. The redistribution time of the rule is 8 h. -/
+theorem Example.redistribution_applied : ∀ t ∈ Ioc (0 : ℝ) 1000, (∫ s in (0 : ℝ)..t, (1 + Real.exp (-s))) / 8
+    ≤ (∫ s in (0 : ℝ)..t, (1 + Real.exp (-s)) * (1e-14 * (100 + s / 50) ^ (5 : ℝ))) / ((100 + t / 50) / 150000) := by
+  have h := redistribution (A := 1e-14) (E := 150000) (n := 5) (σ₀ := 100) (σm := 120) (T := 1000) (σ := fun t => 100 + t / 50)
+    (h := fun s => 1 + Real.exp (-s)) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (fun t ht => by linarith [ht.1]) (fun t ht => by linarith [ht.2]) (fun t _ => by positivity)
+    ((by fun_prop : Continuous fun s : ℝ => 1 + Real.exp (-s)).intervalIntegrable _ _)
+    ((((by fun_prop : Continuous fun s : ℝ => 1 + Real.exp (-s)).mul (continuous_const.mul
+      ((by fun_prop : Continuous fun s : ℝ => 100 + s / 50).rpow_const fun _ => Or.inr (by norm_num))))).intervalIntegrable _ _)
+  rwa [show (120 : ℝ) / 150000 / (1e-14 * 100 ^ (5 : ℝ)) = 8 by
+    rw [show (5 : ℝ) = (5 : ℕ) by norm_num, Real.rpow_natCast]; norm_num] at h
 
 /-- If the least time in steady creep is equal to the redistribution time, the share `2^(1-q) - 1`
 of it is left. -/
@@ -2748,6 +2791,93 @@ theorem square_power : creepPower square.vol (norton 1 3) square.motions = 1 / 4
   norm_num at h
   exact le_antisymm h.2 h.1
 
+/-- The square of `square_power` in plane strain: the strain in the third direction is prevented. -/
+def Example.plate : Mesh (Fin 2) Empty := { square with kind := .strain }
+
+/-- Uniform stretching of this square at the rate `e`. The contraction that keeps the volume is all in the first direction. -/
+def Example.stretching (e : ℝ) : Example.plate.Moves where
+  V i d x := ![-e, e] d * aff (fun k => square.p i k d) x
+  u i d _ := ![-e, e] d * (square.p i 1 d - square.p i 0 d)
+  v i d _ := ![-e, e] d * (square.p i 2 d - square.p i 0 d)
+  speed := Empty.elim
+  cont i d := (continuous_const.mul (aff_cont _)).continuousOn
+  du i d x _ := by
+    have := (((((hasDerivAt_id' x.1).const_sub 1).sub_const x.2).mul_const (square.p i 0 d)).add
+      ((hasDerivAt_id' x.1).mul_const (square.p i 1 d)) |>.add_const (x.2 * square.p i 2 d)).const_mul (![-e, e] d)
+    exact this.congr_deriv (by ring)
+  dv i d x _ := by
+    have := ((((hasDerivAt_id' x.2).const_sub (1 - x.1)).mul_const (square.p i 0 d)).add_const
+      (x.1 * square.p i 1 d) |>.add ((hasDerivAt_id' x.2).mul_const (square.p i 2 d))).const_mul (![-e, e] d)
+    exact this.congr_deriv (by ring)
+  iu i d := (continuousOn_const).integrableOn_compact simplex_compact
+  iv i d := (continuousOn_const).integrableOn_compact simplex_compact
+  joined h hh d t _ := by
+    simp only [Example.plate, square, Finset.mem_insert, Finset.mem_singleton] at hh
+    rcases hh with rfl | rfl <;> fin_cases d <;> simp [Example.plate, square, pt, aff]
+  held h hh d hs t _ := by
+    by_cases c : h = (0, 2) ∧ d = 1
+    · obtain ⟨rfl, rfl⟩ := c; simp [square, pt, aff]
+    · simp [Example.plate, square, c] at hs
+  tied _ _ _ g := g.elim
+
+theorem Example.plate_balanced : Example.plate.Balanced pull where
+  symm _ _ := by simp [pull]
+  first _ i := by simp [Mesh.source, pull]
+  second i := by simp [Mesh.source, pull]
+  across := pull_balanced.across
+  given h hh d hs t ht := (congrArg (· * _) (rfl : Example.plate.turn = square.turn)).trans (pull_balanced.given h hh d hs t ht)
+  force g := g.elim
+
+/-- The unit square under the tension 1 in plane strain, with `A = 1` and `n = 3`. The stress across the plane is 1/2. Both
+values are 9/64, which is the exact creep power and 9/16 of that in plane stress. -/
+theorem Example.two_sides_plane_applied :
+    creepPower Example.plate.vol (norton 1 3) Example.plate.motions = 9 / 64 := by
+  have det : ∀ i, Example.plate.det i = 1 := fun i => by fin_cases i <;> simp [Mesh.det, Example.plate, square]
+  have h := Mesh.two_sides_plane (M := Example.plate) (A := 1) (n := 3) one_pos (by norm_num) (by simp [Example.plate])
+    Example.plate_balanced (fun i => by rw [det]; exact one_pos) (subset_refl _)
+    (m := (Example.stretching (9 / 16)).motion fun _ => 0) ⟨_, _, rfl⟩
+    (e := fun _ _ => Mesh.flat (fun d e => if d = e then ![-(9 / 16), 9 / 16] d else 0) 0)
+    (fun i x _ => by
+      rw [← Finset.sum_smul, share_sum, one_smul]
+      simp only [Mesh.Moves.motion, Mesh.Moves.grad, det]
+      congr 1
+      funext d e
+      fin_cases i <;> fin_cases d <;> fin_cases e <;> simp [Example.stretching, Example.plate, square, Mesh.normal])
+    (fun _ _ => by simp [trace, Mesh.flat])
+  have load : ((Example.stretching (9 / 16)).motion fun _ => 0).load = 9 / 16 := by
+    change (Example.stretching (9 / 16)).load = 9 / 16
+    unfold Mesh.Moves.load
+    rw [show Example.plate.sharedᶜ = {(0, 0), (0, 2), (1, 0), (1, 1)} by decide]
+    simp [Fin.sum_univ_two, Example.plate, square, Example.stretching, pt, aff]
+  have r : √3 / 2 * (√3 / 2) ^ 2 = 2 / 3 * √3 * (9 / 16) := by rw [div_pow, Real.sq_sqrt zero_le_three]; ring
+  have d : dissipation 1 3 (Mesh.flat (fun d e => if d = e then ![-(9 / 16), 9 / 16] d else 0) 0) = 27 / 64 := by
+    have n : ‖Mesh.flat (fun d e => if d = e then ![-(9 / 16), 9 / 16] d else 0) 0‖ = √2 * (9 / 16) := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 9 / 16), ← Real.sqrt_mul zero_le_two, EuclideanSpace.norm_eq]; congr 1
+      simp [Fintype.sum_prod_type, Fin.sum_univ_three, Mesh.flat]; norm_num
+    have q : √(2 / 3) * (√2 * (9 / 16)) = (√3 / 2) ^ 3 := by
+      rw [← mul_assoc, ← Real.sqrt_mul (by norm_num), show (2 : ℝ) / 3 * 2 = (2 / 3) ^ 2 * 3 by norm_num,
+        Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num), pow_succ', r]
+    rw [dissipation, n, q, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+      show ((3 : ℕ) : ℝ) * ((3 + 1) / 3) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, div_pow,
+      show √3 ^ 4 = (√3 ^ 2) ^ 2 by ring, Real.sq_sqrt zero_le_three]
+    norm_num
+  have s : ∀ i k, norton 1 3 (Example.plate.stressAt pull (i, corner k)) = 9 / 64 := fun i k => by
+    have e : Example.plate.stressAt pull (i, corner k) = Mesh.flat (fun d e => if d = 1 ∧ e = 1 then 1 else 0) (1 / 2) := by
+      simp only [Mesh.stressAt, Mesh.radius, aff_corner]
+      congr 1
+      · funext d e
+        simp [pull, Mesh.rad, Example.plate]
+      · simp [pull, Mesh.rad, Example.plate]
+    have n : ‖dev (Mesh.flat (fun d e => if d = 1 ∧ e = 1 then 1 else 0) (1 / 2))‖ = √(1 / 2) := by
+      rw [EuclideanSpace.norm_eq]; congr 1
+      simp [Fintype.sum_prod_type, Fin.sum_univ_three, Mesh.flat, dev, trace]; norm_num
+    rw [e, norton, mises, n, ← Real.sqrt_mul (by norm_num), show (3 : ℝ) + 1 = (4 : ℕ) by norm_num, Real.rpow_natCast,
+      show ∀ x : ℝ, x ^ 4 = (x ^ 2) ^ 2 from fun x => by ring, Real.sq_sqrt (by norm_num)]
+    norm_num
+  simp only [load, d, s, det] at h
+  norm_num at h
+  exact le_antisymm h.2 h.1
+
 /-! #### With numbers: a ring under uniform tension -/
 
 /-- A ring with the inner radius 3, the outer radius 4 and the height 1, whose section is cut into two triangles. The
@@ -2884,5 +3014,12 @@ theorem hoop_power : 3 * Real.pi ≤ creepPower hoop.vol (norton 1 1) hoop.motio
     nlinarith
   · refine h.2.trans (le_of_eq ?_)
     simp [Fin.sum_univ_three, Fin.sum_univ_two, hoop]; ring
+
+/-- The ring of `hoop_power` under the tension 1 with `A = 1` and `n = 1`: the two values enclose the creep power. It is
+`13π/4` up to `π/4`, which is 8 %. -/
+theorem Example.two_sides_ring_applied : |creepPower hoop.vol (norton 1 1) hoop.motions - 13 / 4 * Real.pi| ≤ Real.pi / 4 := by
+  obtain ⟨a, b⟩ := hoop_power
+  rw [abs_le]
+  constructor <;> linarith
 
 end CrackLifeNotes

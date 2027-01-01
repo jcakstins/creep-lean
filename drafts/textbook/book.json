@@ -1,7 +1,7 @@
 {
  "title": "Creep and fracture of steels: theory, proofs and open questions",
  "about": "A graduate textbook in the form of linked pages on creep and creep crack growth in steels. Each chapter explains a question, the classical theory and a new result, and opens into pages with the proof step by step, interactive graphs, the data and the limits. White pages, blue and red graphs, serif text.",
- "repository": "https://github.com/jcakstins/creep-lean/blob/claude/optimistic-galileo-i2lvy1/drafts/",
+ "repository": "https://github.com/jcakstins/creep-lean/blob/claude/optimistic-galileo-i2lvy1/",
  "front": {
   "slug": "index",
   "title": "Overview",

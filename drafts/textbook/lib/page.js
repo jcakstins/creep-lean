@@ -122,7 +122,7 @@ function proofLink(model, { title, words, theorems, missing }) {
 }
 
 /** The inner HTML of a page. Finished pieces are kept aside, so that later steps do not change them. */
-function render(model, slug, drafts) {
+function render(model, slug, repository) {
   const kept = [], keep = (html) => `\u0001${kept.push(html) - 1}\u0002`;
   const { book, symbols } = model, page = model.bySlug[slug];
   let s = model.source(slug).replace(/<!--[\s\S]*?-->/g, "");
@@ -135,7 +135,7 @@ function render(model, slug, drafts) {
   const shown = shownLean(s);
   s = s.replace(/<lean name="([^"]+)"\s*>\s*<\/lean>/g, (_, name) => keep(leanBlock(model, name, shown)));
   s = s.replace(/<file path="([^"]+)"\s*>([\s\S]*?)<\/file>/g, (_, file, words) => {
-    if (!fs.existsSync(path.join(drafts, file))) throw new Error(`no file ${file}`);
+    if (!fs.existsSync(path.join(repository, file))) throw new Error(`no file ${file}`);
     return `<a href="${book.repository}${file}">${words || path.basename(file)}</a>`;
   });
   s = s.replace(/<\/?work>/g, "");
@@ -173,8 +173,8 @@ function navigation(model, slug) {
 const OPEN_TARGET = `{const c=document.getElementById("contents");if(innerWidth>900)c.open=true;const show=()=>{const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));for(let d=t;d;d=d.parentElement)if(d.tagName==="DETAILS")d.open=true;if(t)t.scrollIntoView()};addEventListener("hashchange",show);show()}`;
 
 /** The complete document of a page. */
-function document(model, slug, drafts) {
-  const { book, pages, bySlug } = model, page = bySlug[slug], inner = render(model, slug, drafts);
+function document(model, slug, repository) {
+  const { book, pages, bySlug } = model, page = bySlug[slug], inner = render(model, slug, repository);
   const at = pages.indexOf(page), isFront = page === pages[0], title = isFront ? book.title : page.title;
   const scripts = [...new Set([...inner.matchAll(/data-figure="([^"]+)"/g)].map(([, name]) => {
     if (!model.figures[name]) throw new Error(`no figure ${name} in graphs/`);

@@ -2843,6 +2843,35 @@ theorem no_infinite_limit {Φ : ℝ → ℝ}
     have : (-1 : ℝ) < ringMean cubic Φ r := a1
     linarith
 
+/-- The weight `cubic` and the function `sin (2/ρ)`. At the radius 1/10,000 its mean is below 0.27, while the function is 1
+and -1 at smaller distances. -/
+theorem Example.ringMean_swing_length_applied : |ringMean cubic (fun ρ => sin (2 / ρ)) (1 / 10000)| < 0.27 ∧
+    (∃ ρ ∈ Ioo 0 (1 / 10000), sin (2 / ρ) = 1) ∧ ∃ ρ ∈ Ioo 0 (1 / 10000), sin (2 / ρ) = -1 := by
+  obtain ⟨a, b⟩ := ringMean_swing_length cubic_weight.1 two_pos
+  exact ⟨(a _ (by norm_num)).trans_lt (by norm_num), b _ (by norm_num)⟩
+
+/-- The function `2 + sin (ln ρ)` has the same values at all distances that differ by the factor `exp (2 π)`. So has its mean
+with the weight `cubic`. The mean is at least 1 and does not tend to zero. -/
+theorem Example.ringMean_periodic_applied :
+    (∀ r, ringMean cubic (fun ρ => 2 + sin (log ρ)) (exp (-(2 * π)) * r) = ringMean cubic (fun ρ => 2 + sin (log ρ)) r) ∧
+      ¬ Tendsto (ringMean cubic fun ρ => 2 + sin (log ρ)) (𝓝[>] 0) (𝓝 0) := by
+  obtain ⟨a, b⟩ := ringMean_periodic cubic (Φ := fun ρ => 2 + sin (log ρ)) (c := exp (-(2 * π))) (exp_pos _)
+    (exp_lt_one_iff.2 (by linarith [pi_pos])) fun ρ => by
+      rcases eq_or_ne ρ 0 with rfl | h
+      · simp
+      · rw [log_mul (exp_pos _).ne' h, log_exp, neg_add_eq_sub, sin_sub_two_pi]
+  refine ⟨a, fun t => ?_⟩
+  have cw : Continuous fun ρ : ℝ => 2 * ρ / 1 ^ 2 * cubic (ρ ^ 2 / 1 ^ 2) := by unfold cubic; fun_prop
+  have low := ringMean_ge cubic_weight.1 cubic_weight.2 cubic_total (Φ := fun ρ => 2 + sin (log ρ)) (r := 1) (a := 1) one_pos
+    (((cw.mul_const 3).intervalIntegrable 0 1).mono_fun
+      (cw.measurable.mul (by fun_prop : Measurable fun ρ : ℝ => 2 + sin (log ρ))).aestronglyMeasurable
+      (Eventually.of_forall fun ρ => by
+        refine (norm_mul _ _).trans_le ((mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)).trans_eq (norm_mul _ _).symm)
+        rw [norm_eq_abs, norm_eq_abs, abs_le, abs_of_pos three_pos]
+        constructor <;> linarith [neg_one_le_sin (log ρ), sin_le_one (log ρ)]))
+    fun ρ _ => by linarith [neg_one_le_sin (log ρ)]
+  linarith [b t 1 one_pos]
+
 /-- The conditions of `no_infinite_limit` hold for `sin(1/ρ)`, a function without a limit. -/
 theorem Example.no_infinite_limit_applied : ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atTop ∧ ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atBot := by
   refine no_infinite_limit fun κ κ₁ κ₂ H hκ => ⟨?_, ?_⟩

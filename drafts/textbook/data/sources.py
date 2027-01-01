@@ -23,7 +23,7 @@ STEELS = {"mod. 9Cr-1Mo": "Grade 91", "optimised Grade 92": "Grade 92, optimised
 
 def file(path: Path) -> str:
     """Link to a file of the repository. build.js adds the address."""
-    return f'<file path="{path.relative_to(DRAFTS)}"></file>'
+    return f'<file path="{path.relative_to(DRAFTS.parent)}"></file>'
 
 
 def table(head: list[str], rows: list[list[str]]) -> str:
@@ -73,7 +73,7 @@ def proofs() -> str:
     """The Lean files with their titles and the pages that show their statements."""
     said, rows = json.loads((BOOK / "data/lean.json").read_text()), []
     for lean in DRAFTS.glob("*/*.lean"):
-        name = str(lean.relative_to(DRAFTS))
+        name = str(lean.relative_to(DRAFTS.parent))
         own = {f'<lean name="{n}"' for n, entry in said.items() if entry["file"] == name}
         shown = [s for s in order() if any(tag in PAGES.get(s, "") for tag in own)]
         title = re.search(r"^/-!\s*# (.+)$", lean.read_text(), re.M)

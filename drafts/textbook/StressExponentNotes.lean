@@ -1200,4 +1200,15 @@ theorem Example.strengthForm_applied : (fun (σ : ℝ) (s : Unit → ℝ) => σ 
     (fun c hc σ hσ s _ => by
       simp only [mul_div_mul_left _ _ hc.ne', mul_rpow hc.le hσ.le, zero_add, mul_assoc]) (by norm_num) fun _ => by norm_num
 
+/-- Particles at the distance 200 nm with `G b = 20,000` MPa nm have the strength 100 MPa. At the stress 140 MPa the creep
+rate is the fourth power of the 40 MPa above it. Its sensitivity to the strength is -10 and that to the distance is 10. -/
+theorem Example.sameObstacle_applied :
+    HasDerivAt (fun y => 4 * log (140 - exp (log (20000 / exp y)))) 10 (log 200) := by
+  have s : exp (log (20000 / exp (log 200))) = 100 := by
+    rw [exp_log (by norm_num : (0 : ℝ) < 200), exp_log (by norm_num)]; norm_num
+  have h : HasDerivAt (fun z => 4 * log (140 - exp z)) (-10) (log (20000 / exp (log 200))) := by
+    refine ((((hasDerivAt_exp _).const_sub 140).log (by rw [s]; norm_num)).const_mul 4).congr_deriv ?_
+    rw [s]; norm_num
+  exact (sameObstacle (f := fun z => 4 * log (140 - exp z)) (by norm_num) h).congr_deriv (by norm_num)
+
 end StressExponentNotes

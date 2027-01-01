@@ -225,6 +225,16 @@ theorem Example.solution_applied : (1 : ℝ) = 1 * exp (-(5 * 2)) + 5 / 5 * (1 -
   solution (L := fun _ => 1) (d := 5) (P := 5) (X := 2) (by norm_num) (by norm_num) fun x _ =>
     (hasDerivAt_const x 1).congr_deriv (by norm_num)
 
+/-- The logarithm of the stress rises at the rate 2. The exponent is 5 at constant state and 3 for the adapted rate. Creep at
+constant stress removes the excess at 4 times its value. The excess is 0 at the start and approaches 1. -/
+theorem Example.excess_applied : HasDerivAt (fun u : ℝ => 6 * u + (1 - exp (-(4 * u))) - 3 * (2 * u))
+    ((5 - 3) * 2 + -(4 * (1 - exp (-(4 * 1))))) 1 :=
+  excess (x := fun u => 2 * u) (y := fun u => 6 * u + (1 - exp (-(4 * u)))) (S := fun x => 3 * x)
+    (((hasDerivAt_id' (1 : ℝ)).const_mul 2).congr_deriv (by norm_num))
+    ((((hasDerivAt_id' (1 : ℝ)).const_mul 6).add (((hasDerivAt_id' (1 : ℝ)).const_mul 4).fun_neg.exp.const_sub 1)).congr_deriv
+      (by ring))
+    (((hasDerivAt_id' _).const_mul 3).congr_deriv (by norm_num))
+
 /-- `delay` applied to numbers: `L = -x` with `d = 2`, `P = 8` and `z = 3/8` at `x = 0`. -/
 theorem Example.delay_applied : ∀ᶠ u in nhdsWithin (0 : ℝ) (Ioi 0), -u < 0 :=
   delay (L := fun u => -u) (z := fun _ => 3 / 8) (d := 2) (P := 8) (by simp)

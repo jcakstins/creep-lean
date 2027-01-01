@@ -715,6 +715,35 @@ theorem Example.bound_applied : ∃ (τ c : ℂ → ℂ) (T : ℝ → ℝ), IsEn
       rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, norm_eq_abs, abs_of_nonneg (by positivity)],
     energyFlux_tendsto_zero h hc one_pos zero_le_one one_pos (by norm_num) one_pos⟩
 
+/-- A mode III field with the directions of the elastic field and a weaker rise of the stress at the tip, `r ^ (-1/4)`. The
+faces of the crack are free. The field is not in equilibrium, which `fluxDensity_integrable` does not ask for. -/
+noncomputable def Example.weaker (z : ℂ) : ℂ := (‖z‖ ^ (1 / 4 : ℝ)) • fieldK √(2 * π) z
+
+/-- `fluxDensity_integrable` applied to this field and its creep strain, with all constants one. The exponent `n = 3` is the
+smallest that the theorem allows. The elastic field itself does not meet the conditions there. -/
+theorem Example.fluxDensity_integrable_applied : (∀ z, ‖Example.weaker z‖ = ‖z‖ ^ (-(1 / 4) : ℝ)) ∧ ∃ δ > 0, ∀ r ∈ Ioo 0 δ,
+    IntervalIntegrable (fluxDensity 1 Example.weaker (creepOf 1 1 3 1 Example.weaker) r) volume (-π) π := by
+  have nm : ∀ z, ‖Example.weaker z‖ = ‖z‖ ^ (-(1 / 4) : ℝ) := fun z => by
+    rw [Example.weaker, norm_smul, norm_fieldK, abs_of_nonneg (sqrt_nonneg _), sqrt_mul (x := 2 * π) (by positivity), norm_eq_abs,
+      abs_of_nonneg (by positivity), div_mul_cancel_left₀ (by positivity)]
+    rcases (norm_nonneg z).eq_or_lt with h | h
+    · rw [← h, zero_rpow (by norm_num), zero_rpow (by norm_num), zero_mul]
+    · rw [sqrt_eq_rpow, ← rpow_neg h.le, ← rpow_add h]; norm_num
+  have ms : Measurable Example.weaker := (measurable_norm.pow_const _).smul (fieldK_measurable _)
+  have env : IsEnvelope 3 1 Example.weaker (fun r => r ^ (-(1 / 4) : ℝ)) :=
+    { anti := fun x hx y _ hxy => rpow_le_rpow_of_nonpos hx.1 hxy (by norm_num)
+      bound := fun z _ _ => (nm z).le
+      finite := by
+        refine (intervalIntegrable_const (c := (1 : ℝ))).congr fun r hr => ?_
+        rw [uIoc_of_le zero_le_one] at hr
+        rw [← rpow_mul hr.1.le, ← rpow_add_one hr.1.ne']; norm_num }
+  have cr : IsSteadyCreep 1 1 3 1 Example.weaker (creepOf 1 1 3 1 Example.weaker) :=
+    creepOf_steady (by norm_num) fun y hy => by
+      have hm : Continuous fun s : ℝ => (⟨s, y⟩ : ℂ) :=
+        Complex.equivRealProdCLM.symm.continuous.comp (by fun_prop : Continuous fun s : ℝ => (s, y))
+      exact (hm.norm.rpow_const fun s => Or.inr (by norm_num)).smul (fieldK_continuous _ hy)
+  exact ⟨nm, fluxDensity_integrable env cr one_pos zero_le_one one_pos le_rfl one_pos ms (creepOf_measurable ms)⟩
+
 section
 
 /-! ### a force function, and a divergence without net sum -/

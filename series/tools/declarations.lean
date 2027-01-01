@@ -132,16 +132,17 @@ def reading (n : Name) (i : ConstantInfo) : MetaM (List (String × Json)) := do
     ("traps", toJson (traps whole))]
 
 /-- The axioms beyond Lean's own three that some theorems rest on: `sorryAx` for a missing proof.
-One declaration that names them all lets Lean collect their axioms in one pass. -/
-def beyond (theorems : List (Name × ConstantInfo)) : MetaM (Array Name) :=
-  withoutModifyingEnv do
-    let value ← theorems.foldrM (init := mkConst ``True) fun (n, i) rest => do
+One declaration that names many of them lets Lean collect their axioms in one pass. The kernel
+cannot read one that names thousands. -/
+def beyond (theorems : List (Name × ConstantInfo)) : MetaM (Array Name) := do
+  let found ← (theorems.toChunks 1000).toArray.flatMapM fun chunk => withoutModifyingEnv do
+    let value ← chunk.foldrM (init := mkConst ``True) fun (n, i) rest => do
       let proof := mkConst n (i.levelParams.map fun _ => .zero)
       return mkApp (.lam `h (← inferType proof) rest .default) proof
     addDecl <| .defnDecl { name := `theseTheorems, levelParams := [], type := mkSort 0, value,
                            hints := .opaque, safety := .safe }
-    return (← collectAxioms `theseTheorems).filter fun a =>
-      !(a == ``propext || a == ``Classical.choice || a == ``Quot.sound)
+    collectAxioms `theseTheorems
+  return (found.filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])).toList.eraseDups.toArray
 
 set_option maxHeartbeats 0 in
 -- a printed statement leaves nothing out
