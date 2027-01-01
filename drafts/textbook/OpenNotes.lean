@@ -1,11 +1,10 @@
 import Mathlib
 
 /-!
-# Chapter 8 of the textbook: relations behind the open questions
+# Open questions of the textbook: relations behind them
 
 Each theorem says what a proposed mechanism or a proposed test would mean. None of them says that a steel has the mechanism.
-`x` is the logarithm of the stress, `Rg` the gas constant and `T` the absolute temperature. The first part contains the exercises of
-section 7.2, which belong to `rupture-time-scale/RuptureTimeScale.lean`.
+`x` is the logarithm of the stress, `Rg` the gas constant and `T` the absolute temperature.
 -/
 
 open Set Real Filter
@@ -15,57 +14,7 @@ noncomputable section
 
 namespace OpenNotes
 
-/-! ## Section 7.2: exercises -/
-
-/-- **Decrease of a strength per kelvin.** With `θ = 30` kJ/mol it is 0.47 % at 873.15 K, and with 124 kJ/mol 1.8 % at 919 K, to
-the digits given. -/
-theorem perKelvin : |30 / (0.008314 * 873.15 ^ 2) - (0.0047 : ℝ)| < 0.00005 ∧
-    |124 / (0.008314 * 919 ^ 2) - (0.018 : ℝ)| < 0.0005 := by
-  constructor <;> rw [abs_lt] <;> constructor <;> norm_num
-
-/-- **Exercise 1.** The factor has 300 kJ/mol, the exponents are 6 and 5, and `θ = 5` kJ/mol. -/
-theorem exerciseEnergies {Q Qt : ℝ} (h : Q = 300 + 5 * 6) (ht : Qt = 300 + 5 * 5) :
-    Q = 330 ∧ Qt = 325 ∧ Q - Qt = 5 * (6 - 5) := by
-  subst h ht; norm_num
-
-/-- **Conversion of a life.** At constant `σ/s` the life is `exp (Q/(Rg T))` times a constant `c`. The quotient of the lives at `T₁`
-and `T₂` is `exp (Q/Rg (1/T₁ - 1/T₂))`. -/
-theorem conversion {c Q Rg T₁ T₂ : ℝ} (hc : c ≠ 0) :
-    c * exp (Q / (Rg * T₁)) / (c * exp (Q / (Rg * T₂))) = exp (Q / Rg * (1 / T₁ - 1 / T₂)) := by
-  rw [mul_div_mul_left _ _ hc, ← exp_sub]
-  congr 1
-  rw [div_mul_eq_div_div, div_mul_eq_div_div]
-  ring
-
-/-- **Exercise 2.** The quotient of two conversions from 923.15 K to 823.15 K with energies that differ by 103 kJ/mol. -/
-theorem exerciseConversion (Q : ℝ) :
-    let f := fun Q : ℝ => exp (Q / 0.008314 * (1 / 823.15 - 1 / 923.15))
-    5 < f (Q + 103) / f Q ∧ f (Q + 103) / f Q < 5.2 := by
-  intro f
-  have e : f (Q + 103) / f Q = exp (103 / 0.008314 * (1 / 823.15 - 1 / 923.15)) := by
-    simp only [f]; rw [← exp_sub]; congr 1; ring
-  rw [e]
-  have up := exp_one_lt_d9
-  have lo := exp_one_gt_d9
-  have e₁ : exp (1.625 : ℝ) ^ 8 = exp 1 ^ 13 := by rw [← exp_natCast_mul, ← exp_natCast_mul]; norm_num
-  have e₂ : exp (1.64 : ℝ) ^ 25 = exp 1 ^ 41 := by rw [← exp_natCast_mul, ← exp_natCast_mul]; norm_num
-  have a : 5 < exp (1.625 : ℝ) := by
-    by_contra! h
-    have p := pow_le_pow_left₀ (exp_pos _).le h 8
-    have q := pow_lt_pow_left₀ lo (by norm_num) (n := 13) (by norm_num)
-    rw [e₁] at p
-    norm_num at p q
-    linarith
-  have b : exp (1.64 : ℝ) < 5.2 := by
-    by_contra! h
-    have p := pow_le_pow_left₀ (by norm_num) h 25
-    have q := pow_lt_pow_left₀ up (exp_pos _).le (n := 41) (by norm_num)
-    rw [e₂] at p
-    norm_num at p q
-    linarith
-  exact ⟨a.trans_le (exp_le_exp.2 (by norm_num)), (exp_le_exp.2 (by norm_num)).trans_lt b⟩
-
-/-! ## Question 1: rupture by cavities -/
+/-! ## Rupture by cavities -/
 
 /-- Cavities form at the constant rate `N` and each has the area `(B w)^p` at the age `w`. The area of all cavities at the time
 `t` is `N B^p t^(1+p)/(1+p)`. -/
@@ -141,7 +90,7 @@ example : HasDerivAt (fun T => log (1 / exp (3 / T))) ((2 + 1 * 4) / (1 + 1) / (
       norm_num [h])
     (inverse 2 (by norm_num)) (inverse 4 (by norm_num))
 
-/-! ## Question 2: exponent at constant microstructure -/
+/-! ## Exponent at constant microstructure -/
 
 /-- **Bypass of obstacles of one strength.** The rate `σ^k exp(c σ)` has the exponent `n = k + c σ`, which increases with stress:
 `dn/d ln σ = n - k`. -/
@@ -151,57 +100,63 @@ theorem bypass (k c x : ℝ) : HasDerivAt (fun x => k * x + c * exp x) (k + c * 
   · exact (((hasDerivAt_id' x).const_mul k).add ((hasDerivAt_exp x).const_mul c)).congr_deriv (by ring)
   · exact (((hasDerivAt_exp x).const_mul c).const_add k).congr_deriv (by ring)
 
-/-- **Reduction of the stress by 20 %.** All three laws have the exponent 11 before the change. With a threshold stress `3/11` below
-the stress and `k = 3`, the rate falls to less than a quarter of the value for a constant exponent. With bypass of one strength it
-falls to between 1.1 and 1.3 times this value. -/
-theorem reduction : ((0.8 - 8 / 11) / (1 - 8 / 11) : ℝ) ^ 3 < 0.25 * 0.8 ^ 11 ∧
-    1.1 * 0.8 ^ 11 < (0.8 : ℝ) ^ 3 * exp (8 * (0.8 - 1)) ∧ (0.8 : ℝ) ^ 3 * exp (8 * (0.8 - 1)) < 1.3 * 0.8 ^ 11 := by
-  have e : exp (8 * (0.8 - 1) : ℝ) ^ 5 * exp 1 ^ 8 = 1 := by
-    rw [← exp_natCast_mul, ← exp_natCast_mul, ← exp_add]; norm_num
-  have lo := exp_one_gt_d9
-  have up := exp_one_lt_d9
-  have p := exp_pos (8 * (0.8 - 1) : ℝ)
-  refine ⟨by norm_num, ?_, ?_⟩
-  · by_contra! h
-    have b : exp (8 * (0.8 - 1) : ℝ) ≤ 1.1 * 0.8 ^ 8 := by norm_num at h ⊢; linarith
-    have q : exp (8 * (0.8 - 1) : ℝ) ^ 5 * exp 1 ^ 8 ≤ (1.1 * 0.8 ^ 8) ^ 5 * 2.7182818286 ^ 8 :=
-      mul_le_mul (pow_le_pow_left₀ p.le b 5) (pow_le_pow_left₀ (exp_pos _).le up.le 8) (by positivity) (by positivity)
-    rw [e] at q
-    norm_num at q
-  · by_contra! h
-    have b : 1.3 * 0.8 ^ 8 ≤ exp (8 * (0.8 - 1) : ℝ) := by norm_num at h ⊢; linarith
-    have q : (1.3 * 0.8 ^ 8) ^ 5 * 2.7182818283 ^ 8 ≤ exp (8 * (0.8 - 1) : ℝ) ^ 5 * exp 1 ^ 8 :=
-      mul_le_mul (pow_le_pow_left₀ (by positivity) b 5) (pow_le_pow_left₀ (by norm_num) lo.le 8) (by positivity) (by positivity)
-    rw [e] at q
-    norm_num at q
+/-- **Error of the exponent.** An error of 0.8 in the exponent changes the calculated rate after a reduction of the stress by 20 % by
+a factor between 1.19 and 1.20. -/
+theorem exponentError : 1.19 < ((0.8 : ℝ) ^ (0.8 : ℝ))⁻¹ ∧ ((0.8 : ℝ) ^ (0.8 : ℝ))⁻¹ < 1.2 := by
+  have p : 0 < ((0.8 : ℝ) ^ (0.8 : ℝ))⁻¹ := by positivity
+  have h : (((0.8 : ℝ) ^ (0.8 : ℝ))⁻¹) ^ 5 = (5 / 4) ^ 4 := by
+    rw [inv_pow, ← rpow_mul_natCast (by norm_num), show (0.8 : ℝ) * (5 : ℕ) = ((4 : ℕ) : ℝ) by norm_num, rpow_natCast]; norm_num
+  constructor
+  · by_contra! g
+    have := pow_le_pow_left₀ p.le g 5
+    rw [h] at this; norm_num at this
+  · by_contra! g
+    have := pow_le_pow_left₀ (by norm_num) g 5
+    rw [h] at this; norm_num at this
 
-/-- **Reduction by 30 %.** The threshold stress is then not exceeded. Bypass of one strength gives between 1.5 and 1.7 times the rate for
-a constant exponent. -/
-theorem reductionMore : (0.7 : ℝ) < 8 / 11 ∧ 1.5 * 0.7 ^ 11 < (0.7 : ℝ) ^ 3 * exp (8 * (0.7 - 1)) ∧
-    (0.7 : ℝ) ^ 3 * exp (8 * (0.7 - 1)) < 1.7 * 0.7 ^ 11 := by
-  have e : exp (8 * (0.7 - 1) : ℝ) ^ 5 * exp 1 ^ 12 = 1 := by
-    rw [← exp_natCast_mul, ← exp_natCast_mul, ← exp_add]; norm_num
-  have lo := exp_one_gt_d9
-  have up := exp_one_lt_d9
-  have p := exp_pos (8 * (0.7 - 1) : ℝ)
-  refine ⟨by norm_num, ?_, ?_⟩
-  · by_contra! h
-    have b : exp (8 * (0.7 - 1) : ℝ) ≤ 1.5 * 0.7 ^ 8 := by norm_num at h ⊢; linarith
-    have q : exp (8 * (0.7 - 1) : ℝ) ^ 5 * exp 1 ^ 12 ≤ (1.5 * 0.7 ^ 8) ^ 5 * 2.7182818286 ^ 12 :=
-      mul_le_mul (pow_le_pow_left₀ p.le b 5) (pow_le_pow_left₀ (exp_pos _).le up.le 12) (by positivity) (by positivity)
-    rw [e] at q
-    norm_num at q
-  · by_contra! h
-    have b : 1.7 * 0.7 ^ 8 ≤ exp (8 * (0.7 - 1) : ℝ) := by norm_num at h ⊢; linarith
-    have q : (1.7 * 0.7 ^ 8) ^ 5 * 2.7182818283 ^ 12 ≤ exp (8 * (0.7 - 1) : ℝ) ^ 5 * exp 1 ^ 12 :=
-      mul_le_mul (pow_le_pow_left₀ (by positivity) b 5) (pow_le_pow_left₀ (by norm_num) lo.le 12) (by positivity) (by positivity)
-    rw [e] at q
-    norm_num at q
+/-- **Threshold stress, two reductions.** Before the change the stress is 1 and the threshold stress `t`. The creep rate after a
+reduction by 20 %, relative to that before, is `u^k`, and after a reduction by 30 % it is `(3u/2 - 1/2)^k`, where
+`u = (0.8 - t)/(1 - t)`. -/
+theorem thresholdPair {t : ℝ} (ht : t ≠ 1) : (0.7 - t) / (1 - t) = 3 / 2 * ((0.8 - t) / (1 - t)) - 1 / 2 := by
+  have : 1 - t ≠ 0 := sub_ne_zero.2 ht.symm
+  field_simp; ring
 
-/-- The laws of `reduction` and `reductionMore` have the exponent 11 before the change. -/
-example : 3 * 1 / (1 - 8 / 11) = (11 : ℝ) ∧ 3 + 8 * 1 = (11 : ℝ) := by norm_num
+/-- With `k = 3` and the rate `0.8^11` after the reduction by 20 %, the rate after the reduction by 30 % is between 0.21 and 0.22 times
+that of a constant exponent. -/
+theorem thresholdNumber {u : ℝ} (h : u ^ 3 = 0.8 ^ 11) :
+    0.21 * 0.7 ^ 11 < (3 / 2 * u - 1 / 2) ^ 3 ∧ (3 / 2 * u - 1 / 2) ^ 3 < 0.22 * 0.7 ^ 11 := by
+  have pos : 0 ≤ u := (Odd.pow_nonneg_iff (by decide : Odd 3)).1 (by rw [h]; norm_num)
+  have lo : 0.44122 < u := lt_of_pow_lt_pow_left₀ 3 pos (by rw [h]; norm_num)
+  have up : u < 0.44133 := lt_of_pow_lt_pow_left₀ 3 (by norm_num) (by rw [h]; norm_num)
+  constructor
+  · calc (0.21 * 0.7 ^ 11 : ℝ) < (3 / 2 * 0.44122 - 1 / 2) ^ 3 := by norm_num
+      _ < _ := by gcongr
+  · calc _ < (3 / 2 * 0.44133 - 1 / 2 : ℝ) ^ 3 := by gcongr; linarith
+      _ < _ := by norm_num
 
-/-! ## Question 3: fracture zone in the field of a growing crack -/
+/-- The same for `k = 4`: between 0.47 and 0.49 times the rate of a constant exponent. -/
+theorem thresholdFour {u : ℝ} (pos : 0 ≤ u) (h : u ^ 4 = 0.8 ^ 11) :
+    0.47 * 0.7 ^ 11 < (3 / 2 * u - 1 / 2) ^ 4 ∧ (3 / 2 * u - 1 / 2) ^ 4 < 0.49 * 0.7 ^ 11 := by
+  have lo : 0.541 < u := lt_of_pow_lt_pow_left₀ 4 pos (by rw [h]; norm_num)
+  have up : u < 0.542 := lt_of_pow_lt_pow_left₀ 4 (by norm_num) (by rw [h]; norm_num)
+  constructor
+  · calc (0.47 * 0.7 ^ 11 : ℝ) < (3 / 2 * 0.541 - 1 / 2) ^ 4 := by norm_num
+      _ < _ := by gcongr
+  · calc _ < (3 / 2 * 0.542 - 1 / 2 : ℝ) ^ 4 := by gcongr; linarith
+      _ < _ := by norm_num
+
+/-- **Bypass of one strength, two reductions.** The creep rate after a change of the stress to `x` is `x^3 exp(c (x - 1))`. If it is
+`0.8^11` for `x = 0.8`, it is between 1.19 and 1.20 times `0.7^11` for `x = 0.7`. -/
+theorem bypassPair {c : ℝ} (h : 0.8 ^ 3 * exp (c * (0.8 - 1)) = 0.8 ^ 11) :
+    1.19 * 0.7 ^ 11 < 0.7 ^ 3 * exp (c * (0.7 - 1)) ∧ 0.7 ^ 3 * exp (c * (0.7 - 1)) < 1.2 * 0.7 ^ 11 := by
+  have e : exp (c * (0.8 - 1)) = 0.8 ^ 8 := by linear_combination h / 0.8 ^ 3
+  have e' : exp (c * (0.7 - 1)) = 0.8 ^ 12 := by
+    have : exp (c * (0.7 - 1)) ^ 2 = (0.8 ^ 12) ^ 2 := by
+      rw [← exp_natCast_mul, show ((2 : ℕ) : ℝ) * (c * (0.7 - 1)) = (3 : ℕ) * (c * (0.8 - 1)) by push_cast; ring, exp_natCast_mul, e]; norm_num
+    exact (pow_left_inj₀ (exp_pos _).le (by norm_num) two_ne_zero).1 this
+  rw [e']; constructor <;> norm_num
+
+/-! ## Fracture zone in the field of a growing crack -/
 
 /-- **Flux by scaling.** In the field of a growing crack the stress at the distance `r` is `(v/(A E r))^(1/(n-1))` times a number,
 and the energy flux through the circle is a number `β` times `σ² r/E`. The flux is then proportional to `r^((n-3)/(n-1))`. -/
@@ -250,7 +205,40 @@ theorem oneSpeed {β v A E r₀ n Γ : ℝ} (hβ : 0 < β) (hA : 0 < A) (hE : 0 
 example : (4 : ℝ) * (1 / 4 / 1) ^ ((5 - 3) / (5 - 1) : ℝ) = 2 :=
   (smallestZone (by norm_num) (by norm_num) (by norm_num) one_pos (by norm_num)).2 (by norm_num)
 
-/-! ## Question 4: adaptation in the zone at the tip -/
+/-- **Creep rate in the field of a growing crack.** For the stress `[v/(A E r)]^(1/(n-1))` the creep rate `A σ^n` varies as
+`r^(-n/(n-1))`, with a factor that contains the speed and not the load. -/
+theorem growingRate {v A E r n : ℝ} (hA : 0 < A) (hE : 0 < E) (hv : 0 < v) (hr : 0 < r) :
+    A * ((v / (A * E * r)) ^ (1 / (n - 1))) ^ n = A * (v / (A * E)) ^ (n / (n - 1)) * r ^ (-(n / (n - 1))) := by
+  rw [← rpow_mul (by positivity), show 1 / (n - 1) * n = n / (n - 1) by ring,
+    show v / (A * E * r) = v / (A * E) / r by field_simp, div_rpow (by positivity) hr.le, rpow_neg hr.le]
+  ring
+
+/-- **Creep strain that the field of a stationary crack would leave at a growing tip.** A material point comes closer to the tip at
+the speed `v`, and the creep rate at the distance `s` is `k s^(-n/(n+1))`. Between the distances `L` and `r` the creep strain grows by
+`(n+1) k/v (L^(1/(n+1)) - r^(1/(n+1)))`, which stays finite for `r → 0`. -/
+theorem stationaryStrain {k v n r L : ℝ} (hn : 0 < n) :
+    ∫ s in r..L, k * s ^ (-(n / (n + 1))) / v = (n + 1) * k / v * (L ^ (1 / (n + 1)) - r ^ (1 / (n + 1))) := by
+  have h : -(n / (n + 1)) + 1 = 1 / (n + 1) := by field_simp; ring
+  have h0 : -1 < -(n / (n + 1)) := by
+    have : 0 < 1 / (n + 1) := by positivity
+    linarith
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_rpow (Or.inl h0), h]
+  field_simp
+
+/-- **Opening of a strip far ahead of the tip.** The stress falls as `x^(-1/(n+1))` and the strip opens at a rate proportional to the
+power `N` of the stress. The opening collected from all distances beyond `X` is finite only for `N > n + 1`. -/
+theorem stripOpening {n N X : ℝ} (hn : 0 < n) (hX : 0 < X) :
+    MeasureTheory.IntegrableOn (fun x : ℝ => x ^ (-(N / (n + 1)))) (Ioi X) ↔ n + 1 < N := by
+  rw [integrableOn_Ioi_rpow_iff hX, neg_lt_neg_iff, one_lt_div (by positivity)]
+
+/-- `growingRate` and `stationaryStrain` with `n = 3` and all constants equal to 1, at the distance 1. -/
+example : (1 : ℝ) * ((1 / (1 * 1 * 1)) ^ (1 / (3 - 1) : ℝ)) ^ (3 : ℝ) = 1 * (1 / (1 * 1)) ^ (3 / (3 - 1) : ℝ) * 1 ^ (-(3 / (3 - 1) : ℝ)) :=
+  growingRate one_pos one_pos one_pos one_pos
+
+example : ∫ s in (0 : ℝ)..1, 1 * s ^ (-(3 / (3 + 1) : ℝ)) / 1 = 4 := by
+  rw [stationaryStrain (by norm_num), zero_rpow (by norm_num), one_rpow]; norm_num
+
+/-! ## Adaptation in the zone at the tip -/
 
 /-- **Adaptation that is needed.** In the zone where elastic and creep strain rates are of the same size the group is `ω h σ/E`
 (`CrackTipExponentNotes.groupElastic`). It exceeds ten times the difference `d` of the exponents exactly if `h` exceeds
@@ -263,7 +251,7 @@ theorem adaptedZone {ω h σ E d : ℝ} (hω : 0 < ω) (hσ : 0 < σ) (hE : 0 < 
 /-- With `E = 150,000` MPa, `σ = 150` MPa, `ω = 1` and `d = 5` the limit is 50,000. -/
 theorem adaptedZoneNumber : 10 * 5 * 150000 / (1 * 150) = (50000 : ℝ) := by norm_num
 
-/-! ## Question 5: heats at equal creep rate -/
+/-! ## Heats at equal creep rate -/
 
 /-- **Two heats with one law and two strengths.** The creep rate at constant microstructure is `D F(σ/s)` with an injective `F`. Two
 heats with the same rate at one temperature have the same ratio `y = σ/s`. If their exponents are values `N y` of one function and
@@ -280,7 +268,7 @@ example : (10 : ℝ) = 10 ∧ (730 : ℝ) - 580 = (45 - 30) * 10 :=
   equalRate (F := id) (N := fun _ => 10) (D := 1) (y₁ := 2) (y₂ := 2) (QD := 280) one_ne_zero Function.injective_id rfl rfl rfl
     (by norm_num) (by norm_num)
 
-/-! ## Question 6: one state variable -/
+/-! ## One state variable -/
 
 /-- **Test for one state variable.** At constant stress and temperature the state `y` changes at the rate `f y`, and the creep rate
 `g y` is different for different states. Two specimens with any histories that have the same creep rate at the time `0` have the
@@ -300,7 +288,7 @@ example : ∀ u ∈ Icc (0 : ℝ) 1, 2 * exp (-u) = 2 * exp (-u) :=
     (LipschitzWith.id.neg) (fun _ _ h => by simpa using h) (fun u _ => (d u).hasDerivWithinAt) c.continuousOn
     (fun u _ => (d u).hasDerivWithinAt) c.continuousOn rfl
 
-/-! ## Question 7: strength from particles -/
+/-! ## Strength from particles -/
 
 /-- **Coarsening during the test.** In the class of Theorem 7 (e) of `StressExponent.lean`, two stresses at one temperature give
 `ΔQ/Δn = (QD + β θ - Qc)/(k + β)`. If the activation energy `Qc` of the softening is not below that of the rate-controlling
@@ -345,43 +333,32 @@ example : HasDerivAt (fun T => log (1 * 1 * (1 - exp (-3 / T)) ^ (1 / 2 : ℝ)))
 theorem dissolutionNumber {H : ℝ} : 6 + H / 2 * (0.5 / (1 - 0.5)) = 45 ↔ H = 78 := by
   constructor <;> intro h <;> norm_num at h ⊢ <;> linarith
 
-/-! ## Question 8: low stress -/
+/-! ## Low stress -/
 
 /-- With the velocity exponent 1 and the stress exponent 1, the sum rule gives `-2` for the exponents of the lengths less those of
 the strengths. -/
 theorem lowStress {n m lengths strengths : ℝ} (rule : n + strengths - lengths = m + 2) (hm : m = 1) (hn : n = 1) :
     lengths - strengths = -2 := by linarith
 
-/-! ## Question 9: local balance of energy -/
+/-! ## Energy flux at the tip -/
 
-/-- **Local balance of energy.** `sᵢⱼ` are the stresses at a point, `dsᵢⱼₖ` their derivatives, `e` and `c` the derivatives with
-respect to `x` of the elastic and of the creep strains, and `pᵢⱼ` the derivatives of `∂u/∂x`: `pxx = ∂ₓ∂ₓuₓ`, `pxy = ∂ᵧ∂ₓuₓ`,
-`pyx = ∂ₓ∂ₓuᵧ`, `pyy = ∂ᵧ∂ₓuᵧ`. `a = ∂ₓuₓ` and `b = ∂ₓuᵧ`. In equilibrium the divergence of the energy flux `U n_x - n·σ·∂u/∂x` is
-minus the work of the stresses on the change of the creep strains. -/
-theorem localBalance {sxx sxy syy szz dxx dxy dyxy dyy a b pxx pxy pyx pyy exx exy eyy ezz cxx cxy cyy czz dU : ℝ}
-    (horizontal : dxx + dyxy = 0) (vertical : dxy + dyy = 0)
-    (work : dU = sxx * exx + 2 * sxy * exy + syy * eyy + szz * ezz)
-    (kxx : pxx = exx + cxx) (kyy : pyy = eyy + cyy) (kxy : pxy + pyx = 2 * (exy + cxy)) (plane : szz * (ezz + czz) = 0) :
-    dU - ((dxx * a + sxx * pxx) + (dxy * b + sxy * pyx)) - ((dyxy * a + sxy * pxy) + (dyy * b + syy * pyy))
-      = -(sxx * cxx + 2 * sxy * cxy + syy * cyy + szz * czz) := by
-  have h₁ : dyxy = -dxx := by linarith
-  have h₂ : dyy = -dxy := by linarith
-  have h₃ : pyx = 2 * (exy + cxy) - pxy := by linarith
-  subst h₁ h₂ h₃ kxx kyy work
-  linear_combination plane
+/-- **Limit of the flux at the tip.** The flux `Φ` does not increase towards the tip, and two of its values differ by at most
+`M`, the whole dissipation in the disc per area of new crack. Then the flux has a limit. -/
+theorem fluxLimit {Φ : ℝ → ℝ} {R M : ℝ} (hR : 0 < R) (mono : MonotoneOn Φ (Ioo 0 R))
+    (finite : ∀ r₁ ∈ Ioo 0 R, ∀ r₂ ∈ Ioo 0 R, Φ r₂ - Φ r₁ ≤ M) : ∃ L, Tendsto Φ (𝓝[>] 0) (𝓝 L) := by
+  have h : BddBelow (Φ '' Ioo 0 R) := by
+    refine ⟨Φ (R / 2) - M, ?_⟩
+    rintro _ ⟨r, hr, rfl⟩
+    linarith [finite r hr (R / 2) ⟨by linarith, by linarith⟩]
+  exact ⟨_, mono.tendsto_nhdsWithin_Ioo_right (nonempty_Ioo.2 hR) h⟩
 
-/-- **Dissipation.** The creep strain rates are `3/2 A σe^(n-1)` times the deviatoric stresses `s`, and `σe² = 3/2 s·s`. The work of
-the stresses `s + p` on the creep strain rates is `A σe^(n+1)`. -/
-theorem dissipation {A n p σe s₁ s₂ s₃ t : ℝ} (hσ : 0 < σe) (trace : s₁ + s₂ + s₃ = 0)
-    (mises : σe ^ 2 = 3 / 2 * (s₁ ^ 2 + s₂ ^ 2 + s₃ ^ 2 + 2 * t ^ 2)) :
-    (s₁ + p) * (3 / 2 * A * σe ^ (n - 1) * s₁) + (s₂ + p) * (3 / 2 * A * σe ^ (n - 1) * s₂)
-      + (s₃ + p) * (3 / 2 * A * σe ^ (n - 1) * s₃) + 2 * (t * (3 / 2 * A * σe ^ (n - 1) * t)) = A * σe ^ (n + 1) := by
-  have e : σe ^ (n + 1) = σe ^ (n - 1) * σe ^ 2 := by
-    rw [← rpow_natCast, ← rpow_add hσ]; congr 1; push_cast; ring
-  rw [e, mises]
-  linear_combination (3 / 2 * A * σe ^ (n - 1) * p) * trace
+/-- `fluxLimit` applied to `Φ = 1 + r^2`, whose limit is not zero. -/
+example : ∃ L, Tendsto (fun r : ℝ => 1 + r ^ 2) (𝓝[>] 0) (𝓝 L) := by
+  refine fluxLimit one_pos (M := 1) (fun a ha b _ hab => ?_) fun a ha b hb => ?_
+  · have := ha.1.le; change 1 + a ^ 2 ≤ 1 + b ^ 2; gcongr
+  · have := hb.1; have := hb.2; nlinarith [sq_nonneg a]
 
-/-! ## Question 10: varying load, hindered contraction -/
+/-! ## Varying load, hindered contraction -/
 
 /-- **Creep power under a proportional load.** The creep power `W` of a stress field is homogeneous of the degree `n + 1`. If all
 loads are multiplied by `l > 0`, the fields in equilibrium are multiplied by `l`, and the least creep power by `l^(n+1)`. -/
@@ -415,7 +392,7 @@ theorem lifeFractions {k : ℕ} {l t : ℕ → ℝ} {s j : ℝ} (hs : 0 < s) (hl
     field_simp
   rw [e, le_div_iff₀ hs, one_mul]; exact bound
 
-/-- **Redistribution after a change of the load.** With the redistribution time `τ` the law of section 3.4 gives in the time `t` the
+/-- **Redistribution after a change of the load.** With the redistribution time `τ` the growth law for early creep gives in the time `t` the
 growth of steady creep in the time `((τ + t)^μ - τ^μ)^(1/μ)` (`CrackLife.tip_int`). This is at most `t + τ`. -/
 theorem blockTime {μ τ t : ℝ} (hμ : 0 < μ) (hτ : 0 ≤ τ) (ht : 0 ≤ t) : ((τ + t) ^ μ - τ ^ μ) ^ (1 / μ) ≤ t + τ := by
   have a : τ ^ μ ≤ (τ + t) ^ μ := rpow_le_rpow hτ (by linarith) hμ.le
@@ -462,7 +439,7 @@ theorem hindered {σ : ℝ} (hσ : 0 ≤ σ) : σ / 2 - (σ + σ / 2 + 0) / 3 = 
       sqrt_sq (by positivity)]
     ring
 
-/-! ## Question 11: line energy of dislocations -/
+/-! ## Line energy of dislocations -/
 
 /-- **Logarithm of the line energy.** If the creep rate contains the `j`-th power of `ln(G/σ)`, the exponent changes by
 `-j/ln(G/σ)`. `g` is the logarithm of `G`, and `N` the exponent without this factor. -/

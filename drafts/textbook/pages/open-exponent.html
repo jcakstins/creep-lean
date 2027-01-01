@@ -4,8 +4,8 @@
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> Without a strength and a length of the material, steady creep by parallel dislocations has the exponent $m+2$, which is 3 for $m=1$, under the conditions of <a href="scaling-law.html">section 4.1</a>. A higher exponent needs a quantity of the material that enters the rate.</li>
-<li><b>Measured.</b> One T91 tube has $n_{\mathrm i}=12.4\pm1.2$ at 665 °C and $10.8\pm0.8$ at 700 °C (<a href="rapid-changes.html">section 4.6</a>). For a P92 pipe at 650 °C, relaxation gives about 10 if the microstructure has one state variable (<a href="relaxation-data.html">section 5.3</a>).</li>
+<li><b>Proved.</b> Without a strength and a length of the material, steady creep by parallel dislocations has the exponent $m+2$, which is 3 for $m=1$, under the conditions of [[scaling-law]]. A higher exponent needs a quantity of the material that enters the rate.</li>
+<li><b>Measured.</b> One T91 tube has $n_{\mathrm i}=12.4\pm1.0$ at 665 °C and $10.8\pm0.8$ at 700 °C with the mean over all strains, and 9.4 to 16.0 with other choices of the strains ([[rapid-changes]]). For a P92 pipe at 650 °C, relaxation gives about 10 if the microstructure has one state variable ([[relaxation-data]]).</li>
 <li><b>Measured.</b> Between the six specimens of the T91 tube no dependence of $n_{\mathrm i}$ on the stress was found: $\dd\ln n_{\mathrm i}/\dd\ln\sigma = 0.07\pm0.20$. This does not decide the question, because the specimens had different microstructures.</li></ul>
 <symbols>
 $n_{\mathrm i}$ | stress exponent at constant microstructure | none
@@ -24,7 +24,7 @@ $\beta$ | exponent of the distribution of strengths: the share of regions with a
 $c$ | constant of thermally activated bypass of obstacles of one strength | 1/MPa
 $e$ | base of the natural logarithm | none
 </symbols>
-<p>Law (b) results from a wide distribution of local strengths (<a href="forms-of-law.html">section 4.4</a>). The laws differ in the change of the exponent with stress:</p>
+<p>Law (b) results from a wide distribution of local strengths ([[forms-of-law]]). The laws differ in the change of the exponent with stress:</p>
 <eq n="2">\frac{\dd n_{\mathrm i}}{\dd\ln\sigma} = \begin{cases}-\,n_{\mathrm i}\,(n_{\mathrm i}-k)/k & \text{(a)}\\ 0 & \text{(b)}\\ n_{\mathrm i}-k & \text{(c)}\end{cases}</eq>
 <status kind="proved">Proved: equation (2), for the three laws</status>
 <lean file="stress-exponent/StressExponent.lean" name="threshold"></lean>
@@ -34,16 +34,26 @@ $e$ | base of the natural logarithm | none
 <h2>Significance</h2>
 <p>This exponent governs every rapid change: stress relaxation, load changes, and the material that approaches a crack tip. Its origin decides how it extrapolates to low stress. In law (a) creep stops at the threshold stress. In law (c) the exponent falls to $k$.</p>
 <h2>Investigation and decision</h2>
-<p><b>Proposal.</b> Load specimens of one tube at one stress and temperature up to the same creep strain. Then reduce the stress by 10, 20 or 30 %, with one reduction for each specimen. The creep rate directly after the reduction belongs to one microstructure. For $k=3$ and $n_{\mathrm i}=11$ before the change, a reduction by 20 % separates the laws:</p>
+<p><b>Proposal.</b> Load specimens of one tube at one stress $\sigma_0$ and one temperature up to the same creep strain. Then reduce the stress to $0.9\,\sigma_0$, $0.8\,\sigma_0$ or $0.7\,\sigma_0$, with one reduction for each specimen. The creep rate directly after the reduction belongs to one microstructure.</p>
+<p>One reduction is not enough, because $n_{\mathrm i}$ before the change is not known exactly. An error of 0.8 in $n_{\mathrm i}$ changes the calculated rate at $0.8\,\sigma_0$ by a factor of 1.20. This is as much as the difference between laws (b) and (c). Therefore $n_{\mathrm i}$ and the law are fitted together to all reductions. Let the rate at $0.8\,\sigma_0$ be $0.8^{11}$ times that before the change, as for a constant exponent of 11, and let $k=3$. The laws fitted to this value differ at $0.7\,\sigma_0$:</p>
+<div class="scroll"><table><thead><tr><th>Law</th><th class="n">Rate at $0.7\,\sigma_0$, relative to law (b)</th></tr></thead><tbody>
+<tr><td>(a) threshold stress</td><td class="n">0.21 to 0.22</td></tr>
+<tr><td>(b) constant exponent</td><td class="n">1</td></tr>
+<tr><td>(c) bypass of one strength</td><td class="n">1.19 to 1.20</td></tr></tbody></table></div>
+<status kind="proved">Proved: the factor 1.20 and the table, for $k=3$ and the exponent 11</status>
+<lean file="textbook/OpenNotes.lean" name="exponentError"></lean>
+<lean file="textbook/OpenNotes.lean" name="thresholdPair"></lean>
+<lean file="textbook/OpenNotes.lean" name="thresholdNumber"></lean>
+<lean file="textbook/OpenNotes.lean" name="thresholdFour"></lean>
+<lean file="textbook/OpenNotes.lean" name="bypassPair"></lean>
+<symbols>
+$\sigma_0$ | stress before the reduction | MPa
+</symbols>
 <ul>
-<li><b>Threshold stress</b> if the rate is below a quarter of the value for a constant exponent.</li>
-<li><b>Wide distribution</b> if it agrees with the value for a constant exponent.</li>
-<li><b>Bypass of one strength</b> if it is 1.1 to 1.3 times this value.</li></ul>
-<p>After a reduction by 30 % the threshold stress of law (a) is no longer exceeded, and law (c) gives 1.5 to 1.7 times the value for a constant exponent.</p>
-<status kind="proved">Proved: the limits for both reductions, for $k=3$ and $n_{\mathrm i}=11$</status>
-<lean file="textbook/OpenNotes.lean" name="reduction"></lean>
-<lean file="textbook/OpenNotes.lean" name="reductionMore"></lean>
-<p>After a reduction the specimen can contract for some time by the return of bowed dislocations. The method has to separate this strain, for example by the rate at the end of the contraction and by a second reduction. A repetition at a second temperature gives the activation energy at constant microstructure, which <a href="open-particles.html">section 8.7</a> needs.</p>
+<li><b>Threshold stress</b> if the rate at $0.7\,\sigma_0$ is far below the value of a constant exponent. The factor depends on $k$: it is about 0.2 for $k=3$ and about 0.5 for $k=4$, in both cases with the rate $0.8^{11}$ at $0.8\,\sigma_0$.</li>
+<li><b>Constant exponent</b> or <b>bypass of one strength</b> if it is near 1 or 1.2. The two can be separated only if the ratios of the rates are known to better than 10 %. This needs several specimens for each reduction.</li>
+<li><b>Origin.</b> A constant exponent shows a power law in this range of stress. It does not show where the power comes from. A wide distribution of strengths is one origin.</li></ul>
+<p>After a reduction the specimen can contract for some time by the return of bowed dislocations. In a fine-grained copper alloy Blum et al. (2019) found this for reductions of more than about 25 %, so that the reduction to $0.7\,\sigma_0$ may be affected. The method has to separate this strain, for example by the rate at the end of the contraction and by a second reduction. A repetition at a second temperature gives the activation energy at constant microstructure, which [[open-particles]] needs.</p>
 <p><b>Theory.</b> If law (b) is found, the open task is a derivation of $\beta\approx8$ from the arrangement of particles, subgrain boundaries and solutes. No such derivation was found.</p>
 <h2>Literature</h2>
 <p>Tests with changes of the stress at constant structure are established for metals (Sherby et al. 1977, Milička 1993, Milička et al. 1997), also for a very fine-grained copper alloy with 17 at constant structure against 6 in steady state (Blum et al. 2019). Zhao et al. (2018) obtained exponents of 6.1 and 11.5 for ferritic steels from detachment from particles and a back stress, with a detachment parameter and a coefficient taken from the literature. A test that separates the three laws in a 9 % Cr steel by large reductions from one state was not found.</p>

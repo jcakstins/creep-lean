@@ -4,9 +4,9 @@
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> If one factor $D(T)$ multiplies the creep rate and all changes of the state, and the other conditions of statement A hold, the product $\minrate\,\tr$ depends on $\sigma/s(T)$ only (<a href="rupture-time-scale.html">section 7.2</a>).</li>
-<li><b>Measured.</b> At equal $\sigma/G$ the apparent activation energy of the minimum creep rate is higher than that of rupture by more than two standard errors in 12 of 16 heats. The evaluation is preliminary.</li>
-<li><b>Measured.</b> In two heats of Grade 91 one factor remains possible with a strength of $\theta\approx45$ kJ/mol. The heats of Type 304 have no common value of $\theta$ with which one factor is possible.</li></ul>
+<li><b>Proved.</b> If one factor $D(T)$ multiplies the creep rate and all changes of the state, and the other conditions of statement A hold, the product $\minrate\,\tr$ depends on $\sigma/s(T)$ only ([[rupture-time-scale]]).</li>
+<li><b>Measured.</b> At equal $\sigma/G$ the apparent activation energy of the minimum creep rate is higher than that of rupture in all 15 heats evaluated, and by more than two standard errors in 11 of them. The two products of heat 796 of Type 304 disagree: the difference of the energies is 103 kJ/mol for one and 221 kJ/mol for the other, which is 4.8 standard errors apart. The errors therefore do not contain the whole scatter ([[rupture-data]]).</li>
+<li><b>Measured.</b> The plates F4 and F6 of Grade 91 permit one factor with a strength of $\theta$ between 44 and 47 kJ/mol. The ranges of plates F2 and F4 meet only at their ends, near 48 kJ/mol. The heats 796 and 813 of Type 304 have no common value of $\theta$ with which one factor is possible.</li></ul>
 <symbols>
 minrate
 tr
@@ -21,7 +21,7 @@ T
 <h2>Not known</h2>
 <p>It is not known which process has the lower energy, whether the difference is a property of a steel or of a heat, and whether a strength with a high $\theta$ is real or only replaces a second rate.</p>
 <h2>Significance</h2>
-<p>Accelerated tests are converted to service with one energy. If rupture has the energy 305 kJ/mol and a conversion uses 408 kJ/mol, the life at 550 °C from a test at 650 °C and equal $\sigma/s$ is overestimated by a factor of 5 (exercise 2 of section 7.2), which is not conservative. For the theory, a second rate would mean that the state at rupture is not that of a test at another temperature, even at equal $\sigma/s$.</p>
+<p>Accelerated tests are converted to service with one energy. If rupture has the energy 305 kJ/mol and a conversion uses 408 kJ/mol, the life at 550 °C from a test at 650 °C and equal $\sigma/s$ is overestimated by a factor of 5 (exercise 2 of [[common-factor]]), which is not conservative. For the theory, a second rate would mean that the state or the creep strain at rupture differs from that of a test at another temperature, even at equal $\sigma/s$.</p>
 <h2>Proposal: cavities that form with creep and grow by diffusion</h2>
 <p>Let cavities form in proportion to the creep rate, and let each cover an area that grows with its age to the power $p$. In a stage of constant creep rate the area of all cavities is</p>
 <eq n="1">\begin{aligned}a(t) &= \int_0^t N\,\bigl[B\,(t-u)\bigr]^p\,\dd u\\ &= \frac{N\,B^p\,t^{1+p}}{1+p}\end{aligned}</eq>
@@ -46,22 +46,21 @@ $Q_{\mathrm t}$ | activation energy of $1/\tr$ at constant $\sigma/s$ | kJ/mol
 <lean file="textbook/OpenNotes.lean" name="constantShape"></lean>
 <lean file="textbook/OpenNotes.lean" name="cavityEnergy"></lean>
 <lean file="textbook/OpenNotes.lean" name="growthEnergy"></lean>
-<p>Equation (3), applied to the five austenitic heats of section 7.2 at constant $\sigma/G$, gives the following energies.</p>
+<p>Equation (3), applied to the four austenitic heats of [[rupture-data]] with tests at constant $\sigma/G$, gives the following energies.</p>
 <div class="scroll"><table><thead><tr><th>Steel, heat</th><th class="n"><i>Q</i><sub>2</sub> for <i>p</i> = 2/3</th><th class="n"><i>Q</i><sub>2</sub> for <i>p</i> = 1</th></tr></thead><tbody>
 <!-- growth -->
-<tr><td>Type 304, 796P</td><td class="n">152 ± 16</td><td class="n">203 ± 13</td></tr>
-<tr><td>Type 304, HEDL-697</td><td class="n">145 ± 23</td><td class="n">196 ± 18</td></tr>
-<tr><td>Type 304, K796</td><td class="n">18 ± 43</td><td class="n">129 ± 33</td></tr>
-<tr><td>Type 304, 813</td><td class="n">223 ± 23</td><td class="n">304 ± 23</td></tr>
-<tr><td>Type 316, HEDL-2990</td><td class="n">172 ± 29</td><td class="n">226 ± 24</td></tr>
+<tr><td>Type 304, 796</td><td class="n">111 ± 17</td><td class="n">176 ± 14</td></tr>
+<tr><td>Type 304, 697</td><td class="n">148 ± 24</td><td class="n">199 ± 19</td></tr>
+<tr><td>Type 304, 813</td><td class="n">223 ± 23</td><td class="n">304 ± 23</td></tr>
+<tr><td>Type 316, HEDL-2990</td><td class="n">172 ± 29</td><td class="n">226 ± 24</td></tr>
 <!-- end of growth -->
 </tbody></table></div>
-<p class="note">In kJ/mol, with one standard error. Preliminary, for strengths that are proportional to the shear modulus.</p>
-<p>For diffusion along the grain boundaries of Types 304 and 316, Frost and Ashby (1982, chapter 8) use 167 kJ/mol. With $p=\tfrac23$ three of the five heats agree with this value within one standard error. Heat 813 lies above and heat K796 below it by more than two. The model is neither confirmed nor excluded by these values.</p>
+<p class="note">In kJ/mol, with one standard error, for strengths that are proportional to the shear modulus.</p>
+<p>For diffusion along the grain boundaries of Types 304 and 316, Frost and Ashby (1982, chapter 8) use 167 kJ/mol. With $p=\tfrac23$ heats 697 and HEDL-2990 agree with this value within one standard error. Heat 813 lies above and heat 796 below it by more than two. The value of heat 796 contains the two products that disagree. The model is neither confirmed nor excluded by these values.</p>
 <h2>Investigation and decision</h2>
 <ul>
 <li><b>Test.</b> Creep tests of one heat at two temperatures and equal $\sigma/s$, interrupted at 30, 60 and 90 % of the life. The number and the size of the cavities give $N$ and $B$ at each temperature, and so $Q_1$ and $Q_2$ without the rupture times.</li>
-<li><b>Two rates</b> if this $Q_2$ agrees with (3) and differs from $Q_1$. <b>Not cavities</b> if it does not agree with (3).</li>
+<li><b>Two rates</b> if this $Q_2$ agrees with (3) and differs from $Q_1$. <b>Not this model</b> if it does not agree with (3). Cavities can still be the cause of rupture, because their formation need not follow the creep rate.</li>
 <li><b>One rate</b> if $\minrate\,\tr$ falls on one curve against $\sigma/s(T)$ with a strength $s(T)$ that was measured in another way, for example by rapid changes of the temperature.</li></ul>
 <h2>Literature</h2>
-<p>That the creep rate and the rupture life can have different activation energies is known (Evans 2014, Nakakuki et al. 1995). Cui and Sauzay (2013) and Cui et al. (2015) described long lives of austenitic steels between 500 and 700 °C with a model of Riedel (1987), in which cavities form continuously and grow by diffusion along grain boundaries. Cavities that form continuously are the subject of Dyson (1983), and their growth by diffusion that of Raj and Ashby (1975). Sandström (2021) reports models of cavitation for austenitic steels without adjustable parameters. Neither source, as far as it was read, compares the activation energies of both quantities with the model.</p>
+<p>That the creep rate and the rupture life can have different activation energies is known (Evans 2014, Nakakuki et al. 1995). Cui and Sauzay (2013) and Cui et al. (2015) described long lives of austenitic steels between 500 and 700 °C with a model of Riedel (1987), in which cavities form continuously and grow by diffusion along grain boundaries. Cavities that form continuously are the subject of Dyson (1983), and their growth by diffusion that of Raj and Ashby (1975). Sandström (2022) reports models of cavitation for austenitic steels without adjustable parameters. Neither source, as far as it was read, compares the activation energies of both quantities with the model.</p>

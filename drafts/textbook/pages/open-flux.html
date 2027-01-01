@@ -1,53 +1,62 @@
 <!-- known: d i j -->
 <status kind="open"></status>
-<p class="lead">Does the energy flux into the tip of a steadily growing crack vanish for $n\ge3$ whenever the dissipation is finite, and does the flux itself vanish in the opening mode, not only its mean?</p>
+<p class="lead">For a creep exponent of 3 or more, the energy flux into the tip of a steadily growing crack is proved to vanish if the stress lies below an envelope of finite dissipation. Does every crack with equilibrium, compatible strains and a finite dissipation have such an envelope, and does its flux vanish?</p>
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> For $n\ge3$ in anti-plane shear the flux vanishes if the stress lies below an envelope of finite dissipation that does not increase with the distance from the tip, under the other conditions of <a href="antiplane-proof.html">section 2.1</a>.</li>
-<li><b>Proved.</b> For $n\ge3$ in the opening mode the mean flux over neighbouring circles vanishes under six conditions. The flux itself vanishes if in addition it does not increase towards the tip (<a href="opening-mode-proof.html">section 2.3</a>).</li>
-<li><b>Proved.</b> For $1\lt n\lt3$ the conditions in anti-plane shear admit a crack whose flux has a limit above zero (<a href="exponent-three-limit.html">section 2.2</a>).</li></ul>
-<h2>Proposal: local balance of energy</h2>
-<p>In steady growth in the direction $x$, let $\boldsymbol P$ be the vector whose component across a circle is the density of the flux. In equilibrium, and with the strains as the sum of elastic and creep strains, its divergence at a point is the work of the stresses on the creep strains:</p>
-<eq n="1">\operatorname{div}\boldsymbol P = -\sigma_{ij}\,\frac{\pd\strain_{ij}}{\pd x} = \frac{A\,\sigma_{\mathrm e}^{\,n+1}}{v}\;\ge 0</eq>
+<li><b>Proved, anti-plane shear.</b> For $n\ge3$ the flux vanishes if the stress lies below an envelope of finite dissipation that does not increase with the distance from the tip, under the other conditions of T1 ([[antiplane-proof]]).</li>
+<li><b>Proved, loading in the plane.</b> For $n\ge3$ the mean flux over neighbouring circles vanishes under the six conditions of T3. Let the conditions of the energy balance hold as well: equilibrium in both directions, $\sigma_{zz}=0$ or a constant strain $\varepsilon_{zz}$ along the front, displacements with continuous second derivatives, faces without traction, no jump ahead of the tip, and bounded fields outside every circle around the tip. Then the flux itself vanishes ([[opening-mode-proof]]).</li>
+<li><b>Proved.</b> Without equilibrium and compatibility a finite dissipation is not enough. There are fields with finite dissipation that have no envelope and whose flux grows without limit towards the tip ([[exponent-three-limit]]).</li>
+<li><b>Proved.</b> For $1\lt n\lt3$ the conditions of T1 admit a field whose flux has a limit above zero ([[exponent-three-limit]]). The strains of this field need not be compatible.</li></ul>
+
+<h2>Flux at the tip for a finite dissipation</h2>
+<p>With the energy balance of [[crack-tip-energy]] the flux through two circles differs by the dissipation between them, divided by the speed of the crack:</p>
+<eq n="1">\varPhi(r_2)-\varPhi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\,\dd S\;\ge0</eq>
+<div class="statement"><h3>Limit of the flux</h3><status kind="proved"></status>
+<p>Let $\varPhi(r)$ for $0\lt r\lt R$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\varPhi(r)$ has a limit $\varPhi_0$ for $r\to0$.</p></div>
+<lean file="textbook/OpenNotes.lean" name="fluxLimit"></lean>
+<p>The reason is that $\varPhi$ falls towards the tip and stays above $\varPhi(R/2)-M$. Under the conditions of the energy balance, $M$ is the dissipation in the whole disc divided by $v$. A crack with finite dissipation therefore has a definite flux $\varPhi_0$ at its tip, with or without an envelope. Open is whether it is zero.</p>
 <symbols>
-x
-$\boldsymbol P$ | energy flux vector in the frame of the tip: $P_x=U-\sigma_{xj}\,\pd_xu_j$, $P_y=-\sigma_{yj}\,\pd_xu_j$ | J/m³
-$U$ | elastic energy per volume | J/m³
-$u_j$ | displacement in the direction $j$. Repeated indices are summed over $x$, $y$ and $z$ | m
-$y$ | coordinate across the crack | m
-$\sigma_{ij}$ | stress components | MPa
-$\strain_{ij}$ | creep strain components | none
-$\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
-A.norton
+$\varPhi(r)$ | energy flux through the circle of radius $r$, per area of new crack | MJ/m²
+$\varPhi_0$ | limit of the flux at the tip | MJ/m²
+$M$ | bound of the difference between two values of the flux | MJ/m²
+$r,\ r_1,\ r_2$ | radii of circles around the tip | m
+$\rho$ | distance of a point from the tip | m
+$R$ | radius of the disc in which the conditions hold. Not the gas constant | m
 $v$ | speed of the crack | m/h
-n
+$D$ | dissipation: energy that creep consumes per volume and time, $A\lvert\tau\rvert^{n+1}$ in anti-plane shear | MPa/h
+$S$ | area in the plane perpendicular to the crack front | m²
+$n$ | stress exponent of the creep law | none
+$A$ | constant of the creep law | 1/(h MPa$^n$)
+$\tau$ | vector of the two shear stresses in anti-plane shear | MPa
+$\sigma_{zz},\ \varepsilon_{zz}$ | normal stress and strain along the crack front | MPa, none
 </symbols>
-<status kind="proved">Proved: equation (1), at one point, for differentiable fields in plane stress or plane strain</status>
-<lean file="textbook/OpenNotes.lean" name="localBalance"></lean>
-<lean file="textbook/OpenNotes.lean" name="dissipation"></lean>
-<div class="statement"><h3>Conjecture 9a (to be proved)</h3><status kind="open">Conjecture, not proved</status>
-<p>Let the conditions of section 2.3 hold, and in addition horizontal equilibrium, faces without traction, and no jump of $\sigma_{xy}$ and $u_x$ ahead of the tip. Then for $0\lt r_1\lt r_2\lt R_0$</p>
-<eq n="2">\varPhi(r_2)-\varPhi(r_1) = \frac1v\int_{r_1\lt r\lt r_2}A\,\sigma_{\mathrm e}^{\,n+1}\,\dd a</eq>
-<p>and therefore $\varPhi(r)\to0$ for $n\ge3$.</p></div>
-<div class="statement"><h3>Conjecture 9b (to be proved)</h3><status kind="open">Conjecture, not proved</status>
-<p>Every field of a steadily growing crack with equilibrium, compatible strains and a finite integral of $\sigma_{\mathrm e}^{\,n+1}$ has an envelope of finite dissipation.</p></div>
-<div class="statement"><h3>Conjecture 9c (to be proved)</h3><status kind="open">Conjecture, not proved</status>
-<p>At a smooth curved crack front in three dimensions, the mean flux per length of the front vanishes with the radius of a tube around the front, for $n\ge3$ and an envelope of finite dissipation.</p></div>
+
+<h2>Conjectures</h2>
+<p>Both conjectures concern a crack in anti-plane shear with $n\ge3$, $v\gt0$ and $A\ge0$. In the disc of radius $R$ it fulfils the conditions of the energy balance of [[crack-tip-energy]]. The creep strain with which the material enters the disc is bounded. The dissipation is finite:</p>
+<eq n="2">\int_{\rho\lt R}|\tau|^{\,n+1}\,\dd S\;\lt\;\infty</eq>
+<div class="statement"><h3>Conjecture on the envelope</h3><status kind="open">Conjecture, not proved</status>
+<p>There is a function $T(\rho)$ that does not increase with $\rho$, with $|\tau|\le T(\rho)$ at every point of the disc off the line $y=0$, and</p>
+<eq n="3">\int_0^RT(\rho)^{\,n+1}\,\rho\,\dd\rho\;\lt\;\infty</eq></div>
+<div class="statement"><h3>Conjecture on the flux at the tip</h3><status kind="open">Conjecture, not proved</status>
+<p>The limit $\varPhi_0$ of the flux at the tip is zero.</p></div>
 <symbols>
-$\varPhi(r)$ | energy flux through the circle of radius $r$ | J/m²
-$r_1,\ r_2$ | radii of two circles | m
-$R_0$ | radius of the region in which the conditions hold | m
-r
-$a$ | area in the plane of the crack | m²
-$\sigma_{xy},\ u_x$ | shear stress and displacement in the direction of growth | MPa, m
+$T(\rho)$ | envelope, upper bound of the stress at the distance $\rho$. Not a temperature | MPa
+$y$ | coordinate across the crack plane | m
 </symbols>
+<p>By T1, the conjecture on the envelope implies that on the flux. The reverse is not known. For loading in the plane the same two statements are open, with $\sigma_{\mathrm e}$ or the largest stress component in the place of $|\tau|$.</p>
+<symbols>
+$\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
+</symbols>
+<h3>Question for three dimensions</h3>
+<p>Under which conditions does the mean flux per length of a smooth curved crack front vanish with the radius of a tube around the front? No exact form is proposed. A tube around a curved front gains or loses energy along the front, the material does not cross the tube on straight lines at one distance from it, and the speed can change along the front.</p>
+
 <h2>Significance</h2>
-<p>The criterion for growth in <a href="open-fracture-zone.html">section 8.3</a> rests on these theorems. The envelope is the condition that is most difficult to check for a real field. In three dimensions nothing has been proved or computed in this book, although every crack in a component has a curved front.</p>
+<p>The criterion for growth in [[open-fracture-zone]] rests on a flux that vanishes at the tip. The envelope is the condition that is most difficult to check for a real field. In three dimensions nothing has been proved or computed in this book, although cracks in components have curved fronts.</p>
 <h2>Investigation and decision</h2>
 <ul>
-<li><b>9a</b> is an integral of (1) over a ring. The difficulty is the line ahead of the tip and the faces, where the fields need not be differentiable. With (2) the flux does not increase towards the tip, and the theorem of section 2.3 then gives the limit.</li>
-<li><b>9b</b> can be false. A field that satisfies equilibrium and compatibility and concentrates on a sequence of small regions near the tip would refute it. Without equilibrium and compatibility such fields exist (<a href="flux-numbers.html">section 2.4</a>).</li>
+<li><b>Proof.</b> Ahead of the tip and on the faces the conditions fix one traction or one displacement. One way to an envelope is an estimate of the largest stress on a circle by the dissipation in a ring around it. For $A=0$ the field is elastic, and the stress on the circle is determined by the field in the ring and the conditions on the line $y=0$. For $A\gt0$ the creep strain on a line also depends on the stress ahead of the ring.</li>
+<li><b>Refutation.</b> A field with equilibrium and compatible strains that concentrates on a sequence of small regions near the tip, and whose dissipation is finite, would refute the first conjecture. A limit of the flux above zero would refute both.</li>
 <li><b>Start of growth.</b> All results are for steady growth. For a crack that starts to grow, the strain at a point depends on the time as well, and the time in which the steady field develops has to be found first.</li></ul>
 <h2>Literature</h2>
 <p>The asymptotic fields of Hui and Riedel (1981) imply the power of the flux. A proof that the flux vanishes for every field in a class was not found. Chen et al. (2026, arXiv:2612.13267) formalise parts of fracture mechanics in Lean, among them cumulative growth in elastic and viscoelastic bodies. The abstract does not mention power-law creep at a growing tip.</p>

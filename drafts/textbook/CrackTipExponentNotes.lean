@@ -1,9 +1,9 @@
 import Mathlib
 
 /-!
-# Section 7.1 of the textbook: stress exponent of a material point that approaches a crack tip
+# Chapter of the textbook on the stress exponent at a crack tip
 
-These are the relations of the page that are not in `crack-tip-exponent/CrackTipExponent.lean`. `x` is the logarithm of the
+These are the relations of the pages `crack-tip-exponent`, `path-theorems` and `adaptation-group` that are not in `crack-tip-exponent/CrackTipExponent.lean`. `x` is the logarithm of the
 stress and `y` that of the creep rate, `S` that of the adapted rate as a function of `x`, and `L = y - S` the excess.
 -/
 
@@ -185,10 +185,15 @@ theorem delay {L z : ℝ → ℝ} {d P x : ℝ} (zero : L x = 0) (hL : HasDerivA
   rw [slope_def_field, div_lt_iff₀ hx, zero_mul, zero] at hu
   linarith
 
-/-- **Unloading.** If the stress decreases at constant state, the rate falls faster than the adapted rate, so that the excess does
-not increase. -/
-theorem unloading {n S' x' : ℝ} (hx : x' ≤ 0) (hn : S' ≤ n) : (n - S') * x' ≤ 0 :=
-  mul_nonpos_of_nonneg_of_nonpos (by linarith) hx
+/-- **Unloading.** If the stress decreases, the contribution of the stress to the change of the excess is not positive, and neither is
+that to the change of the distance from the upper limit of Theorem A. The signs that the proof of Theorem A needs are missing for
+both limits. -/
+theorem unloading {n N S' x' : ℝ} (hx : x' ≤ 0) (hn : S' ≤ n) (hN : n ≤ N) : (n - S') * x' ≤ 0 ∧ (N - n) * x' ≤ 0 :=
+  ⟨mul_nonpos_of_nonneg_of_nonpos (by linarith) hx, mul_nonpos_of_nonneg_of_nonpos (by linarith) hx⟩
+
+/-- **Unloading, a case with numbers.** At constant state with the exponent 10 a rate starts at the adapted rate, whose exponent is 5.
+After a decrease of `ln σ` by 1 it is below the adapted rate, and with `N = 11` above the upper limit of Theorem A. -/
+theorem unloadingCase : (10 : ℝ) * (-1) < 5 * (-1) ∧ (11 : ℝ) * (-1) < 10 * (-1) := by norm_num
 
 /-- **Example with invented values.** `Π = 0.2`, the exponents 10 and 5, and twice the stress give a mean exponent between 9.65
 and 10. -/

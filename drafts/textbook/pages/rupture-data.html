@@ -1,0 +1,185 @@
+<!-- known: d i j -->
+<p class="lead">This page compares individual creep tests on 15 heats of four steels with the hypothesis that one factor governs the temperature dependence of creep and of rupture. It gives the criterion, which was fixed before the evaluation, the tests that were used and those that were left out, the result for each heat, and the changes of the result when the evaluation is changed.</p>
+
+<figure data-figure="rupture-product"></figure>
+<symbols>
+minrate
+tr
+sigma
+$G$ | shear modulus of the steel at the test temperature | MPa
+</symbols>
+<p>If one factor multiplies all rates and the strength of the steel is proportional to the shear modulus $G$, the product $\minrate\,\tr$ depends on $\sigma/G$ only (statement A of [[common-factor]]). The points of all temperatures then lie on one curve, apart from scatter. In Type 304, heat 796, the product at equal $\sigma/G$ increases with temperature.</p>
+
+<h2>Criterion</h2>
+<p>The criterion was written down before the collection of tests was evaluated in full. It applies to heats with at least 15 tests at three temperatures or more, without irradiation and cold work, below 800 °C. $Q-Q_{\mathrm t}$ is the difference of the apparent activation energies of the minimum creep rate and of the reciprocal time to rupture at an equal ratio of stress to modulus.</p>
+<ul>
+<li><b>Prediction met:</b> $Q-Q_{\mathrm t}$ is above zero by more than two standard errors.</li>
+<li><b>Contradiction:</b> it is below zero by more than two standard errors, or within two standard errors of zero with a standard error below 30 kJ/mol.</li>
+<li><b>Undecided:</b> all other cases.</li></ul>
+<symbols>
+Q
+$Q_{\mathrm t}$ | apparent activation energy of the reciprocal time to rupture | kJ/mol
+$E,\ G$ | Young's modulus and shear modulus | MPa
+</symbols>
+<p>The criterion names Young's modulus $E$. The evaluation uses the shear modulus $G$, because the source gives its dependence on temperature. For a Poisson's ratio that does not depend on temperature, $E$ and $G$ are proportional and the result is the same.</p>
+<p>The result for Type 316, heat HEDL-2990, and those for the four Grade 91 heats were known in an earlier form when the criterion was written. They are no test of it. The other 10 heats are.</p>
+
+<h2>Data</h2>
+<status kind="data">Creep tests of [[sources]]</status>
+<p>A heat is represented by the tests of one source in one condition. Products of one heat are taken together. The 15 heats have 453 tests with a minimum creep rate and a time to rupture. In the same heats and conditions, 43 tests without rupture, 7 tests without a creep rate and 5 tests with a doubtful creep rate were left out. A creep rate is doubtful if it contradicts other values of the same test or stands far outside the neighbouring tests. Tests without rupture contain information on long lives that this evaluation does not use.</p>
+
+<h2>Regression</h2>
+<p>For each heat the logarithm of the product is described by a plane:</p>
+<eq n="1">\begin{aligned}\ln(\minrate\,\tr) ={}& c_0 + (n-n_{\mathrm t})\,\ln\frac{\sigma}{G(T)}\\ &- \frac{Q-Q_{\mathrm t}}{R}\left(\frac1T-\frac1{\bar T}\right)\end{aligned}</eq>
+<symbols>
+$c_0$ | constant of the heat | none
+$\bar T$ | temperature at which $1/T$ has the mean value of the tests | K
+T
+R.gas
+$G(T)$ | shear modulus, linear in $T$ (Frost and Ashby 1982, Table 8.1) | MPa
+$Q-Q_{\mathrm t}$ | difference of the activation energies at constant $\sigma/G$ | kJ/mol
+$n-n_{\mathrm t}$ | difference of the stress exponents of the minimum creep rate and of the reciprocal time to rupture | none
+</symbols>
+<p>Types 304 and 316 have the modulus that the source gives for these steels. Grade 91 and 2.25Cr-1Mo have that of a 1 % Cr-Mo-V steel, because the source contains no closer steel. The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size.</p>
+<div class="statement"><h3>Meaning of the coefficient</h3><status kind="proved"></status>
+<p>Let the values $y_i$ of the tests $i$ lie on a plane $c+a\,x_i+b\,z_i$, apart from a curvature $g_i$ and the scatter $e_i$. Let weights $w_i$ satisfy $\sum w_i=0$, $\sum w_i x_i=0$ and $\sum w_i z_i=1$. Then</p>
+<eq n="2">\sum_i w_i\,y_i = b+\sum_i w_i\,g_i+\sum_i w_i\,e_i</eq></div>
+<symbols>
+$y_i$ | measured value of $\ln(\minrate\,\tr)$ in the test $i$ | none
+$x_i$ | $\ln(\sigma/G)$ in the test $i$ | none
+$z_i$ | $-(1/T-1/\bar T)/R$ in the test $i$ | mol/kJ
+$a,\ b,\ c$ | slopes and constant of the plane. $b$ is $Q-Q_{\mathrm t}$ | none, kJ/mol, none
+$g_i$ | part of $\ln(\minrate\,\tr)$ that is not a plane | none
+$e_i$ | scatter of the test $i$ | none
+$w_i$ | weights, which depend on $x_i$ and $z_i$ only | kJ/mol
+</symbols>
+<p>The coefficient of $z$ in ordinary least squares is such a sum. Its error therefore has two parts. The second sum contains the scatter and is described by the standard error, if the scatter of the tests is independent and of equal size. The first contains the curvature of the true dependence on stress. It is not described by the standard error, and it vanishes only for a plane. For this reason the regression is repeated below with a quadratic term.</p>
+<lean file="textbook/RuptureNotes.lean" name="coefficient"></lean>
+
+<h2>Results for the heats</h2>
+<p>The table also contains $n$, $Q$, $n_{\mathrm t}$ and $Q_{\mathrm t}$ from separate regressions of $\ln\minrate$ and $\ln(1/\tr)$. The last column is explained in the section on strengths below.</p>
+<div class="scroll"><table><thead><tr><th>Steel, heat</th><th class="n">Tests</th><th class="n">°C</th><th class="n"><i>n</i></th><th class="n"><i>n</i><sub>t</sub></th><th class="n"><i>Q</i></th><th class="n"><i>Q</i><sub>t</sub></th><th class="n"><i>Q</i> − <i>Q</i><sub>t</sub></th><th>Criterion</th><th class="n"><i>θ</i> for one factor</th></tr></thead><tbody>
+<!-- heats -->
+<tr><td>Type 304, 796</td><td class="n">104</td><td class="n">482–760</td><td class="n">8.3</td><td class="n">6.9</td><td class="n">436 ± 11</td><td class="n">306 ± 9</td><td class="n">130 ± 8</td><td class="n">met</td><td class="n">83 to 115</td></tr>
+<tr><td>Type 304, 697</td><td class="n">48</td><td class="n">538–649</td><td class="n">9.6</td><td class="n">8.6</td><td class="n">402 ± 14</td><td class="n">300 ± 12</td><td class="n">102 ± 12</td><td class="n">met</td><td class="n">73 to 221</td></tr>
+<tr><td>Type 304, 813</td><td class="n">18</td><td class="n">538–649</td><td class="n">17.8</td><td class="n">13.9</td><td class="n">630 ± 32</td><td class="n">467 ± 26</td><td class="n">163 ± 10</td><td class="n">met</td><td class="n">43 to 51</td></tr>
+<tr><td>Type 316, HEDL-2990</td><td class="n">38</td><td class="n">538–760</td><td class="n">9.0</td><td class="n">8.1</td><td class="n">440 ± 14</td><td class="n">333 ± 15</td><td class="n">107 ± 12</td><td class="n">met</td><td class="n">93 to 286</td></tr>
+<tr><td>Grade 91, F6</td><td class="n">34</td><td class="n">450–650</td><td class="n">14.6</td><td class="n">12.0</td><td class="n">562 ± 82</td><td class="n">450 ± 70</td><td class="n">112 ± 21</td><td class="n">met</td><td class="n">44 to 58</td></tr>
+<tr><td>Grade 91, F4</td><td class="n">30</td><td class="n">500–650</td><td class="n">15.3</td><td class="n">13.1</td><td class="n">554 ± 68</td><td class="n">468 ± 66</td><td class="n">86 ± 10</td><td class="n">met</td><td class="n">42 to 48</td></tr>
+<tr><td>Grade 91, F2</td><td class="n">23</td><td class="n">500–600</td><td class="n">13.4</td><td class="n">12.1</td><td class="n">547 ± 35</td><td class="n">472 ± 33</td><td class="n">75 ± 21</td><td class="n">met</td><td class="n">48 to 187</td></tr>
+<tr><td>Grade 91, F9</td><td class="n">21</td><td class="n">500–600</td><td class="n">11.8</td><td class="n">10.5</td><td class="n">420 ± 108</td><td class="n">369 ± 104</td><td class="n">52 ± 41</td><td class="n">undecided</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 56448</td><td class="n">28</td><td class="n">482–649</td><td class="n">4.4</td><td class="n">2.9</td><td class="n">157 ± 69</td><td class="n">147 ± 47</td><td class="n">10 ± 34</td><td class="n">undecided</td><td class="n">below 35</td></tr>
+<tr><td>2.25Cr-1Mo, 0.135 % C</td><td class="n">20</td><td class="n">454–565</td><td class="n">10.7</td><td class="n">10.6</td><td class="n">387 ± 39</td><td class="n">331 ± 29</td><td class="n">56 ± 19</td><td class="n">met</td><td class="n">above 70</td></tr>
+<tr><td>2.25Cr-1Mo, 0.030 % C</td><td class="n">19</td><td class="n">454–565</td><td class="n">5.4</td><td class="n">4.8</td><td class="n">394 ± 67</td><td class="n">310 ± 65</td><td class="n">85 ± 21</td><td class="n">met</td><td class="n">above 88</td></tr>
+<tr><td>2.25Cr-1Mo, 72768</td><td class="n">19</td><td class="n">482–649</td><td class="n">6.8</td><td class="n">4.9</td><td class="n">325 ± 44</td><td class="n">270 ± 26</td><td class="n">55 ± 28</td><td class="n">contradicted</td><td class="n">below 53</td></tr>
+<tr><td>2.25Cr-1Mo, 0.009 % C</td><td class="n">18</td><td class="n">454–565</td><td class="n">8.7</td><td class="n">7.7</td><td class="n">340 ± 74</td><td class="n">313 ± 55</td><td class="n">27 ± 36</td><td class="n">undecided</td><td class="n">not limited</td></tr>
+<tr><td>2.25Cr-1Mo, 36202</td><td class="n">17</td><td class="n">482–649</td><td class="n">8.0</td><td class="n">5.5</td><td class="n">383 ± 41</td><td class="n">282 ± 28</td><td class="n">101 ± 33</td><td class="n">met</td><td class="n">30 to 60</td></tr>
+<tr><td>2.25Cr-1Mo, 0.120 % C</td><td class="n">16</td><td class="n">454–565</td><td class="n">10.5</td><td class="n">10.1</td><td class="n">405 ± 45</td><td class="n">357 ± 40</td><td class="n">48 ± 13</td><td class="n">met</td><td class="n">above 64</td></tr>
+<!-- end of heats -->
+</tbody></table></div>
+<p class="note">Energies in kJ/mol at constant $\sigma/G$, with one standard error.</p>
+<symbols>
+n
+$n_{\mathrm t}$ | stress exponent of the reciprocal time to rupture | none
+$\theta$ | temperature dependence of a strength $s(T)$: $\theta=-R\,T^2\,\dd\ln s/\dd T$ | kJ/mol
+</symbols>
+<ul>
+<li>The prediction is met by 11 of 15 heats. Three are undecided. One contradicts it: 2.25Cr-1Mo, heat 72768, with 55 ± 28 kJ/mol.</li>
+<li>Of the 10 heats whose results were not known before, 7 meet the prediction, 2 are undecided and 1 contradicts it.</li>
+<li>The difference is above zero in all 15 heats. The mean over the heats is 81 ± 10 kJ/mol, and 78 ± 15 kJ/mol for the 10 heats not known before. This error is that of the mean of equally weighted heats, so that it contains the scatter between heats.</li></ul>
+
+<h2>Two products of one heat</h2>
+<p>Heat 796 was tested as several products. Two of them have enough tests for an evaluation of their own.</p>
+<div class="scroll"><table><thead><tr><th>Type 304, heat 796</th><th class="n">Tests</th><th class="n">°C</th><th class="n"><i>Q</i> − <i>Q</i><sub>t</sub></th><th class="n"><i>θ</i> for one factor</th></tr></thead><tbody>
+<!-- products -->
+<tr><td>All products</td><td class="n">104</td><td class="n">482–760</td><td class="n">130 ± 8</td><td class="n">83 to 115</td></tr>
+<tr><td>Product 796P</td><td class="n">58</td><td class="n">482–760</td><td class="n">103 ± 8</td><td class="n">124 to 457</td></tr>
+<tr><td>Product 796P, temperatures of K796</td><td class="n">40</td><td class="n">593–704</td><td class="n">112 ± 11</td><td class="n">127 to 422</td></tr>
+<tr><td>Product K796</td><td class="n">21</td><td class="n">593–704</td><td class="n">221 ± 23</td><td class="n">86 to 117</td></tr>
+<!-- end of products -->
+</tbody></table></div>
+<p>The two products differ by 4.8 standard errors, and by 4.2 standard errors if only the range of temperatures is used that both have. Equal planes (1) for both products in this range have the probability $p=3\cdot10^{-6}$ in the $F$ test. Both products belong to one heat, and their tests stand in one report. <b>The standard errors of the regression therefore do not contain the whole scatter.</b> The cause is not known. The form of the product, the grain size and the measurement of the temperature are possible causes.</p>
+<symbols>
+$p$ | probability of a difference at least as large as the one found, if both products have the same plane and the scatter is independent, normal and of equal size | none
+$F$ | ratio of variances in the test of Fisher | none
+</symbols>
+<p>This weakens a count of heats that rests on the standard errors. A conclusion that does not use them is possible from the signs alone.</p>
+<div class="statement"><h3>Signs of several results</h3><status kind="proved"></status>
+<p>Let the results of $k$ heats be independent, and let none of them be positive with a probability above one half. Then all $k$ results are positive with a probability of at most</p>
+<eq n="3">\left(\tfrac12\right)^k</eq></div>
+<symbols>
+$k$ | number of the heats | none
+</symbols>
+<p>For independent events the probability of all is the product of the single ones, and each factor is at most one half. For $k=10$ the limit is below 0.1 %. If the difference were zero or negative in every one of the 10 heats not known before, and if errors in both directions were equally probable, all 10 positive results would be this improbable. The size and the law of the errors do not enter. This comparison was added after the evaluation and is not part of the criterion. It does not exclude an error that acts in the same direction in all heats, such as curvature or a wrong modulus.</p>
+<lean file="textbook/RuptureNotes.lean" name="allPositive"></lean>
+<lean file="textbook/RuptureNotes.lean" name="tenHeats"></lean>
+
+<h2>Stability</h2>
+<p>The table shows $Q-Q_{\mathrm t}$ for three changes of the evaluation: without the tests of one temperature, with an additional term in the square of $\ln(\sigma/G)$, and with the tests that have doubtful creep rates.</p>
+<div class="scroll"><table><thead><tr><th>Steel, heat</th><th class="n">All tests used</th><th class="n">One temperature left out</th><th class="n">Quadratic term</th><th class="n">With doubtful rates</th></tr></thead><tbody>
+<!-- stability -->
+<tr><td>Type 304, 796</td><td class="n">130 ± 8</td><td class="n">113 ± 8 (without 593 °C)</td><td class="n">132 ± 8</td><td class="n"></td></tr>
+<tr><td>Type 304, 697</td><td class="n">102 ± 12</td><td class="n">96 ± 17 (without 538 °C)</td><td class="n">102 ± 12</td><td class="n"></td></tr>
+<tr><td>Type 304, 813</td><td class="n">163 ± 10</td><td class="n">161 ± 16 (without 649 °C)</td><td class="n">163 ± 10</td><td class="n"></td></tr>
+<tr><td>Type 316, HEDL-2990</td><td class="n">107 ± 12</td><td class="n">76 ± 14 (without 538 °C)</td><td class="n">106 ± 12</td><td class="n"></td></tr>
+<tr><td>Grade 91, F6</td><td class="n">112 ± 21</td><td class="n">107 ± 25 (without 650 °C)</td><td class="n">111 ± 24</td><td class="n"></td></tr>
+<tr><td>Grade 91, F4</td><td class="n">86 ± 10</td><td class="n">51 ± 29 (without 500 °C)</td><td class="n">87 ± 11</td><td class="n"></td></tr>
+<tr><td>Grade 91, F2</td><td class="n">75 ± 21</td><td class="n">56 ± 28 (without 550 °C)</td><td class="n">60 ± 20</td><td class="n"></td></tr>
+<tr><td>Grade 91, F9</td><td class="n">52 ± 41</td><td class="n">23 ± 53 (without 600 °C)</td><td class="n">51 ± 43</td><td class="n"></td></tr>
+<tr><td>2.25Cr-1Mo, 56448</td><td class="n">10 ± 34</td><td class="n">−6 ± 36 (without 538 °C)</td><td class="n">13 ± 45</td><td class="n">−73 ± 49</td></tr>
+<tr><td>2.25Cr-1Mo, 0.135 % C</td><td class="n">56 ± 19</td><td class="n">54 ± 35 (without 565 °C)</td><td class="n">59 ± 21</td><td class="n"></td></tr>
+<tr><td>2.25Cr-1Mo, 0.030 % C</td><td class="n">85 ± 21</td><td class="n">40 ± 31 (without 565 °C)</td><td class="n">24 ± 30</td><td class="n"></td></tr>
+<tr><td>2.25Cr-1Mo, 72768</td><td class="n">55 ± 28</td><td class="n">−1 ± 45 (without 482 °C)</td><td class="n">85 ± 38</td><td class="n">47 ± 40</td></tr>
+<tr><td>2.25Cr-1Mo, 0.009 % C</td><td class="n">27 ± 36</td><td class="n">13 ± 30 (without 510 °C)</td><td class="n">65 ± 35</td><td class="n"></td></tr>
+<tr><td>2.25Cr-1Mo, 36202</td><td class="n">101 ± 33</td><td class="n">29 ± 19 (without 482 °C)</td><td class="n">93 ± 35</td><td class="n">92 ± 66</td></tr>
+<tr><td>2.25Cr-1Mo, 0.120 % C</td><td class="n">48 ± 13</td><td class="n">49 ± 29 (without 565 °C)</td><td class="n">57 ± 18</td><td class="n"></td></tr>
+<!-- end of stability -->
+</tbody></table></div>
+<p class="note">$Q-Q_{\mathrm t}$ in kJ/mol with one standard error. Third column: the case with the smallest ratio of the difference to its error, and the temperature left out. Last column: only heats with such tests.</p>
+<ul>
+<li><b>One temperature left out.</b> Six of the 11 heats stay above two standard errors in every case: the three heats of Type 304, that of Type 316, and F6 and F2 of Grade 91. The other five fall to two standard errors or below when one temperature is left out: F4, and the 2.25Cr-1Mo heats with 0.135, 0.030 and 0.120 % C and heat 36202.</li>
+<li><b>Quadratic term.</b> The count remains 11 of 15, but not for the same heats. The heat with 0.030 % C no longer meets the prediction, and heat 72768 then does.</li>
+<li><b>Doubtful rates.</b> If they are used, heat 36202 no longer meets the prediction, and the count is 10 of 15.</li>
+<li><b>Two sources taken together.</b> Heat 8092297 of Type 316 has 15 tests or more only if two sources are combined. It then has 17 tests and 89 ± 25 kJ/mol.</li></ul>
+
+<h2>Strengths that one factor permits</h2>
+<p>The result above assumes strengths in proportion to $G$, for which $\theta$ is 3 to 7 kJ/mol. For a strength with another $\theta$, statement B of [[common-factor]] requires $Q-Q_{\mathrm t}=\theta\,(n-n_{\mathrm t})$ at constant stress. The last column of the first table gives the values of $\theta$ that are not below zero and agree with this relation at the 95 % level, for $\theta$ constant over the range of the tests.</p>
+<figure data-figure="rupture-strengths"></figure>
+<ul>
+<li><b>Grade 91.</b> Plates F4 and F6 have common values, 44 to 47 kJ/mol. F4 permits 41.5 to 47.8 and F2 47.8 to 187 kJ/mol, so that the ranges of these two plates meet only at their ends. One $\theta$ for all four plates, at best 46.5 kJ/mol, has the probability $p=0.04$. The minimum creep rates of this steel alone give 20 kJ/mol for a pipe and 42 and 47 kJ/mol for plates and tubes, without a common value ([[exponent-data]]).</li>
+<li><b>Type 304.</b> Heat 813 permits 43 to 51 kJ/mol, heat 796 83 to 115 and heat 697 73 to 221. At least two values are needed for the three heats. If the two products of heat 796 are treated separately, at least three are needed for the four sets, two of them for products of one heat.</li>
+<li><b>2.25Cr-1Mo.</b> Three heats permit only $\theta$ above 64 to 88 kJ/mol, and three only values below 35 to 60 kJ/mol. The heat with 0.009 % C sets no limit.</li></ul>
+<symbols>
+$\theta$ | temperature dependence of the strength. 124 kJ/mol means a decrease of the strength by 1.8 % per kelvin at 646 °C | kJ/mol
+$p$ | probability of a sum of squared deviations at least as large as the one found, in the $\chi^2$ distribution with 3 degrees of freedom | none
+$\chi^2$ | sum of the squared deviations, each divided by its standard error | none
+</symbols>
+<lean file="textbook/RuptureNotes.lean" name="perKelvin"></lean>
+
+<h2>Comparison with the Monkman-Grant relation</h2>
+<p>One relation $(\minrate)^m\,\tr=C$ for all stresses and temperatures needs equal ratios $n_{\mathrm t}/n$ and $Q_2/Q_1$ (statement D of [[common-factor]]). For heat 796 at constant $\sigma/G$ the regressions give $n_{\mathrm t}/n=0.83$ and $Q_{\mathrm t}/Q=0.70$. The two ratios differ, which is the same observation in another form.</p>
+<symbols>
+$m,\ C$ | exponent and constant of the Monkman-Grant relation | none, h$^{1-m}$
+$Q_1,\ Q_2$ | activation energies of the factor of the creep rate and of the factor of the changes up to rupture, here $Q$ and $Q_{\mathrm t}$ at constant $\sigma/G$ | kJ/mol
+</symbols>
+
+<h2>Conclusions and their conditions</h2>
+<ol>
+<li><b>Supported.</b> With strengths in proportion to the shear modulus, one factor does not describe the tests. The difference $Q-Q_{\mathrm t}$ is positive in all heats, and it exceeds two standard errors in 11 of 15.</li>
+<li><b>Supported for Types 304 and 316.</b> In these four heats the result does not depend on any single temperature, on a quadratic term or on doubtful values.</li>
+<li><b>Weak for 2.25Cr-1Mo.</b> Four of the seven heats meet the prediction, and in each of the four it depends on the tests at a single temperature.</li>
+<li><b>Open.</b> One factor with a strength that decreases faster with temperature is not excluded for a single heat. It needs different strengths for heats of one steel.</li>
+<li><b>Not shown.</b> The tests do not show which process has the smaller energy, or that two processes exist. [[^open-rates]] proposes a model and a test.</li></ol>
+
+<h2>Limits</h2>
+<ul>
+<li>The plane (1) is an approximation. By (2), curvature acts as a temperature effect if the stresses differ between the temperatures, which they do in most test programmes.</li>
+<li>Errors of temperature and of stress are not separated from the scatter. Tests of one laboratory can share an error.</li>
+<li>The minimum creep rate and the life of a specimen are correlated. The regression of the product takes this into account. The separate errors of $Q$ and $Q_{\mathrm t}$ do not show it.</li>
+<li>The difference between the two products of heat 796 is known for one heat only. Its size in other heats is not known.</li>
+<li>A model with a random part for each product, and with the tests without rupture, has not been fitted.</li></ul>
+
+<div class="box"><h3>Exercise</h3>
+<p>Six sets of tests all give a positive difference. Which limit does (3) give, and which condition is doubtful if three of the sets are products of one heat?</p>
+<details class="more"><summary>Solution</summary><p>With $k=6$ the limit is $1/64$, or 1.6 %. The condition of independence is doubtful. Products of one heat can share a cause of the difference, and then count as less than three results. If they count as one, $k=4$ and the limit is $1/16$.</p>
+<lean file="textbook/RuptureNotes.lean" name="sixSets"></lean></details></div>

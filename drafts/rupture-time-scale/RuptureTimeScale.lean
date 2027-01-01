@@ -51,6 +51,14 @@ def MinRate (L : Steel V) (Dc y : ℝ) (x : ℝ → V) (tr r : ℝ) : Prop :=
 /-- The criterion of rupture does not contain the creep strain. -/
 def Strainless (L : Steel V) : Prop := ∀ y x e e', L.broken y x e → L.broken y x e'
 
+/-- **Regular law.** A law that is continuously differentiable on an open region meets the condition of the theorems below: it is
+Lipschitz continuous near every state of the region. -/
+theorem regular {L : Steel V} {y : ℝ} (hs : IsOpen L.region) (h : ContDiffOn ℝ 1 (L.change y) L.region) :
+    LocallyLipschitzOn L.region (L.change y) := by
+  intro a ha
+  obtain ⟨K, t, ht, hK⟩ := (h.contDiffAt (hs.mem_nhds ha)).exists_lipschitzOnWith
+  exact ⟨K, t, mem_nhdsWithin_of_mem_nhds ht, hK⟩
+
 /-- **Theorem A1 (scaling of time).** If both factors are multiplied by `c > 0`, the states and creep strains of a test are passed
 `c` times as fast, and the time to rupture is divided by `c`. -/
 theorem timeScale {L : Steel V} {Dc Ds y c tr : ℝ} {x : ℝ → V} {e : ℝ → ℝ} (hc : 0 < c) (h : Test L Dc Ds y x e tr) :
@@ -312,6 +320,44 @@ theorem strainMatters : ∃ (L : Steel ℝ) (x₁ x₂ e₁ e₂ : ℝ → ℝ),
       startStrain := rfl
       rupture := ⟨⟨zero_le_one, le_rfl⟩, fun _ ht => ht.2⟩ }
   exact ⟨_, _, _, _, _, fun _ => (LocallyLipschitz.const _).locallyLipschitzOn, one 1, one 2⟩
+
+/-- **Theorem D1, rupture at a given creep strain.** Let the criterion of rupture be a creep strain `ε > 0`, and let the creep rate at
+the reduced stress `y` be `Dc g` in every state before rupture. Then every test has the time to rupture `ε/(Dc g)`, for every factor
+`Ds` and every law of the change of the state. -/
+theorem givenStrain {L : Steel V} {Dc Ds y g ε tr : ℝ} {x : ℝ → V} {e : ℝ → ℝ} (hc : 0 < Dc) (hg : 0 < g)
+    (creep : ∀ z ∈ L.region, L.creep y z = g) (criterion : ∀ z e, L.broken y z e ↔ ε ≤ e) (hε : 0 < ε)
+    (h : Test L Dc Ds y x e tr) : tr = ε / (Dc * g) := by
+  have k : 0 < Dc * g := mul_pos hc hg
+  -- the creep strain is `Dc g t` up to rupture
+  have line : EqOn e (fun t => Dc * g * t) (Icc 0 tr) :=
+    eq_of_has_deriv_right_eq (f' := fun _ => Dc * g)
+      (fun t ht => (h.strain t ht).congr_deriv (by rw [creep _ (h.inside t ht)]))
+      (fun t _ => by simpa using ((hasDerivAt_id' t).const_mul (Dc * g)).hasDerivWithinAt)
+      h.contStrain (by fun_prop) (by simpa using h.startStrain)
+  have tr0 := h.rupture.1.1
+  have reached : ε ≤ Dc * g * tr := by
+    have a := (criterion _ _).1 h.rupture.1.2
+    rwa [line (right_mem_Icc.2 tr0)] at a
+  refine le_antisymm ?_ ((div_le_iff₀ k).2 (by linarith))
+  by_contra! l
+  have q : ε / (Dc * g) ∈ Icc 0 tr := ⟨by positivity, l.le⟩
+  have m := h.rupture.2 ⟨q.1, (criterion _ _).2 (by rw [line q]; exact (mul_div_cancel₀ _ k.ne').ge)⟩
+  exact absurd m (not_le.2 l)
+
+/-- The same with numbers: `ε = 0.02` and `Dc g = 2 · 10⁻⁶` per hour give 10,000 h, for a state that grows with the factor 7. -/
+example : ∃ tr x e, Test (⟨univ, fun _ _ => 1, fun _ _ => 1e-6, fun _ _ e => 0.02 ≤ e, 0⟩ : Steel ℝ) 2 7 1 x e tr ∧ tr = 10000 := by
+  have t : Test (⟨univ, fun _ _ => 1, fun _ _ => 1e-6, fun _ _ e => 0.02 ≤ e, 0⟩ : Steel ℝ) 2 7 1 (fun t => 7 * t)
+      (fun t => 2e-6 * t) 10000 :=
+    { state := fun t _ => by simpa using ((hasDerivAt_id' t).const_mul (7 : ℝ)).hasDerivWithinAt
+      strain := fun t _ => (((hasDerivAt_id' t).const_mul (2e-6 : ℝ)).congr_deriv (by norm_num)).hasDerivWithinAt
+      inside := fun _ _ => mem_univ _
+      contState := by fun_prop
+      contStrain := by fun_prop
+      startState := by simp
+      startStrain := by simp
+      rupture := ⟨⟨by norm_num, by norm_num⟩, fun u hu => by have := hu.2; simp only at this; linarith⟩ }
+  exact ⟨_, _, _, t, (givenStrain (g := 1e-6) two_pos (by norm_num) (fun _ _ => rfl) (fun _ _ => Iff.rfl) (by norm_num) t).trans
+    (by norm_num)⟩
 
 /-! ## Apparent exponents and activation energies
 
@@ -640,14 +686,14 @@ theorem slopeTemperature {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ �
   exact c
 
 /-- **Theorem D4 (slope along stress).** Tests at one temperature lie in the same diagram on a curve with the slope `-nt/n`, where
-`n` and `nt` are the exponents of the creep rate and of `1/tr`. -/
-theorem slopeStress {r tr : ℝ → ℝ → ℝ} {σ v n Q nt Qt : ℝ} (hσ : 0 < σ) (a : Apparent r σ v n Q)
-    (b : Apparent (fun σ v => 1 / tr σ v) σ v nt Qt) (hn : n ≠ 0) :
+`n` and `nt` are the exponents of the creep rate and of `1/tr` at this temperature. No activation energy is used. -/
+theorem slopeStress {r tr : ℝ → ℝ → ℝ} {σ v n nt : ℝ} (hσ : 0 < σ) (a : HasDerivAt (fun x => log (r (exp x) v)) n (log σ))
+    (b : HasDerivAt (fun x => log (1 / tr (exp x) v)) nt (log σ)) (hn : n ≠ 0) :
     Tendsto (fun x => (log (tr (exp x) v) - log (tr σ v)) / (log (r (exp x) v) - log (r σ v))) (𝓝[≠] (log σ))
       (𝓝 (-(nt / n))) := by
-  have c := b.stress.fun_neg
+  have c := b.fun_neg
   simp only [one_div, log_inv, neg_neg] at c
-  have d := secant a.stress c hn
+  have d := secant a c hn
   simp only [exp_log hσ, neg_div] at d
   exact d
 
@@ -674,12 +720,13 @@ theorem alongCurve {F G : ℝ → ℝ} {m C F' G' a : ℝ} (hF : HasDerivAt (fun
   linarith
 
 /-- **Theorem D5 (one relation with one exponent).** With two factors, let `r^m tr = C` hold for the tests near one stress and
-temperature that have the same `σ/s(T)`, and for those that have the same temperature. Then `Q₂ = m Q₁` and `nt = m n`. If `Q₁` and
-`n` are not zero, `Q₂/Q₁ = nt/n = m`. -/
-theorem oneExponent {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v Q₁ Q₂ n Q nt Qt m C : ℝ} (creep : Scaled D₁ s Φ r σ v)
+temperature that have the same `σ/s(T)`, and for those that have the same temperature. Let `n` and `nt` be the exponents at constant
+temperature. Then `Q₂ = m Q₁` and `nt = m n`. If `Q₁` and `n` are not zero, `Q₂/Q₁ = nt/n = m`. Apparent activation energies at
+constant stress are not used and need not exist. -/
+theorem oneExponent {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v Q₁ Q₂ n nt m C : ℝ} (creep : Scaled D₁ s Φ r σ v)
     (life : Scaled D₂ s Θ (fun σ v => 1 / tr σ v) σ v) (hs : ContinuousAt s v)
     (h₁ : HasDerivAt (fun w => log (D₁ w)) (-Q₁) v) (h₂ : HasDerivAt (fun w => log (D₂ w)) (-Q₂) v)
-    (a : Apparent r σ v n Q) (b : Apparent (fun σ v => 1 / tr σ v) σ v nt Qt)
+    (a : HasDerivAt (fun x => log (r (exp x) v)) n (log σ)) (b : HasDerivAt (fun x => log (1 / tr (exp x) v)) nt (log σ))
     (temperature : ∀ᶠ w in 𝓝 v, r (σ / s v * s w) w ^ m * tr (σ / s v * s w) w = C)
     (stress : ∀ᶠ x in 𝓝 (log σ), r (exp x) v ^ m * tr (exp x) v = C) :
     Q₂ = m * Q₁ ∧ nt = m * n ∧ (Q₁ ≠ 0 → n ≠ 0 → Q₂ / Q₁ = m ∧ nt / n = m) := by
@@ -698,16 +745,16 @@ theorem oneExponent {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → �
         c'.eventually (by simpa [exp_log h.stress] using h.shape)] with x l p
       rw [l]; exact mul_pos h.factor.self_of_nhds p
   have e₁ : -Q₂ = m * -Q₁ := alongCurve (constantRatio creep hs h₁) (constantRatio life hs h₂) (posT creep) (posT life) temperature
-  have e₂ : nt = m * n := alongCurve a.stress b.stress (posS creep) (posS life) stress
+  have e₂ : nt = m * n := alongCurve a b (posS creep) (posS life) stress
   have e₃ : Q₂ = m * Q₁ := by linarith
   exact ⟨e₃, e₂, fun q z => ⟨by rw [e₃, mul_div_cancel_right₀ _ q], by rw [e₂, mul_div_cancel_right₀ _ z]⟩⟩
 
 /-- **Theorem D6 (one relation and one factor).** If the creep rate and `1/tr` have the same factor with the activation energy
 `Q_D ≠ 0`, the relation of Theorem D5 has the exponent `m = 1`, and the exponents `n` and `nt` are equal. -/
-theorem oneFactorExponent {D s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v QD n Q nt Qt m C : ℝ} (creep : Scaled D s Φ r σ v)
+theorem oneFactorExponent {D s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v QD n nt m C : ℝ} (creep : Scaled D s Φ r σ v)
     (life : Scaled D s Θ (fun σ v => 1 / tr σ v) σ v) (hs : ContinuousAt s v)
-    (hD : HasDerivAt (fun w => log (D w)) (-QD) v) (hQ : QD ≠ 0) (a : Apparent r σ v n Q)
-    (b : Apparent (fun σ v => 1 / tr σ v) σ v nt Qt)
+    (hD : HasDerivAt (fun w => log (D w)) (-QD) v) (hQ : QD ≠ 0)
+    (a : HasDerivAt (fun x => log (r (exp x) v)) n (log σ)) (b : HasDerivAt (fun x => log (1 / tr (exp x) v)) nt (log σ))
     (temperature : ∀ᶠ w in 𝓝 v, r (σ / s v * s w) w ^ m * tr (σ / s v * s w) w = C)
     (stress : ∀ᶠ x in 𝓝 (log σ), r (exp x) v ^ m * tr (exp x) v = C) : m = 1 ∧ nt = n := by
   obtain ⟨e₁, e₂, -⟩ := oneExponent creep life hs hD hD a b temperature stress
@@ -731,12 +778,8 @@ def damaging : Steel ℝ where
 /-- Its damage. -/
 def damage (Ds y t : ℝ) : ℝ := 1 - √(1 - 2 * Ds * y ^ 4 * t)
 
-theorem damaging_regular (y : ℝ) : LocallyLipschitzOn damaging.region (damaging.change y) := by
-  intro a ha
-  have h : ContDiffAt ℝ 1 (fun x : ℝ => y ^ 4 / (1 - x)) a :=
-    contDiffAt_const.div (contDiffAt_const.sub contDiffAt_id) (sub_ne_zero.2 (ne_of_gt ha))
-  obtain ⟨K, t, ht, hK⟩ := h.exists_lipschitzOnWith
-  exact ⟨K, t, mem_nhdsWithin_of_mem_nhds ht, hK⟩
+theorem damaging_regular (y : ℝ) : LocallyLipschitzOn damaging.region (damaging.change y) :=
+  regular isOpen_Iio (contDiffOn_const.div (contDiffOn_const.sub contDiffOn_id) fun _ h => sub_ne_zero.2 (ne_of_gt h))
 
 theorem damaging_strainless : Strainless damaging := fun _ _ _ _ h => h
 
@@ -952,8 +995,8 @@ example : Tendsto (fun w => (log (1 / power 240 2 4 (100 / exp (20 * 0.1378) * e
 /-- Theorem D4. The slope along stress is `-4/5`. -/
 example : Tendsto (fun x => (log (1 / power 240 2 4 (exp x) 0.1378) - log (1 / power 240 2 4 100 0.1378)) /
       (log (power 300 0.1 5 (exp x) 0.1378) - log (power 300 0.1 5 100 0.1378))) (𝓝[≠] (log 100)) (𝓝 (-((4 : ℕ) / (5 : ℕ)))) :=
-  slopeStress (tr := fun σ v => 1 / power 240 2 4 σ v) (by norm_num) (power_apparent 300 5 _ (by norm_num) (by norm_num))
-    (life_apparent 240 4 _ (by norm_num) (by norm_num)) (by norm_num)
+  slopeStress (tr := fun σ v => 1 / power 240 2 4 σ v) (by norm_num) (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress
+    (life_apparent 240 4 _ (by norm_num) (by norm_num)).stress (by norm_num)
 
 /-- Theorem D4, constant stress. The slope along temperature at 100 MPa is `-(240 + 20 · 4)/(300 + 20 · 5) = -320/400`. -/
 example : Tendsto (fun w => (log (1 / power 240 2 4 100 w) - log (1 / power 240 2 4 100 0.1378)) /
@@ -979,8 +1022,8 @@ theorem onOneLine {σ : ℝ} (hσ : 0 < σ) (Q₁ Q₂ m v : ℝ) (k j : ℕ) (h
 example : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 5 = 4 / 5 := by
   have a := (oneExponent (tr := fun σ v => 1 / power 240 2 4 σ v) (m := 4 / 5) (C := 0.1 ^ (4 / 5 : ℝ) / 2) (σ := 100)
     (power_scaled 300 (A := 0.1) 5 0.1378 (by norm_num) (by norm_num)) (life_scaled 240 4 _ (by norm_num) (by norm_num))
-    (by fun_prop) (linear _ _) (linear _ _) (power_apparent 300 5 _ (by norm_num) (by norm_num))
-    (life_apparent 240 4 _ (by norm_num) (by norm_num))
+    (by fun_prop) (linear _ _) (linear _ _) (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress
+    (life_apparent 240 4 _ (by norm_num) (by norm_num)).stress
     (.of_forall fun w => onOneLine (by positivity) _ _ _ _ _ _ (by norm_num) (by norm_num))
     (.of_forall fun x => onOneLine (exp_pos x) _ _ _ _ _ _ (by norm_num) (by norm_num))).2.2 (by norm_num) (by norm_num)
   norm_num at a ⊢
@@ -989,8 +1032,8 @@ example : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 5 = 4 / 5 := by
 example : (1 : ℝ) = 1 ∧ ((5 : ℕ) : ℝ) = (5 : ℕ) :=
   oneFactorExponent (tr := fun σ v => 1 / power 300 2 5 σ v) (m := 1) (C := 0.1 ^ (1 : ℝ) / 2) (σ := 100)
     (power_scaled 300 (A := 0.1) 5 0.1378 (by norm_num) (by norm_num)) (life_scaled 300 5 _ (by norm_num) (by norm_num))
-    (by fun_prop) (linear _ _) (by norm_num) (power_apparent 300 5 _ (by norm_num) (by norm_num))
-    (life_apparent 300 5 _ (by norm_num) (by norm_num))
+    (by fun_prop) (linear _ _) (by norm_num) (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress
+    (life_apparent 300 5 _ (by norm_num) (by norm_num)).stress
     (.of_forall fun w => onOneLine (by positivity) _ _ _ _ _ _ (by norm_num) (by norm_num))
     (.of_forall fun x => onOneLine (exp_pos x) _ _ _ _ _ _ (by norm_num) (by norm_num))
 

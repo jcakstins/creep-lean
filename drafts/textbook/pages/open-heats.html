@@ -4,8 +4,8 @@
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> Two heats have the same exponent at every equal creep rate of an interval if and only if the stresses for equal creep rate differ by one factor, under the conditions of <a href="two-heats.html">Theorem 2 of section 6.1</a>.</li>
-<li><b>Measured.</b> Exponents at equal life differ between heats with a standard deviation of 9 % for 2.25Cr, 21 % for 9Cr and 30 % for 12Cr steels, and by 15 % at equal creep rate for Type 304 (<a href="composition-results.html">section 6.4</a>). Under the assumptions of the regression, one strength for each heat that is constant in time does not describe these tests.</li></ul>
+<li><b>Proved.</b> Two heats have the same exponent at every equal creep rate of an interval if and only if the stresses for equal creep rate differ by one factor, under the conditions of Theorem 2 of [[two-heats]].</li>
+<li><b>Measured.</b> Exponents at equal life differ between heats with a standard deviation of 9 % for 2.25Cr, 21 % for 9Cr and 30 % for 12Cr steels, and by 15 % at equal creep rate for Type 304 ([[composition-results]]). Under the assumptions of the regression, one strength for each heat that is constant in time does not describe these tests.</li></ul>
 <h2>Not known</h2>
 <p>The second quantity. Candidates are a different loss of strength during the test, a different law at constant microstructure, for example a threshold stress, and a strength with a different dependence on temperature.</p>
 <h2>Significance</h2>
@@ -27,8 +27,8 @@ sigma
 <lean file="stress-exponent/StressExponent.lean" name="line"></lean>
 <lean file="textbook/OpenNotes.lean" name="equalRate"></lean>
 <ul>
-<li><b>Different loss of strength</b> if $n_{\mathrm i}$ agrees and $n_{\mathrm m}$ differs.</li>
-<li><b>Different law</b> if $n_{\mathrm i}$ differs at equal creep rate.</li>
-<li><b>Different temperature dependence</b> if $n_{\mathrm i}$ agrees and $Q_{\mathrm i}$ differs.</li></ul>
+<li><b>Different loss of strength during the test</b> if $n_{\mathrm i}$ agrees and $n_{\mathrm m}$ differs.</li>
+<li><b>Different law or different factor $D(T)$</b> if $n_{\mathrm i}$ differs at equal creep rate. The condition of (1) is then not met, but it does not follow which part of it. If only $D(T)$ differs, the curves of $n_{\mathrm i}$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
+<li><b>Different temperature dependence of the strength</b> if $n_{\mathrm i}$ agrees and $Q_{\mathrm i}$ differs.</li></ul>
 <h2>Literature</h2>
 <p>Differences between heats of Grade 91 have been related to hardness, chromium content and grain size (Maruyama et al. 2017, 2020), and those of austenitic steels to minor elements (Abe 2016). These studies explain differences in life. A measurement of $n_{\mathrm i}$ on heats with different $n_{\mathrm m}$ was not found.</p>

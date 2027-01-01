@@ -295,7 +295,9 @@ Proof.
 
 Example: creep factors 1 and 3, damage factors 1 and 2, times to rupture 1/2 and 1/4.
 
-The condition on the criterion is needed (`strainMatters`): $\rate=D_1$ and rupture at $\strain\ge1$ give $\tr=1/D_1$ for every $D_2$. With $D_1=1$ and $D_2=1$ or $2$, $\tr=1$ in both tests and $D_2\,\tr$ differs.
+The condition on the criterion is needed (`strainMatters`): with $\rate=1$, rupture at $\strain\ge1$ and $D_2=1$ or $2$, $\tr=1$ in both tests and $D_2\,\tr$ differs.
+
+In general (`givenStrain`): let rupture occur at the creep strain $\varepsilon_f>0$, and let the creep rate at the reduced stress $y$ be $D_1\,g$ with $D_1,g>0$ in every state before rupture. Then $\tr=\varepsilon_f/(D_1\,g)$ in every test, for every $D_2$ and every law of the change of the state.
 
 ### D2. Activation energies with two factors (`twoEnergies`, `constantRatio`)
 
@@ -325,7 +327,7 @@ Example: $-240/300$.
 
 ### D4. Slope along stress, and along temperature at constant stress (`slopeStress`, `slopeConstantStress`)
 
-Conditions: $\sigma>0$; $n,Q$ and $n_t,Q_t$ exist at $(\sigma,v)$. No factor and no strength are assumed. With the same meaning of the slope,
+Conditions of the first slope: $\sigma>0$; $n$ and $n_t$ exist at $(\sigma,v)$. The activation energies need not exist. Conditions of the second: $n,Q$ and $n_t,Q_t$ exist. No factor and no strength are assumed. With the same meaning of the slope,
 
 $$\frac{\dd\ln\tr}{\dd\ln\minrate}\bigg|_{T}=-\frac{n_t}{n}\quad(n\neq0),\qquad \frac{\dd\ln\tr}{\dd\ln\minrate}\bigg|_{\sigma}=-\frac{Q_t}{Q}\quad(Q\neq0).$$
 
@@ -340,7 +342,7 @@ Example: $-4/5$ along stress, $-320/400$ along temperature at 100 MPa.
 
 ### D5. One relation with one exponent in both directions (`oneExponent`)
 
-Conditions: those of D3 without $Q_1\neq0$; $n$ and $n_t$ exist; with one $m$ and one $C$, $(\minrate)^m\,\tr=C$ holds near $(\sigma,v)$ for the tests at constant $\sigma/s(T)$ **and** for the tests at constant temperature. Then
+Conditions: those of D3 without $Q_1\neq0$; $n$ and $n_t$ exist at constant temperature ($Q$ and $Q_t$ at constant stress are not needed); with one $m$ and one $C$, $(\minrate)^m\,\tr=C$ holds near $(\sigma,v)$ for the tests at constant $\sigma/s(T)$ **and** for the tests at constant temperature. Then
 
 $$Q_2=m\,Q_1,\qquad n_t=m\,n,\qquad\text{and, if }Q_1\neq0\text{ and }n\neq0,\qquad \frac{Q_2}{Q_1}=\frac{n_t}{n}=m .$$
 

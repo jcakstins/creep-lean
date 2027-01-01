@@ -99,6 +99,31 @@ theorem largeStrain {d κ h b : ℝ} (ht : 0 ≤ t) (hh : 0 < h) (hd : 0 ≤ d) 
       nlinarith
   linarith
 
+/-- **Theorem C, excess at the start.** Under the conditions of Theorem C on the path, let `b ≥ d κ / h` and `b ≥ 0`, and let the excess
+at the start be at most `b + a` with `a ≥ 0`. The part `a` decreases at least by the factor `exp (-h (e - e₀))` with the creep strain
+`e - e₀` of the path. -/
+theorem decay {d κ h b a : ℝ} (ht : 0 ≤ t) (hh : 0 < h) (hd : 0 ≤ d) (hx : ∀ u ∈ Icc 0 t, HasDerivAt x (x' u) u)
+    (hy : ∀ u ∈ Icc 0 t, HasDerivAt y (n u * x' u + c u) u) (hS : ∀ u ∈ Icc 0 t, HasDerivAt S (S' (x u)) (x u))
+    (he : ∀ u ∈ Icc 0 t, HasDerivAt e (e' u) u) (load : ∀ u ∈ Icc 0 t, 0 ≤ x' u) (slow : ∀ u ∈ Icc 0 t, x' u ≤ κ * e' u)
+    (creep : ∀ u ∈ Icc 0 t, 0 ≤ e' u) (most : ∀ u ∈ Icc 0 t, n u - S' (x u) ≤ d)
+    (adapt : ∀ u ∈ Icc 0 t, S (x u) ≤ y u → c u ≤ -(h * (y u - S (x u)) * e' u))
+    (hb : d * κ / h ≤ b) (pos : 0 ≤ b) (ha : 0 ≤ a) (start : y 0 - S (x 0) ≤ b + a) :
+    y t - S (x t) ≤ b + a * exp (-(h * (e t - e 0))) := by
+  have := stays (D := fun u => b + a * exp (-(h * (e u - e 0))) - (y u - S (x u)))
+    (D' := fun u => a * (exp (-(h * (e u - e 0))) * -(h * e' u)) - (n u * x' u + c u - S' (x u) * x' u)) ht
+    (fun u hu => ((((((he u hu).sub_const _).const_mul h).fun_neg).exp.const_mul a).const_add b).sub
+      ((hy u hu).sub ((hS u hu).comp u (hx u hu)))) (by simpa using start) fun u hu neg => by
+      have g : 0 ≤ a * exp (-(h * (e u - e 0))) := mul_nonneg ha (exp_pos _).le
+      have p := adapt u hu (by linarith)
+      have q := mul_le_mul_of_nonneg_right (most u hu) (load u hu)
+      have r := mul_le_mul_of_nonneg_left (slow u hu) hd
+      have k : d * κ + h * (a * exp (-(h * (e u - e 0)))) ≤ h * (y u - S (x u)) := by
+        rw [div_le_iff₀ hh] at hb
+        nlinarith
+      have w := mul_le_mul_of_nonneg_right k (creep u hu)
+      nlinarith
+  linarith
+
 /-- **Theorem D (steadily moving field).** The field moves with the tip at the speed `v`. At the distance `r` ahead of the tip
 the stress is `s r ^ (-p)`. A material point at the distance `a - v t` from the tip has the creep strain `R r / (p v)` per unit
 of `ln σ`. -/
@@ -146,5 +171,23 @@ example : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 :=
     (by norm_num) (by norm_num) (fun u _ => hasDerivAt_id' u) (fun u _ => (grows 5 1 u).congr_deriv (by norm_num))
     (fun u _ => by simpa using grows 5 0 u) (fun _ _ => by norm_num) (fun _ _ => by norm_num) (fun _ _ => by norm_num)
     (fun _ _ => by norm_num) (fun u _ _ => by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- Theorem C, excess at the start. With the constant excess 1 and `b = 1`, `a = 0`, the limit is reached. -/
+example : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 + 0 * exp (-(5 * (2 - 0))) :=
+  decay (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10) (c := fun _ => -5)
+    (S := fun x => 5 * x) (S' := fun _ => 5) (e := fun u => u) (e' := fun _ => 1) (d := 5) (κ := 1) (h := 5) (t := 2)
+    (by norm_num) (by norm_num) (by norm_num) (fun u _ => hasDerivAt_id' u)
+    (fun u _ => (grows 5 1 u).congr_deriv (by norm_num)) (fun u _ => by simpa using grows 5 0 u)
+    (fun u _ => hasDerivAt_id' u) (fun _ _ => by norm_num) (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+    (fun _ _ => by norm_num) (fun u _ _ => by norm_num) (by norm_num) (by norm_num) le_rfl (by norm_num)
+
+/-- The same at constant stress, where the excess `exp (-u)` decreases with `h = 1` from 1, with `b = 0` and `a = 1`. -/
+example : exp (-2 : ℝ) - 0 ≤ 0 + 1 * exp (-(1 * (2 - 0))) :=
+  decay (x := fun _ => 0) (x' := fun _ => 0) (y := fun u => exp (-u)) (n := fun _ => 10) (c := fun u => -exp (-u))
+    (S := fun _ => 0) (S' := fun _ => 0) (e := fun u => u) (e' := fun _ => 1) (d := 10) (κ := 0) (h := 1) (t := 2)
+    (by norm_num) one_pos (by norm_num) (fun u _ => hasDerivAt_const u 0)
+    (fun u _ => by simpa using (hasDerivAt_neg' u).exp) (fun _ _ => hasDerivAt_const _ 0) (fun u _ => hasDerivAt_id' u)
+    (fun _ _ => le_rfl) (fun _ _ => by norm_num) (fun _ _ => zero_le_one) (fun _ _ => by norm_num)
+    (fun u _ _ => by norm_num) (by norm_num) le_rfl zero_le_one (by norm_num)
 
 end CrackTipExponent

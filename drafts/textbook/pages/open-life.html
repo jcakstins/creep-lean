@@ -1,24 +1,111 @@
 <!-- known: d i j -->
 <status kind="open"></status>
-<p class="lead">Can the guaranteed life of a body with cracks include hindered contraction, primary creep with strain hardening, and varying loads?</p>
+<p class="lead">The guaranteed life of a bar with cracks is extended here to contraction that is hindered in one transverse direction, and to loads that change while the creep is steady at each moment. Can it also include bars that are hindered in both transverse directions, primary creep with strain hardening, and the redistribution of the stress after each change of the load?</p>
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> Under constant load and steady creep the time for a given crack growth has a lower bound $T_{\mathrm s}$ that follows from the creep power of the body (<a href="crack-life.html">chapter 3</a>).</li>
-<li><b>Proved.</b> If the growth law has a factor $g(t)$, the bound holds for $\int g\,\dd t$ in place of the time (<a href="early-creep.html">section 3.4</a>).</li>
-<li><b>Computed.</b> In plane strain the bound for a bar is false as it stands. One case gave 1.16 times the true time.</li></ul>
+<li><b>Proved.</b> Under constant load and steady creep the time for a given crack growth has a lower bound $T_{\mathrm s}$ that follows from the creep power of the body ([[crack-life]]).</li>
+<li><b>Proved.</b> If the growth law has a factor $g(t)$, the bound holds for $\int g\,\dd t$ in place of the time ([[early-creep]]).</li>
+<li><b>Proved.</b> If walls prevent every strain in one transverse direction, the creep power of the bar without cracks is $(\sqrt3/2)^{n+1}$ times that with free contraction ([[creep-power-bound]]). The bound for a bar with free contraction does not hold for such a bar as it stands, because it starts from a creep power that is too high.</li></ul>
+
+<h2>Contraction hindered in one direction</h2>
+<p>Let $z$ be the axis of the bar, $y$ the transverse direction in which the strain is prevented, and $x$ the other transverse direction. Under the tension $\sigma$ without strain along $y$, the stress along $y$ is $\sigma/2$ at constant volume. The equivalent stress is smaller than the tension:</p>
+<eq n="1">\sigma_{\mathrm e} = \frac{\sqrt3}{2}\,\sigma</eq>
+<symbols>
+$\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
+$\sigma$ | tensile stress along the axis, $\sigma\ge0$ | MPa
+$x,\ y,\ z$ | directions: free transverse direction, hindered transverse direction, axis | none
+</symbols>
+<status kind="proved">Proved: equation (1)</status>
+<lean file="textbook/OpenNotes.lean" name="hindered"></lean>
+<div class="statement" id="hindered"><h3>Guaranteed life with hindered contraction</h3><status kind="proved"></status>
+<p>Let a bar fulfil the conditions of Theorem 4 of [[creep-power-bound]], except that its contraction may be hindered along $y$. In the place of the free contraction, let the uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$ be a motion that the supports allow at the start. The other transverse direction $x$ is then free. Let</p>
+<eq n="2">\begin{aligned}&c=\Big(\frac{\sqrt3}{2}\Big)^{n+1},\\ &U(F_{\mathrm u})=\frac{A\,L\,P^{\,n+1}}{(n+1)\,F_{\mathrm u}^{\,n}}\end{aligned}</eq>
+<ul>
+<li><b>(a)</b> If no motion of the bar at any time has a strain along $y$, the least time of Theorem 4 holds with $U_0=c\,U(F)$ and $U_i=c\,U(F-F_{\mathrm c}-\alpha_i)$.</li>
+<li><b>(b)</b> If motions with a strain along $y$ are also possible, it holds with $U_0=c\,U(F)$ and $U_i=U(F-F_{\mathrm c}-\alpha_i)$.</li>
+</ul>
+<p>In both cases the slopes $p_i=(U_{i+1}-U_i)/(\alpha_{i+1}-\alpha_i)$ of these estimates have to be positive and must not fall, and</p>
+<eq n="3">T\;\ge\;\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}}</eq></div>
+<lean file="crack-life-bound/CrackLife.lean" name="walled_life"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="partly_walled_life"></lean>
+<symbols>
+$c$ | factor of hindered contraction on the creep power. In Lean <code>wallFactor n</code> | none
+$U(F_{\mathrm u})$ | estimate of the creep power for the uncracked area $F_{\mathrm u}$ and free contraction | MJ/h
+$F,\ F_{\mathrm u}$ | section of the bar, uncracked area in the plane of the cracks | m²
+$F_{\mathrm c}$ | upper limit of the cracked area at the start, with all area that is cut later when cracks join | m²
+$A$ | constant of the Norton law $\rate=A\sigma^n$, $A\gt0$ | 1/(h MPa$^n$)
+$\rate$ | creep rate in uniaxial tension | 1/h
+$n$ | stress exponent, $n\gt0$ | none
+$L$ | length of the bar. In Lean $2H$ | m
+$P$ | constant tensile load, $P\ge0$ | MN
+$\alpha_i$ | chosen grown areas, $0=\alpha_0\lt\dots\lt\alpha_k$, with $F-F_{\mathrm c}-\alpha_k\gt0$ | m²
+$U_i$ | estimate of the creep power at the grown area $\alpha_i$ | MJ/h
+$p_i$ | slope of the estimates in step $i$ | MJ/(m² h)
+$k,\ i$ | number of steps, number of a step | none
+$T$ | time in which the cracks grow by at least $\alpha_k$ | h
+$S$ | upper limit of the total length of all crack fronts, $S\gt0$ | m
+$q$ | exponent of the growth law $v\le D\,(\Cstar)^q$, $q\gt0$ | none
+$D$ | constant of the growth law, $D\gt0$ | m/h per (MJ/(m² h))$^q$
+$v$ | speed of a crack front | m/h
+$\Cstar$ | crack tip parameter for steady creep: rise of the creep power per new crack area | MJ/(m² h)
+$\dot\varepsilon_{xx},\dot\varepsilon_{yy},\dot\varepsilon_{zz}$ | strain rates in the three directions | 1/h
+</symbols>
+<p>Case (a) is that of plane strain: no point moves along $y$, and the cracks pass through the whole thickness. Case (b) holds also for a bar between two walls with cracks of any shape, next to which the material can strain along $y$.</p>
+<ol class="proof">
+<li><h4>Lower estimate at the start</h4>
+<p>Take the uniform extension with $\dot\varepsilon_{zz}=e$, $\dot\varepsilon_{xx}=-e$, $\dot\varepsilon_{yy}=0$ and the rate</p>
+<eq n="4">e=\frac{\sqrt3}{2}\,A\,\sigma_0^{\,n},\qquad \sigma_0=\frac{\sqrt3}{2}\,\frac PF</eq>
+<p>For every stress the power per volume is $\boldsymbol\sigma:\dot{\boldsymbol\varepsilon}=e\,(\sigma_{zz}-\sigma_{xx})$. Only the deviator contributes, and the size of the strain rate tensor is $\sqrt2\,e$. The inequality of Cauchy and Schwarz gives, with $\sigma_{\mathrm e}=\sqrt{3/2}\,|\boldsymbol\sigma'|$,</p>
+<eq n="5">\boldsymbol\sigma:\dot{\boldsymbol\varepsilon}\;\le\;\sqrt2\,e\,|\boldsymbol\sigma'|=\frac{2}{\sqrt3}\,e\,\sigma_{\mathrm e}</eq></li>
+<li><h4>Comparison with the creep power per volume</h4>
+<p>By (4) the right side of (5) is $A\,\sigma_0^{\,n}\,\sigma_{\mathrm e}$. The weighted inequality of the means, $\sigma_{\mathrm e}\,\sigma_0^{\,n}\le\frac{1}{n+1}\sigma_{\mathrm e}^{\,n+1}+\frac{n}{n+1}\sigma_0^{\,n+1}$, gives</p>
+<eq n="6">\boldsymbol\sigma:\dot{\boldsymbol\varepsilon}\;\le\;\frac{A\,\sigma_{\mathrm e}^{\,n+1}}{n+1}+\frac{n}{n+1}\,A\,\sigma_0^{\,n+1}</eq>
+<p>The first term on the right is the creep power per volume of the stress.</p></li>
+<li><h4>Integration</h4>
+<p>For a stress field in equilibrium with the load the integral of the left side of (6) is $P\,L\,e$. This is $F L\,A\,\sigma_0^{\,n+1}$, since $\frac{\sqrt3}2P=\sigma_0F$. The integral of the last term is $\frac{n}{n+1}$ times the same quantity. Hence every field in equilibrium, with any cracks, has at least the creep power</p>
+<eq n="7">\frac{F L\,A\,\sigma_0^{\,n+1}}{n+1}=c\,U(F)</eq></li>
+<li><h4>Upper estimate in case (a)</h4>
+<p>On the lines along $z$ that meet no crack, let $\sigma_{zz}=P/F_{\mathrm u}$ and $\sigma_{yy}=P/(2F_{\mathrm u})$. All other components, and all components on the other lines, are zero. In a motion without strain along $y$ only $\sigma_{zz}$ does work. The field is in equilibrium for the same reason as the strips of [[creep-power-bound]]. By (1) its equivalent stress is $\frac{\sqrt3}{2}P/F_{\mathrm u}$, so that its creep power is $c\,U(F_{\mathrm u})$. The least creep power is not higher.</p></li>
+<li><h4>Upper estimate in case (b)</h4>
+<p>The strips of [[creep-power-bound]] with $\sigma_{yy}=0$ are in equilibrium for all motions with plane and parallel ends, whether the contraction is free or not. The estimate $U(F_{\mathrm u})$ remains valid.</p></li>
+<li><h4>Least time</h4>
+<p>With these estimates at the start and later, the conditions of Theorem 2 ([[stepwise-bound]]) are fulfilled. It gives (3).</p></li>
+</ol>
+<symbols>
+$e$ | rate of the uniform extension. In Lean <code>wallRate</code> | 1/h
+$\sigma_0$ | equivalent stress of the bar without cracks, by (1) | MPa
+$\boldsymbol\sigma,\ \boldsymbol\sigma'$ | stress tensor and its deviator | MPa
+$\dot{\boldsymbol\varepsilon}$ | strain rate tensor of the uniform extension | 1/h
+$\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions | MPa
+</symbols>
+<lean file="crack-life-bound/CrackLife.lean" name="inner_squeeze_le"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="squeeze_young"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="le_creepPower_walled"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="creepPower_walled_le"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="life_of_estimates"></lean>
+<h3>Effect on the least time</h3><status kind="proved"></status>
+<p>In case (a) all slopes have the factor $c$. The least time is therefore $c^{-q}=(2/\sqrt3)^{(n+1)q}$ times that for free contraction with the same constants:</p>
+<eq n="8">\sum_i\frac{\alpha_{i+1}-\alpha_i}{(c\,p_i)^q}=c^{-q}\sum_i\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}}</eq>
+<p>For $n=3$, $c=9/16$. With $q=0.85$ the factor on the time is then 1.63. A longer life of a real bar does not follow, because the growth law is not the same. In the laws of Webster and Ainsworth (1994) the constant $D$ is 50 times higher for plane strain than for plane stress ([[early-creep]]).</p>
+<lean file="crack-life-bound/CrackLife.lean" name="wall_gain"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="wallFactor_three"></lean>
+<h3>Example</h3><status kind="proved"></status>
+<p>Lean applies case (a) to the bundle of wires of the example in [[creep-power-bound]], now with no strain along $y$: $F=L=P=A=D=S=1$, $n=3$, $q=0.85$, cracked area 0.1 at the start, grown area 0.4 in two steps. The slopes are $9/16$ of those for free contraction, 1.347 and 3.575. The least time is $0.2\cdot1.347^{-0.85}+0.2\cdot3.575^{-0.85}=0.223$. For this bundle both estimates of the creep power are the creep power itself.</p>
+<lean file="crack-life-bound/CrackLife.lean" name="creepPower_walled_bundle"></lean>
+
 <h2>Varying load with steady creep at each moment</h2>
 <p>Let all loads change by one factor $\lambda(t)\gt0$, and let the stress at each moment be that of steady power-law creep. The creep power and $\Cstar$ are then $\lambda^{n+1}$ times their values at the reference load, and the growth law has the factor $g=\lambda^{(n+1)q}$:</p>
-<eq n="1">\begin{aligned}&\Cstar = \lambda^{n+1}\,\Cstar_0,\\ &\int_0^T\lambda(t)^{(n+1)q}\,\dd t\;\ge\;T_{\mathrm s}\end{aligned}</eq>
+<eq n="9">\begin{aligned}&\Cstar = \lambda^{n+1}\,\Cstar_0,\\ &\int_0^T\lambda(t)^{(n+1)q}\,\dd t\;\ge\;T_{\mathrm s}\end{aligned}</eq>
 <p>For loads $\lambda_i$ during the times $t_i$, with the least life $T_i=T_{\mathrm s}/\lambda_i^{(n+1)q}$ at each load, this is a sum of life fractions:</p>
-<eq n="2">\sum_i\frac{t_i}{T_i}\;\ge\;1</eq>
+<eq n="10">\sum_i\frac{t_i}{T_i}\;\ge\;1</eq>
 <symbols>
 $\lambda(t)$ | load divided by the reference load | none
 t
 $T$ | time in which the cracks grow by the given area | h
 $T_{\mathrm s}$ | least time at the constant reference load | h
-Cstar
-$\Cstar_0$ | value at the reference load for the same cracks | W/m²
+$\Cstar$ | crack tip parameter for steady creep | MJ/(m² h)
+$\Cstar_0$ | value at the reference load for the same cracks | MJ/(m² h)
 n
 $q$ | exponent of the growth law $v=D\,(\Cstar)^q$ | none
 $g(t)$ | factor of the growth law | none
@@ -27,53 +114,77 @@ $T_i$ | least time at the constant load factor $\lambda_i$ | h
 $v$ | speed of crack growth | m/h
 $D$ | constant of the growth law | m/h per (MJ/(m² h))$^q$
 </symbols>
-<status kind="proved">Proved: bound (1) and (2), without redistribution of the stress after a change of the load</status>
+<status kind="proved">Proved: bound (9) and (10), without redistribution of the stress after a change of the load</status>
 <ol class="proof">
 <li><h4>Creep power</h4><p>The creep power of a stress field has the degree $n+1$ in the stress. The fields in equilibrium with $\lambda$ times the loads are $\lambda$ times those at the reference load. The least creep power is therefore $\lambda^{n+1}$ times that at the reference load, and so is its derivative with respect to the crack area, $\Cstar$.</p></li>
 <li><h4>Growth law</h4><p>$D\,(\lambda^{n+1}\Cstar_0)^q = \lambda^{(n+1)q}\,D\,(\Cstar_0)^q$. This is the growth law at the reference load with the factor $g=\lambda^{(n+1)q}$, which depends on the time only.</p></li>
-<li><h4>Bound</h4><p>Theorem 5 of section 3.4 holds for each factor $g(t)\gt0$ that is measurable and integrable, if its other conditions hold with $\Cstar_0$ and the creep power at the reference load. It gives (1).</p></li>
-<li><h4>Life fractions</h4><p>For constant loads in blocks the integral is $\sum_i\lambda_i^{(n+1)q}\,t_i$. Division by $T_{\mathrm s}$ gives (2).</p></li></ol>
+<li><h4>Bound</h4><p>Theorem 5 of [[early-creep]] holds for each factor $g(t)\gt0$ that is measurable and integrable, if its other conditions hold with $\Cstar_0$ and the creep power at the reference load. It gives (9).</p></li>
+<li><h4>Life fractions</h4><p>For constant loads in blocks the integral is $\sum_i\lambda_i^{(n+1)q}\,t_i$. Division by $T_{\mathrm s}$ gives (10).</p></li></ol>
 <lean file="textbook/OpenNotes.lean" name="powerOfLoad"></lean>
 <lean file="textbook/OpenNotes.lean" name="loadFactor"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="Early.life"></lean>
 <lean file="textbook/OpenNotes.lean" name="lifeFractions"></lean>
 <h2>Blocks of load with redistribution</h2>
-<p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of section 3.4 without primary creep, with the time counted from the change and with the redistribution time $\tau_i$ of the load in this block.</p>
+<p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of [[early-creep]] without primary creep, with the time counted from the change and with the redistribution time $\tau_i$ of the load in this block.</p>
 <div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved"></status>
-<p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value (9) of section 3.4 for the times $\tau_i\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
-<eq n="3">\sum_i\frac{t_i+\tau_i}{T_i}\;\ge\;1</eq></div>
+<p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value (9) of [[early-creep]] for the times $\tau_i\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
+<eq n="11">\sum_i\frac{t_i+\tau_i}{T_i}\;\ge\;1</eq></div>
 <symbols>
-$\tau_i$ | redistribution time of section 3.4 after the change to the load $\lambda_i$ | h
+$\tau_i$ | redistribution time of the chapter on early creep after the change to the load $\lambda_i$ | h
 </symbols>
-<p>The reason is that (9) of section 3.4 is at most $t_i+\tau_i$. Each change of the load costs at most the life fraction $\tau_i/T_i$.</p>
+<p>The reason is that (9) of [[early-creep]] is at most $t_i+\tau_i$. Each change of the load costs at most the life fraction $\tau_i/T_i$.</p>
 <lean file="textbook/OpenNotes.lean" name="blockTime"></lean>
 <lean file="textbook/OpenNotes.lean" name="loadBlocks"></lean>
-<h2>Not known</h2>
-<p>Whether a crack follows the assumed law after a change of the load. The stress before the change is not zero, as it is at the first loading, and after a reduction the stress at the tip can be compressive.</p>
-<div class="statement"><h3>Conjecture 10a (to be proved)</h3><status kind="open">Conjecture, not proved</status>
-<p>In an elastic body with power-law creep, let all loads increase at the time zero from $\lambda_1$ to $\lambda_2$ times the reference load after creep for any time at $\lambda_1$, with $0\le\lambda_1\le\lambda_2$. Then the crack tip parameter $C(t)$ at each time $t$ after the increase is not above its value at the time $t$ after a first loading to $\lambda_2$.</p></div>
+<h2>Increase of the load before steady creep</h2>
+<p>Whether a crack follows the assumed law after a change of the load is not known. The stress before the change is not zero, as it is at the first loading. After a reduction the stress at the tip can be compressive.</p>
+<p>It is not true for every body that an increase of the load acts at most like a first loading. A calculation shows this for anti-plane shear. A half disc of the radius $R$ has a crack along one half of its diameter. The material is elastic with the shear modulus $G$ and creeps with the rate $B\,\tau^3$. Two distributions of the shear traction on the rim are used, each with $\Cstar\gt0$:</p>
+<eq n="12">\begin{aligned}K=0:\quad&\frac{\tau_r(\theta)}{\tau_0}=2\sin\frac{3\theta}2+\frac32\sin\frac{5\theta}2\\ K\gt0:\quad&\frac{\tau_r(\theta)}{\tau_0}=\sin\frac\theta2\end{aligned}</eq>
+<p>The first has no stress intensity factor, because both functions are orthogonal to $\sin(\theta/2)$ on the rim. In the first history the whole load is applied at the time zero. In the second the body creeps for the time $2\,t_0$ under 0.9 times the load, which is then increased to the whole load. The table compares $C(t)$ at equal times after the last change.</p>
+<status kind="computed"></status>
+<div class="scroll"><table><thead><tr><th class="n" rowspan="2">$t/t_0$</th><th class="n" colspan="2">$C(t)/C_0$ for $K=0$</th><th class="n" colspan="2">$C(t)/C_0$ for $K\gt0$</th></tr><tr><th class="n">first loading</th><th class="n">increase</th><th class="n">first loading</th><th class="n">increase</th></tr></thead><tbody>
+<!-- load increase -->
+<tr><td class="n">0.01</td><td class="n">0.015</td><td class="n">0.089</td><td class="n">80.1</td><td class="n">14.6</td></tr>
+<tr><td class="n">0.03</td><td class="n">0.033</td><td class="n">0.090</td><td class="n">31.0</td><td class="n">12.3</td></tr>
+<tr><td class="n">0.1</td><td class="n">0.054</td><td class="n">0.094</td><td class="n">14.4</td><td class="n">10.5</td></tr>
+<tr><td class="n">0.3</td><td class="n">0.078</td><td class="n">0.100</td><td class="n">10.5</td><td class="n">10.1</td></tr>
+<tr><td class="n">1</td><td class="n">0.103</td><td class="n">0.102</td><td class="n">10.0</td><td class="n">10.0</td></tr>
+<tr><td class="n">3</td><td class="n">0.101</td><td class="n">0.101</td><td class="n">10.0</td><td class="n">10.0</td></tr>
+</tbody></table></div>
+<p class="note">11520 triangles. $C(t)$ is the mean over the radii 0.003 to 0.01. A mesh with a quarter of the triangles changes the values by at most 3 %, and the rings next to this one by at most 21 %.</p>
+<!-- end of load increase -->
 <symbols>
-$C(t)$ | crack tip parameter before steady creep, section 3.4 | W/m²
+$K$ | stress intensity factor of the elastic field | MPa$\,\sqrt{\mathrm m}$
+$C(t)$ | crack tip parameter before steady creep ([[early-creep]]), here the integral of Goldman and Hutchinson over circles near the tip | MJ/(m² h)
+$t$ | time after the last change of the load | h
+$R$ | radius of the half disc. Not the gas constant | m
+$\tau_r(\theta)$ | shear traction on the rim at the angle $\theta$ from the line ahead of the crack | MPa
+$\theta$ | angle, $0$ ahead of the crack and $\pi$ on its face | rad
+$\tau_0$ | stress that sets the size of the load | MPa
+$\tau$ | resulting shear stress | MPa
+$G$ | shear modulus | MPa
+$B$ | constant of the creep law $B\,\tau^3$ for the shear strain rate | 1/(h MPa$^3$)
+$t_0$ | unit of time, $1/(G B\,\tau_0^{2})$ | h
+$C_0$ | unit of $C(t)$, $B\,\tau_0^{4}R$ | MJ/(m² h)
+</symbols>
+<p>Without a stress intensity factor $C(t)$ rises towards $\Cstar$ after the first loading. Creep before the increase has already raised it, and the value after the increase lies above that of the first loading up to the time $0.3\,t_0$. The column for the first loading shows the same for $\lambda_1=\lambda_2$, which is no change at all: the value at $3\,t_0$ is higher than that at $0.01\,t_0$. With $K\gt0$ the value falls after the first loading, and the value after the increase is not above it at the times of the table. The assumption of (11) is not refuted by the first body: its $C(t)$ does not come to more than about $\Cstar$, and the law of [[early-creep]] gives more than this.</p>
+<div class="statement"><h3>Conjecture on an increase of the load</h3><status kind="open">Conjecture, not proved</status>
+<p>In an elastic body with power-law creep, let all loads increase at the time zero from $\lambda_1$ to $\lambda_2$ times the reference load after creep for any time at $\lambda_1$, with $0\le\lambda_1\le\lambda_2$. <b>Let the crack tip parameter $C(t)$ after a first loading to $\lambda_2$ not increase with time.</b> Then $C(t)$ at each time $t$ after the increase is not above its value at the time $t$ after this first loading.</p></div>
+<symbols>
 $\lambda_1,\ \lambda_2$ | load factors before and after the increase | none
 </symbols>
 <p>For a reduction of the load no form is proposed.</p>
-<div class="statement"><h3>Conjecture 10b (to be proved)</h3><status kind="open">Conjecture, not proved</status>
-<p>In a bar whose contraction is fully hindered in one transverse direction, the guaranteed life of section 3.3 holds if the creep power at the start is multiplied by $(\sqrt3/2)^{n+1}$.</p></div>
-<p>The factor is that of the equivalent stress. Under the tension $\sigma$ without strain in one transverse direction, the stress there is $\sigma/2$ at constant volume, and the equivalent stress is</p>
-<eq n="4">\sigma_{\mathrm e} = \frac{\sqrt3}{2}\,\sigma</eq>
-<symbols>
-$\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
-sigma
-</symbols>
-<status kind="proved">Proved: equation (4)</status>
-<lean file="textbook/OpenNotes.lean" name="hindered"></lean>
+
+<h2>Not known</h2>
+<ul>
+<li><b>Both transverse directions hindered, clamped ends.</b> If the uniform extension without strain along $y$ is also prevented, the lower estimate (7) is missing. At constant volume a bar whose two transverse strains are prevented at every point cannot extend at all. Near clamped ends the contraction is prevented only in part, and the creep power at the start depends on the length of the bar. No exact form is proposed.</li>
+<li><b>Change of the load.</b> The conjecture on an increase of the load, and the law of growth after a reduction of the load.</li>
+<li><b>Strain hardening.</b> The theorem for primary creep in [[early-creep]] uses one factor for the whole body, which is time hardening. With strain hardening each point has its own factor. Whether a bound of the same form exists is not known, and no form is proposed here.</li>
+<li><b>Condition on real fronts.</b> The bound needs that the creep power rises by at least $\Cstar$ multiplied by the new area. For curved fronts in three dimensions this has not been derived.</li></ul>
 <h2>Significance</h2>
-<p>Power stations operate with many changes of the load. Hindered contraction is the usual state in thick walls. Both are outside the present theorems, which therefore do not yet apply to most components.</p>
+<p>Power stations operate with many changes of the load. Hindered contraction is the usual state in thick walls. The statement for hindered contraction covers a bar in tension and no other component.</p>
 <h2>Investigation and decision</h2>
 <ul>
-<li><b>Proof.</b> Conjecture 10b needs a lower bound of the creep power by a motion with no strain along the front, in the way of section 3.3. Conjecture 10a needs a comparison of two solutions of the creep problem that differ in the initial stress. Together with (3) it would give a guaranteed life for loads that increase in steps, if the law of section 3.4 is an upper limit for a first loading.</li>
-<li><b>Attempt to refute.</b> Finite element calculations of a bar with a growing crack, first in plane strain, then with two loads and blocks of the length of $\tau_i$. One calculated life below a bound refutes the conjecture on which it rests.</li>
-<li><b>Strain hardening.</b> The present theorem for primary creep uses one factor for the whole body, which is time hardening. With strain hardening each point has its own factor. Whether a bound of the same form exists is not known, and no form is proposed here.</li>
-<li><b>Condition on real fronts.</b> The bound needs that the creep power rises by at least $\Cstar$ multiplied by the new area. For curved fronts in three dimensions this has not been derived.</li></ul>
+<li><b>Proof.</b> The conjecture needs a comparison of two solutions of the creep problem that differ in the initial stress. Together with (11) it would give a guaranteed life for loads that increase in steps, if the law of [[early-creep]] is an upper limit for a first loading.</li>
+<li><b>Attempt to refute.</b> Finite element calculations of bodies with $K\gt0$ in which $C(t)$ falls after a first loading, with other shapes, exponents and increases of the load. One calculated $C(t)$ above that of the first loading refutes the conjecture. Calculations with a growing crack and blocks of the length of $\tau_i$ examine (11) itself.</li></ul>
 <h2>Literature</h2>
 <p>The sum of life fractions was introduced by Robinson (1952) as an assumption for rupture without cracks. Ainsworth and Goodall (1976, 1978) bound the life of structures without cracks under varying loads. Riedel (1983) treated cracks under varying load and left rapid unbalanced cycles open. A guaranteed life with cracks under varying load was not found.</p>
