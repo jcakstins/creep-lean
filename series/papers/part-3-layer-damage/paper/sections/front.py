@@ -59,8 +59,7 @@ def section(paper: Context) -> list:
             f"by a factor of {span(f.surface_stress_factors)} and, for a published ductility that",
             "decreases with stress, the steady-state damage rate there by",
             f"{span(f.surface_factors)}. Bounds and ratios are proved in Lean 4; magnitudes are",
-            "computed. The ductility profile of an earlier draft is withdrawn. R5 was not",
-            "available, and either result may already be known.",
+            "computed. R5 was not available, and either result may already be known.",
         ),
         text(
             "**Keywords:** creep damage; ductility exhaustion; carburisation; Type 316H",

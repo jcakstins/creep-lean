@@ -105,7 +105,7 @@ def conditions(results: dict):
         "Interrupted and sectioned creep tests on pre-carburised Type 316H steel at 550 °C "
         "[@eatonmckay2022]. Last column: values at the surface and at the carburised depth of a "
         "linear fit of the creep strain against the mean crack depth, made for the present work. "
-        "The inference drawn from this fit is withdrawn in @sec:cracking.",
+        "The fit is not a ductility profile (@sec:cracking).",
         "tbl:conditions",
     )
 
