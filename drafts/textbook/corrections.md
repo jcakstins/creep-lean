@@ -53,3 +53,22 @@ The referees read these labels and found faults in 14 of them, none in a theorem
 The case of Theorem 8 for stationary creep had the statement 10 = 10. `lake test` refused it. The case has a path of relaxation now. Its slope was at first a condition and not shown to exist. The case now states that the path has the exponent r exactly if r = 10.
 
 **What the checks did not see.** Labels showed a second theorem below the statement that they did not name, so that a review would not have been tied to it. The build now reports such a theorem. Sentences above a label were not part of the sealed text. They are now.
+
+**One list for all symbols.** The symbol, the meaning and the unit of every quantity were moved from the pages into `symbols.json`. The change was made by a program, and another one compared all 6819 formulas before and after. Three referees then read the pages. No theorem and no numbered equation was concerned. They found
+
+| Where | It said | What is true |
+|---|---|---|
+| Energy flux and the integral J, all their pages | Unit J/m², beside stresses in MPa | MJ/m², which is MPa m. The old pages had this fault too |
+| Three tables | The heading had the word "undefined" as an index | The program printed it for a symbol without an index |
+| Creep strain | Permanent elongation divided by the initial length | This contains the plastic strain of loading. The creep strain develops with time after loading |
+| Stress exponent | Slope of ln of the creep rate against ln σ at constant temperature | In a power law of creep it is the constant power of the stress |
+| χ² | Sum of the squared deviations, each divided by its standard error | The deviation is divided by its standard error before it is squared |
+| Activation energy of creep | Dependence of the creep rate on temperature at constant stress | R T² ∂ln ε̇/∂T at constant stress |
+| Mobility | Velocity per driving force | Driving force per unit length of the dislocation, as the unit m²/(N s) says |
+| Density of dislocations | Moving dislocations, on all pages | All dislocations. Two pages on the moving ones say so |
+| `open-flux`, `flux-numbers` | The constant A of the creep law | In anti-plane shear it is the constant of the law in shear, which has another value than that in tension |
+| `temperature-test: Statement 1` | The form of the creep law is a positive function of the ratios of stress and strengths | The theorem states no sign. The function also depends on the ratios with the lengths |
+| `open-life`, varying load | The factor g is that before steady creep | Here it comes from the change of the load |
+| About 20 pages | A meaning contained a symbol that the page did not define | The page has a line for it |
+
+**What the checks did not see.** The meanings that come from the list were not searched for symbols, σ counted as defined where only σ₀ was, and words that a program prints by mistake were not looked for. `check.js` reports all three now.

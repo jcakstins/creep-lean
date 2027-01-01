@@ -2,7 +2,7 @@
 {
   // L: logarithm of the rate over the adapted rate; X: logarithm of the stress over that at the start
   const ratio = v => v < 1 ? Book.num(v, v < 0.1 ? 3 : 2) : Book.num(v, v < 10 ? 1 : 0), excess = (P, d, L0) => X => L0 * Math.exp(-P * X) + d / P * (1 - Math.exp(-P * X));
-  const CONTROL = { P: { label: "Group *Π*, adaptation per unit of ln *σ*", min: -2, max: 2, step: 0.1, value: 0.5, show: v => ratio(10 ** v) }, ni: { label: "Exponent at constant state *n*_{i}", min: 6, max: 16, step: 1, value: 10 }, nm: { label: "Exponent of the minimum creep rate *n*_{m}", min: 3, max: 6, step: 1, value: 5 } };
+  const CONTROL = { P: { label: "Group [[$group]], adaptation per unit of ln [[$sigma]]", min: -2, max: 2, step: 0.1, value: 0.5, show: v => ratio(10 ** v) }, ni: { label: "Exponent at constant state [[$rapidexponent]]", min: 6, max: 16, step: 1, value: 10 }, nm: { label: "Exponent of the minimum creep rate [[$minexponent]]", min: 3, max: 6, step: 1, value: 5 } };
   Book.figure("exponent-regimes", {
     alt: "Mean stress exponent along the path of a material point against the group Pi, between the exponent at constant state and that of the minimum creep rate", height: 400,
     controls: { ni: CONTROL.ni, nm: CONTROL.nm, q: { label: "Increase of the stress along the path, [[$sigma]]_{1}/[[$sigma]]_{0}", min: 1.2, max: 5, step: 0.1, value: 2 } },

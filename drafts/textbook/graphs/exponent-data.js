@@ -19,7 +19,7 @@
 
   const PRODUCTS = { label: "Product of Grade 91 steel", options: [["tube", "tubes"], ["plate", "plates"], ["pipe", "pipe"]] };
   const WORDS = { tube: "tubes, several heats", plate: "plates, several heats", pipe: "pipe, one heat" };
-  const OWN = { i: "(i) constant *n* and *Q*", ii: "(ii) strength proportional to *G*", iii: "(iii) strength with free θ", v: "(v) strength that decreases with the duration" };
+  const OWN = { i: "(i) constant [[$n]] and [[$Q]]", ii: "(ii) strength proportional to [[$G]]", iii: "(iii) strength with free [[$strengthdrop]]", v: "(v) strength that decreases with the duration" };
   const NEWER = { tube: 0, plate: 4, pipe: -11 }; // AICc of (v) minus (iii), Table 3 of the draft
   Book.figure("g91-rates", {
     alt: "Minimum creep rate of Grade 91 steel against stress at several temperatures, with fitted lines", height: 440,
