@@ -21,6 +21,7 @@ pointrate
 t
 </symbols>
 <p>Creep strains are continuous in time, and creep rates may jump. A <em>material in the band</em> is any history that satisfies the three equations. It may harden or soften, and it may differ from point to point. The <em>slow solution</em> has $\pointrate_i=\lowercurve_i(\sigma_i,t)$ at every point, and the <em>fast solution</em> $\pointrate_i=\uppercurve_i(\sigma_i,t)$. Their quantities have the superscripts $-$ and $+$. Each solution has its own stresses, because the faster material relaxes more.</p>
+<figure data-figure="band-one"></figure>
 
 <h2>Bounds on the creep strain</h2>
 <div class="statement">
@@ -120,6 +121,7 @@ $a$ | part of the sum $\sum W_ib_i\pointrate_i$ from the points of $C$ | MPa/h
 $W_C$ | part of the stiffness $W$ from the points of $C$ | MPa
 </symbols>
 <p>The condition on the initial stress is needed. Let two equal bars carry no load, and let a prescribed strain place the first in tension and the second in compression. Both stresses relax. In compression the upper curve gives the creep rate of the smallest magnitude, so that the fast solution underestimates the damage of the second bar. Let the creep rate be proportional to the stress and known within a factor of 2 to both sides. In the fast solution the magnitude of the creep strain of the second bar after complete relaxation is 0.4 times its elastic strain at the start. If both bars creep at the rate of the largest magnitude, it is equal to this elastic strain. The rate of the largest magnitude in both bars is not the most adverse case for the first bar: it gives 1.0 times the elastic strain at the start, against 1.6 times in the fast solution. Thermal stress and residual stress are treated in [[yielding-and-residual-stress]].</p>
+<figure data-figure="band-reversed"></figure>
 <p>In Lean <code>P</code> is the constant load, <code>e</code> are the prescribed strains and <code>δ</code>, <code>δmin</code> the ductility and its lower limit. That the integral of the damage exists is a condition there.</p>
 <lean name="Part7.oneParameter_tension"></lean>
 <lean name="Part7.oneParameter_damage"></lean>
@@ -170,6 +172,8 @@ $\delta_{ij}$ | 1 for $i=j$ and 0 otherwise | none
 <lean name="Part7.twoRunsBound_iff"></lean>
 <lean name="Part7.exists_twoRunsBound_iff_splits"></lean>
 <lean name="Part7.section_not_twoRunsBound"></lean>
+
+<figure data-figure="band-matrix"></figure>
 
 <h2>Section of three fibres</h2>
 <p>Three equal fibres at equal distances carry a steady tension with the mean stress $\sigma$ and no moment. The end plates remain plane and can rotate, so that the structure has two displacements. Fibres 1 and 2 creep at the rate $\norton\sigma_i^n$. Fibre 3 is slower and creeps at $q$ times this rate, $0\le q\lt1$.</p>

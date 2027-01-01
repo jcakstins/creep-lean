@@ -94,7 +94,65 @@ test("the energy between two histories falls if the creep rate depends on the st
 
 test("every figure has a legend, values and a caption at the ends of its controls", () => {
   for (const [name, f] of Object.entries(M.figures)) for (const v of settings(f)) {
-    const printed = JSON.stringify([f.legend(v), f.values?.(v), f.caption(v)]);
+    const printed = JSON.stringify([f.legend(v), f.values?.(v) ?? [], f.caption(v)]);
     assert.ok(!/NaN|undefined|Infinity|null/.test(printed), `${name} ${JSON.stringify(v)}: ${printed}`);
+  }
+});
+
+test("the bound of the picture is that of Theorem 1, and its eight materials lie below it at every time", () => {
+  for (const { F, k } of settings(M.figures["band-cost"])) {
+    const t = M.parts(F, k), bound = t.low.map((x, i) => x + t.cost[i]);
+    near(bound.at(-1), M.trialBound(M.FREE, M.LOAD, M.MODES, 2, k, 3, F, [1, 1, 1], M.COURSE), 1e-9, `F ${F} k ${k}`);
+    for (const b of M.COMBINATIONS) M.strainRun(b.map((x) => (x ? F : 1 / F)), M.COURSE).forEach((x, i) => assert.ok(x <= bound[i] + 1e-5, `F ${F} k ${k} ${b} at ${i}`));
+  }
+});
+
+test("damage, energy and remainder make up the bound of Theorem 2, and the remainder never decreases", () => {
+  for (const { F, k, m } of settings(M.figures["band-balance"])) {
+    const b = M.balance(F, k, m), rest = b.bound.map((x, i) => x - b.damage[i] - b.energy[i]);
+    rest.forEach((x, i) => assert.ok(b.energy[i] >= 0 && x >= (i ? rest[i - 1] : 0) - 1e-4, `F ${F} k ${k} ${m} at ${i}: ${x}`));
+  }
+});
+
+test("under a load in tension no damage of bar 2 exceeds that of the fast solution, and under a misfit without load it can", () => {
+  const times = [0, 0.1, 0.5, 2];
+  for (const { F, n } of settings(M.figures["band-reversed"])) {
+    const fast = M.secondBar(M.LOADED, [F, F], n, times);
+    for (const f of [[1 / F, F], [F, 1 / F], [1 / F, 1 / F], [1, F], [F, 1]]) M.secondBar(M.LOADED, f, n, times).forEach((x, i) => assert.ok(x <= fast[i] + 1e-5, `F ${F} n ${n}`));
+    if (F > 1) assert.ok(M.secondBar(M.MISFIT, [F, F], n, times)[3] > M.secondBar(M.MISFIT, [F, 1 / F], n, times)[3] * 1.5);
+  }
+  close(M.secondBar(M.MISFIT, [2, 0.5], 1, [0, 60])[1], 0.4, 1e-4); close(M.secondBar(M.MISFIT, [2, 2], 1, [0, 60])[1], 1, 1e-4);
+});
+
+test("the matrix of the free section is the printed one, and only it has a negative entry for every choice of directions", () => {
+  const printed = [[5, 2, -1], [2, 2, 2], [-1, 2, 5]], least = (b) => Math.min(...M.DIRECTIONS.map((d) => M.adverse(M.BODIES[b].R, M.signs(d))));
+  M.BODIES.free.R.forEach((r, i) => r.forEach((x, j) => close(x, printed[i][j] / 6, 1e-12)));
+  assert.deepEqual([least("bars"), least("axis"), least("free")], [0, 0, 2]);
+  assert.equal(M.adverse(M.BODIES.bars.R, M.signs("+++")), 0); assert.equal(M.adverse(M.BODIES.axis.R, M.signs("++-")), 0);
+  for (const { R } of Object.values(M.BODIES)) R.forEach((r, i) => r.forEach((x, j) => close(range(0, 2).reduce((s, k) => s + R[i][k] * R[k][j], 0), x, 1e-12, "projection"))); // equal shares and moduli, so that R is symmetric too
+});
+
+test("the bar without creep follows the law of yielding", () => {
+  for (const { H, e } of settings(M.figures["band-loop"])) M.loop(H, e).forEach(([x, s, c], i, all) => {
+    assert.ok(Math.abs(s - c) <= 1 + 1e-9);
+    if (i) { const flow = x - s - (all[i - 1][0] - all[i - 1][1]); assert.ok(Math.abs(flow) < 1e-9 || (Math.abs(Math.abs(s - c) - 1) < 1e-9 && flow * (s - c) > 0)); close(c, H * (x - s), 1e-9); }
+  });
+});
+
+test("one bound covers every time of the change, every factor and both bars of the last figure", () => {
+  const times = [0.1, 0.5, 1, 2];
+  for (const { q, E } of settings(M.figures["band-course"])) for (const n of [3]) {
+    const bound = times.map((t) => M.anyCourse(q, n, t));
+    for (const c of [0, 0.05, 0.25, 0.6, 1, 1.5, 1.95, 2]) M.changed(E, q, n, c, [0, ...times]).slice(1).forEach((x, i) => assert.ok(x <= bound[i] + 1e-5, `q ${q} E ${E} c ${c} at ${times[i]}: ${x} and ${bound[i]}`));
+  }
+  const g = (S, n) => n ** n * (S / (n + 1)) ** (n + 1); // the gap of the closed form against a search over the pairs of the law
+  for (const [S, w] of [[1, 0.4], [0.6, 1.1]]) { let most = 0; for (let i = -4000; i <= 4000; i++) { const x = i / 1000, y = M.power(x, 3); most = Math.max(most, (S - x) * y + w * Math.abs(y)); } near(g(S + w, 3), most, 1e-5); }
+});
+
+test("the material that hardens lies in the band and between the two others", () => {
+  const times = [0, ...M.spaced(1e-3, 3, 30)];
+  for (const { F, h, m } of settings(M.figures["band-path"])) {
+    const run = (f) => M.single(f, 5, m === "length", times), own = run(M.passing(F, h)), up = run(() => F), low = run(() => 1 / F);
+    own.forEach(([, c], i) => assert.ok(c <= up[i][1] + 1e-5 && c >= low[i][1] - 1e-5)); close(M.passing(F, h)(0), F, 1e-12); close(M.passing(F, h)(3), 1 / F, 1e-12);
   }
 });

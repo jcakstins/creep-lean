@@ -51,6 +51,7 @@ t
 <symbols>
 $\tau$ | any fixed stress | MPa
 </symbols>
+<figure data-figure="band-layer"></figure>
 <h3>Hooke's law</h3><status kind="proved" by="Part8.hooke_antitone"></status>
 <p>The stiffness increases in this sense if Young's modulus is positive and does not decrease, and Poisson's ratio $\nu$ is constant in time with $-1\lt\nu\lt\tfrac12$. The energy of the stress $\tau$ is then a constant divided by the modulus. The sum of the squares of its components is $\|\tau\|^2$, and</p>
 <eq>\tau:\compliance\,\tau=\frac{(1+\nu)\,\|\tau\|^2-\nu\,(\operatorname{tr}\tau)^2}{E}</eq>
@@ -173,6 +174,9 @@ balancedstress | $\balancedstress_i$ belongs to the point $i$
 </symbols>
 <p>The time at which a layer forms and its rate of growth do not enter, except through the limits. A layer that swells while it forms has a prescribed strain that changes with time, and it is not covered. In Lean the creep rate of the trial solution may also be the strain rate of any constant rate of displacement <code>v</code>. Here it is zero.</p>
 <lean name="Part8.ductilityExhaustion_le_of_steady"></lean>
+<h3>Example: change at an unknown time</h3><status kind="computed"></status>
+<p>One of two equal bars changes its creep rate and its stiffness at a time that is not known. One bound covers all times of the change.</p>
+<figure data-figure="band-course"></figure>
 
 <h2>Limits</h2>
 <ul>
