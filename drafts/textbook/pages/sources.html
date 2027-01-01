@@ -1,7 +1,7 @@
 <p class="lead">This chapter lists the data, the programs, the proofs and the literature on which the book rests. Files are linked to the public repository of the work. Data that may not be passed on, or that state no licence, are named and not stored there.</p>
 
 <h2>Creep tests</h2>
-<p>The collection <file path="creep-data/creep-tests.csv"></file> contains the tables of ten public reports and one article, with the source, the table and the page of each test. It has 1,341 different tests, of which 1,018 have a minimum creep rate and 1,128 a life to rupture. <file path="creep-data/heats.csv"></file> gives compositions and grain sizes, and <file path="creep-data/doubtful.csv"></file> the printed values that contradict others. The <file path="creep-data/README.md">description</file> states how the tables were read and checked.</p>
+<p>The collection <file path="drafts/creep-data/creep-tests.csv"></file> contains the tables of ten public reports and one article, with the source, the table and the page of each test. It has 1,325 different tests, of which 1,004 have a minimum creep rate and 1,112 a life to rupture. <file path="drafts/creep-data/heats.csv"></file> gives compositions and grain sizes, and <file path="drafts/creep-data/doubtful.csv"></file> the printed values that contradict others. The <file path="drafts/creep-data/README.md">description</file> states how the tables were read and checked.</p>
 <!-- tests -->
 <div class="scroll"><table class="stack"><thead><tr><th>Report</th><th>Steel</th><th>Tests</th><th>Temperature, °C</th></tr></thead><tbody>
 <tr><td>[[@sikka-1977]], ORNL-5285</td><td>304</td><td>414</td><td>482 to 816</td></tr>
@@ -20,14 +20,14 @@
 
 <h2>Further data</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Used in</th><th>Availability</th></tr></thead><tbody>
-<tr><td>Types 316H and A709: [[@lee-2026]]</td><td>[[#exponent-data]]</td><td>Licence CC BY 4.0. Selection in <file path="stress-exponent/data/database.csv"></file></td></tr>
-<tr><td>Grade 91: creep rates and fitted equations of [[@kimura-2025(Fig. 15 and Table 9)]]</td><td>[[#exponent-data]], [[#strength-evolution]]</td><td>Points read from the figure: <file path="stress-exponent/data/grade91.csv"></file>. Constants copied from the table: <file path="stress-exponent/data/nims.csv"></file>. The data sheets of the institute are not stored</td></tr>
-<tr><td>T91 tube with changes of the stress: [[@hayakawa-2003]]</td><td>[[#rapid-changes]]</td><td>Values read from figures: <file path="stress-exponent/data/increments.csv"></file>. The figures are not stored</td></tr>
-<tr><td>Previous exposure of Grade 91: [[@distefano-1986]] and [[@brinkman-1987]]</td><td>[[#rapid-changes]]</td><td>Public reports: <file path="stress-exponent/data/aged.csv"></file></td></tr>
-<tr><td>P92 pipe at 650 °C: [[@khayatzadeh-2017]]</td><td>[[#relaxation-data]]</td><td>Values read from figures: <file path="strength-evolution/data/relaxation.csv"></file>, <file path="strength-evolution/data/creep.csv"></file>. The figures are not stored</td></tr>
-<tr><td>Relaxation of Grade 91: [[@asayama-2007]]</td><td>[[#relaxation-data]]</td><td>Values read from figures of a public report: <file path="strength-evolution/data/relaxation.csv"></file></td></tr>
-<tr><td>2.25Cr, 9Cr and 12Cr steels, 2,066 rupture tests with compositions: [[@brun-undated]], MAP_DATA_CREEP_RUPTURE</td><td>[[#heats]]</td><td><b>No licence stated. Not stored and not to be passed on.</b> <file path="creep-data/fetch_map.py"></file> retrieves the file from the source</td></tr>
-<tr><td>Exponents and activation energies in two ranges of stress</td><td>[[#exponent-data]]</td><td>Published values with the source of each line: <file path="stress-exponent/data/literature.csv"></file></td></tr>
+<tr><td>Types 316H and A709: [[@lee-2026]]</td><td>[[#exponent-data]]</td><td>Licence CC BY 4.0. Selection in <file path="drafts/stress-exponent/data/database.csv"></file></td></tr>
+<tr><td>Grade 91: creep rates and fitted equations of [[@kimura-2025(Fig. 15 and Table 9)]]</td><td>[[#exponent-data]], [[#strength-evolution]]</td><td>Points read from the figure: <file path="drafts/stress-exponent/data/grade91.csv"></file>. Constants copied from the table: <file path="drafts/stress-exponent/data/nims.csv"></file>. The data sheets of the institute are not stored</td></tr>
+<tr><td>T91 tube with changes of the stress: [[@hayakawa-2003]]</td><td>[[#rapid-changes]]</td><td>Values read from figures: <file path="drafts/stress-exponent/data/increments.csv"></file>. The figures are not stored</td></tr>
+<tr><td>Previous exposure of Grade 91: [[@distefano-1986]] and [[@brinkman-1987]]</td><td>[[#rapid-changes]]</td><td>Public reports: <file path="drafts/stress-exponent/data/aged.csv"></file></td></tr>
+<tr><td>P92 pipe at 650 °C: [[@khayatzadeh-2017]]</td><td>[[#relaxation-data]]</td><td>Values read from figures: <file path="drafts/strength-evolution/data/relaxation.csv"></file>, <file path="drafts/strength-evolution/data/creep.csv"></file>. The figures are not stored</td></tr>
+<tr><td>Relaxation of Grade 91: [[@asayama-2007]]</td><td>[[#relaxation-data]]</td><td>Values read from figures of a public report: <file path="drafts/strength-evolution/data/relaxation.csv"></file></td></tr>
+<tr><td>2.25Cr, 9Cr and 12Cr steels, 2,066 rupture tests with compositions: [[@brun-undated]], MAP_DATA_CREEP_RUPTURE</td><td>[[#heats]]</td><td><b>No licence stated. Not stored and not to be passed on.</b> <file path="drafts/creep-data/fetch_map.py"></file> retrieves the file from the source</td></tr>
+<tr><td>Exponents and activation energies in two ranges of stress</td><td>[[#exponent-data]]</td><td>Published values with the source of each line: <file path="drafts/stress-exponent/data/literature.csv"></file></td></tr>
 </tbody></table></div>
 
 <h2>Proofs</h2>
@@ -93,7 +93,7 @@
 <tr><td>textbook/data</td><td><file path="drafts/textbook/data/crack-tip-energy-strip.py"></file></td><td>Energy flux of the field with a strip of high stress, and a check of the constant C(q)</td></tr>
 <tr><td>textbook/data</td><td><file path="drafts/textbook/data/exponent-strength-extract.py"></file></td><td>Data of the graphs in graphs/exponent-data.js and graphs/strength-evolution.js</td></tr>
 <tr><td>textbook/data</td><td><file path="drafts/textbook/data/foundations.py"></file></td><td>Data for the graphs on the foundations: uv run data/foundations.py writes data/foundations.json and prints the numbers of the worked examples in the text</td></tr>
-<tr><td>textbook/data</td><td><file path="drafts/textbook/data/heats-extract.py"></file></td><td>Extracts data/heats.json from the page and the results of drafts/exponent-statistics</td></tr>
+<tr><td>textbook/data</td><td><file path="drafts/textbook/data/heats-extract.py"></file></td><td>Extracts the results of drafts/exponent-statistics for the chapter on heats: uv run data/heats-extract.py</td></tr>
 <tr><td>textbook/data</td><td><file path="drafts/textbook/data/open-energies.py"></file></td><td>Creep rate and rupture in individual tests, and exponents in one T91 tube</td></tr>
 <tr><td>textbook/data</td><td><file path="drafts/textbook/data/open-load-increase.py"></file></td><td>Does an increase of the load act on a crack tip at most like a first loading? Calculation for the page open-life</td></tr>
 <tr><td>textbook/data</td><td><file path="drafts/textbook/data/sources.py"></file></td><td>Fills the tables of pages/sources.html: tests, proofs, programs</td></tr>

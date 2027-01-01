@@ -28,3 +28,8 @@ The table numbers are those of the present [README.md](README.md). The page `the
 16. the common points of the pair at 0.2 and 0.4535 %. They had been searched on a grid of stress with steps of 2 %, which misses pairs of points that are close together. With points after 0.3 or 1 h two widths give two common points each, and not one width one. The program now finds all changes of the order of the rates without a grid;
 17. the limit of 0.3 for the standard error of ln R, which was not named. Without it, the pair at 0.15 and 0.2 % at 500 °C has common points with slopes that are not determined;
 18. the verdict on P14, which was given without the condition that the strength is proportional to the modulus.
+
+**Check of the citations of the textbook** (an independent reader, 240 citations against the sources). Corrected were:
+
+19. Alden, Rohde and Guguloth, cited as having applied Hart's principle. Alden rejected it for aluminium, Rohde found recovery during relaxation, and Guguloth's parameters from relaxation differ from those of creep tests;
+20. the figure and the table of Khayatzadeh et al.: relaxation curves from Fig. 4 and creep tests from Table 2.

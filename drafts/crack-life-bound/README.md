@@ -284,8 +284,8 @@ the shortest τ, as a multiple of G/C\*, for which the formula is not below the 
 
 So for n = 5 and 10 the formula with this τ is too low. In these cases τ has to be up to twice as long. A reviewer computed the rows with sin θ with a
 program of their own, which works with stresses. Their values are 0.99, 1.17 and 1.60 over the formula, and 0.98, 1.35 and 1.97 needed. For opening cracks, Linkens et al. [7]
-compared the formula with finite elements. By their abstract it was mostly high enough, with some values too low shortly after loading in
-plane bodies.
+compared three formulas with finite elements. By their abstract that of R5 was high enough in most cases, with some values too low shortly after
+loading in plane bodies. That of Ehlers and Riedel was mostly too low.
 
 **Can Theorem 6 be broken?** Cracks with up to five fronts grow by the formula, with the creep strain that has accumulated. The energy, q, n, m, the creep
 law, the primary creep and the redistribution time are random. τ is the shortest one that Theorem 6 allows. With primary creep, H(T) takes the place of

@@ -25,7 +25,7 @@ $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperat
 <lean name="StressExponent.twoStressesLine"></lean>
 <p>Relation [[:e2]] needs the activation energy of diffusion and the value of $k$. Relation [[:e3]] needs neither. It compares two stresses at one temperature.</p>
 <p>The shear modulus also decreases with temperature. Its value $\theta_G$ serves as the reference. Strengths such as the stress to bow a dislocation between particles are proportional to $G$ and have $\theta = \theta_G$.</p>
-<p><status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of ferrite decreases linearly with the temperature, with $c=1.09$ and $T_{\mathrm{M}}=1810$ K:</p>
+<p><status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of 1 % Cr-Mo-V steel, used here for Grade 91 steel, decreases linearly with the temperature, with $c=1.09$ and $T_{\mathrm{M}}=1810$ K:</p>
 <eq id="e4">G = G_{300}\left[1 - c\,\frac{T-300\ \mathrm{K}}{T_{\mathrm{M}}}\right]</eq>
 <div class="statement"><h3>Temperature dependence of a modulus</h3><status kind="proved" by="StrengthNotes.modulus"></status>
 <p>If $G$ follows [[:e4]] with $G_{300}>0$, and the bracket is positive at the temperature $T\neq0$, then $\ln G$ has the derivative $-\theta_G/(RT^2)$ with</p>
@@ -263,7 +263,7 @@ $k$ | exponent without the strength, here 3 | none
 <div class="statement"><h3>Result for Type 316H, 538 to 650 °C</h3><status kind="data">Supported by data, for the two heats evaluated</status>
 <p>The data do not separate the temperature dependence of a strength from the activation energy of the rate-controlling process. Three explanations are compatible with the pairs of temperatures:</p>
 <ol>
-<li>a strength with $\theta$ of about 30 kJ/mol, if the rate is controlled by self-diffusion with 280 kJ/mol, the value of [[@frost-1982()]] for austenite;</li>
+<li>a strength with $\theta$ of about 30 kJ/mol, if the rate is controlled by self-diffusion with 280 kJ/mol, the value of [[@frost-1982()]] for Types 304 and 316;</li>
 <li>an athermal strength proportional to the modulus, if the rate-controlling process has about 460 kJ/mol. One value of $464\pm12$ kJ/mol is compatible with the four pairs evaluated ($\chi^2$ test, $p=0.20$);</li>
 <li>thermally activated bypass of obstacles proportional to the modulus.</li>
 </ol></div>

@@ -2,7 +2,7 @@
 <p class="lead">The exponent at constant microstructure is needed for the response of a component to a change of the stress. It cannot be read directly from a creep curve or a relaxation curve. If the microstructure has one state variable, two tests that reach the same stress with the same creep rate are in the same state, and the exponent follows from two measured slopes. This page proves the relation and shows how it fails for two variables.</p>
 
 <div class="box"><h3>Known principle</h3>
-<p>The use of relaxation tests to define and test a mechanical state of one variable is due to [[@hart-1970()]]. [[@alden-1977()]], [[@rohde-1979()]] and [[@guguloth-2017()]] applied it to relaxation tests. Theorems 8 and 9 rest on this principle. The pages here add the written conditions, the slope of the creep curve in Theorem 8, and the proofs in Lean.</p></div>
+<p>The use of relaxation tests to define and test a mechanical state of one variable is due to [[@hart-1970()]]. The hypothesis is disputed. [[@alden-1977()]] tested it on aluminium and rejected it, because recovery occurs during the relaxation. In Grade 91 steel [[@guguloth-2017()]] obtained a lower exponent and a lower activation energy from relaxation tests than from creep tests, and give the different microstructures as the main reason. Theorems 8 and 9 show what follows if the hypothesis holds. The pages here add the written conditions, the slope of the creep curve in Theorem 8, and the proofs in Lean.</p></div>
 
 <h2>Two tests at the same point</h2>
 <figure data-figure="equal-point"></figure>
@@ -238,7 +238,7 @@ R.gas
 <lean name="StrengthNotes.strengthError"></lean>
 <p>For $n_{\mathrm{i}}=10$, $\ln(s_1/s_2)=0.05$ and the temperatures 500 and 550 °C,</p>
 <eq>\begin{aligned}\Delta Q_{\mathrm{r}} &= \frac{0.008314\cdot10\cdot0.05}{7.86\cdot10^{-5}}\\ &= 53\ \mathrm{kJ/mol}\end{aligned}</eq>
-<p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of ferrite decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>
+<p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of 1 % Cr-Mo-V steel, used here for this steel, decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>
 
 <h2>Limits</h2>
 <ul>

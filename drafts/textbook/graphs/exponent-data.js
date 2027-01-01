@@ -165,7 +165,7 @@
       CHG.specimens[t].forEach(([s, , n, , q], i) => { const c = ["blue", "ink", "gold"][i]; a.line(q, { colour: c, width: 1.2, fade: 0.5 }); q.forEach(p => a.point(...p, { colour: c, size: 5, title: `${s} MPa` })); });
     },
     legend: ({ t }) => [...CHG.specimens[t].map(([s, , n], i) => ["dot", ["blue", "ink", "gold"][i], `specimen at ${s} MPa, geometric mean ${num(n, 1)}`]), ...(CHG.lowest[t] ? [["dash", "red", `*n*_{m} = ${num(CHG.lowest[t].nm[0], 1)}, exponent of the lowest creep rate`]] : [])],
-    caption: ({ t }) => `Each point is *n*_{i} = 1/(1 − *σ*_{int}/*σ*) from one internal stress *σ*_{int} read from Fig. 5 of [[@hayakawa-2003()]]. Measured at ${t} °C.${t === "640" ? " At 640 °C only one stress was tested, so that *n*_{m} is not known." : ""}`
+    caption: ({ t }) => `Each point is *n*_{i} = 1/(1 − *σ*_{int}/*σ*) from one internal stress *σ*_{int} read from Fig. 7 of [[@hayakawa-2003()]]. Measured at ${t} °C.${t === "640" ? " At 640 °C only one stress was tested, so that *n*_{m} is not known." : ""}`
   });
 
   const KINDS = [["a", "5,000 h"], ["b", "25,000 h at 593 °C"], ["c", "25,000 h at 649 °C"]];

@@ -34,7 +34,7 @@ T
 <p>Let the strength be $s=c\,G\,\sqrt f$ with the volume fraction $f=f_0-w(T)$ of particles in equilibrium. The dissolved part $w$ has the heat of solution $H$, $\dd\ln w/\dd T=H/(R\,T^2)$. Then</p>
 <eq id="e2">\theta = \theta_G+\frac H2\,\frac{w}{f_0-w}</eq>
 <symbols>
-$c$ | constant of the strength law at a constant number and arrangement of the particles | none
+$c$ | constant of the strength law at a constant radius of the particles | none
 $f$ | volume fraction of the particles | none
 $f_0$ | volume fraction if nothing is dissolved | none
 $w(T)$ | dissolved part of this fraction | none
@@ -42,7 +42,7 @@ $H$ | heat of solution | kJ/mol
 </symbols>
 <status kind="proved" by="OpenNotes.dissolution">Proved: equation [[:e2]], for the strength law named</status>
 <lean name="OpenNotes.dissolution"></lean>
-<p>With $\theta_G=6$ kJ/mol and half of the particles dissolved, $\theta=45$ kJ/mol needs $H=78$ kJ/mol. The strength law is a proposal. Its dependence on the volume fraction follows the usual form for particles that are bypassed, and has to be checked for each kind of particle.</p>
+<p>With $\theta_G=6$ kJ/mol and half of the particles dissolved, $\theta=45$ kJ/mol needs $H=78$ kJ/mol. The strength law is a proposal. For particles of constant radius that are bypassed, the strength is proportional to $G\sqrt f$ ([[@sandstrom-2024]], eqs 7.3 and 7.4). The law does not describe particles that become smaller while they dissolve.</p>
 <lean name="OpenNotes.dissolutionNumber"></lean>
 <h2>Investigation and decision</h2>
 <ul>
@@ -51,7 +51,7 @@ $H$ | heat of solution | kJ/mol
 <li><b>Excluded</b> if all give values near $\theta_G$. This excludes the strength law of [[:e2]] for these particles. A strength of another origin is not excluded, for example from solutes or from a particle law that depends on the temperature in another way. Two parallel processes describe the same minimum creep rates ([[exponent-data]]). The rapid changes of stress do not support two parallel power laws in a microstructure that is the same at all stresses ([[rapid-changes]]).</li>
 <li><b>Direct test.</b> Rapid changes of the temperature during creep give $\theta$ at constant microstructure. A value near 6 kJ/mol would show that the high value comes from a change of the microstructure between the tests.</li></ul>
 <h2>Literature</h2>
-<p>Models with particles are well developed: detachment of dislocations from particles ([[@rosler-1988]], [[@arzt-1988]]), climb over particles in 9 % Cr steels ([[@magnusson-2007a magnusson-2007b]]) and the combination with a back stress ([[@zhao-2018]]). Simulations of dislocations with climb exist in three dimensions ([[@liu-2020 liu-2023]]), also with particles ([[@liu-2021]]). The sources read take at least one constant from a fit or from another alloy, or do not predict the difference between heats.</p>
+<p>Models with particles are well developed: climb over particles ([[@rosler-1988]]), also in 9 % Cr steels ([[@magnusson-2007a magnusson-2007b]]), detachment of dislocations from particles that attract them ([[@arzt-1988]]) and the combination with a back stress ([[@zhao-2018]]). Simulations of dislocations with climb exist in three dimensions ([[@liu-2020 liu-2023]]), also with particles ([[@liu-2021]]). None of the texts and abstracts read reports a prediction of the difference between heats.</p>
 
 <h2>References</h2>
 <references></references>

@@ -498,12 +498,12 @@ In [13] the pipe was unloaded to 36, 60 or 84 MPa for 24 h after every six days 
 The search comprised about 20 queries, and a second one for changes of stress and temperature. Absence from the results does not establish novelty.
 
 - **Known.** The cubic law [1]; the association of high n with high Q, and the explanation of most of the excess Q in 25Cr-35Ni steels by a friction stress that decreases with temperature [2]; relations with a threshold stress and the modulus from which a line between Q and n follows in one step [3]; the reduction of Q by normalisation with the tensile
-  strength [4]; the slope of the boundary between two mechanisms, Theorem 6 [5]; the attribution of the excess Q in Type 316H to solutes, mainly molybdenum [6]; a threshold stress in Grade 91 that decreases strongly with temperature between 600 and 700 °C, and by which Q is reduced from 510 to 225 kJ/mol [8]. That threshold stress was obtained by extrapolation to a creep rate of zero and is not used here.
+  strength [4]; the boundary between two mechanisms as the line of equal rates [5], from which Theorem 6 follows; the attribution of the excess Q in Type 316H to solutes, mainly molybdenum [6]; a threshold stress in Grade 91 that decreases strongly with temperature between 600 and 700 °C, and by which Q is reduced from 510 to 225 kJ/mol [8]. That threshold stress was obtained by extrapolation to a creep rate of zero and is not used here.
 - **Not found.** Theorem 3 for an arbitrary F, Theorem 4, Theorem 7 as a test that does not need the activation energy of diffusion, its application to Grade 91, Theorem 14, and the simulation. That the exponent after a rapid change of stress exceeds that of the minimum creep rate is known for pure metals, and the internal stress of T91 is a result of [9]. The sources [10, 11] state no or a minimum effect of exposure on the creep properties, see above. Softening during the test as the cause of the low strength of Grade 91 at low stress is known [7].
 
 ## References
 
-1. J. Weertman, J. Appl. Phys. 28 (1957) 362; M. Zaiser, S. Sandfeld, 2014, https://arxiv.org/abs/1404.0230
+1. J. Weertman, J. Appl. Phys. 28 (1957) 1185; M. Zaiser, S. Sandfeld, 2014, https://arxiv.org/abs/1404.0230
 2. Y. Kondo, T. Matsuo, R. Tanaka, Tetsu-to-Hagané 71 (1985) 1002, https://doi.org/10.2355/tetsutohagane1955.71.8_1002
 3. D. C. Dunand, A. M. Jansen, Acta Mater. 45 (1997) 4569, https://dunand.northwestern.edu/pdf/Dunand1997b.pdf
 4. M. Whittaker, M. Evans, B. Wilshire, Mater. Sci. Eng. A 552 (2012) 145, https://doi.org/10.1016/j.msea.2012.05.023

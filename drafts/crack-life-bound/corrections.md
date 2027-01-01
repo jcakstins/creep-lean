@@ -50,3 +50,7 @@ and on the computed bounds:
 54. the multiple of a velocity that the tool takes, called the best. The theorem gave its value only. That no other multiple gives more is now proved
     (`best_multiple_greatest`);
 55. the label of the statement on blocks of load, which led to a lemma and not to the theorem (`loadBlocks`).
+
+**Check of the citations of the textbook** (an independent reader, 240 citations against the sources). Corrected were:
+
+56. Linkens et al., said to have compared one formula for C(t). They compared three, and that of Ehlers and Riedel was mostly too low.

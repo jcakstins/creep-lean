@@ -99,7 +99,7 @@ $\sigma$ | stress in a uniaxial test | MPa
 <lean name="CrackLifeNotes.redistribution"></lean>
 <p>That the reference stress describes the creep strain and the elastic strain at a crack is an assumption of the procedure ([[@webster-1994]], pp. 106 and 107).</p>
 <h3>Redistribution time with primary creep</h3>
-<p>Two different times have the same name. With primary creep the redistribution time is often taken as the time at which the whole creep strain, with its primary part, is equal to the elastic strain ([[@webster-1994]], eq. 4.73, p. 111). This time must not be used as $\tau$ here.</p>
+<p>Two different times have the same name. With primary creep the redistribution time can be taken as the time at which the whole creep strain, with its primary part, is equal to the elastic strain ([[@webster-1994]], eq. 4.73, p. 111). This time must not be used as $\tau$ here.</p>
 <div class="statement"><h3>A shorter redistribution time gives a longer bound</h3><status kind="proved" by="CrackLifeNotes.shorter_time"></status>
 <p>Let the reference stress be constant, and let $\tau\gt0$ be the time of [[:e6]]. Let $h(t)\ge1$ be integrable from 0 to $\tau$. Then there is a time $\tau_{\mathrm p}$ with $0\lt\tau_{\mathrm p}\le\tau$ at which the whole creep strain is equal to the elastic strain. The first bound of Theorem 6 in [[:e7]] is with $\tau_{\mathrm p}$ at least as long as with $\tau$.</p></div>
 <ol class="proof">
@@ -254,7 +254,7 @@ $K$ | stress intensity factor of the elastic field | MPa m$^{1/2}$
 
 <h2>Limits</h2>
 <ul>
-<li>For $n\gt3$ the field at the tip of a growing crack depends on its speed (<a href="crack-tip-energy.html">[[^crack-tip-energy]]</a>). That $C(t)$ governs the growth then is the usual assumption of the procedure.</li>
+<li>For $n\gt3$ the field at the tip of a growing crack depends on its speed (<a href="crack-tip-energy.html">[[^crack-tip-energy]]</a>). That $C(t)$ governs the growth then is the assumption of the procedure ([[@messner-2020]], pp. 80 to 82).</li>
 <li>Yielding at loading, thermal and residual stresses and repeated loading are not covered.</li>
 <li>The time before a crack starts to grow is not counted. This is on the safe side.</li>
 <li>That early creep costs about one redistribution time has been known since 1989 ([[@ainsworth-1989]]). A proved bound for many cracks that affect each other was not found in the literature (<a href="life-tests.html#literature">[[^life-tests]]</a>).</li>

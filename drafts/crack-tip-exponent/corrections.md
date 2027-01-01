@@ -16,3 +16,9 @@
 8. the first row of the criterion, which gave Theorem C as the reason. It gives an upper limit only. The lower limit is Theorem A, with its conditions;
 9. the second row of the criterion, which asks for Π < 0.1 at every point, while the theorem behind it held for a constant Π. It is now proved for a
    group that varies between 0 and a largest value (`variableGroup`).
+
+**Check of a citation.**
+
+10. Two pages said that Maleki et al. (2013) distinguish exponents of the minimum rate, of the mean rate and of rupture. Only the abstract had been
+    read, and it says nothing of this. The pages now cite Webster and Ainsworth (1994), pp. 139 and 285, who fit the exponent to the secondary or to
+    the average creep rate.

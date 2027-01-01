@@ -73,3 +73,12 @@ The corrections 20 to 26 have not been reviewed again. The simulation with sever
 45. the order of descriptions (iv) and (v), which were formulated after the data had been seen, and the reason for the open markers that were not read.
 
 The page `theory.html` still contains the wording before the corrections 37 and 39.
+
+**Check of the citations of the textbook** (an independent reader, 240 citations against the sources). Corrected were:
+
+46. Weertman (1957), p. 362, cited for the exponent of 3. Its law gives 4.5 at low stress. The exponent of about 3 is in his second paper of the year, p. 1185;
+47. the slope of the boundary between two mechanisms, said to be given by Frost and Ashby. They give the condition of equal rates only;
+48. the friction stress of Kondo et al., which explains most of the increase of the activation energy and not that of the exponent;
+49. the shear modulus "of ferrite", which is that of 1 % Cr-Mo-V steel in the source, and 280 kJ/mol "of austenite", which is the value for Types 304 and 316;
+50. the figure of Hayakawa et al. from which the internal stress was read (Fig. 7), and the powers of the dislocation density, which are fits made here and not results of the authors;
+51. the strength of bypassed particles, proportional to the root of their volume fraction at a constant radius and not at a constant number.
