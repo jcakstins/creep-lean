@@ -17,6 +17,7 @@ import numpy as np
 from common.constants import GAS, KELVIN, modulus
 from common.results import load
 from common.tables import read
+from scipy.optimize import least_squares
 
 HERE = Path(__file__).parent
 
@@ -317,6 +318,32 @@ def pipe():
     )
 
 
+def slope_fit():
+    """The fit of ds/dt = -a s^n_r to the relaxation curves of the P92 pipe, at the three points
+    that the page relaxation-data uses. `local` gives the rate and n_r. The third parameter of its
+    fit, the time at which the fitted curve passes the stress, follows from the same points."""
+    pipe, found = evaluate.Pipe(), []
+    for test, stress in (("EFU-1", 80), ("EFU-2", 60), ("EFU-3", 60)):
+        curve = pipe.relaxation[test]
+        used = evaluate.relaxing(curve)
+        here = evaluate.local(used, stress)
+        inside = np.abs(np.log(used[:, 1] / stress)) < math.log(evaluate.WIDTH)
+        t, s = used[inside].T
+        rate, n = here["rate"], here["n"]
+
+        def decay(p, t=t, rate=rate, n=n, stress=stress):
+            grown = 1 + (n - 1) * rate / stress * (t - p[0])
+            return stress * np.maximum(grown, 1e-12) ** (1 / (1 - n))
+
+        best = least_squares(lambda p, s=s, decay=decay: decay(p) - s, [here["hours"]])
+        assert abs(2 * best.cost / (len(t) - 3) / here["scatter"] ** 2 - 1) < 1e-3
+        fields = {"test": test, "stress": stress, "rate": rate, "n": n, "error": here["error"]}
+        fields |= {"passes": best.x[0], "modulus": pipe.stiffness[test], "width": evaluate.WIDTH}
+        others = [p for p in curve.tolist() if p not in used[inside].tolist()]
+        found.append(fields | {"used": used[inside], "others": others})
+    write("strength-fit", found)
+
+
 if __name__ == "__main__":
     grade91()
     austenitic()
@@ -324,3 +351,4 @@ if __name__ == "__main__":
     increments()
     relaxation()
     pipe()
+    slope_fit()

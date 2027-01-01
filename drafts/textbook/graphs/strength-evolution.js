@@ -174,6 +174,26 @@
     caption: ({ k }) => k === "a" ? "Measured on a P92 pipe, read from Fig. 4 of [[@khayatzadeh-2017()]]. [[$followup]] is the ratio of the creep strain to the decrease of the elastic strain. [[$followup]] = 1: constant total strain. The lines connect the points." : "Measured on Grade 91 steel at constant total strain, read from the relaxation curves of [[@asayama-2007()]]. The lines connect the points."
   });
 
+  const FITS = Book.data("strength-fit");
+  /** Stress in the relaxation that passes f.stress at the time f.passes with the rate f.rate and the exponent f.n. */
+  const fitted = f => t => f.stress * (1 + (f.n - 1) * f.rate / f.stress * (t - f.passes)) ** (1 / (1 - f.n));
+  Book.figure("relaxation-fit", {
+    alt: "Fit of a measured relaxation curve near one stress, and the creep rate against stress with the slope of the fit", height: w => w < 560 ? 820 : 430,
+    choices: { k: { label: "Test and stress", options: FITS.map((f, i) => [String(i), `${f.test}, ${f.stress} MPa`]) } },
+    draw({ k }, g) {
+      const f = FITS[k], w = g.width, thin = small(g), b1 = thin ? [54, 34, w - 14, 360] : [54, 34, w / 2 - 26, 380], b2 = thin ? [54, 444, w - 14, 770] : [w / 2 + 54, 34, w - 14, 380];
+      const lo = f.stress / f.width, hi = f.stress * f.width, last = Math.max(...f.used.map(p => p[0])), first = Math.min(...f.used.map(p => p[0]));
+      const a = g.axes({ box: b1, x: { from: 1e-3, to: 1000, log: true, ticks: decades(-3, 3), label: "time [[$t]], h" }, y: { from: 20, to: 140, ticks: ticks(20, 40, 60, 80, 100, 120, 140), label: "stress [[$sigma]], MPa" } });
+      a.area([[1e-3, lo], [1000, lo], [1000, hi], [1e-3, hi]], { colour: "blue", fade: 0.1 }); a.across(f.stress, { colour: "soft" });
+      f.others.forEach(p => a.point(...p, { colour: "soft", open: true, size: 3.5 })); a.curve(fitted(f), { colour: "red", width: 3, from: first, to: last }); f.used.forEach(p => a.point(...p, { colour: "blue", size: 4 })); a.point(f.passes, f.stress, { colour: "red", size: 7 });
+      const c = g.axes({ box: b2, x: { from: 38, to: 125, log: true, ticks: ticks(40, 50, 60, 80, 100, 120), label: "stress [[$sigma]], MPa" }, y: { from: 1e-7, to: 1e-2, log: true, ticks: decades(-7, -2), label: "creep rate [[$rate]], 1/h" } });
+      c.area([[lo, 1e-7], [hi, 1e-7], [hi, 1e-2], [lo, 1e-2]], { colour: "blue", fade: 0.1 }); c.line(P92.relaxation[f.test], { colour: "ink", width: 1.5 }); c.line([lo, hi].map(s => [s, f.rate / f.modulus * (s / f.stress) ** f.n]), { colour: "red", width: 3 }); c.point(f.stress, f.rate / f.modulus, { colour: "red", size: 7 });
+    },
+    legend: () => [["dot", "blue", "measured points that the fit uses"], ["open", "soft", "other measured points"], ["area", "blue", "stresses within the factor 1.3"], ["line", "red", "solution of equation [[:e2]]. In the right graph its slope is [[$relaxexponent]]"], ["dot", "red", "stress at which [[$relaxexponent]] is determined"], ["line", "ink", "creep rates from such fits at all stresses"]],
+    values: ({ k }) => { const f = FITS[k]; return [[`${num(f.n, 1)} ± ${num(f.error, 1)}`, "[[$relaxexponent]], slope of the red line"], [num(f.rate, 2), `−d[[$sigma]]/d[[$t]] at ${f.stress} MPa, MPa/h`], [sci(f.rate / f.modulus), "creep rate [[$rate]] by equation [[:e1]], 1/h"]]; },
+    caption: () => "P92 pipe at 650 °C, calculated from the measured relaxation curves of [[@khayatzadeh-2017()]]. Left: the record of the stress and the solution of equation [[:e2]] that describes the points near one stress. Right: the same solution as a creep rate, with equation [[:e1]] and the stiffness [[$E]]/[[$followup]] of the test. The exponent changes along the curve, so that it is given with its stress. The fit does not use the first part of the test, until the stress has decreased by 5 %."
+  });
+
   const span = ([a, b], d) => { const [x, y] = [num(a, d), num(b, d)]; return x === y ? x : `${x} to ${y}`; };
   Book.figure("crossing-measured", {
     alt: "Rate of decrease of stress against stress in two relaxation tests on Grade 91 steel at 550 °C", height: 430,
@@ -226,4 +246,5 @@
     values: () => P92.predicted.map(([n, m, s]) => [`${s > m ? "+" : "−"}${num(Math.abs(100 * (s / m - 1)), 0)} %`, `${n}: strain hardening minus measured`]),
     caption: () => "P92 pipe at 650 °C, read from Fig. 11 of [[@khayatzadeh-2017()]]. Strain hardening: the creep rate depends on the stress and the creep strain. Time hardening: it depends on the stress and the time. The sign of the deviation differs between the tests."
   });
+  if (typeof module !== "undefined") module.exports = { FITS, P92, fitted };
 }

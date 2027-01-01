@@ -22,6 +22,14 @@ rapidenergy
 R
 T
 </symbols>
+<figure data-figure="state-step"></figure>
+<symbols>
+$\sigma_1,\ \sigma_2$ | stress before and after the step | MPa
+$\rate_1$ | creep rate before the step | 1/h
+$t_0$ | unit of time of the figure: time in which the distance of the state from its final value decreases by the factor $\euler$ | h
+euler
+state | In the figure a single number without unit
+</symbols>
 
 <h2>Creep rate in an arbitrary test</h2>
 <div class="statement"><h3>Theorem 1. Equation of state</h3><status kind="proved" by="StrengthEvolution.chain"></status>
@@ -60,6 +68,12 @@ $Y$ | state in the creep test | as $\state$
 $t'$ | time in the creep test at which its state is $\state(t)$ | h
 </symbols>
 <p>The creep test may be imagined: a specimen in the state $\state(t)$ whose stress and temperature are kept constant from then on. A real creep test that started in the initial state does not necessarily pass through $\state(t)$. This question is the subject of <a href="equal-state.html">[[equal-state]]</a>.</p>
+<figure data-figure="state-branch"></figure>
+<symbols>
+$\sigma_0,\ \rate_0,\ t_0$ | stress and creep rate at the start of the test of the figure, and its unit of time | MPa, 1/h, h
+state | In the figure a single number without unit, 0 at the start
+rapidexponent | In the figure 10
+</symbols>
 <lean name="StrengthEvolution.chain"></lean>
 <div class="box"><h3>Example</h3>
 <p>A component at 600 °C has $\rapidexponent=10$ and $\rapidenergy=500$ kJ/mol. The stress falls by 0.5 % per hour, the temperature rises by 1 K per hour, and at constant stress and temperature the creep rate would fall by 2 % per hour. Equation [[:e3]] gives, in 1/h,</p>
@@ -167,6 +181,12 @@ strain
 sigma
 </symbols>
 <lean name="StrengthEvolution.constantRate"></lean>
+<figure data-figure="constant-rate-triangle"></figure>
+<symbols>
+$\sigma_0,\ \rate_0$ | stress and creep rate at the common start of both tests | MPa, 1/h
+$\Delta$ | change from the start to the creep strain considered | -
+state | In the figure a single number that depends on the creep strain only
+</symbols>
 <p>Example: with $\rapidexponent=10$ and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-600$, $\ln\sigma$ rises by 60 per unit of strain, or the stress by 6 % for 0.1 % of strain.</p>
 <div class="statement"><h3>Need for the derivative of the stress</h3><status kind="proved" by="StrengthNotes.slopeNeeded"></status>
 <p>Let $\ln(\rate/\rate_0)=\logstress^3-\state$ with $\logstress=\ln(\sigma/\sigma_0)$, and let the state be $\state=t/t_0$. A continuous stress exists for which the creep rate is constant, $\rate=\rate_0$ at all times. At $t=0$ it has $\rapidexponent=0$ and $(\dd\ln\rate/\dd t)_{\mathrm{c}}=-1/t_0$. $\ln\sigma$ has no derivative there, and equation [[:e7]] holds for no value of the slope.</p></div>
@@ -178,6 +198,13 @@ rapidexponent | Here $3\,\logstress^2$
 </symbols>
 <p>The stress follows from $\logstress^3=t/t_0$. The cube root is continuous, and its slope at $t=0$ is infinite. At this moment $\rapidexponent=3\,\logstress^2=0$, and the left side of [[:e7]] would be zero for every finite slope of $\ln\sigma$, whereas the right side is not zero. In Lean, $\sigma_0$, $\rate_0$ and $t_0$ are 1.</p>
 <lean name="StrengthNotes.slopeNeeded"></lean>
+<h3>Lines of constant state in this example</h3>
+<p>In the triangle of the figure above, the slope of the line of constant state divides the decrease of $\ln\rate$. In this example the slope is zero at one moment.</p>
+<figure data-figure="cube-root"></figure>
+<symbols>
+logstress | In units of $\sigma_0$
+rapidexponent | Here the slope of a line of constant state in the left graph
+</symbols>
 
 <h2>One state variable</h2>
 <p>Many equations describe the microstructure by one number, for example one dislocation density or one damage variable. At constant stress and temperature, equation [[:e1]] then becomes</p>
@@ -322,6 +349,14 @@ sigma
 ratioeffect | Here the derivative of $\ln \form$ with respect to $\ln(\sigma/\strength_0)$
 </symbols>
 <lean name="StrengthEvolution.initial"></lean>
+<figure data-figure="strength-shift"></figure>
+<symbols>
+$\sigma_1,\ \rate_1$ | stress at which the creep rates are compared, and the creep rate there before the change | MPa, 1/h
+initialstrength | In the figure equal to $\sigma_1$ before the change
+n | Here at the stress $\sigma_1$ and constant $\initialstrength$
+baseexponent
+form
+</symbols>
 <p>Example: with $\baseexponent=3$ and $n=10$, a strength lower by 1 % gives a creep rate that is higher by about 7 %.</p>
 
 <h2>Limits</h2>

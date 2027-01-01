@@ -33,6 +33,37 @@
     legend: () => [["line", "blue", "Type 304: values of [[$strengthdrop]] with which one factor agrees with the tests (95 %)"], ["line", "violet", "Type 316"], ["line", "red", "Grade 91"], ["line", "gold", "2.25Cr-1Mo"], ["arrow", "soft", "the range extends beyond the graph"], ["dash", "ink", "[[$strengthdrop]] = 5 kJ/mol. Strengths proportional to the shear modulus have 3 to 7 kJ/mol"]],
     caption: () => `Measured, ${SOURCE}. [[$strengthdrop]] = −[[$R]][[$T]]^{2} d ln [[$strength]]/d[[$T]]: decrease of the strength [[$strength]] with temperature, as an energy. A bar contains the values of [[$strengthdrop]] ≥ 0 for which [[$Q]] − [[$ruptureenergy]] = [[$strengthdrop]] ([[$n]] − [[$ruptureexponent]]) at constant stress is not rejected at the 95 % level (Fieller's limits). One factor for all heats of a steel with one strength law would need one vertical line through all its bars.`
   });
+  /** Tests and regression of one set without the effect of the stress: each product divided by the regression at the stress of the test and at 649 °C. */
+  const REFERENCE = 649, warmth = (celsius) => (1 / (REFERENCE + KELVIN) - 1 / (celsius + KELVIN)) / GAS;
+  const withoutStress = ({ slopes: [c, n, q], mean, tests }) => ({ q, tests: tests.map(([t, s, r, tr]) => [t, r * tr / Math.exp(c + n * Math.log(s / 1000) - q / GAS * (1 / (REFERENCE + KELVIN) - 1 / mean))]) });
+  const warmAxes = (g, from, to, shown, low, high) => g.axes({ x: { from: warmth(from), to: warmth(to), ticks: shown.map(t => [warmth(t), String(t)]), label: "temperature in °C, on the scale of −1/[[$T]]" }, y: { from: low, to: high, log: true, ticks: [[0.01, "0.01"], [0.1, "0.1"], [1, "1"], [10, "10"]].filter(([y]) => y >= low), label: "[[$minrate]] [[$tr]] divided by its value at 649 °C" } });
+  Book.figure("rupture-plane", {
+    alt: "Product of minimum creep rate and time to rupture without the effect of the stress against the temperature", height: 430,
+    choices: { h: { label: "Heat", options: [["Type 304, 796", "Type 304, heat 796"], ["Type 316, HEDL-2990", "Type 316, heat HEDL-2990"], ["Grade 91, F6", "Grade 91, plate F6"], ["2.25Cr-1Mo, 0.135 % C", "2.25Cr-1Mo, 0.135 % C"]], value: "Type 304, 796" } },
+    draw({ h }, g) {
+      const a = warmAxes(g, 440, 780, [450, 500, 550, 600, 650, 700, 750], 0.004, 20), { q, tests } = withoutStress(DATA().points[h]), all = tests.map(t => t[0]);
+      a.across(1, { colour: "ink" }); tests.forEach(([t, y]) => a.point(warmth(t), y, { colour: "blue", open: true, size: 4 }));
+      a.line([Math.min(...all), Math.max(...all)].map(t => [warmth(t), Math.exp(q * warmth(t))]), { colour: "red", width: 3 });
+    },
+    legend: () => [["open", "blue", "test. Its distance from the red line is the residual of the regression"], ["line", "red", "regression. Its slope is the coefficient [[$Q]] − [[$ruptureenergy]]"], ["dash", "ink", "slope zero: one factor, and a strength in proportion to [[$G]]"]],
+    values: ({ h }) => [[pm(DATA().heats.find(x => x.name === h).difference), "[[$Q]] − [[$ruptureenergy]], slope of the red line"], [String(DATA().points[h].tests.length), "tests"]],
+    caption: () => "Measured points, tests of [[sources]]. Each product [[$minrate]] [[$tr]] is divided by the value of equation [[:e1]] at the [[$sigma]]/[[$G]] of the test and at 649 °C, so that the effect of the temperature alone is left. Equation [[:e1]] is then a straight line on the scale of the inverse temperature."
+  });
+  const PRODUCTS = [["Product 796P", "blue", false], ["Product K796", "red", true]];
+  Book.figure("two-products", {
+    alt: "Product of minimum creep rate and time to rupture against the temperature for two products of heat 796", height: 430,
+    draw(v, g) {
+      const a = warmAxes(g, 470, 775, [482, 538, 593, 649, 704, 760], 0.01, 20), { pair } = DATA();
+      a.across(1, { colour: "ink" });
+      PRODUCTS.forEach(([name, c, open], i) => {
+        const { q, tests } = withoutStress(pair[name]), all = tests.map(t => t[0]), aside = i ? 0.0004 : -0.0004;
+        tests.forEach(([t, y]) => a.point(warmth(t) + aside, y, { colour: c, open, size: 4 })); a.line([Math.min(...all), Math.max(...all)].map(t => [warmth(t), Math.exp(q * warmth(t))]), { colour: c, width: 3 });
+      });
+    },
+    legend: () => PRODUCTS.flatMap(([name, c, open]) => [[open ? "open" : "dot", c, `${name.replace("Product", "product")}, ${DATA().pair[name].tests.length} tests`], ["line", c, "its regression"]]).concat([["dash", "ink", "slope zero: one factor, and a strength in proportion to [[$G]]"]]),
+    values: () => PRODUCTS.map(([name]) => [pm(DATA().products.find(p => p.name === name).difference), `[[$Q]] − [[$ruptureenergy]] of ${name.replace("Product", "product")}`]),
+    caption: () => "Measured points of Type 304 steel, heat 796, tests of [[sources]]. Each product [[$minrate]] [[$tr]] is divided by the value of the regression [[:e1]] of its own set at the [[$sigma]]/[[$G]] of the test and at 649 °C. The two sets are drawn slightly beside each other at the temperatures that both have. The scatter about each line is the one from which the standard errors are calculated. It does not contain the difference between the slopes of the two lines."
+  });
   const warm = ["soft", "gold", "blue", "red", "violet", "ink"];
   Book.figure("rupture-product", {
     alt: "Product of minimum creep rate and time to rupture against stress over shear modulus at several temperatures", height: 430,
@@ -59,4 +90,5 @@
     values: ({ q, m }) => [[Book.num(m, 2), "[[$ruptureexponent]]/[[$n]], slope along the stress with the opposite sign"], [Book.num(q / 400, 2), "[[$Q]]_{2}/[[$Q]]_{1}, slope along the temperature with the opposite sign"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
     caption: () => "Calculation with invented values: [[$Q]]_{1} = 400 kJ/mol for creep, [[$n]] = 8, equations [[:e7]] and [[:e8]] of [[common-factor]]. [[$strength]]: characteristic strength. [[$rate]]_{0} and [[$t]]_{0}: values at 600 °C and the reference value of [[$sigma]]/[[$strength]]. For [[$Q]]_{2} = [[$Q]]_{1} both rates have one factor."
   });
+  if (typeof module !== "undefined") module.exports = { warmth, withoutStress, PRODUCTS };
 }

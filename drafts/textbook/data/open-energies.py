@@ -279,7 +279,8 @@ def equal_planes(a, b):
 
 
 def two_products(whole):
-    """The two products of heat 796, also at the temperatures that both have."""
+    """The two products of heat 796, also at the temperatures that both have: the tests of each, and
+    the comparison."""
     marks = np.array([r["heat"] for r in whole.rows])
     plate, other = whole.only(marks == "796P"), whole.only(marks == "K796")
     low, high = other.celsius.min(), other.celsius.max()
@@ -290,7 +291,7 @@ def two_products(whole):
         "Product 796P, temperatures of K796": short,
         "Product K796": other,
     }
-    return plate, {
+    compared = {
         "gap": gap(plate, other),
         "gap_short": gap(short, other),
         "fisher": equal_planes(short, other),
@@ -299,6 +300,7 @@ def two_products(whole):
             for n, s in sets.items()
         ],
     }
+    return plate, other, compared
 
 
 def one_theta(heats):
@@ -509,7 +511,7 @@ def main():
     )
 
     heading("the products of heat 796")
-    plate, products = two_products(next(h for h in heats if h.mark == "796"))
+    plate, other, products = two_products(next(h for h in heats if h.mark == "796"))
     print(json.dumps(products, ensure_ascii=False, indent=1))
 
     heading("one theta for Grade 91, and heats of more than one source")
@@ -542,6 +544,7 @@ def main():
         "slope": slope,
     }
     data = brief(data) | {"points": {h.name: points(h) for h in heats if h.name in DRAWN}}
+    data["pair"] = {f"Product {h.mark}": points(h) for h in (plate, other)}
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     (HERE / "open-energies.json").write_text(text + "\n", encoding="utf-8")
 
