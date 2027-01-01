@@ -216,6 +216,11 @@ algebra = [
 ]
 
 [[claim]]
+what = "Renewed yielding of the bulk exceeds the allowance if the hardening modulus is below the increase of its stress over the allowance"
+study = ["history"]
+given = "definition: the hardening modulus is the increase of stress per unit of plastic strain"
+
+[[claim]]
 what = "The creep strains of the two bars differ by the follow-up strain of the stress change so far (Section 2)"
 lean = ["twoBar_stress_eq"]
 test = ["test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain"]

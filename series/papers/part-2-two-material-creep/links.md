@@ -39,6 +39,7 @@ confirms them apart from Lean, and what stands behind everything else.
 
 | | What it is | Source |
 |---|---|---|
+|  | Renewed yielding of the bulk exceeds the allowance if the hardening modulus is below the increase of its stress over the allowance | definition: the hardening modulus is the increase of stress per unit of plastic strain; study: `history` |
 |  | The creep strains of the two bars differ by the follow-up strain of the stress change so far (Section 2) | Lean: `twoBar_stress_eq`; test: `test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain` |
 |  | The largest over-strain of many bars is not negative and the smallest is not positive (Section 3) | Lean: `IsBars.exists_ge`, `IsBars.exists_le` |
 |  | A finite family of functions whose largest member does not increase does not exceed its largest initial value (Section 3) | Lean: `family_le_of_max_nonincreasing` |
