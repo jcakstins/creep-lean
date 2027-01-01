@@ -96,7 +96,7 @@ def problems(record: Record, labels: list[Label]) -> list[str]:
                 found.append(f"{label.key}: {name} is a {theorem.kind} and proves nothing")
             elif axioms := record.axioms(theorem):
                 found.append(f"{label.key}: {name} rests on {', '.join(axioms)}")
-            elif theorem.conditions and name not in record.examples:
+            elif theorem.needs_case and name not in record.examples:
                 found.append(f"{label.key}: no example applies {name}")
     return found
 

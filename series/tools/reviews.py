@@ -77,6 +77,7 @@ class Printed:
     proof: list[str] = field(default_factory=list)
     equations: list[str] = field(default_factory=list)
     stated: int = 0  # how often a section states it
+    elsewhere: list[str] = field(default_factory=list)  # names in it whose text stands elsewhere
 
     @property
     def texts(self) -> list[str]:
@@ -103,6 +104,18 @@ def _text(node: ast.expr) -> str:
         ]
         return " ".join("".join(parts).split())
     return "{" + ast.unparse(node) + "}"
+
+
+def _elsewhere(node: ast.expr) -> list[str]:
+    """What the code puts into a statement, other than the name of a result. The seal would hold the
+    name of such a text and not the text."""
+    parts = node.values if isinstance(node, ast.JoinedStr) else [node]
+    values = [p.value if isinstance(p, ast.FormattedValue) else p for p in parts]
+    return [
+        ast.unparse(value)
+        for value in values
+        if not isinstance(value, ast.Constant) and called(value) not in ("name", "number")
+    ]
 
 
 def _literal(node: ast.expr) -> object:
@@ -179,7 +192,9 @@ def _read_block(items: Iterable[ast.expr], found: dict[str, Printed]) -> None:
         name = called(item)
         if name in PRINTED:
             last, runs_on = _literal(item.args[0]), False
-            found[last].statement += [_text(argument) for argument in item.args[1:]]
+            said = [*item.args[1:], *(k.value for k in item.keywords)]
+            found[last].statement += [_text(argument) for argument in said]
+            found[last].elsewhere += [name for argument in said for name in _elsewhere(argument)]
             found[last].stated += 1
             continue
         derived = _derived(item, found.keys())
@@ -304,11 +319,8 @@ class PaperReviews(Reviews):
         self.printed = printed(paper)
         self.lean, self.shared = lean_record(paper)
         tests = paper.folder / "numerics" / "tests" / "test_statements.py"
-        self.tests = (
-            {n.name for n in ast.walk(tree(tests)) if isinstance(n, ast.FunctionDef)}
-            if tests.exists()
-            else set()
-        )
+        nodes = ast.walk(tree(tests)) if tests.exists() else ()
+        self.tests = {n.name: n for n in nodes if isinstance(n, ast.FunctionDef)}
 
     def compared(self, key: str) -> str:
         statements = [
@@ -329,6 +341,8 @@ class PaperReviews(Reviews):
                 yield f"{key!r} is stated {result.stated} times in the text, not once"
             elif not result.proof:
                 yield f"{key!r} has no proof or derivation in the text"
+            for name in result.elsewhere:
+                yield f"{key!r}: write the text of {name!r} into the statement. No seal can hold it"
         yield from super().problems()
         if not (self.entries and all(entry.get("person") for entry in self.entries)):
             for path in sorted((self.folder / "paper").rglob("*.py")):
@@ -338,6 +352,20 @@ class PaperReviews(Reviews):
     def untested(self, key: str) -> Iterator[str]:
         if self.test(key) not in self.tests:
             yield f"no {self.test(key)} in numerics/tests/test_statements.py tries to break it"
+        elif not self.asserts(self.test(key)):
+            yield f"{self.test(key)} asserts nothing"
+
+    def asserts(self, name: str) -> bool:
+        """Whether a test asserts something, itself or through functions of its file."""
+        seen, ahead = {name}, [name]
+        while ahead:
+            inside = list(ast.walk(self.tests[ahead.pop()]))
+            if any(isinstance(node, ast.Assert) for node in inside):
+                return True
+            new = {called(node) for node in inside} & set(self.tests) - seen
+            seen |= new
+            ahead += new
+        return False
 
     @staticmethod
     def test(key: str) -> str:

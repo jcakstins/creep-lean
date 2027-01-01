@@ -19,12 +19,14 @@ def ours (env : Environment) (n : Name) : Bool :=
   | some m => modules.any (·.isPrefixOf m)
   | none => env.contains n && !(`Reader).isPrefixOf n
 
-/-- Does a proposition speak of all values of something, or name a condition of this series? -/
+/-- Does a proposition speak of all values of something, or name a condition or a set of this
+series? -/
 def speaksOfAll (type : Expr) : MetaM Bool := do
   if (type.find? (·.isForall)).isSome then return true
   let env ← getEnv
   type.getUsedConstants.anyM fun c => do
-    if ours env c then forallTelescope (← getConstInfo c).type fun _ t => pure t.isProp
+    if ours env c then
+      forallTelescope (← getConstInfo c).type fun _ t => return t.isProp || t.isAppOf ``Set
     else return false
 
 /-- Does a proposition speak of a function that is not given? -/
@@ -33,16 +35,47 @@ def speaksOfFunction (type : Expr) : MetaM Bool :=
     let t ← x.getType
     return (← whnf t).isForall && !(← isProp t)
 
-/-- Does a theorem have a hypothesis that speaks of all values of something, of a function, or of a
-condition of this series? Such hypotheses could contradict each other unseen. -/
-def hasConditions (type : Expr) : MetaM Bool :=
-  forallTelescope type fun xs _ => xs.anyM fun x => do
-    let t ← inferType x
-    if ← isProp t then speaksOfAll t <||> speaksOfFunction t else return false
+/-- Could a hypothesis contradict another one unseen? It can if it speaks of all values of something
+or of a function, or names a condition or a set of this series. So can an object of this series, by
+its fields. -/
+def isCondition (x : Expr) : MetaM Bool := do
+  let t ← inferType x
+  if ← isProp t then speaksOfAll t <||> speaksOfFunction t
+  else
+    let env ← getEnv
+    return t.getAppFn.constName?.any fun c => ours env c && isStructure env c
+
+/-- How many arguments a theorem takes up to the last such hypothesis in front of its conclusion. -/
+def given (type : Expr) : MetaM Nat :=
+  forallTelescope type fun xs _ => do
+    let mut last := 0
+    for x in xs, k in [1:xs.size + 1] do
+      if ← isCondition x then last := k
+    return last
 
 /-- The parts of a proposition that are joined by "and". -/
 partial def joined (e : Expr) : List Expr :=
   if e.isAppOfArity ``And 2 then joined (e.getArg! 0) ++ joined (e.getArg! 1) else [e]
+
+/-- Does such a hypothesis stand inside a part of the conclusion, or in a definition of this series
+that stands there? -/
+partial def isInside (type : Expr) : MetaM Bool :=
+  forallTelescope type fun _ conclusion => (joined conclusion).anyM fun part => do
+    let inner ← if part.isForall then pure (some part)
+      else if part.getAppFn.constName?.any (ours (← getEnv)) then unfoldDefinition? part
+      else pure none
+    let some inner := inner | return false
+    return (← given inner) != 0 || (← isInside inner)
+
+/-- The theorems of `conditional` that a proof names without giving them their conditions. It does
+not apply them. -/
+def onlyNamed (conditional : NameMap Nat) (proof : Expr) : Array Name := Id.run do
+  let mut found := #[]
+  for c in proof.getUsedConstants do
+    if let some least := conditional.get? c then
+      let applied := proof.find? fun e => e.getAppFn.isConstOf c && least ≤ e.getAppNumArgs
+      if applied.isNone then found := found.push c
+  return found
 
 /-- Every condition that a theorem has: its hypotheses, and those inside the parts of its
 conclusion. -/
@@ -64,7 +97,11 @@ partial def needs (type : Expr) : MetaM (Array String) :=
 def total : List (Name × String) :=
   [(``deriv, "deriv"), (``derivWithin, "derivWithin"), (``fderiv, "fderiv"),
    (``intervalIntegral, "integral"), (``MeasureTheory.integral, "integral"),
-   (``Real.sqrt, "square root"), (``Real.log, "logarithm"), (``Real.rpow, "real power"),
+   (``Real.sqrt, "square root"), (``Real.log, "logarithm"), (``Real.logb, "logarithm"),
+   (``Real.rpow, "real power"), (``Real.arcsin, "inverse sine"), (``Real.arccos, "inverse cosine"),
+   (``Real.toNNReal, "zero for a negative number"), (``ENNReal.ofReal, "zero for a negative number"),
+   (``Int.toNat, "zero for a negative number"), (``Nat.floor, "zero for a negative number"),
+   (``Nat.ceil, "zero for a negative number"), (``ENNReal.toReal, "zero for infinity"),
    (``InfSet.sInf, "infimum"), (``SupSet.sSup, "supremum"), (``iInf, "infimum"),
    (``iSup, "supremum"), (``tsum, "infinite sum"), (``Set.ncard, "count"), (``Nat.card, "count"),
    (``Function.invFun, "inverse function")]
@@ -87,6 +124,8 @@ def traps (e : Expr) : Array String := Id.run do
   if binary ``HDiv.hDiv (fun t _ => whole t) then found := found.push "whole-number division"
   if binary ``HSub.hSub (fun t _ => t.isConstOf ``Nat) then
     found := found.push "natural-number subtraction"
+  if binary ``HSub.hSub (fun t _ => t.isConstOf ``NNReal || t.isConstOf ``ENNReal) then
+    found := found.push "subtraction that stops at zero"
   return found
 
 /-- A definition as Lean reads it: its value, the fields of a structure, or the cases of an inductive
@@ -158,13 +197,21 @@ run_meta do
   let series := env.constants.toList.filter (ours env ·.1)
   let axioms ← beyond (series.filter (·.2.isTheorem))
   IO.println <| "axioms|" ++ (toJson (axioms.map toString)).compress
+  let mut conditional : NameMap Nat := {}
   for (n, i) in series do
-    let conditions ← if i.isTheorem then hasConditions i.type else pure false
-    let value := ((i.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[]
-    let uses := (i.type.getUsedConstants ++ value).filter fun c => ours env c || axioms.contains c
+    if i.isTheorem then
+      let least ← given i.type
+      if least != 0 then conditional := conditional.insert n least
+  for (n, i) in series do
+    let inside ← if i.isTheorem then isInside i.type else pure false
+    let value := (i.value? (allowOpaque := true)).getD (mkConst ``True)
+    let uses := (i.type.getUsedConstants ++ value.getUsedConstants).filter fun c =>
+      ours env c || axioms.contains c
     let rest ← if ← written n i then reading n i else pure []
     IO.println <| "json|" ++ (Json.mkObj <| [("name", toJson (toString n)),
-      ("module", toJson (((home env n).map toString).getD "")), ("conditions", toJson conditions),
-      ("uses", toJson (uses.map toString))] ++ rest).compress
+      ("module", toJson (((home env n).map toString).getD "")),
+      ("conditions", toJson (conditional.contains n)), ("inside", toJson inside),
+      ("uses", toJson (uses.map toString)),
+      ("named", toJson ((onlyNamed conditional value).map toString))] ++ rest).compress
 
 end Reader

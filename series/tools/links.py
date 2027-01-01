@@ -43,6 +43,7 @@ import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 
+from gate import code
 from papers import PAPERS, Paper, papers
 
 KINDS = ("result", "equation", "claim", "code")
@@ -109,7 +110,7 @@ def lean_names(paper: Paper) -> set[str]:
     `Example.forming` for `forming` in the namespace `Part8.Example`."""
     names = set()
     for path in (paper.folder / "lean").rglob("*.lean"):
-        text = path.read_text(encoding="utf-8")
+        text = code(path.read_text(encoding="utf-8"))
         for match in LEAN_NAME.finditer(text):
             spaces = NAMESPACE.findall(text, 0, match.start())
             inside = spaces[-1].partition(".")[2] if spaces else ""

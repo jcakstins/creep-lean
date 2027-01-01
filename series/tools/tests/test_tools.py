@@ -95,6 +95,14 @@ id = "z = 2 y"
 what = "Twice the rate"
 lean = ["rate"]
 """
+TEST = """
+def tried(x):
+    assert x * (1 / x) == 1
+
+
+def test_rate():
+    tried(4.0)
+"""
 REVIEW = """
 [[review]]
 result = "rate"
@@ -118,7 +126,7 @@ class PaperCase(unittest.TestCase):
         self.write("statements.md", STATEMENTS)
         self.write("lean/Part1/File.lean", "namespace Part1\n\ntheorem rate : True := trivial\n")
         self.write("numerics/symbolic/rate.py", SYMBOLIC)
-        self.write("numerics/tests/test_statements.py", "def test_rate():\n    pass\n")
+        self.write("numerics/tests/test_statements.py", TEST)
         self.write("links.toml", LINKS)
         self.write("reviews.toml", REVIEW)
         reviews.PaperReviews(self.paper).write_seal("rate")
@@ -157,6 +165,17 @@ class Reviews(PaperCase):
                 self.replace(name, old, new)
                 self.assertRegex(" ".join(self.problems()), "has changed since the review")
 
+    def test_a_statement_whose_text_stands_elsewhere(self):
+        for text in (
+            'CONDITION + "Then $z = 2 y$."',
+            'f"{condition}Then $z = 2 y$."',
+            "the_statement()",
+        ):
+            with self.subTest(text=text):
+                self.setUp()
+                self.replace("paper/section.py", '"Let $x > 0$. Then @eq:rate holds."', text)
+                self.assertIn("No seal can hold it", " ".join(self.problems()))
+
     def test_what_leaves_a_review_valid(self):
         self.replace("statements.md", "Example.one", "Example.two")
         self.replace("paper/section.py", "A remark", "Another remark")
@@ -179,6 +198,10 @@ class Reviews(PaperCase):
     def test_a_statement_that_nothing_tries_to_break(self):
         self.write("numerics/tests/test_statements.py", "")
         self.assertRegex(" ".join(self.problems()), "no test_rate")
+
+    def test_a_test_that_asserts_nothing(self):
+        self.replace("numerics/tests/test_statements.py", "tried(4.0)", "print(4.0)")
+        self.assertIn("test_rate asserts nothing", " ".join(self.problems()))
 
     def test_a_paper_that_says_its_author_has_read_it(self):
         """The notice of six papers said so, and no result had been read by a person."""
@@ -345,6 +368,10 @@ class Links(PaperCase):
 
     def test_a_link_to_a_theorem_that_is_not_there(self):
         self.replace("lean/Part1/File.lean", "rate", "other")
+        self.assertIn("there is no lean 'rate'", self.problems())
+
+    def test_a_link_to_a_theorem_in_a_comment(self):
+        self.replace("lean/Part1/File.lean", "theorem rate", "/-\ntheorem rate")
         self.assertIn("there is no lean 'rate'", self.problems())
 
     def test_a_derivation_without_a_place_in_the_paper(self):
@@ -610,6 +637,22 @@ class Forbidden(unittest.TestCase):
     def test_code_after_a_comment(self):
         self.assertIn("File.lean:2", self.found("/- fine -/\n/- x -/ axiom a : False\n")[0])
 
+    def test_a_remark_that_seems_to_open_a_comment(self):
+        for remark in (
+            "-- as in /-",
+            'def s := "/-"',
+            'def s := r"\\" ++ "/-"',
+            "def c := '\"'",
+            "def «/-» := 1",
+        ):
+            with self.subTest(remark=remark):
+                found = self.found(f'{remark}\naxiom a : False\n-- the end -/ "\n')
+                self.assertEqual(len(found), 1, found)
+
+    def test_primes_in_sound_code(self):
+        sound = "theorem a' : f '' s = g ⁻¹' t := h' \"sorry\" '\"' -- sorry\n"
+        self.assertEqual(self.found(sound), [])
+
 
 class Printed(unittest.TestCase):
     def test_a_formula_printed_as_its_source(self):
@@ -755,12 +798,17 @@ class Hooks(unittest.TestCase):
         for name in (
             "series/tools/gate.py",
             "series/checks/Checks.lean",
-            "series/lakefile.toml",
+            "series/papers/../lakefile.toml",
+            "drafts/textbook/lib/claims.js",
             ".github/workflows/ci.yml",
             ".claude/settings.json",
         ):
             with self.subTest(name=name):
                 self.assertEqual(self.edit("PreToolUse", ROOT.parent / name), "ask")
+
+    def test_the_hook_and_ci_guard_the_same_files(self):
+        ci = (ROOT.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertEqual(sorted(re.findall(r" :/([\w./-]+)", ci)), sorted(gate.CHECKS))
 
     def test_an_edited_file_is_read(self):
         lean = ROOT / "papers" / "part-1-elastic-follow-up" / "lean" / "Part1"
@@ -776,6 +824,9 @@ class Hooks(unittest.TestCase):
         for command, answer in (
             ("git commit --no-verify -m x", 2),
             ("git commit -nm x", 2),
+            ('git commit "--no-verify" -m x', 2),
+            ("git commit --no-veri -m x", 2),
+            ("git -c core.hookspath=/dev/null commit -m x", 2),
             ("cd series && git commit -a -n -m x", 2),
             ("git -c core.hooksPath=/dev/null commit -m x", 2),
             ("git config core.hooksPath series/tools/hooks", 0),
@@ -857,6 +908,23 @@ theorem sound (f : ℝ → ℝ) (h : ∀ x, 0 ≤ f x) : 0 ≤ f 0 := h 0
 /-- **X8.** A condition stands inside a part of the conclusion. -/
 theorem inside (a : ℝ) (h : 0 < a) : 0 < a ∧ ∀ b c : ℝ, 0 < b → b < c → 0 < c :=
   ⟨h, fun _ _ hb hc => hb.trans hc⟩
+structure Steel where
+  n : ℝ
+  large : 1 < n
+  small : n < 1
+/-- **X11.** There is no such steel. -/
+theorem object (s : Steel) : s.n = 42 := absurd s.large s.small.asymm
+def Range : Set ℝ := Set.Ioo 1 0
+/-- **X12.** Nothing is in the set. -/
+theorem member (x : ℝ) (h : x ∈ Range) : x = 42 := absurd (h.1.trans h.2) (by norm_num)
+def Safe (f : ℝ → ℝ) : Prop := (∀ x, 0 < f x) → (∀ x, f x < 0) → f 0 = 7
+/-- **X13.** The definition in its conclusion holds the conditions. -/
+theorem safe (f : ℝ → ℝ) : Safe f := fun h h' => empty f h h'
+/-- **X14.** An example names it and gives it no case. -/
+theorem named (f : ℝ → ℝ) (h : ∀ x, 0 < f x) (h' : ∀ x, f x < 0) : f 0 = 7 := empty f h h'
+theorem Example.only_named : (1 : ℝ) + 1 = 2 := (And.intro (by norm_num) @named).1
+/-- **X15.** Lean has a value of its own for each of these. -/
+theorem total (x : ℝ) (y z : NNReal) : Real.logb 2 x = Real.logb 2 x ∧ y - z = y - z := ⟨rfl, rfl⟩
 theorem Example.planted : (0 : ℝ) ≤ 0 ^ 2 := sound (fun x => x ^ 2) fun x => sq_nonneg x
 end Part1
 def Elsewhere.factor : ℕ := 2
@@ -877,10 +945,11 @@ theorem Part1.apart : (⟨3, by omega⟩ : Fin 7).val = 3 := rfl
         rests = {key: record.axioms(statement) for key, statement in planted.items()}
         self.assertEqual({key for key in rests if rests[key]}, {"X1", "X2", "X3", "X4"})
         self.assertEqual((rests["X2"], rests["X4"]), (["sorryAx"], ["Part1.assumed"]))
-        never = {k for k, s in planted.items() if s.conditions and s.name not in record.examples}
-        self.assertEqual(never, {"X5", "X9"})
+        never = {k for k, s in planted.items() if s.needs_case and s.name not in record.examples}
+        self.assertEqual(never, {"X5", "X9", "X11", "X12", "X13", "X14"})
         self.assertIn("(hidden : n < 0)", planted["X6"].statement)
         self.assertIn("whole-number division", planted["X6"].traps)
+        self.assertEqual(planted["X15"].traps, ("logarithm", "subtraction that stops at zero"))
         self.assertEqual(record.examples["Part1.sound"], "Part1.Example.planted")
         self.assertEqual(list(planted["X6"].needs), ["n < 0"])
         self.assertEqual(list(planted["X8"].needs), ["0 < a", "0 < b", "b < c"])
@@ -920,15 +989,33 @@ run_meta Lean.addDecl <| .thmDecl {{
                         self.assertEqual(count > 0, accepted, said)
 
 
-class EveryProofIsInTheProject(unittest.TestCase):
-    """A Lean file that no library of lakefile.toml holds would be built and tested by nobody."""
+def built() -> set[Path]:
+    """Every Lean file that a library of lakefile.toml reaches from its root."""
+    found = set()
+    for root, folder in lean_modules().items():
+        ahead = [folder / f"{root}.lean"]
+        while ahead:
+            path = ahead.pop()
+            if path.exists() and path not in found:
+                found.add(path)
+                names = re.findall(r"^(?:public )?import ([\w.]+)$", path.read_text("utf-8"), re.M)
+                ahead += [folder / Path(*name.split(".")).with_suffix(".lean") for name in names]
+    return found
 
-    def test_drafts_and_libraries(self) -> None:
-        roots = {folder / f"{root}.lean" for root, folder in lean_modules().items()}
-        self.assertEqual({*DRAFTS.glob("*/*.lean")} - roots, set())
+
+class EveryProofIsInTheProject(unittest.TestCase):
+    """A Lean file that no library of lakefile.toml reaches would be built and tested by nobody."""
+
+    def test_every_file_is_built(self) -> None:
+        files = {*(ROOT / "papers").glob("*/lean/**/*.lean"), *DRAFTS.glob("**/*.lean")}
+        self.assertEqual({f for f in files if "node_modules" not in f.parts} - built(), set())
+        # Lake would read it and leave lakefile.toml aside
+        self.assertFalse((ROOT / "lakefile.lean").exists())
+
+    def test_every_library_is_tested(self) -> None:
         checks = (ROOT / "checks" / "Checks.lean").read_text(encoding="utf-8")
         imported = set(re.findall(r"^import (\w+)$", checks, re.M)) - {"Lean"}
-        self.assertEqual({path.stem for path in roots} - {"Checks"}, imported)
+        self.assertEqual(set(lean_modules()) - {"Checks"}, imported)
 
 
 if __name__ == "__main__":

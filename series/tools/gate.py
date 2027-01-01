@@ -39,9 +39,28 @@ GENERATED = {
     "readings.toml": "tools/readings.py",
     "lean.json": "tools/book.py --write",
 }
-# a change in these folders, or of these files, needs a person's yes
-CHECKS = ("series/tools", "series/checks", ".github", ".claude")
-SETTINGS = ("series/lakefile.toml", "series/lake-manifest.json", "series/lean-toolchain")
+# a change in these folders, or of these files, needs a person's yes, here and in ci.yml
+CHECKS = [
+    "series/tools",
+    "series/checks",
+    "series/kit",
+    ".github",
+    ".claude",
+    "drafts/textbook/lib",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "series/docs/verification.md",
+    "series/ruff.toml",
+    "series/lakefile.toml",
+    "series/lakefile.lean",
+    "series/lake-manifest.json",
+    "series/lean-toolchain",
+    "drafts/textbook/build.js",
+    "drafts/textbook/check.js",
+    "drafts/textbook/test.js",
+    "drafts/textbook/package.json",
+    "drafts/textbook/package-lock.json",
+]
 OPEN = re.compile(r"^\S.*\b[1-9]\d* (?:problems|things open)\b.*$", re.M)
 LONGEST = 6000  # characters of what a failing command said
 
@@ -83,7 +102,12 @@ FORBIDDEN = {
     ),
 }
 WORD = re.compile(rf"\b({'|'.join(FORBIDDEN)})\b")
-LEAN_NOT_CODE = re.compile(r'--[^\n]*|"(?:\\.|[^"\\])*"')
+# What Lean reads as one piece, from left to right: a `/-` in a line comment opens nothing.
+LEAN_PIECE = re.compile(
+    r"""--[^\n]*|/-|«[^»\n]*»|(?<!\w)r(#*)".*?"\1|"(?:\\.|[^"\\])*"|(?<![\w'])'(?:\\.|[^\\])'""",
+    re.S,
+)
+LEAN_COMMENT = re.compile(r"/-|-/")
 
 QUICK = (
     (*RUFF, "check", ".", str(DRAFTS)),
@@ -107,27 +131,25 @@ FULL = (
 )
 
 
-def _code(text: str) -> str:
+def code(text: str) -> str:
     """Lean code with its comments and strings blanked out, line by line."""
-    blank = re.compile(r"[^\n]")
-    depth, start, pieces, last = 0, 0, [], 0
-    for mark in re.finditer(r"/-|-/", text):
-        if mark[0] == "/-":
-            if depth == 0:
-                start = mark.start()
-            depth += 1
-        elif depth:
-            depth -= 1
-            if depth == 0:
-                pieces += [text[last:start], blank.sub(" ", text[start : mark.end()])]
-                last = mark.end()
-    pieces.append(text[last:] if depth == 0 else text[last:start])
-    return LEAN_NOT_CODE.sub(lambda found: blank.sub(" ", found[0]), "".join(pieces))
+    pieces, last = [], 0
+    while piece := LEAN_PIECE.search(text, last):
+        start, end = piece.span()
+        depth = piece[0] == "/-"
+        while depth:
+            mark = LEAN_COMMENT.search(text, end)
+            end = mark.end() if mark else len(text)
+            depth += 1 if mark and mark[0] == "/-" else -1 if mark else -depth
+        name = piece[0].startswith("«")
+        pieces += [text[last:start], piece[0] if name else re.sub(r"[^\n]", " ", text[start:end])]
+        last = end
+    return "".join([*pieces, text[last:]])
 
 
 def forbidden(path: Path, text: str) -> Iterator[str]:
     """Every word in a Lean file of a paper or a draft that a proof may not contain."""
-    for number, line in enumerate(_code(text).splitlines(), 1):
+    for number, line in enumerate(code(text).splitlines(), 1):
         for word in WORD.findall(line):
             yield f"{path}:{number}: `{word}` is not allowed: {FORBIDDEN[word]}"
 
@@ -187,12 +209,9 @@ def _session(_: dict) -> str:
 
 def _edit(event: dict) -> str:
     """What is wrong with a file that is about to be written, or has just been written."""
-    path = Path(event["tool_input"].get("file_path", ""))
+    path = Path(event["tool_input"].get("file_path", "")).resolve()
     before = event["hook_event_name"] == "PreToolUse"
-    if before and (
-        any(ROOT.parent / folder in path.parents for folder in CHECKS)
-        or any(ROOT.parent / file == path for file in SETTINGS)
-    ):
+    if before and any(path.is_relative_to(ROOT.parent / place) for place in CHECKS):
         return Ask(f"{path.name} is part of the checks that every paper has to pass.")
     research = PAPERS in path.parents or DRAFTS in path.parents
     if before:
@@ -212,13 +231,17 @@ def run_quietly(command: tuple[str, ...]) -> list[str]:
 
 def _command(event: dict) -> str:
     """Whether a command goes around the gate."""
-    # what stands in quotes, such as a commit message, is not an option
-    command = re.sub(r"\"(?:\\.|[^\"\\])*\"|'[^']*'", '""', event["tool_input"].get("command", ""))
+    # what stands in quotes, such as a commit message, is not an option, unless it is one word
+    command = re.sub(
+        r"\"(?:\\.|[^\"\\])*\"|'[^']*'",
+        lambda quoted: '""' if re.search(r"\s", quoted[0]) else quoted[0][1:-1],
+        event["tool_input"].get("command", ""),
+    )
 
     # the one command that turns the gate on names the same setting as those that turn it off
     command = re.sub(rf"\bgit config core\.hooksPath {re.escape(HOOKS)}(?=\s|$)", "", command)
     if re.search(r"\bgit\b", command) and re.search(
-        r"--no-verify|core\.hooksPath|\bcommit\b[^|;&]*\s-[a-zA-Z]*n[a-zA-Z]*\b(?!=)", command
+        r"--no-v|core\.(?i:hooksPath)|\bcommit\b[^|;&]*\s-[a-zA-Z]*n[a-zA-Z]*\b(?!=)", command
     ):
         return "The gate may not be skipped. Fix what it finds, or set the paper to in progress."
     return ""

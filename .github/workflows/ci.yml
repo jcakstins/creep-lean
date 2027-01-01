@@ -127,8 +127,14 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          checks=$(git diff --name-only "$BASE"...HEAD -- tools checks lakefile.toml lake-manifest.json \
-            lean-toolchain ../.github ../.claude ../AGENTS.md)
+          # the same files as CHECKS in tools/gate.py
+          checks=$(git diff --name-only "$BASE"...HEAD -- \
+            :/series/tools :/series/checks :/series/kit :/.github :/.claude :/drafts/textbook/lib \
+            :/AGENTS.md :/CLAUDE.md :/series/docs/verification.md :/series/ruff.toml \
+            :/series/lakefile.toml :/series/lakefile.lean :/series/lake-manifest.json \
+            :/series/lean-toolchain :/drafts/textbook/build.js :/drafts/textbook/check.js \
+            :/drafts/textbook/test.js :/drafts/textbook/package.json \
+            :/drafts/textbook/package-lock.json)
           { echo "## Changes to the checks"; echo "${checks:-None}"; } | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -n "$checks" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
