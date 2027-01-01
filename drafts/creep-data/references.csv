@@ -1,0 +1,14 @@
+key,author,title,number,journal,volume,pages,year,doi,url
+ornl-5285,"Sikka, V. K. and Booker, M. K. and Brinkman, C. R.",Use of Ultimate Tensile Strength to Correlate and Estimate Creep and Creep-Rupture Behavior of Types 304 and 316 Stainless Steel,ORNL-5285,,,,1977,10.2172/7087796,https://www.osti.gov/biblio/7087796
+ornl-tm-7110,"Sikka, V. K. and Booker, M. K. and McEnerney, J. W.",Tensile and creep data on type 316 stainless steel,ORNL/TM-7110,,,,1980,10.2172/711239,https://www.osti.gov/biblio/711239
+ornl-tm-9896,"Brinkman, C. R. and Booker, M. K. and Sikka, V. K. and McCoy, H. E.","Long-term creep and creep-rupture behavior of Types 304 and 316 stainless steel, Type 316 casting material (CF8M), and 2 1/4 Cr-1 Mo steel. Final report",ORNL/TM-9896,,,,1986,10.2172/712353,https://www.osti.gov/biblio/712353
+conf-740606-9,"Klueh, R. L.",Relationship between rupture life and creep properties of 2 1/4 Cr-1 Mo steel,CONF-740606-9,,,,1974,,https://www.osti.gov/biblio/4330018
+ornl-tm-12429,"McCoy, H. E.",Final Analysis of ORNL Creep-Rupture and Tensile Data on 2.25Cr-1Mo Steel in Support of HTGR Development,ORNL/TM-12429,,,,1993,10.2172/10199692,https://www.osti.gov/biblio/10199692
+ornl-tm-10504,"Brinkman, C. R.",Long-term creep-rupture behavior of modified 9Cr-1Mo steel base and weldment behavior,ORNL/TM-10504,,,,1987,10.2172/713976,https://www.osti.gov/biblio/713976
+doe-id14712-5,"Asayama, Tai and Tachibana, Yukio",Collect Available Creep-Fatigue Data and Study Existing Creep-Fatigue Evaluation Procedures for Grade 91 and Hastelloy XR,DOE/ID14712-5,,,,2007,10.2172/974282,https://www.osti.gov/biblio/974282
+ornl-tm-2018-972,"Tan, Lizhen",Assessment of the Propensity of Low Creep Ductility for Optimized Grade 92 Steel,ORNL/TM-2018/972,,,,2018,10.2172/1484118,https://www.osti.gov/biblio/1484118
+ornl-5565,"Swindeman, R. W.",Analysis of Creep-Rupture Data for Reference Heat of Type 304 Stainless Steel (25-mm Plate),ORNL-5565,,,,1979,10.2172/6016483,https://www.osti.gov/biblio/6016483
+sikka-1975,"Sikka, V. K. and McCoy, H. E. and Booker, M. K. and Brinkman, C. R.",Heat-to-Heat Variation in Creep Properties of Types 304 and 316 Stainless Steels,,Journal of Pressure Vessel Technology,97,243--251,1975,10.1115/1.3454303,
+compilation,"Lee, Isshu and Merickel, John W. and Vakanski, Aleksandar and Kombaiah, Boopathy and Tang, Yalei and Song, Rongjie and Xu, Fei",Creep dataset from peer-reviewed literature of nuclear structural materials,,,,,2026,10.24435/materialscloud:jt-sm,
+ornl-6005,"Brinkman, C. R. and Sikka, V. K. and Booker, B. L. P.",Optimized Specifications for Types 304 and 316 Stainless Steel in Long-Term High-Temperature Service Applications,ORNL-6005,,,,1984,10.2172/707698,https://www.osti.gov/biblio/707698
+map-creeprupt,"Brun, F. and Yoshida, T.",MAP_DATA_CREEP_RUPTURE,,,,,,,https://www.phase-trans.msm.cam.ac.uk/map/data/materials/creeprupt-b.html
