@@ -25,6 +25,18 @@ test("the fibres reach the stored steady state for every exponent", () => {
   }
 });
 
+test("the gap of the graph is the largest product over the whole band, also outside the axes", () => {
+  const positions = settings(M.figures["band-gap"]).concat([[1.2, 0.7, 1.5, 3], [1.5, 2.5, 3, 1], [0.3, 2.5, 3, 1], [1.5, 2.5, 1.5, 1], [0.9, 0.4, 2.2, 2]].map(([s, r, F, n]) => ({ s, r, F, n })));
+  for (const { s, r, F, n } of positions) {
+    let most = 0; // on a lower curve the product is negative above the stress (F r)^(1/n) <= 7.5, so that a search up to 20 cannot cut it off
+    for (const f of [1 / F, 1, F]) for (let i = 0; i <= 40000; i++) { const x = (20 * i) / 40000; most = Math.max(most, (s - x) * (f * x ** n - r)); }
+    const [v, x, y] = M.widest(s, r, n, F);
+    assert.ok(v >= most - 1e-9 - 1e-6 * most && v <= most * 1.001 + 1e-6, `s ${s} r ${r} F ${F} n ${n}: ${v} and ${most}`);
+    near((s - x) * (y - r), v, 1e-9);
+    assert.ok(y >= (x ** n / F) * (1 - 1e-9) && y <= F * x ** n * (1 + 1e-9), "the pair lies in the band");
+  }
+});
+
 test("the curves of the page lie below their bounds at every position of the controls", () => {
   for (const { F, T, n, q } of [...settings(M.figures["band-factor"]), ...[1.05, 1.25, 1.75].flatMap((F) => settings(M.figures["band-factor"]).map((v) => ({ ...v, F })))]) {
     const damage = q === "damage", b = M.bounds(F, +n, T, damage), lowest = Math.min(...b.chosen.map((p) => p[1]), ...b.plain.map((p) => p[1]));

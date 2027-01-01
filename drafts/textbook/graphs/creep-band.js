@@ -99,24 +99,24 @@
 
   const PIPE = { hoop: "hoop strain at the corner at which the bores intersect", creep: "accumulated creep strain at the same corner", remote: "hoop strain of the pipe remote from the branch" };
   Book.figure("band-pipe", {
-    alt: "Strains in a branched pipe for the middle of the band, the highest creep rate, the most adverse material found and the proved bound", height: 250,
+    alt: "Strains in a branched pipe for the middle of the band, the highest creep rate, the most adverse material found and two bounds", height: 250,
     choices: { q: { label: "Quantity", options: [["hoop", "hoop strain, corner"], ["creep", "creep strain, corner"], ["remote", "hoop strain, remote"]], value: "hoop" } },
     draw({ q }, g) {
-      const rows = Book.data("creep-band").pipe[q], a = g.axes({ x: { from: 0.9, to: 2.5, ticks: ticks(1, 1.5, 2, 2.5), label: "strain / strain of the middle creep rate" }, y: { from: 0, to: 2, label: " " }, box: [54, 14, g.width - 14, 200] });
+      const rows = Book.data("creep-band").pipe[q], a = g.axes({ x: { from: 0.9, to: 3.3, ticks: ticks(1, 1.5, 2, 2.5, 3), label: "strain / strain of the middle creep rate" }, y: { from: 0, to: 2, label: " " }, box: [54, 14, g.width - 14, 200] });
       a.up(1, { colour: "soft" });
       rows.forEach((r, i) => {
         const y = 1.5 - i;
         g.text(8, a.Y(y) + 5, `${num(r.F, 1)}`, { bold: true });
-        a.line([[r.fast, y], [r.bound, y]], { colour: "soft", width: 1.5 });
+        a.line([[r.fast, y], [r.steps, y]], { colour: "soft", width: 1.5 });
         a.point(r.fast, y, { colour: "red", size: 7, title: num(r.fast, 3) }); a.point(r.found, y, { colour: "gold", size: 7, title: num(r.found, 3) });
-        g.raw(`<path d="M${a.X(r.bound).toFixed(1)} ${(a.Y(y) - 14).toFixed(1)}v28" stroke="var(--blue)" stroke-width="5"/>`);
+        g.raw(`<path d="M${a.X(r.bound).toFixed(1)} ${(a.Y(y) - 14).toFixed(1)}v28" stroke="var(--blue)" stroke-width="5"/><path d="M${a.X(r.steps).toFixed(1)} ${(a.Y(y) - 14).toFixed(1)}v28" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 3"/>`);
         a.point(1, y, { colour: "ink", size: 6, open: true });
       });
       g.text(8, 30, "[[$bandfactor]]");
     },
-    legend: () => [["open", "ink", "middle creep rate"], ["dot", "red", "highest creep rate at all points"], ["dot", "gold", "most adverse material found in the band"], ["thick", "blue", "bound for every material in the band"]],
-    values: ({ q }) => Book.data("creep-band").pipe[q].map(r => [`${num(100 * (r.bound / r.found - 1), 1)} %`, `bound above the most adverse material found, [[$bandfactor]] = ${num(r.F, 1)}`]),
-    caption: ({ q }) => `Branched pipe of X20Cr13 steel at 500 °C and an internal pressure of 30 MPa after 5,000 hours, calculated with 5,556 finite elements of ten nodes: ${PIPE[q]}. At every point the creep rate lies between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] [[$mises]]^{[[$n]]} with [[$n]] = 7.82. The bound follows from one trial solution and holds for the finite element model. At the corner the highest creep rate at all points does not give the largest strain. Data: results of the calculation in the folder of the theory, paper/pipe.json.`
+    legend: () => [["open", "ink", "middle creep rate"], ["dot", "red", "highest creep rate at all points"], ["dot", "gold", "most adverse material found in the band"], ["thick", "blue", "bound for every material in the band, trial solution improved by optimisation"], ["dash", "blue", "bound for every material in the band, trial solution in three steps"]],
+    values: ({ q }) => Book.data("creep-band").pipe[q].map(r => [`${num(100 * (r.bound / r.found - 1), 1)} %`, `bound after optimisation above the most adverse material found, [[$bandfactor]] = ${num(r.F, 1)}`]),
+    caption: ({ q }) => `Branched pipe of X20Cr13 steel at 500 °C and an internal pressure of 30 MPa after 5,000 hours, calculated with 5,556 finite elements of ten nodes: ${PIPE[q]}. At every point the creep rate lies between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] [[$mises]]^{[[$n]]} with [[$n]] = 7.82. Each bound follows from one trial solution and holds for the finite element model. The trial solution in three steps is described in [[trial-solution]]. At the corner the highest creep rate at all points does not give the largest strain. Data: results of the calculation in the folder of the theory, paper/pipe.json.`
   });
 
   // ================================================================ two solutions
@@ -171,9 +171,10 @@
 
   // ================================================================ trial solution
   const law = (x, f, n) => f * power(x, n);
-  function widest(hat, r, n, F) { // the pair of the band with the largest gap, for the drawing
+  /** The gap and the pair of the band that gives it. On each curve the product is positive only between the trial stress and the stress at which the curve has the trial rate. */
+  function widest(hat, r, n, F) {
     let best = [0, hat, r];
-    for (const f of [F, 1 / F]) for (let i = 0; i <= 2000; i++) { const x = 1.6 * i / 2000, y = law(x, f, n), v = (hat - x) * (y - r); if (v > best[0]) best = [v, x, y]; }
+    for (const f of [F, 1 / F]) { const end = (r / f) ** (1 / n); for (let i = 0; i <= 2000; i++) { const x = hat + (end - hat) * i / 2000, y = law(x, f, n), v = (hat - x) * (y - r); if (v > best[0]) best = [v, x, y]; } }
     return best;
   }
   Book.figure("band-gap", {
@@ -185,13 +186,13 @@
       a.area([...clip(F), ...clip(1 / F).reverse()], { colour: "blue" });
       a.curve(x => law(x, F, n), { colour: "red" }); a.curve(x => law(x, 1 / F, n), { colour: "gold" });
       const [v, x, y] = widest(s, r, n, F);
-      if (v > 1e-6) { const q = min(y, 3); a.area([[x, r], [s, r], [s, q], [x, q]], { colour: "violet", fade: 0.35 }); if (y <= 3) a.point(x, y, { colour: "violet", size: 7 }); }
+      if (v > 1e-6) { const q = min(y, 3), p = min(x, 1.6); a.area([[p, r], [s, r], [s, q], [p, q]], { colour: "violet", fade: 0.35 }); a.point(x, y, { colour: "violet", size: 7 }); }
       a.point(s, r, { colour: "ink", size: 8 });
       a.label(s, r, "trial", { dx: s > 1.3 ? -12 : 12, dy: 20, at: s > 1.3 ? "end" : "start", bold: true });
     },
     legend: () => [["line", "red", "upper curve [[$uppercurve]]"], ["line", "gold", "lower curve [[$lowercurve]]"], ["area", "blue", "band"], ["dot", "ink", "trial solution: its stress and creep rate"], ["full", "violet", "gap [[$gap]]: largest rectangle to a pair of the band"]],
-    values: ({ s, r, F, n }) => { const [v, x, y] = widest(s, r, n, F); return [[num(v, 3), "gap [[$gap]]"], [`${num(x, 2)}, ${num(y, 2)}`, "stress and creep rate of the pair with the largest rectangle"]]; },
-    caption: () => "Calculated on this page for one stress. The band lies between 1/[[$bandfactor]] and [[$bandfactor]] times the curve *x*^{[[$n]]}, in arbitrary units of stress and creep rate. A pair of the band contributes only if it has a lower stress and a higher creep rate than the trial solution, or a higher stress and a lower creep rate. For [[$bandfactor]] = 1 and a trial solution on the curve the gap is zero."
+    values: ({ s, r, F, n }) => { const [v, x, y] = widest(s, r, n, F); return [[num(v, 3), "gap [[$gap]]"], [`${num(x, 2)}, ${num(y, 2)}`, `stress and creep rate of the pair with the largest rectangle${x > 1.6 || y > 3 ? ". It lies outside the axes" : ""}`]]; },
+    caption: () => "Calculated on this page for one stress. The band lies between 1/[[$bandfactor]] and [[$bandfactor]] times the curve *x*^{[[$n]]}, in arbitrary units of stress and creep rate. A pair of the band contributes only if it has a lower stress and a higher creep rate than the trial solution, or a higher stress and a lower creep rate. If the pair lies outside the axes, the rectangle is cut off at their edge. For [[$bandfactor]] = 1 and a trial solution on the curve the gap is zero."
   });
 
   const LOAD = [1, 0.2 * 2 / 3], MODES = [[1, 1, 1], [1, 0, -1]], FREE = structure([1 / 3, 1 / 3, 1 / 3], MODES), AT = 2;
@@ -327,5 +328,5 @@
     caption: ({ m }) => `Calculated on this page. Two equal bars in parallel carry a steady load. Until the time [[$tred]] the modulus of bar 1 increases, in the rate form of the elastic law and equally in both histories. ${m === "stress" ? "The creep rate is [[$norton]] [[$sigma]]^{[[$n]]}. By Theorem 2 the energy of the difference never increases." : "The creep rate is [[$norton]] [[$sigma]]^{[[$n]]}/(1 + 4 [[$pointstrain]]), with the creep strain [[$pointstrain]] divided by the elastic strain at the mean stress. Bar 1 of the second history starts with [[$pointstrain]] = 1.5. Theorem 2 does not apply, and the energy of the difference increases at first."} Stresses are divided by the mean stress [[$sigma]], and energies by [[$sigma]]^{2}/[[$E]].`
   });
 
-  if (typeof module !== "undefined") module.exports = { structure, creep, gap, trialBound, relaxing, energyBound, steadyExtra, power, spaced, found, bounds, growing, difference, pairOf, PAIR, THREE, BARS, MATERIAL, barRun, FREE, LOAD, MODES };
+  if (typeof module !== "undefined") module.exports = { structure, creep, gap, trialBound, relaxing, energyBound, steadyExtra, power, spaced, found, bounds, widest, growing, difference, pairOf, PAIR, THREE, BARS, MATERIAL, barRun, FREE, LOAD, MODES };
 }

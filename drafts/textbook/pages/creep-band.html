@@ -61,11 +61,11 @@ $x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
 <tr><td><a href="two-solutions.html">Two solutions.</a> The creep strain of every material in the band lies between the solution with the lower and that with the upper curve at all points</td><td>One stress at each point and a single displacement that determines all strains, in the same direction at all points. Both curves do not decrease with the stress. Elastic behaviour without yielding</td><td>Proved in Lean</td></tr>
 <tr><td><a href="two-solutions.html">Necessary condition.</a> Only structures of this kind, and sets of them, have this property</td><td>One stress at each point. All loads and all curves that do not decrease are admitted</td><td>Proved in Lean</td></tr>
 <tr><td><a href="two-solutions.html">Damage from the upper curve.</a> The damage is at most that of the solution with the upper curve and the lowest ductility</td><td>As in the first row. In addition load and temperatures are steady, no stress is negative at the start, and both curves are zero at zero stress</td><td>Proved in Lean</td></tr>
-<tr><td><a href="trial-solution.html">Trial solution.</a> One calculation and its gap bound a displacement, or the mean damage of a region, for every material in the band</td><td>Any elastic structure or finite element model, known elastic constants, small strains, loads that may vary, no creep strain at the start, no yielding. For the damage a lower limit of the ductility</td><td>Proved in Lean</td></tr>
-<tr><td><a href="yielding-and-residual-stress.html">Yielding.</a> The bound on the damage remains valid with an additional term for the plastic flow of the trial solution</td><td>Yield criterion of von Mises, kinematic hardening in proportion to the plastic strain with a known modulus, yield stress within known limits</td><td>Proved in Lean</td></tr>
+<tr><td><a href="trial-solution.html">Trial solution.</a> One calculation and its gap bound a displacement, or the mean damage of a region, for every material in the band</td><td>Any elastic structure, or finite element model with positive integration weights. Known elastic constants and thermal strains, small strains, loads that may vary, no creep strain at the start, no yielding. For the damage a lower limit of the ductility</td><td>Proved in Lean</td></tr>
+<tr><td><a href="yielding-and-residual-stress.html">Yielding.</a> The bound on the damage remains valid with an additional term for the plastic flow of the trial solution</td><td>Yield criterion of von Mises, kinematic hardening in proportion to the plastic strain with a known modulus, yield stress within known limits. Plastic strains continuous in time: no plastic flow in a jump of the load</td><td>Proved in Lean</td></tr>
 <tr><td><a href="yielding-and-residual-stress.html">Steady load.</a> Any stress field in equilibrium gives a bound on the damage that increases in proportion to the time, with a fixed addition for the initial state</td><td>Load, temperatures and band constant in time. The stress field lies within the yield surface before hardening</td><td>Proved in Lean</td></tr>
 <tr><td><a href="yielding-and-residual-stress.html">Residual stress.</a> The work of the stress on the creep strain is at most the energy stored at the start</td><td>No load, steady temperatures. Any creep law</td><td>Proved in Lean</td></tr>
-<tr><td><a href="changing-properties.html">Changing properties.</a> An increase of the stiffness adds no term to the bound on the damage</td><td>Elastic and hardening moduli do not decrease and change equally in the material and the trial solution. Elastic law in rate form</td><td>Proved in Lean</td></tr>
+<tr><td><a href="changing-properties.html">Changing properties.</a> An increase of the stiffness adds no term to the bound on the damage</td><td>Elastic and hardening moduli do not decrease and change equally in the material and the trial solution. Elastic law in rate form. Plastic strains continuous in time</td><td>Proved in Lean</td></tr>
 </tbody></table></div>
 
 <h3>Example: branched pipe</h3><status kind="computed"></status>
@@ -73,7 +73,11 @@ $x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
 <symbols>
 mises
 </symbols>
-<p>At the corner of the two bores the largest strain found in the band is higher than the strain for the highest creep rate at all points. The bound covers both. Its distance from the most adverse material found is an upper limit of the amount by which the bound is too high. It increases with the width of the band: for $\bandfactor=1.2$ it is between 2 and 9 %, and for $\bandfactor=2$ between 16 and 41 %.</p>
+<p>At the corner of the two bores the largest strain found in the band is higher than the strain for the highest creep rate at all points. The bound covers both. Its distance from the most adverse material found is an upper limit of the amount by which the bound is too high. It increases with the width of the band, and it depends on the effort for the trial solution. The table gives this distance for three trial solutions: one solution of a finite element program for the middle of the band, the construction in three steps of [[trial-solution]], and this construction improved by numerical optimisation.</p>
+<datatable file="creep-band" name="pipe"></datatable>
+<symbols>
+bandfactor
+</symbols>
 
 <h3>Further results</h3>
 <p>The following statements are proved in the same source. They are not derived in this book.</p>
@@ -87,7 +91,7 @@ mises
 <h2>Use in an assessment</h2>
 <ul>
 <li>The band is the input. It is justified by tests, and a material outside it is not covered. Creep rates of other heats, temperatures or states may lie outside.</li>
-<li>The trial solution can be a calculation with a commercial finite element program for the middle of the band. The gap is then evaluated at its integration points. A better trial solution gives a bound that is closer to the largest damage in the band, as described in [[trial-solution]].</li>
+<li>The trial solution can be a calculation with a commercial finite element program for the middle of the band. For the damage it carries the same load as the component, and for a displacement also the small additional load. If the material yields, it must remain within the lowest yield stress and harden as the material does. The gap is then evaluated at its integration points. This bound is valid but can be far above the largest value in the band, as the table for the pipe shows. Better trial solutions are described in [[trial-solution]].</li>
 <li>Where the stress is caused by a load, creep continues at a rate that scatters with the material. Where the stress relaxes, the influence of the scatter on the creep strain decreases once most of the stress has relaxed ([[yielding-and-residual-stress]]).</li>
 <li>A carburised layer changes the stress of the bulk and has a lower ductility. It is treated in [[layers]].</li>
 <li>The band contains no statement on how frequent a material is. The scatter of the damage between casts is treated in [[casts]].</li>
