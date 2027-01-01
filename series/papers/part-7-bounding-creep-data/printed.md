@@ -526,7 +526,7 @@ The results indicate the relative importance of the data. For a load, the scatte
 
 ### Wall under cyclic heating {#sec:cycles}
 
-The sharpness of the bound for a material that yields in every cycle is examined for a wall of a single material, divided into six slices, that is free to extend but not to bend. One side is heated and cooled three times. The thermal stress is 1.6 times the yield stress, so that the faces yield at each start-up and creep during each dwell, with $n = 5$. The quantity considered is the creep strain of the cold face, which is in tension. @tbl:plate gives it relative to the reference solution.
+The sharpness of the bound for a material that yields is examined for a wall of a single material, divided into six slices, that is free to extend but not to bend. One side is heated and cooled three times. The thermal stress is 1.6 times the lowest yield stress, so that the faces yield at the first start-up. They creep during each dwell, with $n = 5$. In the most adverse material found, the shut-downs and the later start-ups cause no plastic flow. The sharpness of the bound for a material that yields in every cycle was not examined. The quantity considered is the creep strain of the cold face, which is in tension. @tbl:plate gives it relative to the reference solution.
 
 [tbl:plate] Mean creep strain of the cold face after three heating cycles with a dwell in each, normalised by that of the reference solution. The most adverse material was sought at the lowest and at the highest yield stress.
 
@@ -947,7 +947,7 @@ In the figure: thermal stress at the layer face, $\sigma_T / \sigma_N$; mean cre
 
 *Compression at the layer.* The damage of the layer is reduced, and the largest damage is at the opposite face, where 50 MPa increase it from 0.00054 to 0.0056. In a boiler the coolant is on the outside. In steady operation the thermal stress is therefore compressive on the side of the layer and tensile at the bore. Its sign reverses when the coolant cools faster than the steel, but only for a short time.
 
-*Effect of shut-downs.* With 25 dwells the damage is the same as in one dwell of the same total time, to within 0.09 %. A shut-down that remains elastic removes the stresses, and the next start-up restores them to their previous values. For a thermal stress of 100 MPa the stress of the layer is 254 MPa at the start of the first dwell and 165 MPa at the start of the last. The initial stress is not restored. Shut-downs influence the damage if the material yields in them, as in @tbl:plate and in [@cakstins2026e].
+*Effect of shut-downs.* With 25 dwells the damage is the same as in one dwell of the same total time, to within 0.09 %. A shut-down that remains elastic removes the stresses, and the next start-up restores them to their previous values. For a thermal stress of 100 MPa the stress of the layer is 254 MPa at the start of the first dwell and 165 MPa at the start of the last. The initial stress is not restored. Shut-downs can influence the damage if the material yields in them, as in [@cakstins2026e].
 
 *Bound.* Where the damage is above 0.001, the bound is 14 to 115 % above the most adverse material found, although the band of the layer is wide.
 

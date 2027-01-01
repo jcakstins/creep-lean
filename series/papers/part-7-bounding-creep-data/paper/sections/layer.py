@@ -442,8 +442,8 @@ def section(paper: Context) -> list:
             "removes the stresses, and the next start-up restores them to their previous values.",
             f"For a thermal stress of 100 MPa the stress of the layer is {first_start:.0f} MPa at",
             f"the start of the first dwell and {last_start:.0f} MPa at the start of the last. The",
-            "initial stress is not restored. Shut-downs influence the damage if the material",
-            "yields in them, as in @tbl:plate and in [@cakstins2026e].",
+            "initial stress is not restored. Shut-downs can influence the damage if the material",
+            "yields in them, as in [@cakstins2026e].",
         ),
         text(
             f"*Bound.* Where the damage is above 0.001, the bound is {span(heated_excess)} % above",

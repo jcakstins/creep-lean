@@ -261,3 +261,19 @@ why = "The interpolated depth is 0.905 mm, which is above 0.9 mm, and the area f
 verdict = "repaired"
 severity = "minor"
 now = "Only from a depth of about 0.9 mm, or 18 % of the area,"
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who repeated the calculation"
+was = """The sharpness of the bound for a material that yields in every cycle is examined for"""
+why = """The thermal stress changes by 1.6 times the yield stress, which is less than twice the yield stress. In all eight rows the most adverse material found flows plastically at the first start-up only."""
+verdict = "repaired"
+severity = "substantial"
+now = """The sharpness of the bound for a material that yields is examined for"""
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who repeated the calculation"
+was = """Shut-downs influence the damage if the material yields in them, as in @tbl:plate and in [@cakstins2026e]."""
+why = """No shut-down yields in the materials found for that table."""
+verdict = "repaired"
+severity = "minor"
+now = """Shut-downs can influence the damage if the material yields in them, as in [@cakstins2026e]."""

@@ -111,6 +111,43 @@ def test_no_metal_passes_the_bound_when_the_wall_is_heated_and_cooled(
     assert max(found) <= bound < (1.6 if scatter == 1 else 4) * max(found)
 
 
+@pytest.mark.parametrize(
+    ("factor", "yields"),
+    [
+        (1.02, 1.0),
+        (1.2, 1.0),
+        (1.5, 1.0),
+        (2.0, 1.0),
+        (1.5, 1.02),
+        (1.5, 1.05),
+        (1.5, 1.1),
+        (1.5, 1.25),
+    ],
+)
+def test_the_heated_wall_of_the_table_flows_at_the_first_start_up_only(
+    factor: float, yields: float
+):
+    """The table of the heated wall: the later start-ups and the shut-downs change no plastic
+    strain in the most adverse material found, at the lowest or at the highest yield stress."""
+    depth, share = np.linspace(-1, 1, 6), np.full(6, 1 / 6)
+    times, heated = service(3, 1.0, moving=0.01, steps=(24, 10))
+    wall, loads = Structure(share, np.ones((6, 1))), np.zeros((len(times), 1))
+    question = {
+        "times": times,
+        "mismatch": 1.6 * np.outer(heated, depth),
+        "harm": (depth == -1) / share,
+        "band": Band(5, factor, 0.4),
+    }
+    found = [
+        on_section(wall, loads, metal=Metal(size, size), **question).worst(4)
+        for size in (1.0, yields)
+    ]
+    plastic = max(found, key=lambda run: run.value).plastic
+    first = np.flatnonzero(heated == 1)[0]
+    assert np.abs(plastic[first]).max() > 0.3
+    assert np.abs(np.diff(plastic[first:], axis=0)).max() < 1e-9
+
+
 def test_an_unknown_residual_stress_at_the_start_costs_its_energy():
     pair, times = bars(np.array([0.5, 0.5])), np.linspace(0, 1, 21)
     loads = np.full((21, 1), 0.7)
