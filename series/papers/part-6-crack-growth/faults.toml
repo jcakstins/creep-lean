@@ -263,3 +263,11 @@ why = "The step also needs that K is no greater before yield, which is where the
 verdict = "repaired"
 severity = "minor"
 now = "Before yield $K$ is no greater, since $Y (x) >= 0$, and $f$ is no lower than $f(1)$. For a constant $Y$, and if all depths are considered, the most severe depth is a third of the wall"
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who calculated the stress intensity factor"
+was = "Arrest requires that the growth rate falls to zero, for example because the stress does so at depth or because the growth law has a threshold."
+why = "For an edge crack under an elastic stress that decreases linearly and is zero at the depth b, K at the depth b is 0.44 times the stress at the surface times the square root of pi b. It is zero at 1.64 b. Repeated with the weight function of Bueckner."
+verdict = "repaired"
+severity = "substantial"
+now = "It is not sufficient that the stress of the uncracked wall is zero at the depth of the tip, because the stress nearer to the surface still opens the crack."

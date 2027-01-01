@@ -184,7 +184,7 @@ $$ a <= b - (b - a_0) e^(-beta Lambda) $$ {#eq:arrest}
 
 *Proof.* In the first case the left-hand side of @eq:balance up to $b$ is at most $(b - a_0) \/ m$. In the second the remaining distance, $u = b - a$, satisfies $dot(u) >= -beta u p^q$ while it is positive. So $u e^(beta Lambda)$ does not decrease, and $u >= (b - a_0) e^(-beta Lambda)$. This is above zero, so $u$ cannot reach zero. $square$
 
-**Interpretation.** More ductile material below a layer divides the growth rate by a finite number. The crack grows more slowly but does not arrest. Arrest requires that the growth rate falls to zero, for example because the stress does so at depth or because the growth law has a threshold. A step in ductility does not reduce the rate to zero.
+**Interpretation.** More ductile material below a layer divides the growth rate by a finite number. The crack grows more slowly but does not arrest. Arrest requires that the growth rate falls to zero, for example because a stress that is compressive at depth closes the crack at its tip, or because the growth law has a threshold. It is not sufficient that the stress of the uncracked wall is zero at the depth of the tip, because the stress nearer to the surface still opens the crack. A step in ductility does not reduce the rate to zero.
 
 ### Relaxation dwell {#sec:dwell}
 
