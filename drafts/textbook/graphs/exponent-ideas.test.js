@@ -100,8 +100,68 @@ test("bound of the exponent: the measured slope is not below the slope at consta
 test("open questions: exponents, the table of the page and the limits of the graphs", () => {
   for (const f of Object.values(m.after)) { near(f(1), 1, 1e-12, "rate at the first stress"); near(slope(f, 1), 11, 1e-6, "exponent at the first stress"); }
   assert.equal(m.after.threshold(0.7), 0);
-  const overcome = [0.6, 0.8, 0.9, 1].map((x) => m.ORDER.filter((s) => s <= x).length); assert.deepEqual(overcome, [0, 1, 2, 3]);
   near(slope(m.pair, 1), 5.5, 1e-6, "mean exponent at equal rates"); near(slope(m.extrapolated, 0.5), slope(m.pair, 2), 1e-6, "extrapolation"); near(m.extrapolated(2), m.pair(2), 1e-12, "tests");
   for (const x of [0.3, 0.6, 1.2]) assert.ok(m.pair(x) > m.extrapolated(x));
   near(m.dissolved(0.5, 78), 45, 1e-12, "example of the page"); assert.equal(m.dissolved(0, 78), 6);
+});
+
+const range = (c) => Array.from({ length: Math.round((c.max - c.min) / c.step) + 1 }, (_, i) => c.min + i * c.step), text = (f, v) => JSON.stringify([f.legend(v), f.values(v), f.caption(v)]);
+
+test("exponent 3 does not exclude a length and a strength: only their common change has no effect", () => {
+  const rate = (s, l, k) => s ** 3 / (l * k) ** 2, f = figures["structure-gap"]; // σ³ (G b/(l s))², in units of its value at 1
+  near(slope((s) => rate(s, 1, 1), 1), 3, 1e-8, "exponent"); near(rate(2, 1, 1), 8 * rate(1, 2, 0.5), 1e-12, "equation of the exchange");
+  assert.equal(rate(1, 2, 0.5), 1); assert.equal(rate(1, 2, 1), 1 / 4); assert.equal(rate(1, 1, 0.5), 4);
+  assert.match(f.caption({ n: 3 }), /twice the lengths together with half the strengths .* A single length or strength can still have an influence/);
+  for (const n of range(f.controls.n)) if (n !== 3) assert.match(f.caption({ n }), /Under the conditions of the next statement/);
+});
+
+test("distributed strengths: the drawn part of overcome regions is that of the law at every stress, and never zero", () => {
+  const { x } = figures["exponent-origins"].controls; near(m.SPREAD, 11 - 3, 1e-12, "exponent of the distribution");
+  for (const s of range(x)) {
+    const found = m.ORDER.filter((h) => h <= s + 1e-12).length, law = m.WEAK * m.after.spread(s) / s ** 3;
+    assert.ok(found >= 1 && Math.abs(found - law) <= 0.5, `${found} regions at ${s}, by the law ${law}`);
+  }
+  for (const s of range(x)) assert.equal(figures["exponent-origins"].values({ x: s })[0][0] === "0", m.after.threshold(s) === 0, `law (a) at ${s}`);
+});
+
+test("glide under a vertical tension: a resolved shear stress on every plane, and a slip that makes the grain longer", () => {
+  for (const d of m.LOOSE) {
+    const [, , s, p] = d, a = (Math.PI * p) / 180, along = [Math.cos(a), Math.sin(a)], normal = [-Math.sin(a), Math.cos(a)], way = m.glide(d), forward = way[0] * along[0] + way[1] * along[1];
+    near(along[1] * normal[1], m.shear(p), 1e-12, "shear stress"); assert.ok(Math.abs(m.shear(p)) > 0.4, `plane at ${p} degrees`);
+    near(Math.abs(forward), 1, 1e-12, "glide in the plane"); assert.ok(s * forward * along[1] * normal[1] > 0, `slip of the dislocation at ${d}`); // the part above the plane moves along s · forward · along
+  }
+});
+
+test("bowed dislocation: one radius in all drawings, held at particles only, and the same amount of particles", () => {
+  for (const [kind, pins] of Object.entries(m.PINS)) {
+    const here = kind === "coarse" ? m.COARSE : m.GRID.filter((_, i) => kind === "fine" || m.LEFT.has(i)), row = here.filter(([, v]) => v === 0.375).map(([u]) => u);
+    assert.deepEqual([...pins].filter((p) => p > 0 && p < 1), row.sort(), kind); near(pins.at(-1) - 1, pins[1], 1e-12, "next cell"); near(pins[0], pins.at(-2) - 1, 1e-12, "cell before");
+    for (let i = 0; i + 1 < pins.length; i++) {
+      const u = (pins[i] + pins[i + 1]) / 2, e = 1e-3; if (u - e < 0 || u + e > 1) continue;
+      near((m.bow(pins, u - e) - 2 * m.bow(pins, u) + m.bow(pins, u + e)) / e ** 2, -1 / m.BOW, 1e-3, `curvature, ${kind}`); assert.ok((pins[i + 1] - pins[i]) / 2 < m.BOW);
+    }
+    for (const u of row) near(m.bow(pins, u) + 1, 1, 1e-9, "held at the particle");
+  }
+  assert.equal(m.GRID.length * 5 ** 2, m.COARSE.length * 10 ** 2); assert.equal(m.LEFT.size, m.GRID.length / 2);
+});
+
+test("the words at the ends of the controls are those of the calculation", () => {
+  const solution = figures["duration-solution"], tests = figures["duration-tests"], history = figures["change-history"], chord = figures["exposure-chord"];
+  for (const v of settings(solution)) { const { B, C } = m.changed(v.h, v.q); assert.equal(/C is therefore lower than B/.test(solution.caption(v)), C < B, JSON.stringify(v)); assert.doesNotMatch(text(solution, v), /B to C:/); }
+  for (const { h } of settings(tests)) assert.equal(/with a lower strength/.test(tests.caption({ h })), m.slow(h).strength(0.5) < 1, `η = ${h}`);
+  for (const v of settings(history)) assert.equal(/\[\[:e7\]\]/.test(history.caption(v)), Math.abs(m.SLOWLY(0, v.c, v.r === "late").rate / log(1.25) - 10) < 1e-9, `source of B, ${JSON.stringify(v)}`);
+  for (const { w } of settings(chord)) assert.equal(/longer exposure/.test(text(chord, { w })), w > 1, `w = ${w}`);
+  for (const { x } of settings(figures["low-stress-rates"])) assert.ok(m.pair(x) > m.extrapolated(x), `underestimate at ${x}`);
+  for (const { j } of settings(figures["line-energy"])) for (const r of [1e-4, 1e-3]) assert.ok(Math.abs(j / log(1 / r)) < 0.5 && 3 - j / log(1 / r) < 5, `j = ${j}`);
+});
+
+test("decrease of the strength of Grade 91 steel: all three product forms, each with its range and its test temperatures", () => {
+  const f = figures["strength-decrease"], words = JSON.stringify(f.legend({ h: 30 }));
+  for (const { name, from, to, value, low, high } of m.FOUND) { assert.ok(low < value && value < high && from < to); for (const t of [name, from, to, ...[value, low, high].map((x) => x.toFixed(1))]) assert.ok(words.includes(t), `${name}: ${t}`); }
+  assert.equal(m.FOUND.length, 3); assert.match(f.caption({}), /the pipe .* evidence is weaker/);
+});
+
+test("a proposed origin is called possible, and what is not known is said", () => {
+  assert.match(figures["exponent-origins"].caption({ x: 0.9 }), /possible origins.*is not known/); assert.match(figures["particle-origins"].caption({}), /possible origins.*Neither is established/);
+  assert.match(figures["low-stress-origins"].caption({}), /open question/); assert.match(figures["low-stress-rates"].caption({ x: 0.6 }), /not known/);
 });
