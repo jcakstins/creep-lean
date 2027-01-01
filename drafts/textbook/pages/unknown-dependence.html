@@ -57,7 +57,7 @@ $\creepfactor_0,\ \ductility^0$ | creep factor and ductility of a deterministic 
 <symbols>
 worstprobability
 </symbols>
-<p>In the dependence constructed in the proof of Theorem 1, the share $1-\worstprobability$ of the casts does not fail, and among these casts a higher creep rate goes with a higher ductility. The casts that fail have the highest creep rates and the lowest ductilities. If $\worstprobability$ is below 0.21, the rank correlation of all casts is positive in spite of this group. A positive rank correlation therefore does not in general exclude the bound.</p>
+<p>In the dependence constructed in the proof of Theorem 1, the share $1-\worstprobability$ of the casts does not fail, and among these casts a higher creep rate goes with a higher ductility. The casts that fail have the highest creep rates and the lowest ductilities. If the distributions of creep rate and ductility are continuous and $\worstprobability$ is below 0.21, the rank correlation of all casts is positive in spite of this group. A positive rank correlation therefore does not in general exclude the bound.</p>
 <div class="statement">
 <h3>Proposition 1. Rank correlations that do not exclude the bound</h3>
 <status kind="proved" by="Part9.worst_link_with_correlation"></status>
@@ -88,7 +88,7 @@ $c$ | share of the casts for which the order of the ductilities is reversed | no
 <p>The interval is wide at low probabilities. Its upper limit is 0.940 at $\worstprobability=0.01$ and 0.558 at $\worstprobability=0.08$. The mean rank correlation of average creep rate and ductility in 25 sets of tests on Type 316H steel is 0.55 ([[@zentuti-2018]]) and lies in both intervals. At such low probabilities the coefficient describes mainly the casts that do not fail. For a coefficient outside the interval the proposition makes no statement.</p>
 
 <h2>Lognormal model</h2>
-<p>If the rank correlation lies in the interval [[:interval]], a probability below $\worstprobability$ needs knowledge of the form of the dependence, or an assumption on it. The usual assumption is the joint lognormal distribution.</p>
+<p>If the distributions are continuous and the rank correlation lies in the interval [[:interval]], a probability below $\worstprobability$ needs knowledge of the form of the dependence, or an assumption on it. The usual assumption is the joint lognormal distribution.</p>
 <div class="statement">
 <h3>Proposition 2. Lognormal creep strain and ductility</h3>
 <status kind="proved" by="Part9.normal_link Part9.correlation_helps_iff"></status>

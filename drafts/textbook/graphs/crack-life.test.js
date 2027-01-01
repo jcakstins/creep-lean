@@ -18,6 +18,7 @@ test("factors on the speed: the clock is the integral of the factor", () => {
   for (const [name, [factor, clock]] of Object.entries(life.factors)) {
     for (const t of [0.2, 0.55, 1.2]) near(clock(t), integral(factor, t), 2e-3, `${name} at ${t}`);
     near(clock(life.reading(clock)), 1, 1e-6, "least time");
+    assert.ok(clock(life.figures["growth-clock"].controls.t.max) <= 1.7, `${name}: the reading stays on the axis`);
   }
 });
 

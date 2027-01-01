@@ -101,7 +101,8 @@ def _use(paper: Context) -> list:
         "## Implications for structural integrity assessment {#sec:use}",
         text(
             "The following implications are derived from the model. They are not proposals to",
-            "change the R5 procedure, which was not available for the present work.",
+            "change the R5 procedure, which was not available for the present work. In each of",
+            "them the follow-up factor is constant during a dwell.",
         ),
         steps(
             f"""**Selection of the bounding creep law.** The case of {n.name("conservative-law")}

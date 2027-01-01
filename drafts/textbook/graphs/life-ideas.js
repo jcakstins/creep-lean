@@ -30,8 +30,13 @@
 
   // ---------- two cracks in a plate ----------
   const DATA = Book.data("life-ideas"), INTACT = 1 / 4; // creep power of the plate without cracks: stress 1, rate 1 and volume 1, n = 3
-  const START = DATA.arrangements[0].lowest;
   const pairs = (tips) => tips.filter((_, i) => i % 2 === 0).map((from, i) => [from, tips[2 * i + 1]]);
+  /** All computed arrangements by grown area: their creep powers in rising order, and the cracks with the lowest and with the highest one. */
+  const WAYS = DATA.arrangements.map(({ area, states }) => {
+    const cracks = ([, ...tips]) => pairs(tips.map((v) => v / 100));
+    return { area, powers: states.map(([power]) => power), lowest: cracks(states[0]), highest: cracks(states.at(-1)) };
+  });
+  const START = WAYS[0].lowest, wayAt = (area) => WAYS.find((v) => Math.abs(v.area - area) < 1e-6);
   /** The plate with its cracks. The part that was not cracked at the start is red. */
   function plate(g, x, y, size, cracks) {
     rect(g, x, y, size, size, { fill: "wash" });
@@ -66,7 +71,7 @@
     },
     legend: () => [
       ["line", "ink", "cracks at the start"],
-      ["line", "red", "grown area [[$grownarea]]"],
+      ["line", "red", "cracked since the start: grown area [[$grownarea]] and the ligament that broke at once"],
       ["line", "blue", "creep power of the plate"],
       ["area", "gold", "released by the tips: right side of [[:e4]]"],
       ["area", "violet", "rise at the moment when the two cracks join"],
@@ -74,29 +79,39 @@
     ],
     values: ({ area }) => stateAt(area).parts.map((v, i) => [num(100 * v, 0) + "\u00a0%", ["of the rise [[$powerrise]] is released by the tips", "of the rise comes from the join", "of the rise is an error of the calculation"][i]]),
     caption: () =>
-      "Calculation (data/life-ideas-extract.py with crack_life.py): plate of the width and length [[$platewidth]] and the thickness 1 in plane stress and steady Norton creep, [[$n]] = 3, [[$growthexponent]] = 0.85, 200 elements across the width. All tips move by the growth law. [[$Cstar]] of each tip is a domain integral, and the creep power comes from the rate of displacement. Inequality [[:e4]] is an assumption, and this plate agrees with it: the rise consists of the part that the tips release and the rise when the cracks join. The last ligament between the two cracks is less than four elements wide. It breaks at once and is not counted as grown area. The small white area below the blue line is the numerical error, because a tip keeps its speed while it crosses an element. The marked state is the last one computed up to the selected area.",
+      "Calculation (data/life-ideas-extract.py with crack_life.py): plate of the width and length [[$platewidth]] and the thickness 1 in plane stress and steady Norton creep, [[$n]] = 3, [[$growthexponent]] = 0.85, 200 elements across the width. All tips move by the growth law. [[$Cstar]] of each tip is a domain integral. The creep power of whole elements comes from the rate of displacement. For the part of an element that a tip has already crossed it is [[$Cstar]] times the length, so that [[:e4]] holds there by construction. Inequality [[:e4]] is an assumption, and this plate agrees with it: the rise consists of the part that the tips release and the rise when the cracks join. The last ligament between the two cracks is less than four elements wide. It breaks at once and is not counted as grown area. The small white area below the blue line is the numerical error, because a tip keeps its speed while it crosses an element. The marked state is the last one computed up to the selected area.",
   });
 
-  /** Estimates of Theorem 2 for this plate: without cracks at the start, and by Theorem 3 later. In units of the creep power at the start. */
-  const COVERED = total(START.map(([a, b]) => b - a)), FIRST = DATA.arrangements[0].powers[0];
+  /** Estimates of Theorem 2 for this plate: without cracks at the start, and by Theorem 3 later. In units of the creep power at the start.
+   * The first step ends where the line from the first estimate touches the curve of Theorem 3. From there the curve is steeper than this line,
+   * so that no later slope is lower than the first one. */
+  const COVERED = total(START.map(([a, b]) => b - a)), FIRST = WAYS[0].powers[0], END = 0.3;
   const limitLoad = (area) => INTACT / (1 - COVERED - area) ** 3 / FIRST;
-  const estimates = (k) => grid(0, 0.3, k).map((x, i) => [x, i ? limitLoad(x) : INTACT / FIRST]);
+  const TOUCH = (() => {
+    let [low, high] = [0.001, END];
+    for (let i = 0; i < 50; i++) {
+      const x = (low + high) / 2, tangent = (3 * limitLoad(x)) / (1 - COVERED - x);
+      tangent * x < limitLoad(x) - INTACT / FIRST ? (low = x) : (high = x);
+    }
+    return high;
+  })();
+  const estimates = (k) => [[0, INTACT / FIRST], ...(k > 1 ? grid(TOUCH, END, k - 1) : [END]).map((x) => [x, limitLoad(x)])];
   Book.figure("arrangements", {
-    alt: "Creep power of a plate with two cracks for all computed ways of growth against the grown area. The steps of Theorem 2 start below the first point and lie above all later points",
+    alt: "Creep power of a plate with two cracks for all computed ways of growth against the grown area. The steps of Theorem 2 start below the first point and lie above all later points, and their slopes do not fall",
     height: (w) => (w < 640 ? 680 : 420),
     controls: {
-      area: { label: "Grown area of the two plates, [[$grownarea]]/[[$platewidth]]", min: 0.02, max: 0.3, step: 0.02, value: 0.2 },
+      area: { label: "Grown area of the two plates, [[$grownarea]]/[[$platewidth]]", min: 0.02, max: END, step: 0.02, value: 0.2 },
       k: { label: "Number of steps [[$steps]]", min: 1, max: 5, step: 1, value: 3 },
     },
     draw({ area, k }, g) {
-      const narrow = small(g), chosen = DATA.arrangements.find((v) => Math.abs(v.area - area) < 1e-6);
+      const narrow = small(g), chosen = wayAt(area);
       const a = g.axes({
         x: { from: 0, to: 0.31, ticks: Book.ticks(0, 0.1, 0.2, 0.3), label: "grown area [[$grownarea]]/[[$platewidth]]" },
         y: { from: 0, to: 8, ticks: Book.ticks(0, 2, 4, 6, 8), label: "creep power [[$creeppower]]/[[$creeppower]]_{0}" },
         box: narrow ? [54, 40, g.width - 14, 350] : [54, 40, g.width - 260, 366],
       });
-      path(g, DATA.arrangements.flatMap((v) => v.powers.map((p) => `M${(a.X(v.area) - 5).toFixed(1)} ${a.Y(p / FIRST).toFixed(1)}h10`)).join(""), { colour: "ink", width: 2, fade: 0.75 });
-      a.line(estimates(k), { colour: "blue", width: 3 });
+      path(g, WAYS.flatMap((v) => v.powers.map((p) => `M${(a.X(v.area) - 5).toFixed(1)} ${a.Y(p / FIRST).toFixed(1)}h10`)).join(""), { colour: "ink", width: 2, fade: 0.75 });
+      a.curve(limitLoad, { from: 0, to: END, colour: "gold", width: 2, dash: true }).line(estimates(k), { colour: "blue", width: 3 });
       estimates(k).forEach(([x, u], i) => a.point(x, u).label(x, u, `[[$estimate]]_{${i}}`, i ? { dx: -12, dy: -6, at: "end" } : { dx: 12, dy: 18 }));
       const size = narrow ? (g.width - 60) / 2 : 120, places = narrow ? [[8, 474], [size + 44, 474]] : [[g.width - 150, 66], [g.width - 150, 266]];
       [["highest", chosen.powers.at(-1), "red"], ["lowest", chosen.powers[0], "violet"]].forEach(([name, power, colour], i) => {
@@ -108,14 +123,15 @@
     },
     legend: () => [
       ["line", "ink", "short lines: creep power of one arrangement of the cracks with the grown area [[$grownarea]]"],
+      ["dash", "gold", "bound of Theorem 3 for a bar with the same cracked area"],
       ["line", "blue", "estimates [[$estimate]]_{i} and the steps between them"],
-      ["dot", "red", "arrangement with the highest creep power at the selected area, drawn on a plate"],
-      ["dot", "violet", "the one with the lowest creep power"],
+      ["dot", "red", "highest computed creep power at the selected area, with its cracks on a plate"],
+      ["dot", "violet", "the lowest one"],
       ["line", "red", "on the plates: new cracked area"],
     ],
-    values: ({ area }) => { const { powers } = DATA.arrangements.find((v) => Math.abs(v.area - area) < 1e-6); return [[num(powers.at(-1) / powers[0], 1), "highest over lowest creep power at the selected grown area"]]; },
+    values: ({ area }) => { const { powers } = wayAt(area); return [[num(powers.at(-1) / powers[0], 1), "highest over lowest creep power at the selected grown area"]]; },
     caption: () =>
-      `Calculation (data/life-ideas-extract.py with crack_life.py): plate of the width and length [[$platewidth]] in plane stress with two cracks at the start, [[$n]] = 3. Each tip has moved by a multiple of 0.02 [[$platewidth]], in all ${total(DATA.arrangements.map((v) => v.powers.length))} combinations up to 0.3 [[$platewidth]]. If two cracks join, the ligament between them counts as grown area. Equal grown areas can have different creep powers. Theorem 2 needs estimates [[$estimate]]_{i} above all that can occur. Here they are those of Theorem 3 for a bar, and [[$estimate]]_{0} is the creep power without cracks.`,
+      `Calculation (data/life-ideas-extract.py with crack_life.py): plate of the width and length [[$platewidth]] in plane stress with two cracks at the start, [[$n]] = 3, 200 elements across the width. Each tip has moved by a multiple of 0.02 [[$platewidth]]. All ${total(WAYS.map((v) => v.powers.length))} combinations up to the grown area 0.3 [[$platewidth]] are drawn. Equal grown areas can have different creep powers. Theorem 2 needs a lower estimate [[$estimate]]_{0} at the start, later estimates [[$estimate]]_{i} not below any creep power that can occur at their grown area, and slopes that do not fall. Here [[$estimate]]_{0} is the creep power without cracks. The first step ends at ${num(TOUCH, 3)} [[$platewidth]], where the line from [[$estimate]]_{0} touches the curve of Theorem 3. After a shorter first step the next slope can be lower. Where two cracks have joined, their tips have swept the whole ligament. A ligament that breaks at once is not considered here. Theorem 4 counts it as cracked at the start.`,
   });
 
   // ---------- one step: paths between two states ----------
@@ -216,8 +232,9 @@
     const at = [0, 0.5, 1], truth = at.map((x) => (x + (GROWTH / 2) * x * x) / RISE), eta = [ERRORS.start, middle, ERRORS.end];
     const u = truth.map((t, i) => t + eta[i]), slope = [0, 1].map((i) => (u[i + 1] - u[i]) / 0.5), w = slope.map((p) => p ** -(1 + Q));
     const time = (((1 + GROWTH) ** (1 - Q) - 1) / (GROWTH * (1 - Q))) * RISE ** Q; // integral of C*^-q, with C* in units of the mean value
+    const mean = [0, 1].map((i) => (truth[i + 1] - truth[i]) / 0.5), change = 1 - total(mean.map((c) => 0.5 * c ** -Q)) / time; // change: share of the rest from the change of C* within the steps
     const terms = [total(slope.map((p) => 0.5 * p ** -Q)), -Q * w[0] * eta[0], Q * (w[0] - w[1]) * eta[1], Q * w[1] * eta[2]].map((v) => v / time);
-    return { at, truth, u, slope, terms, rest: 1 - total(terms) };
+    return { at, truth, u, slope, terms, rest: 1 - total(terms), change };
   }
   const TERMS = [
     ["blue", "sum of the steps, the bound of Theorem 2"],
@@ -258,11 +275,11 @@
       ["line", "ink", "true creep power"],
       ["line", "blue", "steps between the estimates [[$estimate]]_{i}"],
       ...TERMS.map(([c, text]) => ["full", c, text]),
-      ["box", "soft", "rest: [[$Cstar]] is not constant within a step"],
+      ["box", "soft", "rest: loss of inequality [[:e2]], because [[$Cstar]] differs from the slope [[$slope]]_{i} of its step"],
     ],
     values: ({ m }) => balance(m / 100).terms.map((v, i) => [num(100 * v, 1) + " %", ["of the true time: sum of the steps", "term of *η*_{0}", "term of *η*_{1}", "term of *η*_{2}"][i]]),
     caption: () =>
-      "Calculation for one front that moves exactly by the growth law with [[$growthexponent]] = 0.85, while its [[$Cstar]] rises linearly to four times the value at the start. Two equal steps. The errors *η*_{0} = −10 % and *η*_{2} = 10 % of the rise are assumed. In the upper graph each error is a vertical bar in the colour of its term. All terms are positive, so that the sum of the steps alone is shorter than the true time. At *η*_{1} = 15 % both slopes are equal and the term of *η*_{1} vanishes. Beyond it the slopes fall, the term is negative, and Theorem 2 does not apply.",
+      "Calculation for one front that moves exactly by the growth law with [[$growthexponent]] = 0.85, while its [[$Cstar]] rises linearly to four times the value at the start. Two equal steps. The errors *η*_{0} = −10 % and *η*_{2} = 10 % of the rise are assumed. In the upper graph each error is a vertical bar in the colour of its term. No term is negative, so that the sum of the steps alone is not longer than the true time. The rest has two causes: [[$Cstar]] changes within each step, and the errors of the estimates change the slopes. At *η*_{1} = 15 % both slopes are equal and the term of *η*_{1} vanishes. Beyond it the slopes fall, the term is negative, and Theorem 2 does not apply.",
   });
 
   // ---------- many steps: error of the sum ----------
@@ -283,7 +300,7 @@
       const { c, at, slope } = stepError(k, r), y = (x) => c(x) ** -Q, beside = 1.08, far = 1.62;
       const a = g.axes({
         x: { from: 0, to: far, ticks: Book.ticks(0, 0.5, 1), label: "grown area [[$grownarea]]/[[$grownarea]]_{k}" },
-        y: { from: 0, to: 1.05, ticks: Book.ticks(0, 0.5, 1), label: "time per area ([[$Cstar]](0)/[[$Cstar]]([[$grownarea]]))^{[[$growthexponent]]}" },
+        y: { from: 0, to: 1.2, ticks: Book.ticks(0, 0.5, 1), label: "time per area ([[$Cstar]](0)/[[$Cstar]]([[$grownarea]]))^{[[$growthexponent]]}" },
       });
       slope.forEach((p, i) => {
         const [from, to, high, low] = [at[i], at[i + 1], y(at[i]), y(at[i + 1])];
@@ -295,13 +312,13 @@
         }
         a.line([[from, p ** -Q], [to, p ** -Q]], { colour: "blue", width: 3 });
       });
-      a.curve(y, { from: 0, to: 1, colour: "ink" }).line([[1, 0], [1, 1.05]], { colour: "soft", width: 1 });
+      a.curve(y, { from: 0, to: 1, colour: "ink" }).line([[1, 0], [1, 1.2]], { colour: "soft", width: 1 });
       const end = a.X(beside + 1 / k);
-      measure(g, [a.X(beside), a.Y(y(1)) + 14], [end, a.Y(y(1)) + 14], "*δ*_{[[$grownarea]]}");
-      g.text(Math.min(end + 8, g.width - 4), a.Y(1) - 8, "stacked boxes", { at: end + 70 > g.width ? "end" : "start" });
+      measure(g, [a.X(beside), a.Y(1) - 12], [end, a.Y(1) - 12], "*δ*_{[[$grownarea]]}", -1);
+      g.text(Math.min(a.X(beside), g.width - 92), a.Y(1) - 38, "stacked boxes");
     },
     legend: () => [
-      ["line", "ink", "true time per area. The area below this line is [[$growthfactor]] [[$frontlength]] [[$growthtime]]"],
+      ["line", "ink", "true time per area. The area below this line is in proportion to [[$growthfactor]] [[$frontlength]] [[$growthtime]]"],
       ["line", "blue", "steps with the slopes [[$slope]]_{i}"],
       ["area", "blue", "sum of the steps"],
       ["area", "red", "box of a step, between the values at its two ends. It contains the line and the step. On the right the same boxes are stacked"],
@@ -315,12 +332,13 @@
   });
 
   // ---------- creep power ----------
+  const BESIDE = 776; // the graph and both sketches need this width beside each other
   Book.figure("power-and-motion", {
     alt: "Creep rate against stress with the creep power per volume as the area below the line, a motion of a cracked bar and a stress field in equilibrium",
-    height: (w) => (w < 640 ? 800 : 400),
+    height: (w) => (w < BESIDE ? 728 : 400),
     controls: { n: { label: "Stress exponent [[$n]]", min: 1, max: 10, step: 1, value: 3 } },
     draw({ n }, g) {
-      const narrow = small(g), box = narrow ? [54, 40, g.width - 14, 290] : [54, 40, 330, 330];
+      const narrow = g.width < BESIDE, box = narrow ? [54, 40, g.width - 14, 290] : [54, 40, 330, 330];
       const a = g.axes({ x: { from: 0, to: 1.25, ticks: [[0, "0"], [1, "1"]], label: "stress, relative to [[$sigma]]" }, y: { from: 0, to: 1.25, ticks: [[0, "0"], [1, "1"]], label: "creep rate, relative to [[$norton]][[$sigma]]^{[[$n]]}" }, box });
       const law = (x) => x ** n;
       a.area([...grid(0, 1, 60).map((x) => [x, law(x)]), [1, 0]], { colour: "blue", fade: 0.3 }).area([[0, 0], ...grid(0, 1, 60).map((x) => [x, law(x)]), [0, 1]], { colour: "gold", fade: 0.14 });
@@ -380,7 +398,7 @@
     { name: "bars 2, 3 cut", cut: [1, 2], best: [1, 0, 0], colour: "red" },
   ];
   Book.figure("cut-bars", {
-    alt: "Three parallel bars without a crack, with one and with two bars cut. All stress fields in equilibrium form a triangle, then one of its sides, then one corner. The least creep power rises",
+    alt: "Three parallel bars without a crack, with one and with two bars cut. The fields in equilibrium with uniform tension in each bar form a triangle, then one of its sides, then one corner. The least creep power rises",
     height: (w) => (w < 640 ? 560 : 430),
     controls: { n: { label: "Stress exponent [[$n]]", min: 1, max: 10, step: 1, value: 3 } },
     draw({ n }, g) {
@@ -399,7 +417,7 @@
           } else rect(g, left, y + 2, 18, tall - 4, style);
           g.text(left + 9, y + tall / 2 - 8, String(b + 1), { at: "middle", halo: false });
         });
-        if (!narrow) g.text(x + 100, y + 30, ["every division of the load", "no load in bar 3", "all load in bar 1"][i]).text(x + 100, y + 50, `least [[$creeppower]]: ${["1", "(3/2)^{[[$n]]}", "3^{[[$n]]}"][i]}`);
+        if (!narrow) g.text(x + 100, y + 30, ["load in all three bars", "no load in bar 3", "all load in bar 1"][i]).text(x + 100, y + 50, `least [[$creeppower]]: ${["1", "(3/2)^{[[$n]]}", "3^{[[$n]]}"][i]}`);
       });
       g.raw(`<defs><clipPath id="cut-bars-clip"><path d="M${points(corners)}Z"/></clipPath></defs><g clip-path="url(#cut-bars-clip)">`);
       shape(g, corners, { colour: "none", fill: "blue", fade: 0.4 });
@@ -413,16 +431,16 @@
       if (!narrow) g.text((corners[0][0] + corners[1][0]) / 2, low + 24, "bar 3 without load", { at: "middle" });
     },
     legend: () => [
-      ["area", "blue", "triangle: all stress fields in equilibrium without a crack. Each point is one division of the load"],
+      ["area", "blue", "triangle: stress fields in equilibrium without a crack that have uniform tension or no stress in each bar. Each point is one division of the load"],
       ["line", "blue", "thin lines: fields with equal creep power. It is lowest in the middle and rises with the depth of the colour"],
-      ["thick", "violet", "side: the fields that remain when bar 3 is cut"],
+      ["thick", "violet", "side: those of them that remain when bar 3 is cut"],
       ["dot", "blue", "least creep power without a crack"],
       ["dot", "violet", "least creep power with bar 3 cut"],
-      ["dot", "red", "only field that remains when bars 2 and 3 are cut"],
+      ["dot", "red", "the only one of them that remains when bars 2 and 3 are cut"],
     ],
     values: ({ n }) => STATES.map(({ name, best }) => [((v) => num(v, v < 100 ? 1 : 0))(threeBars(best, n)), `least creep power, ${name}, relative to no crack`]),
     caption: () =>
-      "Calculation with [[:e1]] for three equal parallel bars in tension whose ends move together. They are a bundle as [[:e6]] describes it, with one, two or three uncut wires. A crack adds a motion and excludes stress fields. The least value over the side cannot be below the least value over the whole triangle, which contains the side.",
+      "Calculation with [[:e1]] for three equal parallel bars in tension whose ends move together. For such a bundle [[:e6]] is an equality. Fields with compression in a bar, or with a stress that varies within a bar, are in equilibrium too. They are not drawn, and none of them has less creep power than the least values given. A crack adds a motion and excludes stress fields. The least value over the side cannot be below the least value over the whole triangle, which contains the side.",
   });
 
   // ---------- lower bound at the start: mean of a convex function ----------
@@ -448,7 +466,7 @@
       g.text((edge + x0 + wide) / 2, y0 + 30, `${num(1 / (1 - c))} [[$sigma]]_{0}`, { at: "middle", halo: false }).text(x0 + wide / 2, y0 + tall + 52, "section [[$section]], mean stress [[$sigma]]_{0}", { at: "middle" });
       const most = 1 / (1 - c), top = 1.12 * most ** (n + 1), step = top > 60 ? 20 : top > 24 ? 10 : top > 12 ? 4 : top > 5 ? 2 : 1;
       const a = g.axes({
-        x: { from: 0, to: 2.1, ticks: Book.ticks(0, 0.5, 1, 1.5, 2), label: "equivalent stress [[$mises]]/[[$sigma]]_{0}" },
+        x: { from: 0, to: 2.1, ticks: Book.ticks(0, 0.5, 1, 1.5, 2), label: "equivalent stress, relative to [[$sigma]]_{0}" },
         y: { from: 0, to: top, ticks: Book.range(0, top, step).map((v) => [v, String(v)]), label: "creep power per volume [[$powerdensity]]/[[$powerdensity]]([[$sigma]]_{0})" },
         box: narrow ? [54, 440, g.width - 14, 710] : [270, 40, g.width - 14, 342],
       });
@@ -462,10 +480,12 @@
       a.label(1, most ** n, "mean", { dx: -12, dy: -6, at: "end" });
     },
     legend: () => [
-      ["line", "blue", "creep power per volume, [[$powerdensity]] ∝ ([[$mises]])^{[[$n]]+1}"],
+      ["line", "blue", "creep power per volume, in proportion to the power [[$n]] + 1 of the equivalent stress"],
       ["dot", "ink", "the two parts of the bar"],
       ["line", "red", "in the sketch: crack"],
+      ["dash", "soft", "mean equivalent stress [[$sigma]]_{0}"],
       ["dot", "red", "mean of both parts: creep power of this field over that of uniform stress"],
+      ["arrow", "red", "rise of the creep power by the uneven stress"],
       ["open", "blue", "uniform stress [[$sigma]]_{0} = [[$load]]/[[$section]] in the whole bar, right side of [[:e7]]"],
       ["dash", "gold", "tangent at [[$sigma]]_{0}, inequality [[:e9]]"],
     ],
@@ -505,7 +525,7 @@
       ["area", "blue", "exact integral of [[$powerdensity]]"],
       ["area", "red", "excess of the rule at the corners. It is never negative"],
     ],
-    values: ({ parts, n }) => { const { exact, rule } = cornerRule(n, parts); return [[num(rule / exact), "mean of the values at the corners over the exact mean"]]; },
+    values: ({ parts, n }) => { const { exact, rule } = cornerRule(n, parts); return [[num(rule / exact), "integral by the rule at the corners over the exact integral, on this line"]]; },
     caption: () =>
       "Calculation with [[:e3]] for uniaxial stress on one side of a triangle, from −0.5 to 1 times the stress at corner 2. A straight line between two points of a convex function lies above it. In a triangle the plane through the three corner values does the same. So the sums in [[:e5]] are upper values of the integrals. The program cuts each triangle into 64, that is each side into eight parts.",
   });
@@ -543,7 +563,7 @@
       g.arrow(ox, oy, ox + 34, oy, { width: 1.5, head: 6 }).arrow(ox, oy, ox, oy - 34, { width: 1.5, head: 6 }).text(ox + 40, oy + 5, "*x*").text(ox - 4, oy - 40, "*y*", { at: "middle" });
       const a = g.axes({
         x: { from: -0.25, to: 1.25, ticks: Book.ticks(0, 0.5, 1), label: "stress along *y*, [[$sigma]]_{yy}/[[$sigma]]" },
-        y: { from: 0.8, to: 1.2, ticks: [[0.8, "0.8"], [WALLED, "√3/2"], [1, "1"], [1.2, "1.2"]], label: "equivalent stress [[$mises]]/[[$sigma]]" },
+        y: { from: 0.8, to: 1.2, ticks: [[0.8, "0.8"], [WALLED, "√3/2"], [1, "1"], [1.2, "1.2"]], label: "equivalent stress, relative to [[$sigma]]" },
         box: narrow ? [58, 370, g.width - 14, 590] : [458, 40, g.width - 14, 332],
       });
       a.line([[-0.25, WALLED], [0.5, WALLED], [0.5, 0.8]], { colour: "soft", dash: true, width: 1.5 }).curve(equivalent, { colour: "blue", width: 3 });
@@ -598,7 +618,7 @@
     ],
     values: ({ n }) => { const free = walledLife(n, "free").time; return [[num(wallFactor(n)), "factor *c*"], [num(walledLife(n, "a").time / free), "least time in case (a) over that for free contraction"], [num(walledLife(n, "b").time / free), "least time in case (b) over that for free contraction"]]; },
     caption: () =>
-      "Calculation with [[:e2]] and [[:e3]] for the bar of the example below: [[$initialarea]] = 0.1 [[$section]], growth by 0.4 [[$section]] in two steps, [[$growthexponent]] = 0.85. The estimate at the start is that of the bar without cracks and lies below these lines. The constants of the growth law are the same in all cases. For a real bar they are not, as the text on the least time says. In case (b) the first step is steeper than with free contraction, and the least time is shorter.",
+      "Calculation with [[:e2]] and [[:e3]] for the bar of the example below: [[$initialarea]] = 0.1 [[$section]], growth by 0.4 [[$section]] in two steps, [[$growthexponent]] = 0.85. Each estimate at the start is that of the bar without cracks. It lies below the grey line of its own case, which counts the cracks at the start. The constants of the growth law are the same in all cases. For a real bar they are not, as the text on the least time says. In case (b) the first step is steeper than with free contraction, and the least time is shorter.",
   });
 
   // ---------- open questions: blocks of load ----------
@@ -650,11 +670,12 @@
       ["line", "blue", "blocks at the reference load, *λ* = 1"],
       ["line", "red", "blocks at the load factor *λ*_{2}"],
       ["dash", "soft", "constant reference load: the sum is 1 at [[$leasttime]]"],
-      ["dot", "ink", "the sum of [[:e10]] is 1. Before this time the cracks cannot have grown by [[$grownarea]]_{k}"],
+      ["dot", "ink", "the sum of [[:e10]] is 1. With steady creep in every block the cracks cannot have grown by [[$grownarea]]_{k} before this time"],
+      ["area", "soft", "pale blocks: after the least time"],
     ],
     values: ({ other, n }) => [[num(lifeRate(n)(other)), "life fraction per time at *λ*_{2}, relative to the reference load: *λ*_{2}^{([[$n]]+1)[[$growthexponent]]}"], [num(lifeSum({ long: LONG, other, rate: lifeRate(n) }).end), "least time over [[$leasttime]]"]],
     caption: () =>
-      "Calculation with [[:e10]] for [[$growthexponent]] = 0.85 and blocks of equal length, 0.12 [[$leasttime]]. The load history is assumed. The slope of each part of the second graph is [[$leasttime]]/[[$growthtime]]_{i}. A small increase of the load makes it much steeper. The stress is that of steady creep in each block from its start. The redistribution after a change of the load is not included.",
+      `Calculation with [[:e10]] for [[$growthexponent]] = 0.85 and blocks of equal length, 0.12 [[$leasttime]]. The load history is assumed. The slope of each part of the second graph is [[$leasttime]]/[[$growthtime]]_{i}. For [[$n]] = 5 an increase of the load by 10 % makes it ${num(lifeRate(5)(1.1))} times as steep. The stress is that of steady creep in each block from its start. With the redistribution times of [[:e11]] the least time is shorter.`,
   });
 
   /** Integral of the factor of early creep over a block, equation e9 of the section on early creep, in units of the time at steady creep. */
@@ -687,7 +708,7 @@
     },
     legend: () => [
       ["line", "blue", "left side of [[:e11]]: each block adds [[$t]]_{i}/[[$growthtime]]_{i}, and each change of the load [[$t]]_{red,i}/[[$growthtime]]_{i} at once"],
-      ["line", "red", "integral of the factor [[$speedfactor]] over [[$leasttime]], with the value [[early-creep:e9]] of [[early-creep]] in each block"],
+      ["line", "red", "integral of the factor [[$speedfactor]], divided by [[$leasttime]], with the value [[early-creep:e9]] of [[early-creep]] in each block"],
       ["dash", "soft", "without redistribution, [[:e10]]"],
       ["dot", "blue", "least time by [[:e11]]"],
       ["open", "red", "least time by the integral"],
@@ -699,6 +720,8 @@
   });
 
   // ---------- open questions: increase of the load before steady creep ----------
+  /** C(t) after the increase over that after the first loading, for the body with K = 0. */
+  const HIGHER = (time) => { const i = DATA.increase.time.indexOf(time), [first, later] = DATA.increase.values[0]; return later[i] / first[i]; };
   const TRACTIONS = [(t) => 2 * Math.sin(1.5 * t) + 1.5 * Math.sin(2.5 * t), (t) => Math.sin(0.5 * t)];
   Book.figure("load-increase", {
     alt: "Crack tip parameter against time after a first loading and after an increase of the load, for two bodies. In the first body the increase gives the higher values",
@@ -707,7 +730,7 @@
       const narrow = small(g), { time, values } = DATA.increase, below = two(g, { top: 200, bottom: 440, first: 380, second: 860 });
       below.forEach((box, k) => {
         if (narrow) box = k ? [54, 650, box[2], 860] : box;
-        const r = 62, cx = (box[0] + box[2]) / 2, cy = box[1] - 58, size = k ? 26 : 11, tractions = TRACTIONS[k];
+        const r = 62, cx = (box[0] + box[2]) / 2, cy = box[1] - 58, size = 12, tractions = TRACTIONS[k];
         path(g, `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}Z`, { fill: "wash" });
         line(g, cx - r, cy, cx, cy, { colour: "red", width: 5 });
         for (const t of grid(0.06, Math.PI - 0.06, 24)) {
@@ -737,8 +760,8 @@
       ["line", "violet", "traction on the rim, negative"],
     ],
     caption: () =>
-      "Calculation (data/life-ideas-extract.py with open-load-increase.py), the two bodies and histories of the table above at more times. [[$Ct]] is the mean over the radii 0.003 to 0.01. The length of a line on the rim is in proportion to the shear traction, which acts normal to the page. Left or above: after the first loading [[$Ct]] rises, and the increase of the load gives higher values up to about 0.3 [[$t]]_{0}. This body does not fulfil the condition of the conjecture. Right or below: [[$Ct]] falls after the first loading, and the values after the increase are not above it.",
+      `Calculation (data/life-ideas-extract.py with open-load-increase.py), the two bodies and histories of the table above at more times. [[$Ct]] is the mean over the radii 0.003 to 0.01. The length of a line on the rim is in proportion to the shear traction, with the same scale for both bodies. The traction acts normal to the page. Left or above: after the first loading [[$Ct]] rises. The increase of the load gives the higher values at all times drawn up to 0.5 [[$t]]_{0}, where they are still ${num(100 * (HIGHER(0.5) - 1), 0)} % higher. At [[$t]]_{0} they are not higher. This body does not fulfil the condition of the conjecture. Right or below: [[$Ct]] falls after the first loading, and the values after the increase are not above it.`,
   });
 
-  if (typeof module !== "undefined") module.exports = { rise, tip, pathTime, meanOfFronts, balance, stepError, threeBars, onContour, STATES, stateAt, estimates, cornerRule, along, equivalent, wallFactor, walledLife, lifeSum, lifeRate, early, blocksWithRedistribution, TRACTIONS };
+  if (typeof module !== "undefined") module.exports = { WAYS, wayAt, limitLoad, HIGHER, rise, tip, pathTime, meanOfFronts, balance, stepError, threeBars, onContour, STATES, stateAt, estimates, cornerRule, along, equivalent, wallFactor, walledLife, lifeSum, lifeRate, early, blocksWithRedistribution, TRACTIONS };
 }

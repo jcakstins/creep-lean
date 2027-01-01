@@ -66,7 +66,7 @@ $c$ | depth at which the weight passes its mean | m
 <p>The weight of the handbook formula is nearly constant over the first fifth of the crack and then increases to the tip. It crosses its mean once. In other geometries the weight can be higher at the surface than in the middle of the crack. Two cases are known in which the bound on the effect of the layer is exceeded.</p>
 <ul>
 <li>In a tube with an inner radius of ten times the wall and a crack ten times as long as deep, the tabulated factors of [[@zerbst-2007(Table 5.1)]] give, for three stresses that decrease to zero at the tip, up to 1.02 of the bound for a crack of 0.8 of the wall, and at most 0.93 for cracks up to half of the wall.</li>
-<li>If the wall can rotate at the crack, the excess is larger and increases with the depth. For an axial crack along this whole tube, estimates from handbook factors give 1.03 of the bound at half of the wall and 1.09 at 0.6 of it. For a wall that is free to rotate they give 1.06 and 1.12. Deeper cracks were not calculated.</li>
+<li>If the wall can rotate at the crack, the bound can be exceeded at smaller depths. For an axial crack along this whole tube, estimates from handbook factors give 1.03 of the bound at half of the wall and 1.09 at 0.6 of it. For a wall that is free to rotate they give 1.06 and 1.12. Deeper cracks were not calculated.</li>
 </ul>
 <p>In both comparisons the additional stress decreases over the whole depth of the crack. A thin layer with a sharp edge was not calculated for these geometries. For such cracks the weight has to be examined before the bound is used.</p>
 
@@ -102,10 +102,13 @@ $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bu
 <li><h4>Assessment curve</h4><p>The curve does not increase. At the smaller load ratio it is at least as high as at the larger one, and [[:e3]] follows.</p></li>
 </ol>
 <lean name="Part6.bulk_assessment_safe"></lean>
-<p>Lean contains the limit load as the integral of the proof stress over the ligament. That this is the limit load of the wall is a condition on the wall. If the wall can rotate at the crack, the ligament is bent as well and yields at a lower load. The assessment [[:e5]] is then not conservative in general.</p>
+<p>Lean contains the limit load as the integral of the proof stress over the ligament. That this is the limit load of the wall is a condition on the wall. If the wall can rotate at the crack, the ligament can be bent as well, and then yields at a lower load. The assessment [[:e5]] is then not conservative in general.</p>
 <h3>Example: critical depth in the wall of a tube</h3><status kind="computed"></status>
+<p>The layer has a sharp edge. Before the crack forms, the wall carries the stress of the bulk over its thickness and the additional stress in the layer. By equilibrium the load per width is</p>
+<eq>\load=\sigma\,\bigl(\wall+(\layerratio-1)\,\layerdepth\bigr)</eq>
+<p>At the same stress of the bulk the layer thus increases the load ratio as well as $K$. The comparison below is for the same stress of the bulk: this load is used for the wall with the layer, and $\load=\sigma\,\wall$ for the wall without it.</p>
 <figure data-figure="assessment-diagram"></figure>
-<p>In the graph the crack grows from 0.2 mm, the edge of the layer, and the load ratio increases. Without the layer the toughness ratio increases as well. With the equivalent depth it first decreases, at the values of the start down to a crack of about $\extralength=0.34$ mm. At these values the layer changes the critical depth only from 17.8 to 17.7 mm, because the critical crack is much deeper than the layer. At a high stress and a low toughness the critical depth is small and the layer matters more: for 170 MPa and 30 MPa√m it decreases from 3.1 to 2.6 mm.</p>
+<p>In the graph the crack grows from 0.2 mm, the edge of the layer, and the load ratio increases. Without the layer the toughness ratio increases as well. With the equivalent depth it increases from the edge on for $\layerratio\le2$. At the values of the start, with $\layerratio=2.7$, it first decreases, down to a crack of about $\extralength=0.34$ mm. At these values the layer changes the critical depth only from 17.8 to 17.6 mm, because the critical crack is much deeper than the layer, and the wall much thicker. At a high stress and a low toughness the critical depth is small and the layer matters more: for 170 MPa and 30 MPa√m it decreases from 3.1 to 2.5 mm. In a thin wall the force of the layer is a large part of the load.</p>
 
 <h2>Arrest behind the layer</h2>
 <p>The toughness of a carburised layer is rarely known. A crack may become unstable in the layer at any depth and run towards the bulk. In the procedure such a crack stops at the first depth at which</p>

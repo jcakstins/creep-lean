@@ -77,7 +77,7 @@ $x$ | depth as the variable of integration | m
 <li>At the edge of the layer the speed falls from 0.84 to 0.040 µm/h, by the ratio 21 of the ductilities.</li>
 <li>Three dwells of 1000 h from 320, 280 and 240 MPa without elastic follow-up have the growth loads 0.60, 0.45 and 0.30. The sum 1.35 is the resistance up to 0.23 mm. In any other order the result is the same.</li>
 </ol>
-<p>Primary creep increases the growth load at the start of a loading. The same published law contains the primary creep strain $2.96\times10^{-14}\,t^{0.421}\,\sigma^{4.18}$. With it, and with strain hardening, the crack at 220 MPa passes the layer in 11 h and reaches 0.30 mm after about 1000 h.</p>
+<p>Primary creep increases the growth load at the start of a loading. The same published law contains the primary creep strain $2.96\times10^{-14}\,t^{0.421}\,\sigma^{4.18}$. With strain hardening, and with the larger one of the primary and the secondary creep rate at every time, the crack at 220 MPa passes the layer in 11 h and reaches 0.30 mm after about 1000 h.</p>
 <p>At 220 MPa the crack tip parameter at the edge of the layer is $3\times10^{-7}$ MJ/(m² h). This is below the range of the tests to which the growth law was fitted ([[load-history]]). The example shows the calculation and does not predict a life.</p>
 <figure data-figure="two-histories"></figure>
 <p>In the graph against time the two cracks follow different curves. Against the growth load both lie on one curve, which belongs to the material.</p>
@@ -132,7 +132,7 @@ $\cracklength_3$ | a third depth, greater than $\cracklength_2$ | m
 <lean name="Part6.depth_convexOn_growthLoad"></lean>
 <lean name="Part6.depth_concaveOn_growthLoad"></lean>
 <figure data-figure="curvature"></figure>
-<p>The theorem gives a test that needs only the exponent $\growthexponent$, and neither the ductility nor the driving length. A single crack in uniform material has a driving length that increases with the depth, so its curve is convex and lies below the straight line between its start and any later point. Measured depths that are clearly above this line exclude such a crack. For a single crack in a brittle layer on a ductile bulk $\growthfunction$ increases within the layer and falls at its edge. Neither case then holds for the whole curve.</p>
+<p>The theorem gives a test that needs only the exponent $\growthexponent$, and neither the ductility nor the driving length. A single crack in uniform material has a driving length that increases with the depth, so its curve is convex and lies below the straight line between its start and any later point. If the ductility of this material does not depend on the creep rate, measured depths that are clearly above this line exclude such a crack. For a single crack in a brittle layer on a ductile bulk $\growthfunction$ increases within the layer and falls at its edge. Neither case then holds for the whole curve.</p>
 
 <h2>Passage and arrest</h2>
 <div class="statement" id="passage"><h3>Theorem: conditions for passage and for arrest</h3><status kind="proved" by="Part6.depth_passes Part6.depth_arrests"></status>
@@ -186,8 +186,8 @@ followup
 n
 </symbols>
 <details class="more"><summary>Solution</summary>
-<p>The creep power at the depth of the tip is proportional to $(\stopdepth-\cracklength)^{n+1}$, so that $\growthfunction\propto(\stopdepth-\cracklength)^{(n+1)\growthexponent}$ with the creep power at the surface as $\pointpower$. For $(n+1)\,\growthexponent\ge1$ this is at most a constant times $\stopdepth-\cracklength$ beyond $\initialcrack$, and the crack stops by [[:e6]]. For $(n+1)\,\growthexponent\lt1$ the resistance up to $\stopdepth$ is finite, and by [[:e4]] the crack reaches $\stopdepth$. With $n\ge1$ and $\growthexponent=0.85$ it stops.</p>
-<p>The assumed $\Cstar$ permits the use of the theorem. The result is not a prediction, because the stress nearer to the surface still opens the crack. For $n=1$ and a crack that is shallow compared with the wall, a handbook weight ([[@tada-2000]]) gives a stress intensity factor that is zero only at the depth $1.64\,\stopdepth$.</p>
+<p>The creep power at the depth of the tip is proportional to $(\stopdepth-\cracklength)^{n+1}$, so that $\growthfunction\propto(\stopdepth-\cracklength)^{(n+1)\growthexponent}$ with the creep power at the surface as $\pointpower$. For $(n+1)\,\growthexponent\ge1$ this is at most a constant times $\stopdepth-\cracklength$ beyond $\initialcrack$, and the crack stops by [[:e6]]. For $(n+1)\,\growthexponent\lt1$ the resistance up to $\stopdepth$ is finite, and by [[:e4]] the crack reaches $\stopdepth$ once the growth load is equal to it. With $n\ge1$ and $\growthexponent=0.85$ it stops.</p>
+<p>The assumed $\Cstar$ permits the use of the theorem. The result is not a prediction, because the stress nearer to the surface still opens the crack. Let $n=1$, let the crack be shallow compared with the wall, and let the stress continue to fall on the same line beyond $\stopdepth$, where it is compressive. A handbook weight ([[@tada-2000]]) then gives a stress intensity factor that is zero only at the depth $1.64\,\stopdepth$.</p>
 </details>
 
 <h2>References</h2>

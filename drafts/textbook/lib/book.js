@@ -99,13 +99,19 @@ window.Book = (() => {
     for (const k in f.controls || {}) $(`${id}-${k}`).addEventListener("input", e => { state[id][k] = +e.target.value; draw(box, name); });
     for (const k in f.choices || {}) $(`${id}-${k}`).addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state[id][k] = b.dataset.v; draw(box, name); } });
   }
+  /** How far a text from `left` to `right` has to move so that it lies in a drawing of the width `w`. Of a text that is too long the beginning stays visible. */
+  const inward = (left, right, w, rim = 2) => left < rim || right - left > w - 2 * rim ? rim - left : Math.min(0, w - rim - right);
+  function keepInside(svg) {
+    const frame = svg.getBoundingClientRect(); if (!frame.width) return;
+    for (const t of svg.querySelectorAll("text:not([transform])")) { const r = t.getBoundingClientRect(), by = inward(r.left - frame.left, r.right - frame.left, frame.width); if (r.width && Math.abs(by) > 0.5) t.setAttribute("x", +t.getAttribute("x") + by); }
+  }
   function draw(box, name) {
     const f = figures[name], id = box.id, v = { ...state[id] }, svg = $(`${id}-svg`);
     try {
       for (const [k, c] of Object.entries(f.controls || {})) $(`${id}-${k}-v`).innerHTML = html(c.show ? c.show(v[k], v) : num(v[k], String(c.step).split(".")[1]?.length || 0));
       for (const k in f.choices || {}) for (const b of $(`${id}-${k}`).children) b.setAttribute("aria-pressed", b.dataset.v === String(v[k]));
       const w = svg.clientWidth >= 260 ? svg.clientWidth : 620, h = typeof f.height === "function" ? f.height(w) : f.height || 360, g = surface(w, h, name);
-      f.draw(v, g); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = g.html();
+      f.draw(v, g); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = g.html(); keepInside(svg);
       $(`${id}-key`).innerHTML = legend(f.legend && f.legend(v)); $(`${id}-cap`).innerHTML = (f.caption ? html(f.caption(v)) : "") + outside(g.points);
       $(`${id}-values`).innerHTML = (f.values ? f.values(v) : []).map(([n, t]) => `<div><b>${html(n)}</b>${html(t)}</div>`).join("");
     } catch (e) { console.error(name, e); }
@@ -119,5 +125,5 @@ window.Book = (() => {
     addEventListener("pageshow", all); addEventListener("load", all); document.addEventListener("visibilitychange", () => document.hidden || all());
   }
   const data = name => JSON.parse($("data-" + name).textContent);
-  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html, text, surface, outside };
+  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html, text, surface, outside, inward };
 })();

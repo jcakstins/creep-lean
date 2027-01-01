@@ -263,3 +263,27 @@ why = "The step also needs that K is no greater before yield, which is where the
 verdict = "repaired"
 severity = "minor"
 now = "Before yield $K$ is no greater, since $Y (x) >= 0$, and $f$ is no lower than $f(1)$. For a constant $Y$, and if all depths are considered, the most severe depth is a third of the wall"
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who calculated the stress intensity factor"
+was = "Arrest requires that the growth rate falls to zero, for example because the stress does so at depth or because the growth law has a threshold."
+why = "For an edge crack under an elastic stress that decreases linearly and is zero at the depth b, K at the depth b is 0.44 times the stress at the surface times the square root of pi b. It is zero at 1.64 b. Repeated with the weight function of Bueckner."
+verdict = "repaired"
+severity = "substantial"
+now = "It is not sufficient that the stress of the uncracked wall is zero at the depth of the tip, because the stress nearer to the surface still opens the crack."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who compared the limit load with the Lean statement"
+was = "with the tip in the bulk. Let the proof stress be nowhere in the ligament below that of the bulk."
+why = "Lean takes the proof stress integrated over the ligament as the limit load. This is the limit load of a wall that cannot rotate at the crack. In a plate that is free to rotate, with a crack through half of it and pin loading, the limit load is 0.207 and not 0.5 times the proof stress times the thickness. The advice and the conclusion on the same result did not name the condition either."
+verdict = "repaired"
+severity = "substantial"
+now = "with the tip in the bulk, in a wall that is restrained against rotation at the crack."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, in the second reading"
+was = "Measured depths well above this line exclude such a crack."
+why = "The result is for a growth function that depends on depth only. If the ductility increases with the creep rate, for example as its power from 2.3 % at 1e-7/h to 21 % at 1e-5/h, a crack that is loaded at 200 MPa and then at 300 MPa with equal growth loads grows more in the first part. Its depth after this part is 0.033 mm, above the straight line at 0.028 mm. The exclusion of such a crack by the tests was stated without this condition as well."
+verdict = "repaired"
+severity = "minor"
+now = "If the ductility of this material does not depend on the creep rate, measured depths well above this line exclude such a crack."

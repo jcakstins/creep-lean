@@ -14,7 +14,7 @@
     },
     legend: ({ ni, nm }) => [["line", "ink", "mean exponent for linear adaptation, equation [[adaptation-group:e4]] of [[adaptation-group]], start in the adapted state"], ["dash", "red", `exponent at constant state, [[$rapidexponent]] = ${ni}`], ["dash", "blue", `exponent of the minimum creep rate, [[$minexponent]] = ${nm}`], ["area", "red", "[[$group]] below 0.1"], ["area", "blue", `[[$group]] above 10 ([[$rapidexponent]] − [[$minexponent]]) = ${10 * (ni - nm)}`]],
     values: ({ ni, nm, q }) => [0.1, 1, 10].map(P => [Book.num(nm + (ni - nm) * (1 - Math.exp(-P * Math.log(q))) / (P * Math.log(q)), 1), `mean exponent for [[$group]] = ${P}`]),
-    caption: () => "Calculation with invented exponents and a constant [[$group]]. No crack in a steel has been evaluated. [[$adaptation]]: adaptation per unit of creep strain. [[$rate]]: creep rate at the distance [[$r]] from the tip. [[$speed]]: speed of the crack tip. [[$fieldpower]]: power of the stress field [[$sigma]] ∝ [[$r]]^{−[[$fieldpower]]}. Index 0: start of the path, index 1: end."
+    caption: () => "Calculation with assumed exponents and a constant [[$group]]. No crack in a steel has been evaluated. [[$adaptation]]: adaptation per unit of creep strain. [[$rate]]: creep rate at the distance [[$r]] from the tip. [[$speed]]: speed of the crack tip. [[$fieldpower]]: power of the stress field [[$sigma]] ∝ [[$r]]^{−[[$fieldpower]]}. Index 0: start of the path, index 1: end."
   });
   Book.figure("crack-path", {
     alt: "A crack tip that moves to the right towards a material point, and the stress on the point against its distance from the tip", height: 430,
@@ -43,7 +43,7 @@
     },
     legend: ({ ni, nm }) => [["line", "ink", "creep rate along the path, equation [[:e3]] of [[adaptation-group]]"], ["dash", "blue", `adapted rate [[$rate]]_{a}([[$sigma]]), exponent [[$minexponent]] = ${nm}`], ["dash", "red", `constant state, exponent [[$rapidexponent]] = ${ni}`], ["area", "gold", "range that Theorem A of [[path-theorems]] permits"], ["dot", "ink", "start of the path"]],
     values: ({ P, ni, nm, L0 }) => { const k = 10 ** P, d = ni - nm, L = excess(k, d, L0)(Math.log(3)); return [[Book.num(ni - k * L, 1), "exponent d ln [[$rate]] / d ln [[$sigma]] at [[$sigma]] = 3 [[$sigma]]_{0}"], [Book.num(L, 2), "excess [[$excess]] at [[$sigma]] = 3 [[$sigma]]_{0}"], [Book.num(Math.max(L0, d / k), 2), "upper limit of [[$excess]] in Theorem C"]]; },
-    caption: () => "Calculation for the law of linear adaptation, equation [[:e2]] of [[adaptation-group]], with a constant group [[$group]] and invented exponents. [[$rate]]_{a}: adapted creep rate. [[$excess]]: logarithm of the creep rate divided by the adapted rate at the same stress."
+    caption: () => "Calculation for the law of linear adaptation, equation [[:e2]] of [[adaptation-group]], with a constant group [[$group]] and assumed exponents. [[$rate]]_{a}: adapted creep rate. [[$excess]]: logarithm of the creep rate divided by the adapted rate at the same stress."
   });
   const late = (P, d, k, L0) => { const out = [[0, L0]]; let L = L0, z = L0; for (let i = 1; i <= 800; i++) { const e = 0.0025, f = (u, v) => [d - P * v, k * (u - v)], [a, b] = f(L, z), [c, q] = f(L + a * e / 2, z + b * e / 2); L += c * e; z += q * e; out.push([i * e, L]); } return out; };
   Book.figure("exponent-overshoot", {
@@ -55,7 +55,7 @@
     },
     legend: () => [["line", "ink", "linear adaptation: all conditions of Theorem A hold"], ["line", "red", "adaptation through a second variable with delay"], ["dash", "blue", "adapted rate, [[$excess]] = 0"], ["area", "red", "creep rate below the adapted rate, which Theorem A excludes under its conditions"]],
     values: ({ k }) => [[Book.num(Math.min(...late(8, 2, k, 2).map(q => q[1])), 2), "lowest excess [[$excess]] of the law with delay"]],
-    caption: () => "Calculation with invented values: [[$rapidexponent]] − [[$minexponent]] = 2, [[$group]] = 8, [[$excess]]_{0} = 2. With a slow second variable the creep rate falls below the adapted rate while creep still hardens the material. The condition of Theorem A on creep below the adapted rate then fails, and so does its lower bound."
+    caption: () => "Calculation with assumed values: [[$rapidexponent]] − [[$minexponent]] = 2, [[$group]] = 8, [[$excess]]_{0} = 2. With a slow second variable the creep rate falls below the adapted rate while creep still hardens the material. The condition of Theorem A on creep below the adapted rate then fails, and so does its lower bound."
   });
 
   // --- The chapter page: two exponents, two fields --------------------------------------------------------------
@@ -71,7 +71,7 @@
     },
     legend: ({ ni, nm, f }) => [["line", "blue", `field for [[$n]] = [[$minexponent]] = ${nm}, power [[$fieldpower]] = 1/${f === "grow" ? nm - 1 : nm + 1}`], ["line", "red", `field for [[$n]] = [[$rapidexponent]] = ${ni}, power [[$fieldpower]] = 1/${f === "grow" ? ni - 1 : ni + 1}`], ["area", "gold", "difference that results from the choice of the exponent, for equal stress at [[$r]]_{0}"], ["dot", "ink", "equal stress [[$sigma]]_{0} at the reference distance [[$r]]_{0}"]],
     values: ({ ni, nm, f }) => [[Book.num(1000 ** FIELDS[f](nm), 1), "[[$sigma]]/[[$sigma]]_{0} at [[$r]] = [[$r]]_{0}/1,000 for [[$minexponent]]"], [Book.num(1000 ** FIELDS[f](ni), 1), "[[$sigma]]/[[$sigma]]_{0} at [[$r]] = [[$r]]_{0}/1,000 for [[$rapidexponent]]"]],
-    caption: () => "Calculation with the powers of equation [[:e2]] and invented exponents. Each line is the field of a material that has this one exponent at all stresses. The two fields are set equal at [[$r]]_{0}. The field of a material in which the exponent changes along the path is not known."
+    caption: () => "Calculation with the powers of equation [[:e2]] and assumed exponents. Each line is the field of a material that has this one exponent at all stresses. The two fields are set equal at [[$r]]_{0}. The field of a material in which the exponent changes along the path is not known."
   });
 
   // --- [[path-theorems]] ------------------------------------------------------------------------------------------
@@ -98,7 +98,7 @@
     },
     legend: () => [["line", "red", "the stress increases at constant state: first term of equation [[:e1]], slope [[$rapidexponent]]"], ["line", "violet", "creep at constant stress changes the state: second term of equation [[:e1]], here [[$creepchange]] < 0"], ["thick", "soft", "path on which both occur at the same time"], ["dash", "blue", "adapted rate *S*([[$logstress]])"], ["dot", "ink", "start of the path"], ["arrow", "ink", "excess [[$excess]] = [[$lograte]] − *S*([[$logstress]]) at the end of the path"]],
     values: ({ k }) => { const { P, ni, nm, L0 } = STEPS; return [[Book.num(staircase(k, P, ni, nm, L0).pop()[1] - nm, 2), "excess [[$excess]] at the end of the steps"], [Book.num(excess(P, ni - nm, L0)(1), 2), "excess [[$excess]] at the end of the path"]]; },
-    caption: ({ k }) => `Calculation for linear adaptation, a law that [[adaptation-group]] defines, with invented values: [[$rapidexponent]] = ${STEPS.ni}, exponent of the adapted rate ${STEPS.nm}, adaptation group ${STEPS.P}. With ${k} steps each period of creep multiplies the excess by e^{−${STEPS.P}/${k}}, and the stress increases it between these periods. The reference rate is the adapted rate at [[$sigma]]_{0}. With more steps the corners approach the path.`
+    caption: ({ k }) => `Calculation for linear adaptation, a law that [[adaptation-group]] defines, with assumed values: [[$rapidexponent]] = ${STEPS.ni}, exponent of the adapted rate ${STEPS.nm}, adaptation group ${STEPS.P}. With ${k} steps each period of creep multiplies the excess by e^{−${STEPS.P}/${k}}, and the stress increases it between these periods. The reference rate is the adapted rate at [[$sigma]]_{0}. With more steps the corners approach the path.`
   });
 
   /** Function of the lemma with the value m at the end of the interval, and its slope. u is measured in units of the interval. */
@@ -143,7 +143,7 @@
     },
     legend: ({ N, d }) => [["line", "ink", d === "up" ? "four paths that satisfy the conditions of the theorem: different exponents [[$rapidexponent]]([[$t]]) and a different adaptation" : "path at constant state, [[$creepchange]] = 0, on which the stress decreases"], ["dash", "blue", "lower limit of the theorem: adapted rate, [[$lograte]] = *S*([[$logstress]])"], ["dash", "red", `upper limit of the theorem: start with the exponent *N* = ${N}`], ...(d === "up" ? [["area", "gold", "range that the theorem permits under its conditions"]] : [["dot", "red", "end of the path"]]), ["dot", "ink", "start of the path"]],
     values: ({ N, L0, d }) => { if (d === "up") { const q = CASE_A.paths.map(p => pathA(N, L0, ...p).pop()[1]), x = CASE_A.end; return [[Book.num(CASE_A.S(x), 1), `lower limit of [[$lograte]] at [[$logstress]] = ${x}`], [`${Book.num(Math.min(...q), 1)} to ${Book.num(Math.max(...q), 1)}`, "[[$lograte]] at the end of the four paths"], [Book.num(L0 + N * x, 1), "upper limit"]]; } const y = unloadA(N, L0)(-1); return [[y < CASE_A.S(-1) ? "fails" : "holds", "lower limit at the end of the path"], [y > L0 - N ? "fails" : "holds", "upper limit at the end of the path"]]; },
-    caption: ({ d }) => "Calculation with invented values. The reference rate is the adapted rate at the start. " + (d === "up" ? "The exponent of the adapted rate increases from 4 to 5.9 along the path, and [[$rapidexponent]] varies between 6.5 and *N*. Creep reduces a positive excess [[$excess]] in proportion to it, slowly in the upper paths and rapidly in the lower ones." : "The stress decreases, so that a condition of Theorem A fails. The theorem makes no statement here. The case shows that its limits need not hold.")
+    caption: ({ d }) => "Calculation with assumed values. The reference rate is the adapted rate at the start. " + (d === "up" ? "The exponent of the adapted rate increases from 4 to 5.9 along the path, and [[$rapidexponent]] varies between 6.5 and *N*. Creep reduces a positive excess [[$excess]] in proportion to it, slowly in the upper paths and rapidly in the lower ones." : "The stress decreases, so that a condition of Theorem A fails. The theorem makes no statement here. The case shows that its limits need not hold.")
   });
 
   /** Theorem B for linear adaptation from the adapted state: G is the product of hardening and creep strain at the end of a path on which
@@ -163,7 +163,7 @@
     },
     legend: () => [["dash", "red", "the same increase of the stress at constant state, exponent [[$n]]_{1} = 10"], ["line", "blue", "lower limit of Theorem B, equation [[:e5]]"], ["line", "ink", "example of a path"], ["area", "red", "creep rates that Theorem B excludes under its conditions"], ["arrow", "ink", "distance of the two straight lines at the end of the path"]],
     values: ({ G }) => [[Book.num(Math.exp(-G), 2), "lower limit divided by the rate at constant state, last factor of equation [[:e5]]"], [Book.num(Math.exp(pathB(G)(CASE_B.X) - CASE_B.ni * CASE_B.X), 2), "the same ratio for the example"]],
-    caption: () => "Calculation for linear adaptation, a law that [[adaptation-group]] defines, with a start in the adapted state and invented values: [[$rapidexponent]] = [[$n]]_{1} = 10, exponent of the adapted rate 5. The creep strain is assumed to increase in proportion to ln [[$sigma]]. If the product is much smaller than 1, the two straight lines nearly coincide."
+    caption: () => "Calculation for linear adaptation, a law that [[adaptation-group]] defines, with a start in the adapted state and assumed values: [[$rapidexponent]] = [[$n]]_{1} = 10, exponent of the adapted rate 5. The creep strain is assumed to increase in proportion to ln [[$sigma]]. If the product is much smaller than 1, the two straight lines nearly coincide."
   });
 
   Book.figure("excess-balance", {
@@ -194,7 +194,7 @@
     },
     legend: ({ a }) => [["line", "red", "limit of the excess, equation [[:e7]]"], ["dash", "blue", "[[$excesslimit]], limit of Theorem C"], ["line", "ink", "three paths that satisfy the conditions, with different starts"], ["area", "gold", "range below the limit"], ...(a > 0.1 ? [["dot", "red", "from here on the limit exceeds [[$excesslimit]] by at most *δ* = 0.1"]] : [])],
     values: ({ a, B }) => [[a > 0.1 ? Book.num(Math.log(a / 0.1), 1) : "0", "[[$adaptation]] ([[$strain]] − [[$strain]](0)) that reduces *a* to *δ* = 0.1, ln(*a*/*δ*)"], [Book.num(limitC(B, a)(2), 2), "limit of the excess at [[$adaptation]] ([[$strain]] − [[$strain]](0)) = 2"]],
-    caption: () => "Calculation with invented values. On the three paths the stress increases the excess by 0 to [[$excesslimit]] per unit of the horizontal axis, and creep removes at least the part that the condition requires. The path that starts at 0 stays below [[$excesslimit]], as Theorem C states. The range has no lower limit by this theorem. On the drawn paths the conditions of Theorem A hold as well, so that the excess is not negative."
+    caption: () => "Calculation with assumed values. On the three paths the stress increases the excess by 0 to [[$excesslimit]] per unit of the horizontal axis, and creep removes at least the part that the condition requires. The path that starts at 0 stays below [[$excesslimit]], as Theorem C states. The range has no lower limit by this theorem. On the drawn paths the conditions of Theorem A hold as well, so that the excess is not negative."
   });
 
   /** Theorem D with a power law for the creep rate: creep strain per unit of ln of the stress, relative to r = 1. It is a power of r, so that

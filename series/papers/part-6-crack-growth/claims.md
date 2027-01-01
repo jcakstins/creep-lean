@@ -117,12 +117,14 @@ Lean: F11. Source: for the axial crack computed, `fracture` in `paper/results.js
 
 ### `bulk-assessment`
 
-> Once a crack has penetrated a layer of higher strength, the layer no longer contributes to the limit load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth $a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth $t_L$ that carries $M$ times the stress of the bulk, $delta = V (M - 1) t_L$, where $V$ is the factor for plasticity. The conditions are that the bulk stress is tensile and uniform over the depth of the crack, that the additional stress of the layer does not increase with depth, that the weight function of the crack does not decrease from the mouth to the tip, and that the proof stress is nowhere in the ligament below that of the bulk.
+> Once a crack has penetrated a layer of higher strength in a wall that is restrained against rotation, the layer no longer contributes to the limit load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth $a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth $t_L$ that carries $M$ times the stress of the bulk, $delta = V (M - 1) t_L$, where $V$ is the factor for plasticity. The conditions are that the bulk stress is tensile and uniform over the depth of the crack, that the additional stress of the layer does not increase with depth, that the weight function of the crack does not decrease from the mouth to the tip, and that the proof stress is nowhere in the ligament below that of the bulk.
 
 Lean: F2a, F3, F4, F12.
 
 | Condition | Its words in the claim | In Lean |
 |---|---|---|
+| restrained against rotation | "restrained against rotation" | None |
+| uniform over the depth of the crack | "uniform over the depth of the crack" | None |
 | tensile stress | "the bulk stress is tensile" | `0 < σ` |
 | penetrated layer | "Once a crack has penetrated a layer" | `t ≤ a` |
 | additional stress that does not increase with depth | "additional stress of the layer does not increase with depth" | `AntitoneOn s (Set.Icc 0 a)` |
