@@ -17,6 +17,11 @@ STEELS = {
     "12Cr, life": "<b>12Cr</b>",
     "304 at 593 °C, rate": "<b>Type 304</b>",
 }
+# groups of minimum creep rates with fewer heats: their likelihood ratios only
+SMALL = {
+    "2.25Cr-1Mo, rate": "<b>2.25Cr-1Mo</b>",
+    "modified 9Cr-1Mo, rate": "<b>modified 9Cr-1Mo</b>",
+}
 QUANTITIES = {
     "strength": "strength",
     "exponent at equal stress": "exponent, equal stress",
@@ -75,6 +80,18 @@ def tests(results, sets):
             if not kinds["heat"]:  # one temperature: the two kinds are the same
                 cells[1:] = [cells[2], "one temperature"]
             rows.append([steel, text, *cells])
+    return rows
+
+
+def smaller(sets):
+    """The likelihood ratio of each description in the groups with few heats."""
+    rows = []
+    for name, steel in SMALL.items():
+        r = sets[name]["as planned"]
+        found = (r[ratio] for ratio, _ in DESCRIPTIONS.values())
+        rows.append(
+            [steel, r["heats"], r["tests"], *(verdict(x["p"], x.get("power")) for x in found)]
+        )
     return rows
 
 
@@ -192,6 +209,10 @@ def tables(groups, sets):
                 "Exact test, a value for each temperature",
             ],
             once(tests(first, sets)),
+        ),
+        "smaller": (
+            ["Group", "Heats", "Tests", *(text.capitalize() for text in DESCRIPTIONS)],
+            smaller(sets),
         ),
         "constants": (
             [

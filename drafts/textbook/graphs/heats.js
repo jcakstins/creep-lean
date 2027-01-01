@@ -106,7 +106,7 @@
         const x = 10 + 2 * (b + 20); g.arrow(x + b / 2, 180, x + b / 2, 208); box(x - 20, 210, b + 20, ["Candidates, not distinguished", "both factors together", "strength decreasing with time", "second mechanism", "threshold stress or damage"], "gold");
       }
     },
-    legend: () => [["area", "blue", "one factor is sufficient, proved in [[two-heats]]"], ["area", "red", "found in the four larger groups, under the assumptions named in [[regression]]"], ["area", "gold", "open question"]],
+    legend: () => [["area", "blue", "one factor is sufficient, proved in [[two-heats]]"], ["area", "red", "found for the lives of 2.25Cr, 9Cr and 12Cr steels and the creep rates of Type 304, under the assumptions named in [[regression]]"], ["area", "gold", "open question"]],
     caption: () => "Line of argument of the chapter. In the 2.25Cr, 9Cr and 12Cr groups a test also rejects both factors together, under the same assumptions."
   });
 }
