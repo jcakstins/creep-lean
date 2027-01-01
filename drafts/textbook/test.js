@@ -311,6 +311,11 @@ test("rules: a quantity of two pages stands in symbols.json, and every quantity 
   assert.match(faults[1], /no page uses n/);
 });
 
+test("the test of a model is not a graph", () => {
+  const { model } = small([part("One", chapter("a"))], { a: "" }, { "g.js": "", "g.test.js": "" });
+  assert.deepEqual(model.list("graphs", ".js"), ["g.js"]);
+});
+
 test("a page gets the solver only if one of its graphs calls it", () => {
   const graph = (name, text) => `Book.figure("${name}", { draw: () => ${text} });`, page = (name) => `<figure data-figure="${name}"></figure>`;
   const { model, folder } = small([part("One", chapter("a", "b"))], { a: page("f"), b: page("g") }, { "f.js": graph("f", "Book.solve(rates, [1], [0, 1])"), "g.js": graph("g", "0") });

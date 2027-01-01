@@ -101,7 +101,8 @@ command extracts from the files of the drafts (say in the caption where the data
 Labels use `[[$name]]` for a quantity, and `*italic*`, `_{sub}`, `^{super}` and `@` for ε with a dot. Colours: blue, red, ink, soft, gold, violet, bg, wash. Ticks: `Book.ticks(1, 2, 5)`, `Book.decades(-3, 3)`.
 A model that a page calculates itself uses `Book.solve(f, start, times)`, the values of the solution of y′ = f(t, y) at the given times (`lib/solve.js`).
 Use it only for models of a few equations: a new position of a slider has to be drawn within about 50 ms. Larger calculations are stored in `data/` by a
-program. `check.js` reports a page above 1.5 MB, or above 300 kB of scripts and data. The caption says what the page calculates and with which equations.
+program. `graphs/<chapter>.test.js` compares the model with stored results or closed forms, and a drawn bound with the curve at all `settings` of the
+controls; `lib/testing.js` loads the graphs for it. `check.js` reports a page above 1.5 MB, or above 300 kB of scripts and data. The caption says what the page calculates and with which equations.
 Width is about 820 px on a screen and 358 px on a phone: place labels so that they do not collide in either. Axis labels at most 44 characters.
 
 ## Commands
