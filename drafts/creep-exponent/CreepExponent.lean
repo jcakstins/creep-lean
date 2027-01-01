@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # An exact balance for the stress exponent of dislocation creep
@@ -18,7 +20,7 @@ known.
 * `Wall`: a case in which everything is known, to which Theorem 4 is applied.
 -/
 open MeasureTheory Set Filter Topology
-noncomputable section
+@[expose] public noncomputable section
 namespace CreepExponent
 
 /-- What is given in a creep test: the stress, the side of the periodic cell, and all fixed lengths

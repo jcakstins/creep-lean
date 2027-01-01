@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Conclusions of the statistical analysis and the assumptions from which they follow
@@ -35,6 +37,8 @@ Not proved, and not provable here:
   simulated ratios from the linear one. Theorem 24 has none of these conditions;
 * any statement on a cause.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory ProbabilityTheory
 
@@ -744,11 +748,11 @@ theorem withinGrades [DecidableEq ι] [Fintype K] {𝒟 : Type*} [MeasurableSpac
         P.map fun ω => (D ω, fun h (k : N) => C ω h k))
     (draws : DrawnAtRandom P (fun ω => (D ω, C ω)) π) {α : ℝ} (hα : 0 ≤ α) :
     P.real {ω | ∃ k ∈ N, pValue |effectWithin g s (E (D ω)) fun h => C ω h k|
-      (fun b => ‖fun j => effectWithin g s (E (D ω)) fun h => C ω ((π ω b).1 h) j‖) ≤ α} ≤ α := by
+      (fun b => ‖fun j => effectWithin g s (E (D ω)) fun h => C ω ((π ω b).val h) j‖) ≤ α} ≤ α := by
   classical
   let T : (ι → 𝒟) × (ι → N → ℝ) → ℝ := fun x => ‖fun k => effectWithin g s (E x.1) fun h => x.2 h k‖
   let act : keeping g → (ι → 𝒟) × (ι → N → ℝ) → (ι → 𝒟) × (ι → N → ℝ) :=
-    fun σ x => (fun h => x.1 (σ.1⁻¹ h), x.2)
+    fun σ x => (fun h => x.1 (σ.val⁻¹ h), x.2)
   let X : Ω → (ι → 𝒟) × (ι → N → ℝ) := fun ω => (D ω, fun h k => C ω h k)
   have mX : Measurable X := by fun_prop
   have mT : Measurable T := by
@@ -757,14 +761,14 @@ theorem withinGrades [DecidableEq ι] [Fintype K] {𝒟 : Type*} [MeasurableSpac
       (E x.1, fun h => x.2 h k)) (by fun_prop)
   have mact : ∀ σ, Measurable (act σ) := fun σ => by fun_prop
   have move : ∀ ω b, T (act (π ω b) (X ω)) =
-      ‖fun k : N => effectWithin g s (E (D ω)) fun h => C ω ((π ω b).1 h) k‖ := fun ω b => by
-    change ‖fun k : N => effectWithin g s (E fun h => D ω ((π ω b).1⁻¹ h)) fun h => C ω h k‖ = _
+      ‖fun k : N => effectWithin g s (E (D ω)) fun h => C ω ((π ω b).val h) k‖ := fun ω b => by
+    change ‖fun k : N => effectWithin g s (E fun h => D ω ((π ω b).val⁻¹ h)) fun h => C ω h k‖ = _
     congr 1
     funext k
-    rw [estimate _ _ (inv_mem (π ω b).2), ← effectWithin_perm symmetric (π ω b).2]
+    rw [estimate _ _ (inv_mem (π ω b).property), ← effectWithin_perm symmetric (π ω b).property]
     simp
   have test := permutationTest P (X := X) (π := π) (act := act) (T := T) mX mT mact
-    (fun _ _ _ => rfl) (fun σ => noRelation σ.1⁻¹ (inv_mem σ.2))
+    (fun _ _ _ => rfl) (fun σ => noRelation σ.val⁻¹ (inv_mem σ.property))
     (draws.part P (f := fun x => (x.1, fun h (k : N) => x.2 h k)) (by fun_prop)) hα
   refine (measureReal_mono ?_).trans test
   rintro ω ⟨k, hk, h⟩
@@ -772,7 +776,7 @@ theorem withinGrades [DecidableEq ι] [Fintype K] {𝒟 : Type*} [MeasurableSpac
   · exact norm_le_pi_norm (fun k : N => effectWithin g s (E (D ω)) fun h => C ω h k) ⟨k, hk⟩
   · rw [move]
     exact (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j =>
-      norm_le_pi_norm (fun j : K => effectWithin g s (E (D ω)) fun h => C ω ((π ω b).1 h) j) j
+      norm_le_pi_norm (fun j : K => effectWithin g s (E (D ω)) fun h => C ω ((π ω b).val h) j) j
 
 end Grades
 
@@ -1017,10 +1021,11 @@ lemma leastOf_le [DecidableEq S] {s : I → S} {x z : I → ℝ} {curve single :
 
 /-- A polynomial of the reduced stress is, for one heat, a polynomial of the stress with constants of
 this heat. -/
-lemma reduced_mem_own [DecidableEq S] [Fintype S] {s : I → S} {x z : I → ℝ} {terms : Finset (ℕ × ℕ)}
+lemma reduced_mem_own [DecidableEq S] [Finite S] {s : I → S} {x z : I → ℝ} {terms : Finset (ℕ × ℕ)}
     (lower : ∀ p ∈ terms, ∀ a ≤ p.1, (a, p.2) ∈ terms) (γ : S → ℕ × ℕ → ℝ) (m : S → ℝ) :
     (WithLp.toLp 2 fun i => ∑ p ∈ terms, γ (s i) p * ((x i - m (s i)) ^ p.1 * z i ^ p.2) :
       EuclideanSpace ℝ I) ∈ own s x z terms := by
+  have := Fintype.ofFinite S
   have h : (WithLp.toLp 2 fun i => ∑ p ∈ terms, γ (s i) p * ((x i - m (s i)) ^ p.1 * z i ^ p.2) :
       EuclideanSpace ℝ I) = ∑ k, ∑ p ∈ terms, ∑ a ∈ Finset.range (p.1 + 1),
         (γ k p * ((-m k) ^ (p.1 - a) * (p.1.choose a : ℝ))) •
@@ -1101,7 +1106,7 @@ Uses:
   the curve may depend on the temperature in any way;
 * factor on time: `D = {0}` and `single` contains `(0, 0)`. Factor on strength: `single` does not contain
   it. Both factors: it does, and `D` is an interval. -/
-theorem oneStrengthExact [Fintype I] [DecidableEq S] [Fintype S] {F : Type*} {B : ℕ} {s : I → S}
+theorem oneStrengthExact [Fintype I] [DecidableEq S] [Finite S] {F : Type*} {B : ℕ} {s : I → S}
     {c : S → F} {x z : I → ℝ} {curve single : Finset (ℕ × ℕ)} {pairs : Finset (S × S)}
     {w : S × S → ℝ} {D : Set ℝ} {ε : Fin (B + 1) → Ω → EuclideanSpace ℝ I}
     {y : Ω → EuclideanSpace ℝ I} {found : Ω → S × S → ℝ} {β : Ω → F → ℕ × ℕ → ℝ}
@@ -1121,7 +1126,7 @@ theorem oneStrengthExact [Fintype I] [DecidableEq S] [Fintype S] {F : Type*} {B 
         (ε b.succ ω)) ≤ α} ≤ α := by
   refine testWithBounds P (M := D) (L := fun j δ => together s x z curve single j δ)
     (r := select s) hw hε independent sameLaw (fun j _ δ => leastOf_le _) (fun ω => ?_)
-    (fun ω j hj δ => smallest ω j hj δ δ.2) hα
+    (fun ω j hj δ => smallest ω j hj δ δ.property) hα
   have h1 := reduced_mem_own (x := x) (z := z) lower (fun k => β ω (c k)) (m ω) (s := s)
   have h2 := reduced_mem_own (x := x) (z := z) lower
     (fun k p => if p ∈ single then κ ω k p else 0) (fun _ => 0) (s := s)
@@ -1521,7 +1526,7 @@ example (B : ℕ) : (withDraws 4 B (keeping twoGrades)).real {ω | ∃ k ∈ (Fi
     pValue |effectWithin twoGrades (fun _ => 1 / 5) (measured fun h => ω.1 h + 5 * (twoGrades h : ℕ))
         fun h => content h k|
       (fun b => ‖fun j => effectWithin twoGrades (fun _ => 1 / 5)
-        (measured fun h => ω.1 h + 5 * (twoGrades h : ℕ)) fun h => content ((ω.2 b).1 h) j‖)
+        (measured fun h => ω.1 h + 5 * (twoGrades h : ℕ)) fun h => content ((ω.2 b).val h) j‖)
       ≤ 0.05} ≤ 0.05 := by
   have move : ∀ σ ∈ keeping twoGrades, ∀ h, twoGrades (σ h) = twoGrades h := fun _ hσ => hσ
   have m1 : Measurable fun (x : Fin 4 → ℝ) h => x h + 5 * ((twoGrades h : ℕ) : ℝ) := by fun_prop

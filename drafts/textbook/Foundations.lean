@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Foundations
@@ -9,6 +11,8 @@ Powers with a real exponent are those of Mathlib. A derivative that does not exi
 so has a division by zero. The conditions exclude these cases where the text speaks of a derivative or
 of a quotient.
 -/
+
+@[expose] public section
 
 open Real Set Filter Topology MeasureTheory ProbabilityTheory
 
@@ -705,8 +709,9 @@ theorem creepRate_tension (A n : ℝ) {σ : ℝ} (hσ : 0 < σ) :
     rw [mises, sqrt_eq_iff_mul_self_eq_of_pos hσ]
     simp [deviator, Fin.sum_univ_three, Matrix.trace_fin_three]; ring
   rw [creepRate, hm]
-  simp [deviator, Matrix.trace_fin_three]
-  rw [rpow_sub_one hσ.ne']; field_simp; ring
+  simp [deviator, Matrix.trace_fin_three, rpow_sub_one hσ.ne']
+  field_simp
+  ring
 
 /-- **Density of the creep power.** For `0 < τ`, the stress `τ ^ (1 / n) s` belongs to the
 strain rate `τ` times that of `s`. The work of the stress on the strain rate, added up while the
@@ -1023,7 +1028,7 @@ theorem rectangleOfLaw (A : ℝ) {n : ℝ} (hn : 0 < n) {U : Set (ℝ × ℝ)} (
   have hC : ∀ i j, ContDiffOn ℝ 1 (fun q => S q i j) U := by
     intro i j
     simp only [hS]
-    fin_cases i <;> fin_cases j <;> simp <;> first | assumption | exact contDiffOn_const
+    fin_cases i <;> fin_cases j <;> simp [contDiffOn_const, *]
   have hD : ∀ i j, ContDiffOn ℝ 1 (fun q => deviator (S q) i j) U := by
     intro i j
     simp only [deviator, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace_fin_three]

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # A guaranteed life for cracks in a creeping body
@@ -20,7 +22,7 @@ import Mathlib
   the wires.
 -/
 open MeasureTheory Set
-noncomputable section
+@[expose] public noncomputable section
 namespace CrackLife
 
 /-- The inequality behind everything: `x^q (1 + q - q x) ≤ 1`. -/

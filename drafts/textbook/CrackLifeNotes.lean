@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Guaranteed life of a body with cracks: supplement to Theorems 1 to 6
@@ -22,7 +24,7 @@ and of Norton creep are repeated from `CrackLife.lean` without a change.
 * Exercises: `step_error` (many steps), `margin` and `flat_bar` (creep power), `early_exercise` (early creep).
 -/
 open MeasureTheory Set
-noncomputable section
+@[expose] public noncomputable section
 namespace CrackLifeNotes
 
 /-! ## One step -/
@@ -850,7 +852,7 @@ theorem plane_strain {A n : ℝ} (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 
     ext i
     rw [flow, he]
     obtain ⟨a, b⟩ := i
-    fin_cases a <;> fin_cases b <;> simp [dev, walled, squeeze, trace] <;> first | (right; ring) | ring
+    fin_cases a <;> fin_cases b <;> simp [dev, walled, squeeze, trace] <;> grind
   have hm := free e
   have r := (real_least hA.le hn bal hm fun _ => fl.symm).2.1
   rw [r, integral_const, smul_eq_mul]
@@ -1270,7 +1272,7 @@ theorem big (hq : 0 < q) (q1 : q < 1) : 1 < 1 / (1 - q) := by
   rw [lt_div_iff₀ (by linarith)]; linarith
 
 /-- Without primary creep. -/
-theorem tip_int (hq : 0 < q) (q1 : q < 1) (hT : 0 ≤ T) (hτ : 0 < τ) :
+theorem tip_int {τ : ℝ} (hq : 0 < q) (q1 : q < 1) (hT : 0 ≤ T) (hτ : 0 < τ) :
     IntegrableOn (fun t => tip (1 / (1 - q)) (t / τ) ^ q) (Ioc 0 T) ∧
       ∫ t in (0 : ℝ)..T, tip (1 / (1 - q)) (t / τ) ^ q = longer (1 / (1 - q)) τ T := by
   have hm := big hq q1
@@ -1456,7 +1458,7 @@ theorem shorter_time {m τ s : ℝ} {h : ℝ → ℝ} (hm : 1 ≤ m) (hτ : 0 < 
     have := intervalIntegral.integral_mono_on hτ.le (intervalIntegrable_const (c := (1 : ℝ))) hi h1
     simpa using this
   obtain ⟨t, ht, k⟩ := intermediate_value_Icc hτ.le c ⟨by simpa using hτ.le, e⟩
-  have t0 : t ≠ 0 := by rintro rfl; simp at k; exact hτ.ne k
+  have t0 : t ≠ 0 := by rintro rfl; simp [hτ.ne] at k
   exact ⟨t, ⟨lt_of_le_of_ne ht.1 (Ne.symm t0), ht.2⟩, k, least_anti hm ht.1 ht.2 hs⟩
 
 /-- With numbers: `h = 2` and `τ = 1`. The time is then 1/2. -/
@@ -2841,9 +2843,10 @@ theorem hoop_power : 3 * Real.pi ≤ creepPower hoop.vol (norton 1 1) hoop.motio
     change drawing.load = _
     unfold Mesh.Moves.load
     rw [show hoop.sharedᶜ = {(0, 0), (0, 2), (1, 0), (1, 1)} by decide]
-    simp [Fin.sum_univ_two, hoop, drawing, pt, aff]
-    rw [intervalIntegral.integral_sub (by simp) (by simp)]
-    simp; ring
+    have pull : ∫ t in (0 : ℝ)..1, (4 - t) = 7 / 2 := by
+      rw [intervalIntegral.integral_sub (by simp) (by simp)]
+      simp; ring
+    simp [Fin.sum_univ_two, hoop, drawing, pt, aff, pull]; ring
   have d : ∀ s : ℝ, 0 ≤ s → dissipation 1 1 (s • e) = s ^ 2 / 2 := fun s hs => by
     have n : ‖e‖ = √(3 / 2) := by
       rw [he, EuclideanSpace.norm_eq]; congr 1

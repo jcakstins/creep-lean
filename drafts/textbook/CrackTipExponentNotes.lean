@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Chapter of the textbook on the stress exponent at a crack tip
@@ -9,7 +11,7 @@ stress and `y` that of the creep rate, `S` that of the adapted rate as a functio
 
 open Set Real
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace CrackTipExponentNotes
 

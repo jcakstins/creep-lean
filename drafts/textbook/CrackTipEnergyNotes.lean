@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Energy balance at a growing crack tip: single steps and explicit fields
@@ -11,6 +13,8 @@ the theorems need (a strip of high stress for T1, the elastic crack in the openi
 The tip lies at the origin, the crack on `y = 0`, `x < 0`, and the crack grows towards positive `x` with the speed `v`.
 `G` is the shear modulus, `A` and `n` are the constant and the exponent of the creep law.
 -/
+
+@[expose] public section
 
 open Real Set Filter Topology MeasureTheory
 
@@ -2402,7 +2406,7 @@ theorem stretched_grad (p : ℝ × ℝ) : stretched.uxx p = 1 + p.1 ∧ stretche
   refine ⟨?_, ?_, ?_, ?_⟩
   · have := fderiv_fst_eq d1 (ix.add ((ix.pow 2).div_const 2))
     rw [PlaneFields.uxx, this]; ring
-  · exact fderiv_snd_eq d1 (hasDerivAt_const y _)
+  · exact fderiv_snd_eq d1 (hasDerivAt_const y (x + x ^ 2 / 2))
   · simp [PlaneFields.uyx, stretched]
   · simp [PlaneFields.uyy, stretched]
 

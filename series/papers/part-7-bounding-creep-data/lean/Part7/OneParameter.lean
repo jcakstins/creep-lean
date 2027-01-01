@@ -57,7 +57,7 @@ damage is at most the creep strain of the fast run over the least ductility. Wit
 ductility the damage is no less than the creep strain of the slow run over it. If the rate `qHi` of
 the fast run is never negative either, the upper limit is the damage of the fast run with the least
 ductility. -/
-theorem damage_mem_two_runs {x q δ xLo xHi qHi : ℝ → ℝ} {δmin : ℝ} (hT : 0 ≤ T)
+theorem damage_mem_two_runs {T : ℝ} {x q δ xLo xHi qHi : ℝ → ℝ} {δmin : ℝ} (hT : 0 ≤ T)
     (hc : ContinuousOn x (Icc 0 T)) (hq : ∀ t ∈ Ico 0 T, HasDerivWithinAt x (q t) (Ici t) t)
     (hpos : ∀ t ∈ Ico 0 T, 0 ≤ q t) (hδ : 0 < δmin) (hmin : ∀ t ∈ Ico 0 T, δmin ≤ δ t)
     (hx : x T ∈ Icc (xLo T) (xHi T)) (hL : xLo 0 = x 0) (hH : xHi 0 = x 0)

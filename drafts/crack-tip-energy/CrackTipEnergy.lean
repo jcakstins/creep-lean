@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Energy that reaches the tip of a crack growing in a creeping solid (DRAFT)
@@ -31,6 +33,8 @@ The flux contains `∂u_y/∂x` and with it the rotation, which the strains do n
 faces without normal traction give a force function (`exists_force`). With it the rotation is part of a
 divergence (`hasFDerivAt_jacobian`), whose integral is zero (`integral_rotPart`).
 -/
+
+@[expose] public section
 
 open Real Set Filter Topology MeasureTheory
 
@@ -841,6 +845,12 @@ theorem upper_open (R : ℝ) : IsOpen (upper R) := by
   rw [this]
   exact (isOpen_lt continuous_const continuous_snd).inter (isOpen_lt (by fun_prop) continuous_const)
 
+/-- A linear function of the plane is fixed by its two values on the axes. -/
+theorem linear_eq (L : ℝ × ℝ →L[ℝ] ℝ) (w : ℝ × ℝ) : L w = w.1 * L (1, 0) + w.2 * L (0, 1) := by
+  have : w = w.1 • ((1, 0) : ℝ × ℝ) + w.2 • ((0, 1) : ℝ × ℝ) := by ext <;> simp
+  conv_lhs => rw [this]
+  simp only [map_add, map_smul, smul_eq_mul]
+
 /-- **Force function in the upper half of the disc.** `S` is the stress `σ_yy`, `Q` the stress `σ_xy`. If they
 are in equilibrium and the face carries no normal traction, the vertical force that is transmitted between
 the face and a point is a function `ψ` of the point, and it is at most of the order of stress times distance. -/
@@ -868,14 +878,9 @@ theorem exists_force_upper {S Q : ℝ × ℝ → ℝ} (hR : 0 < R) (hT : Antiton
         ((hS p hp).hasFDerivAt.smul_const (ContinuousLinearMap.fst ℝ ℝ ℝ)).sub
           ((hQ p hp).hasFDerivAt.smul_const (ContinuousLinearMap.snd ℝ ℝ ℝ))
       rw [hd.fderiv]
-      have dec : ∀ (L : ℝ × ℝ →L[ℝ] ℝ) (w : ℝ × ℝ), L w = w.1 * L (1, 0) + w.2 * L (0, 1) := by
-        intro L w
-        have : w = w.1 • ((1, 0) : ℝ × ℝ) + w.2 • ((0, 1) : ℝ × ℝ) := by ext <;> simp
-        conv_lhs => rw [this]
-        simp only [map_add, map_smul, smul_eq_mul]
       simp only [sub_apply, ContinuousLinearMap.smulRight_apply, smul_apply,
         ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
-      rw [dec (fderiv ℝ S p) a, dec (fderiv ℝ S p) b, dec (fderiv ℝ Q p) a, dec (fderiv ℝ Q p) b]
+      rw [linear_eq (fderiv ℝ S p) a, linear_eq (fderiv ℝ S p) b, linear_eq (fderiv ℝ Q p) a, linear_eq (fderiv ℝ Q p) b]
       linear_combination (a.2 * b.1 - a.1 * b.2) * heq p hp)
   have hx : ∀ p ∈ upper R, HasDerivAt (fun s => ψ₀ (s, p.2)) (S p) p.1 := by
     intro p hp
@@ -1115,7 +1120,7 @@ theorem exists_force {n : ℝ} {S Q : ℝ × ℝ → ℝ} (hR : 0 < R) (hn : 1 <
             = S p • ContinuousLinearMap.fst ℝ ℝ ℝ - Q p • ContinuousLinearMap.snd ℝ ℝ ℝ := by
           apply ContinuousLinearMap.ext
           intro q
-          simp
+          simp [sub_eq_add_neg]
         rw [e] at h1
         exact h1
       refine h2.congr_of_eventuallyEq ?_
@@ -1482,15 +1487,15 @@ theorem cutoff_deriv (hκ : IsWeight κ κ₁ κ₂ H) (hr : 0 < r) (p : ℝ × 
   obtain ⟨A₁, hA₁, A₁x, A₁y⟩ := radial_deriv (r := r) hκ.d₁ (g := fun _ => 2 / r ^ 2) (x := x) (y := y)
     (by fun_prop) (const _ _) (const _ _)
   obtain ⟨A₂, hA₂, A₂x, A₂y⟩ := radial_deriv (r := r) hκ.d₂ (g := fun p => 4 * p.1 ^ 2 / r ^ 4) (x := x) (y := y)
-    (by fun_prop) (((idx.pow 2).const_mul 4).div_const (r ^ 4)) (const _ _)
+    (by fun_prop) (((idx.pow 2).const_mul 4).div_const (r ^ 4)) (const (4 * x ^ 2 / r ^ 4) _)
   obtain ⟨C₂, hC₂, C₂x, C₂y⟩ := radial_deriv (r := r) hκ.d₂ (g := fun p => 4 * p.2 ^ 2 / r ^ 4) (x := x) (y := y)
-    (by fun_prop) (const _ _) (((idy.pow 2).const_mul 4).div_const (r ^ 4))
+    (by fun_prop) (const (4 * y ^ 2 / r ^ 4) _) (((idy.pow 2).const_mul 4).div_const (r ^ 4))
   obtain ⟨B, hB, Bx, By⟩ := radial_deriv (r := r) hκ.d₂ (g := fun p => 4 * p.1 * p.2 / r ^ 4) (x := x) (y := y)
     (by fun_prop) (((idx.const_mul 4).mul_const y).div_const (r ^ 4)) ((idy.const_mul (4 * x)).div_const (r ^ 4))
   obtain ⟨U, hU, Ux, Uy⟩ := radial_deriv (r := r) hκ.d₁ (g := fun p => 2 * p.1 / r ^ 2) (x := x) (y := y)
-    (by fun_prop) ((idx.const_mul 2).div_const (r ^ 2)) (const _ _)
+    (by fun_prop) ((idx.const_mul 2).div_const (r ^ 2)) (const (2 * x / r ^ 2) _)
   obtain ⟨V, hV, Vx, Vy⟩ := radial_deriv (r := r) hκ.d₁ (g := fun p => 2 * p.2 / r ^ 2) (x := x) (y := y)
-    (by fun_prop) (const _ _) ((idy.const_mul 2).div_const (r ^ 2))
+    (by fun_prop) (const (2 * y / r ^ 2) _) ((idy.const_mul 2).div_const (r ^ 2))
   refine ⟨A₁ + A₂, B, A₁ + C₂, U, V, hA₁.add hA₂, hB, hA₁.add hC₂, hU, hV, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [add_apply, A₁y, A₂y, Bx]; field_simp; ring
   · rw [add_apply, A₁x, C₂x, By]; field_simp; ring
@@ -2328,7 +2333,7 @@ theorem exists_weight : ∃ κ κ₁ κ₂ H, IsWeight κ κ₁ κ₂ H ∧ (∀
     exact this
 
 /-- the mean lies between the bounds of the flux -/
-theorem meanFlux_between (hκ : IsWeight κ κ₁ κ₂ H) (h0 : ∀ s, 0 ≤ κ s) (h1 : ∫ s in (0:ℝ)..1, κ s = 1) (hr : 0 < r)
+theorem meanFlux_between (hκ : IsWeight κ κ₁ κ₂ H) (h0 : ∀ s, 0 ≤ κ s) (h1 : ∫ s in (0 : ℝ)..1, κ s = 1) (hr : 0 < r)
     (hi : IntervalIntegrable (fun ρ => 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) * planeFlux E ν F ρ) volume 0 r) {a b : ℝ}
     (hab : ∀ ρ ∈ Ioo (r / 2) r, a ≤ planeFlux E ν F ρ ∧ planeFlux E ν F ρ ≤ b) :
     a ≤ meanFlux E ν F κ r ∧ meanFlux E ν F κ r ≤ b := by
@@ -2558,11 +2563,3 @@ end
 
 end GrowingCrack
 
-#print axioms GrowingCrack.energyFlux_tendsto_zero
-#print axioms GrowingCrack.fluxDensity_integrable
-#print axioms GrowingCrack.energyFlux_tendsto_K
-#print axioms GrowingCrack.meanFlux_tendsto_zero
-#print axioms GrowingCrack.planeFlux_limit_eq_zero
-#print axioms GrowingCrack.planeFlux_tendsto_zero
-#print axioms GrowingCrack.planeDensity_integrable
-#print axioms GrowingCrack.parallel_crack

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Open questions of the textbook: relations behind them
@@ -10,7 +12,7 @@ Each theorem says what a proposed mechanism or a proposed test would mean. None 
 open Set Real Filter
 open scoped Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OpenNotes
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Time scales of creep and of rupture
@@ -11,7 +13,7 @@ means `Dc = Ds = D`. `r` is the minimum creep rate, `tr` the time to rupture, an
 open Real Set Filter
 open scoped Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace RuptureTimeScale
 
@@ -989,7 +991,8 @@ example : (400 : ℝ) = 300 + 20 * 5 ∧ (320 : ℝ) = 240 + 20 * 4 ∧ (400 : �
 example : Tendsto (fun w => (log (1 / power 240 2 4 (100 / exp (20 * 0.1378) * exp (20 * w)) w) - log (1 / power 240 2 4 100 0.1378)) /
       (log (power 300 0.1 5 (100 / exp (20 * 0.1378) * exp (20 * w)) w) - log (power 300 0.1 5 100 0.1378)))
     (𝓝[≠] 0.1378) (𝓝 (-(240 / 300))) :=
-  slopeTemperature (tr := fun σ v => 1 / power 240 2 4 σ v) (power_scaled (σ := 100) 300 5 _ (by norm_num) (by norm_num))
+  slopeTemperature (v := 0.1378) (s := fun w => exp (20 * w)) (r := power 300 0.1 5)
+    (tr := fun σ v => 1 / power 240 2 4 σ v) (power_scaled (σ := 100) 300 5 _ (by norm_num) (by norm_num))
     (life_scaled (σ := 100) 240 4 _ (by norm_num) (by norm_num)) (by fun_prop) (linear _ _) (linear _ _) (by norm_num)
 
 /-- Theorem D4. The slope along stress is `-4/5`. -/

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Relations for the evaluation of creep and relaxation tests
@@ -11,7 +13,7 @@ its logarithm has the derivative `-θ/(Rg T²)`.
 open Real Set Filter
 open scoped Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace StrengthNotes
 

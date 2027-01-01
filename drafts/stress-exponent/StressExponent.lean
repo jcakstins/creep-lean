@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The stress exponent and the activation energy of creep
@@ -11,7 +13,7 @@ the logarithm of the creep rate in the logarithm of the stress. The apparent act
 open Real Set Filter MeasureTheory
 open scoped Topology BigOperators
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace StressExponent
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Chapter of the textbook on creep rate and rupture at different temperatures
@@ -10,7 +12,7 @@ exercises. `Rg` is the gas constant and `T` the absolute temperature.
 
 open Set Real MeasureTheory ProbabilityTheory
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace RuptureNotes
 

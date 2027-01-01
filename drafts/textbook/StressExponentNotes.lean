@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Relations behind the origin of the high stress exponent
@@ -12,7 +14,7 @@ logarithm of a quantity is the derivative with respect to its logarithm.
 open Real Set Filter MeasureTheory
 open scoped Topology BigOperators
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace StressExponentNotes
 

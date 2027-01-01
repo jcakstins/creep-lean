@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Factor on time and factor on strength
@@ -7,6 +9,8 @@ import Mathlib
 temperature (or minus the logarithm of the life). The creep exponent is the derivative of `f`.
 A factor on time adds a constant to `f`. A factor on strength adds a constant to `x`.
 -/
+
+@[expose] public section
 
 open Set
 

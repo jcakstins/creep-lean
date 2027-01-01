@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Change of the strength during creep
@@ -10,7 +12,7 @@ that depends on the same three. `x` is the logarithm of the stress, `f` that of 
 open Real Set Filter
 open scoped Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace StrengthEvolution
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Creep rate of a material point that approaches a crack tip
@@ -8,6 +10,8 @@ logarithm of the creep rate and `e` the creep strain. By Theorem 1 of the draft 
 `y' = n x' + c`, where `n` is the exponent at constant state and `c` the rate of change of `y` in a creep test at constant
 stress in the same state. `S` is the logarithm of the adapted creep rate as a function of `x`.
 -/
+
+@[expose] public section
 
 open Set Real
 

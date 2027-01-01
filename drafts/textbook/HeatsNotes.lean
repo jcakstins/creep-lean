@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Relations between heats: factors on strength and on time
@@ -8,6 +10,8 @@ The theorems on two heats are in `exponent-statistics/HeatFactors.lean`, those o
 pages `two-heats`, `equal-life` and `regression` print: the slope of the rupture stress, the change of
 the stress for ten times the life, the Norton law, the exponential law, and two mechanisms in parallel.
 -/
+
+@[expose] public section
 
 open Set Real
 
