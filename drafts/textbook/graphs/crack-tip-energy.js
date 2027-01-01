@@ -250,9 +250,9 @@
 
   const OUTCOMES = [["Steady fall to zero", "as in (c)", t => Math.sqrt(t), 1], ["Limit above zero", "excluded by (b)", t => 0.4 + 0.6 * Math.sqrt(t), 0], ["Growth to infinity", "excluded by (b)", t => 0.25 / Math.sqrt(Math.sqrt(t)), 0], ["Swing without limit", "not excluded by T3", t => 0.9 * Math.sin(0.05 / t), 1]];
   Book.figure("flux-outcomes", {
-    alt: "Four courses of the energy flux towards the crack tip, and which of them the theorem excludes", height: w => w < 600 ? 560 : 290,
+    alt: "Four courses of the energy flux towards the crack tip, and which of them the theorem excludes", height: w => w < 680 ? 560 : 290,
     draw(v, g) {
-      const narrow = g.width < 600, gap = narrow ? 10 : 16, W = narrow ? (g.width - gap) / 2 : (g.width - 3 * gap) / 4;
+      const narrow = g.width < 680, gap = narrow ? 10 : 16, W = narrow ? (g.width - gap) / 2 : (g.width - 3 * gap) / 4;
       OUTCOMES.forEach(([title, said, f, open], i) => {
         const x0 = (narrow ? i % 2 : i) * (W + gap), y0 = narrow ? 280 * Math.floor(i / 2) : 0, a = g.axes({ x: { from: 1e-3, to: 1, log: true, ticks: Book.decades(-3, 0), label: "distance [[$r]] / [[$disc]]" }, y: { from: -1.1, to: 1.5, ticks: Book.ticks(-1, 0, 1), label: "flux, arbitrary unit" }, box: [x0 + 30, y0 + 84, x0 + W - 8, y0 + 224] });
         g.text(x0 + 2, y0 + 16, title, { bold: true }); g.text(x0 + 2, y0 + 36, said);
