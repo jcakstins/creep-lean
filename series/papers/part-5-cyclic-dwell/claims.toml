@@ -21,15 +21,15 @@ lean = [
 ]
 
 [conditions."no yield in the dwell"]
-words = ["no slice yields", "none yields"]
+words = ["no slice yields"]
 lean = ["Part5.IsFollowUpBars", "Part5.IsFollowUpBars E φ f Zs m T ε σ c"]
 
 [conditions."every slice in tension"]
-words = ["every slice is in tension", "all slices of the section share one strain and are in tension"]
+words = ["every slice is in tension", "every slice in tension"]
 lean = ["∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t", "0 ≤ σ₁ i"]
 
 [conditions."no negative creep rate in tension"]
-words = ["no slice has a negative creep rate", "none yields or has a negative creep rate"]
+words = ["no slice has a negative creep rate", "no slice yields or has a negative creep rate"]
 lean = ["∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s", "∀ (j : ι), 0 ≤ d j"]
 
 [conditions."mean creep rate not negative"]
@@ -109,7 +109,7 @@ lean = [
 ]
 
 [conditions."first dwell not in compression"]
-words = ["the first of which does not start in compression", "the first not in compression"]
+words = ["the first of which does not start in compression", "dwells with every slice in tension"]
 lean = ["0 ≤ s 0"]
 
 [conditions."yield stress at least half the elastic stress range"]
@@ -189,6 +189,19 @@ lean = ["σy + min m (k ^ (1 / n)) * σB < m * R", "m * R < σy + max m (k ^ (1 
 "0 ≤ σ0B" = "the ratios of the starts are compared, also for a start at zero stress"
 "Part5.meanRate" = "the mean creep rate, weighted by area and modulus"
 "Part5.sliceFactor" = "the follow-up factor of a slice"
+
+[[claim]]
+key = "abstract"
+rests = ["F5", "H5a", "K3c"]
+text = '''Three results are proved in Lean 4 for dwells with every slice in tension. The first is an
+upper bound on the creep strain by which a slice exceeds the mean in a dwell with elastic follow-up, if
+no slice yields or has a negative creep rate. The second is, for Norton's law with a common exponent
+above one, the necessary and sufficient condition for a slice to accumulate at least, or at most, the
+creep strain of the bulk in a strain-controlled dwell of any length. The third is, for the same law, the
+limit of the stress at the start of the dwell in cycles with equal dwells and perfect plasticity under
+strain control.'''
+without."slices that share one strain" = "the sentence of the abstract before the claim has it: a section of slices of common strain"
+without."yield stress at least half the elastic stress range" = "only the second half of K3c has it, that the stress does not increase from the second dwell on, and the abstract leaves that half out"
 
 [[claim]]
 key = "excess"

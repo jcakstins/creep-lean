@@ -46,7 +46,7 @@ def _section(ax) -> None:
     ax.text(
         left - 0.4,
         2.8,
-        "layer: higher yield stress\nand lower creep rate,\ngraded to the surface",
+        "layer: higher yield stress\nand creep strength,\ngraded to the surface",
         color=ACCENT,
         ha="right",
         va="center",
@@ -234,8 +234,9 @@ def setup(loops: dict, brand, height: float = 0.66):
 
 CAPTION = (
     "Layered section, strain cycle and stress–strain response. (a) Section divided into slices "
-    "that share one strain. The slices of the layer have a higher yield stress and a lower creep "
-    "rate than the bulk. The structure in series, drawn as a spring, provides elastic follow-up. "
+    "that share one strain. The slices of the layer have a higher yield stress and, at equal "
+    "stress, a lower creep rate than the bulk. The structure in series, drawn as a spring, "
+    "provides elastic follow-up. "
     "(b) Cyclic strain with a dwell at the maximum strain of each cycle. "
     "(c) Computed stress against strain under strain control, for a strain range of {range:.0f} "
     "bulk yield strains, normalised by the yield stress and the yield strain of the bulk. "

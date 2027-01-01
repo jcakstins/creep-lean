@@ -174,7 +174,7 @@ def stiffness(f: Facts):
         rows,
         "Limiting strain ranges and relative creep strain of the surface of the layer under strain "
         "control for four ratios of the moduli of layer and bulk, with the same yield stress and "
-        "creep rate. The creep strain per steady cycle is at most that of the bulk up to the first "
+        "creep law. The creep strain per steady cycle is at most that of the bulk up to the first "
         "limiting strain range and at least that of the bulk from the second. Both are those of "
         "@eq:ranges, for the proof stress and modulus of [@eatonmckay2022], rounded to the "
         "nearest 0.01 %. "

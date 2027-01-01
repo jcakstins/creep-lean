@@ -1,0 +1,151 @@
+# Repaired faults of Part 8, only for the test of a reader. Not for the paper.
+
+[[fault]]
+found = "2026-12-28 by referee, commit 2d754b0"
+was = '''it is proved that growth of the stiffness does not increase the energy of the difference between two solutions.'''
+why = '''The growth has to be common to both solutions.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''it is proved that growth of the stiffness that is common to two solutions does not increase the energy of their difference.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 2d754b0"
+was = '''For two histories of one component under the same loads and a monotone creep law, the energy'''
+why = '''The whole inelastic rate has to be a monotone function of the stress alone. With hardening, or a rate that depends on the creep strain, the energy can increase.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For two histories of one component under the same loads and an inelastic strain rate that is a monotone function of the stress alone, the energy'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''The stresses, the strains and the damage of the two
+  histories therefore do not diverge.'''
+why = '''Only the energy of the difference of the stresses of the whole body does not increase. Strains, damage and the stress at one place can diverge.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The result concerns the energy of the whole body: the strains, the damage
+  and the stresses at a given position may still diverge.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''provided that the load is steady.'''
+why = '''The thermal strains and the swelling must be steady as well. A layer that still swells while it forms is not covered.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''provided that the load, the thermal strains and the swelling are steady. A layer that continues to swell while it forms is not covered by this result.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''The elastic and hardening moduli, the yield stress, the creep rate and the ductility may vary arbitrarily in space and time.'''
+why = '''The elastic and the hardening modulus may only increase.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The elastic and hardening moduli may increase, and the yield stress, creep rate and ductility may vary arbitrarily in space and time.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 2d754b0"
+was = '''The bound on displacement then
+  contains the initial elastic displacement.'''
+why = '''It contains the mean of the initial and the final elastic displacement. The initial one alone is not conservative.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The bound on displacement then
+  contains the mean of the initial and the final elastic displacement.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''The creep rate of the layer does not exceed its inelastic rate, and its ductility may change'''
+why = '''It must also not be negative, or the damage can be greater than the creep strain over the ductility.'''
+verdict = "repaired"
+severity = "minor"
+now = '''The creep rate of the layer is not negative and does not exceed its inelastic rate, and its ductility may change'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''For a straight section under steady tension, the creep strain of a layer'''
+why = '''Proved for a layer whose properties change simultaneously over its depth. A layer that grows inwards with an increasing modulus is not covered.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For a straight section under steady tension in which the properties of the layer change simultaneously over its depth, the creep strain of a layer'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 764a0e3"
+was = '''and only increases its modulus, that the creep rates do not decrease with stress,'''
+why = '''The creep rate of the bulk has to depend on its stress alone. With primary creep the order of the two stresses can reverse.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''and only increases its modulus, that the creep rate of the bulk depends on its stress alone, which excludes primary creep, that the creep rates do not decrease with stress,'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''A component whose layer formed in service is not expected to crack'''
+why = '''Only with the same area fraction of layer, or a bulk that creeps as little as in service. A component with a smaller fraction can have the higher stress in its layer.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''A component whose layer formed in service, and which has the same area fraction of layer or a bulk that creeps as little as in service, is not expected to crack'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''Theorem 4 or Theorem 8 | Proved for every creep rate in the band and for arbitrary kinetics.'''
+why = '''Only Theorem 8 is for arbitrary kinetics, under a steady load with steady thermal strains and swelling. Theorem 4 needs the history of the stiffness.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Theorem 4 if only the creep rate is uncertain. Theorem 8 if the kinetics are also unknown and the load, the thermal strains and the swelling are steady | Proved for every creep rate in the band and, in the second case, for arbitrary kinetics.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''The bounds also apply to
+  a program that evaluates $X = H(t)\,p$ with the current modulus.'''
+why = '''The back stress has to follow its rate law. With X = H(t) p the bounds can be exceeded once H changes.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''A program that evaluates $X = H(t)\,p$ is
+  outside the scope of the theorems if $H$ changes, and the bounds can be violated by it.'''
+
+[[fault]]
+found = "2026-12-27 by links.py, commit 23ca73f"
+was = '''With $hat(sigma) = P$, $dot(hat(u)) = 0$ and a sufficiently small $k$ the bound is'''
+why = '''Exact for one value of k only, P delta / n. For a small k the bound grows without limit.'''
+verdict = "repaired"
+severity = "minor"
+now = '''With $hat(sigma) = P$, $dot(hat(u)) = 0$ and $k = P delta \/ n$ the bound is'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit c8a34b3"
+was = '''The layer may thus grow at any rate and with any profile. The creep strain at the surface, where cracks initiate, does not exceed that of the uncarburised section.'''
+why = '''Only if the creep rate is lowest at the surface and highest in the core, and for a uniform and constant modulus.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The layer may thus grow at any rate and with any profile for which, at every tensile stress, the creep rate is lowest at the surface and highest in the core, provided that these two rates do not decrease with stress, that the creep law of the core does not change, and that the modulus is uniform and constant. Under these conditions the creep strain at the surface, where cracks initiate, does not exceed that of the uncarburised section.'''
+
+[[fault]]
+found = "2027-01-01 in reading 66f5897765e2b71b"
+was = "The bounds exceed the largest damage found by a factor of 1.5 to 4.4 for the walls and 16 for the tube"
+why = "printed.md, same row, which is for a \"Layer formed in service\". In results.json the factor 1.5 (0.0832/0.0574 = 1.45) is that of the pre-carburised wall, 120 MPa, free to bend. For layers formed in service the range is 1.63 (0.0615/0.0377) to 4.41 (0.02145/0.00487), and the text below the table of bounds gives 1.6 as the lower end. The 16 of the tube is that of the layer formed under load (0.26/0.016); for the pre-carburised tube it is 0.53/0.045 = 12. The two numbers in the sentence are therefore for different sets of cases."
+verdict = "repaired"
+severity = "minor"
+now = "The bounds exceed the largest damage found by a factor of 1.6 to 4.4 for the walls and 16 for the tube"
+
+[[fault]]
+found = "2027-01-01 in reading 66f5897765e2b71b"
+was = "In computations for Type 316H steel over 250 000 hours, a layer formed during the first 20 000 hours accumulates less creep damage than a pre-carburised layer, by a factor of 3.5 to 11 in a flat wall and of 8.1 at the flank of a branched boiler tube."
+why = "printed.md, abstract. The factor depends strongly on the stress and the support, which are not named. results.json: 11.5 and 5.9 at 80 MPa, 10.2 and 5.3 at 100 MPa, 5.8 and 3.5 at 120 MPa (straight, free to bend). All three stresses are below the yield stress of the bulk of 131 MPa. At higher stresses or longer times both damages approach each other, because the creep strains then differ only by a fixed strain (Theorem 12), and the factor falls below 3.5."
+verdict = "repaired"
+severity = "minor"
+now = "In computations for Type 316H steel over 250 000 hours, a layer formed during the first 20 000 hours accumulates less creep damage than a pre-carburised layer, by a factor of 3.5 to 11 in a flat wall under a mean stress of 80 to 120 MPa and of 8.1 at the flank of a branched boiler tube under an internal pressure of 12.9 MPa."
+
+[[fault]]
+found = "2027-01-01 in reading 66f5897765e2b71b"
+was = "After unloading, a layer formed under load is left in compression, whereas a pre-carburised layer is not."
+why = "README.md, Key result 5. Stated without a condition, but it holds only while the bulk has crept little. Creep raises the stress of the layer from P towards s. For the wall (area fraction 1/12) s = 1.316 P, and unloading removes 1.273 P, so that at steady state the residual stress is +0.04 P, a tension. The compression falls from -31 MPa after 25 000 hours to -15 MPa after 250 000 hours at 120 MPa (results.json, dwells and walls). The condition \"whose bulk has not crept\" stands only with the formula of the next sentence."
+verdict = "repaired"
+severity = "minor"
+now = "The assumption that new stiffness forms free of stress can be tested by the residual stress of the layer after\nunloading."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading 66f5897765e2b71b were repaired"
+was = "An experimental test of the rate formulation is proposed, based on the compressive stress that is predicted to remain after unloading in a layer formed under load."
+why = "The same condition as in the README. In a straight wall with an area fraction of 1/12 the steady-state stress of the layer is 1.316 P and unloading removes 1.274 P, so that at steady state a tension of 0.04 P remains."
+verdict = "repaired"
+severity = "minor"
+now = "An experimental test of the rate formulation is proposed, based on the compressive stress that is predicted to remain after unloading in a layer formed under load if the creep strain of the bulk is small."

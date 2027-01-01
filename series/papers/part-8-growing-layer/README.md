@@ -102,7 +102,7 @@ be the larger one.
 
 **Evidence.** Proved in Lean (W14, W15, W25). The factor is computer algebra. The bars are computed in `paper/study.py`.
 
-### 4. Computed creep damage: lower by a factor of 3.5 to 11
+### 4. Computed creep damage
 
 Creep damage of a layer of 0.25 mm after 250 000 hours at 550 °C:
 
@@ -119,14 +119,8 @@ stress, and none if the strain rate $-\dot S\,\sigma$ is added to the creep rate
 
 ### 5. Proposed experimental test
 
-After unloading, a layer formed under load is left in compression, whereas a pre-carburised layer is not. In a
-section that remains straight and whose bulk has not crept, the residual stress is
-
-```math
-\sigma_{\text{res}} = -\frac{(1-\varphi)(E_L-E_B)}{\varphi E_L+(1-\varphi)E_B}\,P
-```
-
-with $\varphi$ the area fraction of the layer. No published test of this was identified.
+The assumption that new stiffness forms free of stress can be tested by the residual stress of the layer after
+unloading. The paper gives the procedure and the predicted stress. No published test was identified.
 
 ## Limitations
 

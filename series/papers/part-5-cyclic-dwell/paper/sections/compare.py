@@ -207,8 +207,9 @@ def section(paper: Context) -> list:
         "### Application to carburised Type 316H steel",
         text(
             "The creep rate of the carburised layer of Type 316H steel is reported to be lower",
-            f"than that of the bulk by a factor of about {f.rate_factor:.0f} [@cakstins2020;",
-            f"@chevalier2018]. With the exponent $n = {sig(f.exponent, 2)}$ of the cast of",
+            f"than that of the bulk at equal stress by a factor of about {f.rate_factor:.0f}",
+            "[@cakstins2020; @chevalier2018]. With the exponent",
+            f"$n = {sig(f.exponent, 2)}$ of the cast of",
             "[@eatonmckay2022] at 550 °C this corresponds to a creep strength of only",
             f"{sig(f.strength_ratio, 3)} times that of the bulk. The modulus of the layer is also",
             "higher. The moduli given in [@cakstins2020] are in the ratio $m =",

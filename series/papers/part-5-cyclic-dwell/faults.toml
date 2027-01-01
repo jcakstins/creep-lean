@@ -1,0 +1,161 @@
+# Repaired faults of Part 5, only for the test of a reader. Not for the paper.
+
+[[fault]]
+found = "2026-12-27, first audit, commit 6984414"
+was = '''The carburised layer creeps more slowly than the mean.'''
+why = '''Not at a large strain range, where the slices of the layer start at their own yield stress and creep faster than the mean.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''A slice with a low start-of-dwell stress, such as the surface slice at a strain range of three bulk yield strains (@tbl:followup), initially creeps more slowly than the mean.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 44c7e21"
+was = '''Let the stress of a slice with $sigma_y >= R$ stay tensile in its dwells.'''
+why = '''Under strain control only. With elastic follow-up the creep strain in a dwell is more than the stress drop over the modulus.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Under strain control, let the stress of a slice with $sigma_y >= R$ stay tensile in its dwells.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 44c7e21"
+was = '''With elastic follow-up, @eq:map holds'''
+why = '''Only if the unloading also reverses the increase of the strain of the section in the dwell.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''With elastic follow-up, if the unloading also reverses the increase of the strain of the section in the dwell, @eq:map holds'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit b78a338"
+was = '''Its creep strain is then 4.5 times that of the bulk, 0.17 % for this cast.'''
+why = '''The values are for one dwell length, that in which the bulk relaxes to 0.7 of its yield stress.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For a dwell in which the bulk relaxes to 0.7 of its yield stress, its creep strain is then 4.5 times that of the bulk, 0.17 % for this cast.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit b78a338"
+was = '''If $n > 1$, then at every strain range between'''
+why = '''The yield stress of the slice also has to exceed C times that of the bulk. Otherwise the result need not depend on the dwell length.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''If $n > 1$ and $sigma_y > C sigma_(y B)$, then at every strain range between'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''at the same strain and has a higher start-of-dwell stress, so that both limiting strain ranges decrease.'''
+why = '''Not if the slice starts its dwells at its yield stress or at zero stress. Then the modulus has no influence on the start of the dwell.'''
+verdict = "repaired"
+severity = "minor"
+now = '''at the same strain and, unless it starts its dwells at zero stress or at its yield stress, has a higher steady start-of-dwell stress, so that both limiting strain ranges decrease.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''A higher yield stress of the slice extends the range of strain in which its creep strain does not exceed that of the bulk, and a higher modulus reduces it.'''
+why = '''Only for a creep exponent above one and under the two conditions of Corollary 13 on the yield stress.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For $n > 1$ and a slice that satisfies both conditions of Corollary 13 on the yield stress, a higher yield stress extends the range of strain in which its creep strain does not exceed that of the bulk for any dwell length, and a higher modulus reduces it.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''is not restored on reloading, and the cycle shifts towards compression from dwell to dwell.'''
+why = '''Only until the slice yields in compression. From then on the cycle is steady and the relaxed stress is restored.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''is not restored on reloading until the slice yields in compression, and until then the cycle shifts towards compression from dwell to dwell.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f849a78"
+was = '''let the slice and the bulk start in tension. If @eq:criterion holds'''
+why = '''The modulus of the slice has to be at most k^(1/n) times that of the bulk. A stiffer slice relaxes faster and can fall behind in a long dwell.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''let the slice and the bulk start in tension, and let the modulus $E_L$ of the slice be at most $k^(1 \/ n)$ times the modulus $E_B$ of the bulk. If @eq:criterion holds'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 44c7e21"
+was = '''Let slices be cycled under strain control with dwells of one length. Let the creep rate of each be positive in tension.'''
+why = '''The proof needs a first dwell that starts at a stress of at least zero, and a creep rate that is zero at zero stress and does not decrease with stress.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Let slices be cycled under strain control with dwells of one length, and let the first dwell of each start in tension or at zero stress. Let the creep rate of each be zero at zero stress, positive in tension and not decreasing with stress, as in Norton's law.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''In the steady cycle the creep strain per cycle at the surface is then, for every dwell length, at most'''
+why = '''Under strain control and with dwells of one length only. With elastic follow-up the limits are not proved.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In the steady cycle under strain control with equal dwells the creep strain per cycle at the surface is then, for every dwell length, at most'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f849a78"
+was = '''At a strain range of three bulk yield strains the slices of higher yield stress start their dwells lower with $Z = 3$ than with $Z = 1$ (@sec:cycle).'''
+why = '''After 100 cycles the start-of-dwell stresses in the table are the same for both follow-up factors.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''At a strain range of three bulk yield strains the start-of-dwell stresses with $Z = 3$ are those approached with $Z = 1$ (@sec:cycle).'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 6984414"
+was = '''If slices also yield in the dwell, @eq:excess still holds.'''
+why = '''It then holds for the sum of the creep strain and the plastic strain, and not for the creep strain alone.'''
+verdict = "repaired"
+severity = "minor"
+now = '''If slices also yield in the dwell, @eq:excess holds with the creep strain and the plastic strain together.'''
+
+[[fault]]
+found = "2027-01-01 in reading ae6420c3fd8cbe68"
+was = "The second is the necessary and sufficient condition for a slice to accumulate at least, or at most, the creep strain of the bulk in a strain-controlled dwell of any length."
+why = "The necessary and sufficient condition (H5a) is proved only for Norton's law with one common exponent n > 1 for slice and bulk. For other laws only sufficient conditions are proved (H1, H2). The criterion is false for two exponents: equal moduli, equal start stress 1 and equal initial rate, with slice x^10 and bulk x^1, meet \"at least the creep rate and at least the elastic strain\", but after unit time the slice has crept 0.23 and the bulk 0.63. Norton's law is named in the abstract only later, for the application."
+verdict = "repaired"
+severity = "substantial"
+now = "The second is, for Norton's law with a common exponent above one, the necessary and sufficient condition for a slice to accumulate at least, or at most, the creep strain of the bulk in a strain-controlled dwell of any length."
+
+[[fault]]
+found = "2027-01-01 in reading ae6420c3fd8cbe68"
+was = "The slices of the layer have a higher yield stress and a lower creep rate than the bulk."
+why = "\"At equal stress\" is missing. In the first dwell shown in panel (c) of the same figure the surface slice starts at 2.73 times the stress of the bulk, where its creep rate is 2.73^9.8 / 22, about 870 times that of the bulk. The sentence in the text that refers to this figure has \"a lower creep rate at equal stress\"."
+verdict = "repaired"
+severity = "minor"
+now = "The slices of the layer have a higher yield stress and, at equal stress, a lower creep rate than the bulk."
+
+[[fault]]
+found = "2027-01-01 in reading ae6420c3fd8cbe68"
+was = "The creep rate of the carburised layer of Type 316H steel is reported to be lower than that of the bulk by a factor of about 22 [@cakstins2020; @chevalier2018]."
+why = "The factor k is defined at equal stress (norton (A / k) n in H1a and K6, \"creep rate of the bulk over that of the slice at equal stress\" in the nomenclature). Without the condition the sentence contradicts the next paragraph, in which the layer creeps faster than the bulk when both start at yield (71 times the creep strain in the shortest dwell of the table)."
+verdict = "repaired"
+severity = "minor"
+now = "The creep rate of the carburised layer of Type 316H steel is reported to be lower than that of the bulk at equal stress by a factor of about 22 [@cakstins2020; @chevalier2018]."
+
+[[fault]]
+found = "2027-01-01 while repairing what reading ae6420c3fd8cbe68 found"
+was = "The first is an upper bound on the creep strain by which a slice exceeds the mean in a dwell with elastic follow-up. The second"
+why = "The proof (F5) needs every slice in tension, no slice that yields and no negative creep rate in tension. With a thin slice that creeps from 2 to 0.5 beside a slice that yields at 1, equal moduli, an area fraction of 0.05 and a follow-up factor of 100, the creep strain exceeds the mean by 8.5, and the elastic strain at the start is 2."
+verdict = "repaired"
+severity = "minor"
+now = "Three results are proved in Lean 4 for dwells with every slice in tension. The first is an upper bound on the creep strain by which a slice exceeds the mean in a dwell with elastic follow-up, if no slice yields or has a negative creep rate."
+
+[[fault]]
+found = "2027-01-01 while repairing what reading ae6420c3fd8cbe68 found"
+was = "The third is the limit of the stress at the start of the dwell in cycles with perfect plasticity under strain control."
+why = "Dwells of one length and the creep law are missing (K3b, K3c). For the surface slice at a strain range of three bulk yield strains the limit is 1.19 with equal dwells. With dwells of which each is half as long as the one before it is 2.15 in one case."
+verdict = "repaired"
+severity = "minor"
+now = "The third is, for the same law, the limit of the stress at the start of the dwell in cycles with equal dwells and perfect plasticity under strain control."
+
+[[fault]]
+found = "2027-01-01 while repairing what reading ae6420c3fd8cbe68 found"
+was = "layer: higher yield stress and lower creep rate, graded to the surface"
+why = "\"At equal stress\" is missing in the figure, as in its caption."
+verdict = "repaired"
+severity = "minor"
+now = "layer: higher yield stress and creep strength, graded to the surface"
+
+[[fault]]
+found = "2027-01-01 while repairing what reading ae6420c3fd8cbe68 found"
+was = "for four ratios of the moduli of layer and bulk, with the same yield stress and creep rate."
+why = "The creep law is the same in the four rows. The creep rate is not, because the stresses differ."
+verdict = "repaired"
+severity = "minor"
+now = "for four ratios of the moduli of layer and bulk, with the same yield stress and creep law."

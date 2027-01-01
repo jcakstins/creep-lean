@@ -126,13 +126,10 @@ class Facts:
 
     @cached_property
     def excess(self) -> list[float]:
-        """Every bound for a wall over the worst metal that was found for it."""
-        known = self.results["known course"]
-        worst = {
-            (row["tension"], row["support"]): row["worst material found"]
-            for row in self.results["known course"]
-            if row["formed"]
-        }
+        """Every bound for a wall whose layer forms under load, over the worst metal that was found
+        for it."""
+        known = [row for row in self.results["known course"] if row["formed"]]
+        worst = {(row["tension"], row["support"]): row["worst material found"] for row in known}
         return [row["bound"] / row["worst material found"] for row in known] + [
             row["bound"] / worst[row["tension"], row["support"]]
             for row in self.results["any course"]

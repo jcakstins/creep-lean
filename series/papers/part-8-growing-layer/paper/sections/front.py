@@ -19,6 +19,7 @@ STATUS = f"Draft of {DATE}. Not peer reviewed and not submitted anywhere."
 def section(paper: Context) -> list:
     assert all(statement.proved for statement in paper.sources.statements.values())
     f = facts(paper)
+    tensions = [row["tension"] for row in f.results["walls"]]
     return [
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
@@ -56,11 +57,13 @@ def section(paper: Context) -> list:
             f"hours, a layer formed during the first {thousands(FORMED)} hours accumulates less",
             "creep damage than a pre-carburised layer, by a factor of",
             f"{sig(min(f.all_times_less), 2)} to {sig(max(f.all_times_less), 2)} in a flat wall",
-            f"and of {sig(f.tube_times_less, 2)} at the flank of a branched boiler tube. The",
-            "total elastic law commonly used in finite element programs, in which the current",
-            "modulus multiplies the total elastic strain, does not reproduce this difference. An",
-            "experimental test of the rate formulation is proposed, based on the compressive",
-            "stress that is predicted to remain after unloading in a layer formed under load.",
+            f"under a mean stress of {min(tensions):.0f} to {max(tensions):.0f} MPa and of",
+            f"{sig(f.tube_times_less, 2)} at the flank of a branched boiler tube under an internal",
+            "pressure of 12.9 MPa. The total elastic law commonly used in finite element",
+            "programs, in which the current modulus multiplies the total elastic strain, does",
+            "not reproduce this difference. An experimental test of the rate formulation is",
+            "proposed, based on the compressive stress that is predicted to remain after",
+            "unloading in a layer formed under load if the creep strain of the bulk is small.",
         ),
         text(
             "**Keywords:** creep; in-service carburisation; evolving elastic modulus; energy",

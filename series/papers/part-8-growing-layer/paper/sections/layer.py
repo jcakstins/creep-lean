@@ -297,7 +297,8 @@ def section(paper: Context) -> list:
                 "abscissa $x$ is the creep strain of the uncarburised section divided by its "
                 "elastic strain, or the time divided by the redistribution time of "
                 f"@eq:redistribution. Drawn for $n = {EXPONENT}$, a creep rate of the layer "
-                f"that is lower by a factor of {LAYER_SLOWER:.0f}, and a ratio of the moduli of "
+                f"that is lower by a factor of {LAYER_SLOWER:.0f} at equal stress, and a ratio "
+                f"of the moduli of "
                 f"{STIFFER:.3f}. The dotted lines mark the values of $x$ for uncarburised Type "
                 "316H steel at 550 °C after 250 000 hours at two stresses."
             ),
