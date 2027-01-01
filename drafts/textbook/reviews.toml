@@ -10,7 +10,7 @@ compared = "h, creep rate, r, p and v of the page are those of the theorem, with
 unchecked = "The unlabelled boxes of the page were compared by hand algebra only."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5cc6a6fb193918f5"
+words = "d7d72c3d409e3be6"
 lean = "68259ac5d17863aa"
 
 [[review]]
@@ -21,7 +21,7 @@ compared = "The quotient with x' = p v/r needs r, p, v > 0, as in the theorem. U
 unchecked = "The proof in Lean. That e3 is a solution, which no theorem states, was checked by differentiation only."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "dde634e71b4b3051"
+words = "bc1235e8f36feafa"
 lean = "d59acecc2ac5c32d"
 
 [[review]]
@@ -32,7 +32,7 @@ compared = "n_i >= n_m, Π > 0 and X > 0 are the conditions of the theorem and a
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "affc0b06a6ae32db"
+words = "1555fb004027c25b"
 lean = "bd117825dc0ca8f5"
 
 [[review]]
@@ -43,7 +43,7 @@ compared = "groupHRR has the seven positive quantities that the label lists, and
 unchecked = "Whether the field of a stationary crack describes a crack that grows. The page gives it as an assumption."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "172b1110e7d3fd45"
+words = "3a390348e4bc2fa3"
 lean = "522260d16a9ad1a5"
 
 [[review]]
@@ -54,7 +54,7 @@ compared = "The distance ahead of the tip is positive in both. r, p, v, E > 0 ar
 unchecked = "The assumption that both strain rates are of the same size for n > 3 was not compared with the source. The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1b6d9f17f69468ef"
+words = "988172ea8b37f564"
 lean = "d7cdbca39ab19c89"
 
 [[review]]
@@ -65,7 +65,7 @@ compared = "The theorem has the exponents 10 and 5, the group 0.2 and twice the 
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "79a3433317663f8e"
+words = "d57419e49db49341"
 lean = "4fed4aa0b0bec78a"
 
 [[review]]
@@ -76,7 +76,7 @@ compared = "The theorem needs only the first equation of e8 at the point, L = 0 
 unchecked = "The curves of the graph. The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5423adb5e4a40b2f"
+words = "277cee6b569657ec"
 lean = "a5feb0c5188dd711"
 
 [[review]]
@@ -87,7 +87,7 @@ compared = "The theorem has Π >= 14.5, the exponents 10 and 5 and twice the str
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "35fd271d670e463a"
+words = "09516dac68bd1b52"
 lean = "646bca9430c41df0"
 
 [[review]]
@@ -98,7 +98,7 @@ compared = "Condition 1 is IsSteadyCreep, 2 is its entry condition, 3 is IsEnvel
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "0fdb95c9e8250065"
+words = "627aa3a6373c07a1"
 lean = "fa506e6a22cc8193"
 
 [[review]]
@@ -130,7 +130,7 @@ compared = "The condition n s > 1, a direction off the crack plane, A > 0 and n 
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "ea024f535494d60d"
+words = "b439117410314eb8"
 lean = "046b8b747367a7f5"
 
 [[review]]
@@ -140,7 +140,7 @@ tried = "500 random smooth laws with three state variables: near a random state 
 compared = "RuptureTimeScale.regular has the same two conditions, an open region and one continuous derivative in the state at the reduced stress considered. Its conclusion is the printed definition of a regular law. The label claims only this sentence."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "221b0ef0a7f77ff6"
+words = "787a05891e974a43"
 lean = "781ea998c357b88f"
 
 [[review]]
@@ -150,7 +150,7 @@ tried = "40 random laws with hardening and damage were integrated to rupture at 
 compared = "The fields of Test, Steel and MinRate were read: continuity to rupture, states in S, first time of the criterion and a minimum that is reached are printed. That the creep strain starts at zero is printed only in the proof."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "17b5d2177d2a4446"
+words = "dc7cd4bcba13782f"
 lean = "ca81df93c97a4fd3"
 
 [[review]]
@@ -170,7 +170,7 @@ tried = "40 random laws were differentiated numerically in stress and temperatur
 compared = "fromTests gives the two rates from the tests, difference and constantModulusRatio the two results in 1/(RT), and inTemperature the step to T. All their conditions are printed. The repeats in rupture-time-scale.html and rupture-data.html were read with their conditions. The first of them leaves the regular law to this statement, to which it refers."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5f89a13b8d8c3946"
+words = "697a2a4f58021838"
 lean = "71fb9690e95bbce7"
 
 [[review]]
@@ -180,7 +180,7 @@ tried = "The algebra of the ratio was repeated for m above, below and equal to 1
 compared = "The same sigma/s, the conditions of statement A, different factors, a positive minimum creep rate and m different from 1 agree with excluded. The sentence on the tests was checked with the data: at all neighbouring temperatures the ranges of sigma/G overlap in heat 796 and do not overlap in heat F4, and in all 15 heats the mean stress falls with temperature."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "03b9291e1709a263"
+words = "ee76e598ee675956"
 lean = "e7de606b19645fa2"
 
 [[review]]
@@ -190,7 +190,7 @@ tried = "20,000 random cases with both signs of the constant and of the energy: 
 compared = "RuptureTimeScale.activated has both printed conditions. In addition R and the temperatures are not zero, which holds for absolute temperatures. Statement C requires different factors, which is the conclusion."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e90c1e73a5e3be19"
+words = "58116bf70f0b0ba8"
 lean = "0e92977546fc68a4"
 
 [[review]]
@@ -200,7 +200,7 @@ tried = "By hand, two functions of the reduced stress that satisfy one relation 
 compared = "overlapNeeded gives one steel with a regular law and tests with the printed exponent, constant, factors and ranges. The exponent 1/2 is a real number in the source. The first sentence is general and the theorem gives one case. The label says accordingly that such a relation need not exclude one factor. The sentences on measurements have the label data."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "9c5d4335d587fc77"
+words = "38229f1176e85bc2"
 lean = "68089aa1fb52eedf"
 
 [[review]]
@@ -210,7 +210,7 @@ tried = "The step from equal states to e7 and e8 was repeated by hand. In 40 law
 compared = "The printed conditions are those of fromTests: tests near the point, positive D1, D2 and s, a regular law, a minimum that is reached and positive, and a criterion without the creep strain. twoFactors gives the equal states and times."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5339a3e4cc1460f5"
+words = "0dc3f186866c0b30"
 lean = "110e4ae217f02a51"
 
 [[review]]
@@ -220,7 +220,7 @@ tried = "40 laws of hardening with rupture at a strain of 0.3 were integrated: t
 compared = "Constant positive g and a positive rupture strain are printed. A positive factor is implied by rupture. The factor and the law of the state are arbitrary in both."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "413f8b7b77fbc751"
+words = "d0c49a6a6219967b"
 lean = "3ba3679bec169977"
 
 [[review]]
@@ -230,7 +230,7 @@ tried = "The derivatives along the stress and along constant sigma/s were derive
 compared = "Positive factors and functions, differentiable D1 and D2, continuous s, and n and Q1 different from zero for the slopes agree with the four theorems in 1/(RT). inTemperature is the step to T. The figure has the signs of the slopes. rupture-data.html uses the statement with a strength in proportion to G, as it needs."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c9dd76f050572f9c"
+words = "d56c29d3ef2f376d"
 lean = "ffc347e5d61f488a"
 
 [[review]]
@@ -241,7 +241,7 @@ compared = "RuptureNotes.conversion is the printed factor for a life that is a c
 unchecked = "No page gives the two energies with their source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "9db7d68b158a8458"
+words = "d55e3f4464b41c6f"
 lean = "99480dfd25cee6dd"
 
 [[review]]
@@ -251,7 +251,7 @@ tried = "Integrated dα/dt = S D C^q for 200 random positive C(α), q from 0.1 t
 compared = "Continuity and positivity of C* on [0, α_k], start at 0 and end at α_k are hypotheses of exact_time. Lean states ∫C^(-q) = D S T and needs neither D > 0 nor S > 0, which the page has for the division. That the area stays in [0, α_k] is a hypothesis in Lean and follows on the page from the positive speed. q may be any real number in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "aacac705fc9aa1a2"
+words = "ffadbe81ab1a7bd1"
 lean = "eaf00a2865aa29db"
 
 [[review]]
@@ -273,7 +273,7 @@ compared = "All printed conditions are hypotheses of energyFlux_tendsto_zero, an
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f138c358cbe5e82f"
+words = "232ccb2319bea619"
 lean = "0b19055d92b70444"
 
 [[review]]
@@ -284,7 +284,7 @@ compared = "1 < n < 3, any real K, G, v, R > 0 and A >= 0 as printed. Lean names
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2ea2c0a4899335f5"
+words = "847506dfaf1c2760"
 lean = "6c3abbf802286696"
 
 [[review]]
@@ -295,7 +295,7 @@ compared = "Conditions 1 to 6 are the fields of IsPlaneCrack and IsPlaneEnvelope
 unchecked = "The proof in Lean, and whether an opening crack with A > 0 and n >= 3 satisfies all conditions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f290436ea4bb5e7b"
+words = "81d07cfcd6bb3989"
 lean = "9af37a3df4d200e5"
 
 [[review]]
@@ -306,7 +306,7 @@ compared = "The hypotheses are those of T3 and IsBalancedCrack with one set of f
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "081ee2bd6f230c77"
+words = "d61c2787b8d8c649"
 lean = "d4e444e3835fd968"
 
 [[review]]
@@ -317,7 +317,7 @@ compared = "1 < n < 3, E, R, K_I > 0 and any ν are the hypotheses, and A = 0 is
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "48d87ada763f4e36"
+words = "2fddda11a78884c6"
 lean = "cab4b97d1d6fe3d3"
 
 [[review]]
@@ -328,7 +328,7 @@ compared = "r > 0 is hr. 'Linear function of the stress components' is the linea
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "8c9a61f0a092ecd9"
+words = "5051993506049d61"
 lean = "7418645b135c151c"
 
 [[review]]
@@ -349,7 +349,7 @@ tried = "278 trusses of three bars with different constants, statically indeterm
 compared = "Equilibrium is the linear map eq with P times f, kinematics the linear map kin, the creep law is law, the solution for the load 1 is exists_one, the equal displacement rates are unique for all P > 0. c is w 1. The displacement rate as a linear function of the velocities is out. Every hypothesis is printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "cc6bdbb23109bf76"
+words = "43cc498b82463c80"
 lean = "2d97a0a77521de32"
 
 [[review]]
@@ -360,7 +360,7 @@ compared = "n > -1 is hn, P > 0 is hP, the derivative of the displacement rate i
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5c4a5b34997380fa"
+words = "11ea70ced2c58634"
 lean = "c08e46b1ee995b51"
 
 [[review]]
@@ -410,7 +410,7 @@ tried = "300 random densities and tractions on circles of the radius 0.0025 to 5
 compared = "r > 0 is hr. W is a function of the position and T, the product of traction and velocity gradient, a function of the angle on this circle. dy and the element of length are derivatives with respect to the angle in Lean, as in the printed proof. Lean needs no existence of the integral."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "32fafe93aa78d403"
+words = "de76c2ce40d183c8"
 lean = "b56c2b1af1edd720"
 
 [[review]]
@@ -420,7 +420,7 @@ tried = "41 random fields with full 3 x 3 angular functions and three velocities
 compared = "The powers of stress and velocities are stress and velocity, for every factor c > 0. All components, also those with z, scale in Lean and in the text. Lean also has a velocity along z, which can be set to zero. Printed and not needed in Lean: derivatives of the velocities and existence of F. Harmless: dx in Lean is the derivative in both coordinates together, which for a homogeneous velocity exists wherever that with respect to x does, except on the x axis, which are single points of the circle."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "67c5fa4835453ee8"
+words = "63fcd4f7a4f0b76c"
 lean = "f8e2df2812a26ad2"
 
 [[review]]
@@ -430,7 +430,7 @@ tried = "Computed C* on circles for fields of the opening mode with n = 1: the f
 compared = "n > 0 is hn, C* not zero is hC, same value on all small circles is path, the powers are stress and velocity. Lean has the powers at all points, the text near the tip, which is the same for small circles. The sentence that opens the section and the table of the chapter repeat the result with stress and velocities that are powers, and C* not zero and equal on all small circles. Harmless: the case in Example.lean has the velocities zero."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "64ede9f0f3922ba8"
+words = "f91da5c45c909cf8"
 lean = "4dd386e2c06b366f"
 
 [[review]]
@@ -440,7 +440,7 @@ tried = "Followed the three cases of the printed proof with F = C*/r: the limit 
 compared = "n > 0, C* not zero, I not zero, path and order are all printed. 'All sufficiently small circles' is the filter at 0 from the right. The case in Example.lean has n = 5 and C* = 2."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "4be990e3f099c3fc"
+words = "67a9f2a1ac9da847"
 lean = "2e5bfd4ea6427073"
 
 [[review]]
@@ -450,7 +450,7 @@ tried = "2000 random cases for each part, n from 0.1 to 15, amplitudes of either
 compared = "stationaryStress has A > 0, n > 0, r > 0 and the stress > 0, and all are printed, n > 0 in the first sentence. The first part is productOfPowers with n > 0, r > 0 and p = 1/(n+1)."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "58cf9dd53c55fa42"
+words = "8df2957fc5793ff4"
 lean = "79cfc71c7338fec8"
 
 [[review]]
@@ -460,7 +460,7 @@ tried = "2000 random cases, k from 0.001 to 1000, exponents and amplitudes of ei
 compared = "k > 0 is hq and r > 0 is hr. Nothing else in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "6b038c2537a551bf"
+words = "8ad31aee22533ccb"
 lean = "540d52d6ebb35ba5"
 
 [[review]]
@@ -471,7 +471,7 @@ compared = "All positive quantities and n > 1 are printed. The stress K/sqrt(2 p
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d32b74a4e61435d6"
+words = "41e365ea3fc43f92"
 lean = "08f78b700c8c0c4a"
 
 [[review]]
@@ -482,7 +482,7 @@ compared = "C* > 0, E' > 0, n > 0 and K not zero are printed. 'Exactly one posit
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "44cf59ed409439ef"
+words = "ca55b17c260a8458"
 lean = "a3ddc679d1025e77"
 
 [[review]]
@@ -493,7 +493,7 @@ compared = "A, E, E', I_n, K, t, r positive and n > 1 are printed. The amplitude
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "9928a036d0e523f6"
+words = "97cfe2f6c9b81152"
 lean = "1e7a27db3731dc57"
 
 [[review]]
@@ -503,7 +503,7 @@ tried = "300 random homogeneous stress fields with exponents from -1 to 2, speed
 compared = "The derivative with respect to x at the point is field, the steady field and the constant speed stand in the text before the label and are the form X - v t in Lean. The second part is slopeOfField. The step to the elastic strain rate, a linear function of the rate of the stress, is in the text after the statement and not in Lean. The case in Example.lean, x/(x^2+y^2) with p = 1, was computed again: 3/25 at (1, 2) and 3/100 at (2, 4)."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1e206349093e25b4"
+words = "20e4a1a393739b42"
 lean = "966bb92341f03e4c"
 
 [[review]]
@@ -514,7 +514,7 @@ compared = "The theorem takes one factor r and a field that is multiplied by r^-
 unchecked = "The proof in Lean was read and not built."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "79c584f4a6d592fc"
+words = "101dd0e319b898b6"
 lean = "dec700f06332d017"
 
 [[review]]
@@ -525,7 +525,7 @@ compared = "Positive amplitudes are hc, he, hw, n > 1 is hn, the conditions for 
 unchecked = "The cited results of Hui and Riedel, and the numerical points of the graph."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "87da88c7e5c07917"
+words = "9332a38f60de1fda"
 lean = "ba740e9e3037a1e7"
 
 [[review]]
@@ -536,7 +536,7 @@ compared = "A, E, r and the stress positive and n > 1 are printed, and a positiv
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "19a126155fc23c67"
+words = "6cd1cb86c691a540"
 lean = "db06a562378c04d1"
 
 [[review]]
@@ -547,7 +547,7 @@ compared = "All quantities positive and n > 1 are printed. e10 with q = C* and e
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "b8a17db3ba3a1e78"
+words = "69a9f22b52e01f8b"
 lean = "ab303a77dc005922"
 
 [[review]]
@@ -558,7 +558,7 @@ compared = "A, kappa and the load positive are printed, n > -1 comes with equati
 unchecked = "The cited pages of the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "91032fdb51d2f231"
+words = "ef04830b59342d3f"
 lean = "a8c4162692f7c2a9"
 
 [[review]]
@@ -568,7 +568,7 @@ tried = "1979 random pairs of n and p: compared the integral from exp(-230) and 
 compared = "'Finite' is integrability between 0 and R > 0. n > 1 for the growing tip is printed. finitePowerCases has n > 1 also for the exponent 1/(n+1), but the general theorem finitePower covers every n > 0 there."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5d0e10f8c02d6056"
+words = "970b92cd86e21310"
 lean = "6ceeda803807e005"
 
 [[review]]
@@ -578,7 +578,7 @@ tried = "Derived again from the definition and from the second form. A zero or n
 compared = "norton: A > 0 is hA, every stress sigma > 0 is hσ, n is any real number. The definition is the derivative of ln f(exp x) at x = ln sigma, as in equation e3. exponent_eq is the second form of e3: a derivative and a rate that is not zero are printed, and sigma > 0 is implied by ln sigma."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "539f6fb44faa647c"
+words = "8ab7fcb9dc6935dd"
 lean = "eefabbec465fdbf0"
 
 [[review]]
@@ -588,7 +588,7 @@ tried = "200,000 random pairs of stresses in both orders, n from -20 to 30: diff
 compared = "Positive unequal stresses are h₁, h₂, hs; A > 0 is hA; the same A and n for both tests are e₁ and e₂. No difference."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "93d515142ba4df1f"
+words = "8a8a92cd6a652df9"
 lean = "e9d083e3a61ae045"
 
 [[review]]
@@ -650,7 +650,7 @@ compared = "Equation: strainProduct, a positive rate is hr, equation e9 is mg. L
 unchecked = "The measured values were taken from the data file of the book and not compared with the test reports."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5fdac4514c5de94e"
+words = "6bbf18882470e926"
 lean = "f2007a19c5a95430"
 
 [[review]]
@@ -660,7 +660,7 @@ tried = "200,000 random cases, n from -5 to 20, m from -2 to 2, delta from -0.99
 compared = "'Proportional to sigma^-N' is life with hA and hσ. The ratio is lifeRatio: A > 0, C > 0, sigma > 0, delta > -1 are hA, hC, hσ, hδ. The same constants at both stresses are in the form of the quotient."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "3b7bc255eefbc95c"
+words = "947097df21e56757"
 lean = "4156bf12fdb20b78"
 
 [[review]]
@@ -671,7 +671,7 @@ compared = "Derivative at delta = 0: lifeSlope, for every real N. Inequality: li
 unchecked = "The measured values were taken from the data file of the book and not compared with the test reports."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "6fbe606b03f383e0"
+words = "8b42cdd10b0d6e85"
 lean = "1898565f9fb5e29f"
 
 [[review]]
@@ -681,7 +681,7 @@ tried = "Finite differences for random alpha, k from -10 to 15 and alpha sigma f
 compared = "Exponential law: exponential with hA and hσ. Hyperbolic sine: hyperbolicSine, positive factor, alpha > 0 and sigma > 0 are hA, hα, hσ, and k is any real number. The three limits are lowStress, highStress and highStressRate in the variable x = alpha sigma."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "cd01011aa485ddbf"
+words = "a4e3c1ee92c198e5"
 lean = "ef4e130e5b86cfe2"
 
 [[review]]
@@ -691,7 +691,7 @@ tried = "0.8 coth 0.8 = 1.2048 and coth 1.2 = 1.1995 lie in the printed range. T
 compared = "Positive alpha, k and constant factor are hα, hk, hA. hσ follows from alpha sigma = 0.8 or 1.2. beta = k alpha is written out in Lean. No difference."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "6aa29ece0d920b37"
+words = "17caac2ad33aea92"
 lean = "9bf7d7d9e05017b5"
 
 [[review]]
@@ -701,7 +701,7 @@ tried = "200,000 random pairs of temperatures, Q from 1e3 to 1e6 J/mol, rise and
 compared = "Positive B, Q, T1, T2 are hB, hQ, h₁, h₂. F is the quotient of the rates, h, and F > 0 follows. Lean proves the last equation for Delta T. The steps before it are algebra."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "3e0400fe3e12d88a"
+words = "7c2dc9170f35bb7f"
 lean = "e568e2beb3a578ce"
 
 [[review]]
@@ -722,7 +722,7 @@ compared = "A ≥ 0, n > 0, equilibrium (Balances) and a finite creep power are 
 unchecked = "That real materials follow the flow rule."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e5b51f311c14b6f1"
+words = "73e30d557afa73df"
 lean = "67b006ba48399549"
 
 [[review]]
@@ -732,7 +732,7 @@ tried = "200000 random triples of f, β and n from 0.1 to 16: ω was never below
 compared = "P > 0, 0 < f < 1, n > 0 and β from 0 to 1 are printed and are in two_bars_power and two_bars. A > 0 and a length above 0 are needed in Lean for the division by Ω_intact and are not printed here."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "664204ed6a247e86"
+words = "20a59ef223f0cd29"
 lean = "89c134d256a835fb"
 
 [[review]]
@@ -742,7 +742,7 @@ tried = "Cut one of six bars in 150 random networks with n from 1 to 4 and minim
 compared = "The printed crack without load is K ⊆ K' in creepPower_mono. \"Can still carry the load\" is that a field in equilibrium with finite creep power exists for K'. w ≥ 0 is a hypothesis and holds for the Norton law with A ≥ 0. Lean knows no crack, only the larger set of motions. Step 1 of the page makes the link."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "cfb6c5ee2d629704"
+words = "a7c105bf01d1b816"
 lean = "b7eeb0399baccd38"
 
 [[review]]
@@ -753,7 +753,7 @@ compared = "P ≥ 0 and F_u > 0 are printed. A ≥ 0 and n ≥ 0 are enough in L
 unchecked = "The finite element values themselves."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "415f43b7f5ae77b3"
+words = "5c53e6d4c5ca7b0e"
 lean = "9b7c27dd94b1c109"
 
 [[review]]
@@ -763,7 +763,7 @@ tried = "20000 random distributions of the axial stress over bundles with n from
 compared = "A, n > 0 and P ≥ 0 are printed. The free contraction is that the uniform extension is in K, as the statement explains. That a field with finite creep power exists is a need of the infimum and follows from part 3 for F_u > 0."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "98c6d306cf8954c2"
+words = "2150fab874381509"
 lean = "fa8963b469419f6a"
 
 [[review]]
@@ -773,7 +773,7 @@ tried = "20000 random fields with a free stress along y: never below the printed
 compared = "A, n, P > 0, no strain along y in any motion, and the uniform extension with equal and opposite rates as a possible motion are printed and are the hypotheses of plane_strain. The strict inequality is plane_strain_lower. The repeat in open-life, under Known, has the same conditions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e832f78ca3630804"
+words = "39669d7a19ca14d1"
 lean = "6a4d668de20b5c09"
 
 [[review]]
@@ -783,7 +783,7 @@ tried = "20000 random bundles of 1 to 8 uncut wires with free contraction, n fro
 compared = "Plane, parallel ends and free lateral contraction of each wire are the set of all axial motions of the bar in creepPower_bundle. A > 0, n > 0, P ≥ 0 and F_u > 0 are those of part 4. Lean also has H > 0 and a measurable set of cut wires. The README of the draft and the comment of the theorem have the same conditions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c0eb3572f42b52de"
+words = "149ac03bb500c961"
 lean = "07f7476a4fcc3939"
 
 [[review]]
@@ -794,7 +794,7 @@ compared = "Each printed condition is a hypothesis of bar_life: A, n, D, q, S > 
 unchecked = "Condition 3 for cracks of any shape. The page says that it is assumed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "774592c280e71077"
+words = "901ec7cb110e154b"
 lean = "516cd2606c3bd630"
 
 [[review]]
@@ -804,7 +804,7 @@ tried = "100000 random triples of areas with n from 0.1 to 32: the slopes always
 compared = "n, P, A, L > 0 and F_c + α_k < F are printed and are in slopes_rise and slope_deriv. The remark for F_c = 0 follows from the same theorem with U_0 on the curve. first_slope_example states p_1 < p_0 for the printed numbers, with H = 1/2 for L = 1. The values 10.5 and 1.2 are calculated and not in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "bd16fef436952e07"
+words = "e6c4f825f185fed2"
 lean = "8c47b598c885735e"
 
 [[review]]
@@ -814,7 +814,7 @@ tried = "3000 random bundles without strain along y: the sum with the factor was
 compared = "walled_life_free is the first item without the factor: no strain along y at any time, the uniform extension allowed at the start, the other conditions as in Theorem 4. The first item with the factor and the second item are walled_life and partly_walled_life, which the page shows in open-life."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "86b063a152b18743"
+words = "547f7aee02718e6d"
 lean = "e4769963328af6dd"
 
 [[review]]
@@ -824,7 +824,7 @@ tried = "3,000 random bars with exponents from 0.05 to 15 and grown areas up to 
 compared = "slope_closed, bar_sums and bar_limit have positive A, n, P, q and length and a grown area between 0 and F, as Theorem 4 and the exercise state. bar_sums gives the upper bound for every number of steps, and bar_limit that no smaller one exists. The factor 1/(D S) is inside M in Lean, as the page says. That the sums tend to the integral is taken from the page on steps."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2736022fb8ad1257"
+words = "adf7b440e14966cb"
 lean = "b1b212301edd01dd"
 
 [[review]]
@@ -835,7 +835,7 @@ compared = "flat_bar has the printed numbers with H = 80 mm for the length 160 m
 unchecked = "The material constants and the growth law in the sources."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "b2719c5bce039589"
+words = "305505f299dd1c95"
 lean = "1f522dddb44119f5"
 
 [[review]]
@@ -845,7 +845,7 @@ tried = "The four steps were derived again. With a negative product alpha G rela
 compared = "Relations e1 to e3 at every sigma > 0 are orowan, density, velocity. Constants in Lean do not depend on the stress. Positive M, G, alpha, b are hM, hG, hα, hb, and density₀ is rho >= 0. Both conclusions are in Lean. The units are not in Lean. The repeats on the page on the stress exponent and in the table of results agree."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "07dc2792d0d6faf8"
+words = "55340cde234c4fc6"
 lean = "b298e3841e15a749"
 
 [[review]]
@@ -856,7 +856,7 @@ compared = "Setting.zoom is the change of the applied stress, the strengths, the
 unchecked = "The proof of CreepExponent.natural was not followed line by line."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1edcf9cff9aaf7c5"
+words = "6e5aaa08541eb52d"
 lean = "401e8d0484463509"
 
 [[review]]
@@ -866,7 +866,7 @@ tried = "Derived again by hand. A creep rate of zero has no exponent and is excl
 compared = "'Proportional to sigma^(m+2) at every sigma > 0' is law with the constant R 1, 'not zero' is h. Lean proves the value for every sigma by its definition; the text claims positive stresses. The sentences below the statement are correct: e2 is not used, e1 is contained in the definition of the strain, and e3 has m = 1."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "403ad24d5583b1bf"
+words = "a4612f4c115acd9d"
 lean = "c0f40933aec03bb1"
 
 [[review]]
@@ -876,7 +876,7 @@ tried = "Five random sets of positive constants with m from -3 to 10 by finite d
 compared = "First question: e1, e2 at every sigma > 0, b > 0, M' > 0 are the conditions of quartic; alpha G > 0 and rho > 0 are derived in its proof, as the solution says. Second question: alpha, G > 0 and rho >= 0 are hα, hG, density₀ of dislocations and dislocationExponent. Lean proves the factor of sigma⁴ for positive alpha and G only."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "33c807f0f59351cd"
+words = "b238e6b625aa3058"
 lean = "012885714c868a9b"
 
 [[review]]
@@ -886,7 +886,7 @@ tried = "1500 random growths with 1 to 4 fronts and factors g with and without a
 compared = "g > 0, integrable and equal for all fronts, D, q, S > 0, the energy balance and the front length are Early and Cracks. Lean also asks for a measurable g, which the page says. T_s stands for the sum of Theorem 2, and its conditions are referred to. The conclusion in Lean is before the division by D S."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2de3fd602fa6c426"
+words = "e9854c6a1b6cba5d"
 lean = "401523c1d65a0b0f"
 
 [[review]]
@@ -897,7 +897,7 @@ compared = "m > 0 is printed and is the hypothesis of tip_limit. tip_one needs �
 unchecked = "The formula in the source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "9b72658746c35f39"
+words = "336f86c3340a0585"
 lean = "c1de071053036053"
 
 [[review]]
@@ -908,7 +908,7 @@ compared = "σ_0 > 0, both limits of the stress, A, E, n > 0, h ≥ 0 and both i
 unchecked = "That the reference stress describes the strains at a crack. The page calls it an assumption."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "69183340da6090ea"
+words = "47e83cbcba74f15c"
 lean = "00c80bcec8ed82e0"
 
 [[review]]
@@ -918,7 +918,7 @@ tried = "200000 random triples of τ, τ_p and T_s with m from 1 upwards: the bo
 compared = "Constant stress, τ > 0, h ≥ 1 and integrable on [0, τ] are in shorter_time. Lean has any m ≥ 1, the page the μ of Theorem 6 with 0 < q < 1. The existence of τ_p uses the continuity of H, as printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "6f6367baed1d0b0c"
+words = "b9f741dc40839b0e"
 lean = "f31828f3c148b6b6"
 
 [[review]]
@@ -928,7 +928,7 @@ tried = "Integrated the law for T = 0.158 τ: the growth is that of steady creep
 compared = "shorter_fails has q = 3/4, h = 2 and τ = T_s = 1, as printed, and proves that 2T is below the bound with 1/2. It does not give the values 0.32 and 0.52. They follow from (10) and (7). Other values of τ only change the unit of time."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "a8748e5979dc58ac"
+words = "b86ca1161115a896"
 lean = "e9590a03b7201251"
 
 [[review]]
@@ -939,7 +939,7 @@ compared = "D, S, τ > 0, 0 < q < 1, m ≥ 1/(1-q), h ≥ 1 with a finite integr
 unchecked = "That C(t) is at most the formula. The page calls it an assumption."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "68d1f2c2a69a306b"
+words = "cdaa78bee146c7e0"
 lean = "c76db28a40f0092e"
 
 [[review]]
@@ -949,7 +949,7 @@ tried = "Solved the growth of one front for up to 500 random sets of q, τ and T
 compared = "One front of constant length, constant C*, no primary creep, m = μ, ξ = t/τ and exact estimates are printed and are in Transient.sharp. Lean takes one step, the page any number of exact estimates. With a constant C* all sums are equal."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "6bf368bc7cd0f736"
+words = "3acc531120a45c27"
 lean = "1e498d4a5ef0ff98"
 
 [[review]]
@@ -959,7 +959,7 @@ tried = "Calculated the shares for q = 0.3, 0.5, 0.7 and 0.85: 62, 41, 23 and 11
 compared = "The label claims the first bound for T_s = τ. least_self is this value for q < 1 and τ > 0. That it is a bound of the time without primary creep is Theorem 6. The first item is the second bound of Theorem 6."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e45e8fcebe2743af"
+words = "39668af90914c39b"
 lean = "911d03d7d1611251"
 
 [[review]]
@@ -969,7 +969,7 @@ tried = "Integrated h^q R^q over the time for 600 random sets with h from 0.1 to
 compared = "h, τ > 0, 0 < q < 1 and m = μ are in primary_loss. T ≥ 0 is a hypothesis in Lean. Lean proves the value and the limit of the integral. That the integral is the time in steady creep is step 1 of the page and not in Lean. The sentence before the statement, on the meaning of H(T), holds at a constant reference stress, as printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "275537ab28690659"
+words = "98381051de4d54fc"
 lean = "bb3b1e5ad6bff711"
 
 [[review]]
@@ -980,7 +980,7 @@ compared = "n > 0 and q < 1 are printed and are the hypotheses of covered. No di
 unchecked = "Equation 4.82 in the source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "eaa20e6f1dfbdf68"
+words = "b4195db046241fea"
 lean = "c53401bf28248f25"
 
 [[review]]
@@ -991,7 +991,7 @@ compared = "double_rate has both cases, T_s ≥ 2τ and T_s < 2τ, with τ > 0 a
 unchecked = "The rule of R5 in the source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "a3b3e7baf2b69edc"
+words = "d9039860fc650ada"
 lean = "7c7e8d1a423aa6f0"
 
 [[review]]
@@ -1001,7 +1001,7 @@ tried = "20,000 random laws with one state variable that is monotonic in the cre
 compared = "The five printed conditions are the hypotheses of equalState and stationary. In Lean they are needed only at the two times. The case stationary_applied meets all of them with numbers except the slope of the relaxation curve, which it keeps as a hypothesis. The slope 10 meets this one, as a further proof in Lean showed, so that all conditions can hold together."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "404d6c5729923885"
+words = "45a921db3d6a3d4b"
 lean = "e0fe752eb25ea903"
 
 [[review]]
@@ -1012,7 +1012,7 @@ compared = "One temperature, one E different from zero, same f and g, different 
 unchecked = "The data to which the page relaxation-data applies the theorem."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f4cc5e4f3913a94e"
+words = "f8aaa8547d7937e5"
 lean = "8c981d1607ee44a2"
 
 [[review]]
@@ -1022,7 +1022,7 @@ tried = "Ends that are equal and an interval of one point were tried by hand. Th
 compared = "Continuity from end to end, both inequalities and the ends included agree with StrengthNotes.commonPoint."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "221bb55f024ae922"
+words = "7b9cff70799f55ea"
 lean = "f65ef875d7f94b8d"
 
 [[review]]
@@ -1032,7 +1032,7 @@ tried = "20,000 random cases with an increasing F and an exponent that does not 
 compared = "F increasing, its logarithmic derivative not decreasing, Theorem 2 for both slopes and rate 1 not above rate 2 are printed and in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "44a5efabf52d1746"
+words = "e1c6fd2e0bc1b821"
 lean = "99c6170ac60c5f0c"
 
 [[review]]
@@ -1042,7 +1042,7 @@ tried = "50 systems with three variables were integrated in time at two temperat
 compared = "The four printed conditions agree with twoTemperatures. The table of the chapter repeats them, also the same stress at the same creep strain."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5331204c58178bce"
+words = "eeb9baa3f35b385d"
 lean = "418cc68b8dbf9ae1"
 
 [[review]]
@@ -1052,7 +1052,7 @@ tried = "200 random functions Q_i(T) between 300 and 1,200 K: the energy from tw
 compared = "Continuity of Q_i, differentiability of f in T between the temperatures and 0 < T1 < T2 are printed and in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "0f0da23372cd9288"
+words = "9b5ec7f489a1f22b"
 lean = "d16c56c56b2db8c6"
 
 [[review]]
@@ -1063,7 +1063,7 @@ compared = "The constant exponent and the equal stress agree with StrengthNotes.
 unchecked = "The value of the modulus in the source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "44f024776279d93d"
+words = "9f75307f73510be7"
 lean = "59eb0745e9be845b"
 
 [[review]]
@@ -1074,7 +1074,7 @@ compared = "One strength, a creep rate D(T) stress^k F(stress/s), and the existe
 unchecked = "The constants of the shear modulus in the source."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "6c6f06ea54d20370"
+words = "4e41e300e0ac645f"
 lean = "396805bb90a0e287"
 
 [[review]]
@@ -1085,7 +1085,7 @@ compared = "A positive modulus at 300 K, a positive bracket and T not zero are t
 unchecked = "The constants 1.09 and 1810 K in the source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "483f25e7daf6c350"
+words = "6233ed769ea625ef"
 lean = "4eacc393e798564b"
 
 [[review]]
@@ -1095,7 +1095,7 @@ tried = "2,708 laws with random k, Q_D and theta of both signs at 700, 850 and 1
 compared = "T_a > 0 and constant Q_D and theta on the closed range are the hypotheses. Lean works with the logarithms of D, s and F, and the page has positive functions. The statement says that a function exists, as in Lean. The table of symbols calls it a common curve, and a polynomial in the fits only."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "0184e1b4f8e729b8"
+words = "d64fc2c3cbb73817"
 lean = "dee64bec10dc11f7"
 
 [[review]]
@@ -1128,7 +1128,7 @@ compared = "The three parts envelope, creep law with bounded strain at the entry
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "3652bd0e66724e1e"
+words = "f428bb046d7a4e78"
 lean = "6c3abbf802286696"
 
 [[review]]
@@ -1138,7 +1138,7 @@ tried = "The formula is the case s = 1/2 of the flux of the power field, which a
 compared = "2 < n < 4, n different from 3 and positive K, G, v and A are printed. The first theorem does not need A > 0. The three cases are the three parts of crack_flux_cases."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "a13cfa6b899123f5"
+words = "667acb50df56c950"
 lean = "6142a5fafb53fbe9"
 
 [[review]]
@@ -1148,7 +1148,7 @@ tried = "The power of r in the quotient was derived again, and the cases 2 < n <
 compared = "The three conclusions are the three parts of the theorem, off the line ahead of and behind the tip (sin θ not zero), with positive constants. All are printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "22ff696705afcc9f"
+words = "c77d4091558ec5cb"
 lean = "56cc217b0bbac920"
 
 [[review]]
@@ -1159,7 +1159,7 @@ compared = "The inequalities for a, b and n are the hypotheses. The integrals ov
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "69fca6c30c67bd10"
+words = "919c967244ef71c7"
 lean = "3b636320e3bc2dc4"
 
 [[review]]
@@ -1170,7 +1170,7 @@ compared = "With τ_yz = 0 equilibrium requires a slope of zero everywhere off t
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c3e161278f7c8bc4"
+words = "37937a7a84df5543"
 lean = "1b9fdc1419858ff8"
 
 [[review]]
@@ -1181,7 +1181,7 @@ compared = "The conditions on s are those of the theorem, which also has k, G, v
 unchecked = "The measurability condition of T1, which the exercise does not mention. The random fields. The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5c9810809575643b"
+words = "59004bd2c0735850"
 lean = "a8db687d66da0dbb"
 
 [[review]]
@@ -1192,7 +1192,7 @@ compared = "The label claims the equation only, for n different from 1. The stre
 unchecked = "The finite element results were not computed again. The assumption was not compared with the source. The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "8049d696741ad30e"
+words = "1c5c6dffac7193db"
 lean = "0c4a30b86b8d5963"
 
 [[review]]
@@ -1202,7 +1202,7 @@ tried = "20,000 random cases for the exponents and trends of the first three row
 compared = "Each named theorem has the printed conditions: positive s and k for the threshold, positive s and any k for the thermal law, positive constants and n_a below n_b for two power laws. strengthForm needs the scaling for every factor, stress and strength, which conditions 1 and 2 of the scaling page give. S > 1 and a positive exponent of the distribution are conditions of statement 4, to which the label refers."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1af15c3b50ad0a49"
+words = "1976697398a30637"
 lean = "59429e4de147b374"
 
 [[review]]
@@ -1212,7 +1212,7 @@ tried = "Chord and mean value theorem repeated by hand. Power law from 69 to 241
 compared = "0 < s1 < s2, positive P1 and P2, and differentiability with the ends included are the hypotheses of passage. The point lies strictly between the two stresses in Lean, as printed. Lean states the exponent with deriv, which is a true derivative under the hypothesis. k is any real number."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "265b92eaf8602cd8"
+words = "f5e7ea23c275d96e"
 lean = "d955283dae4b8a04"
 
 [[review]]
@@ -1222,7 +1222,7 @@ tried = "Integral of n over ln s by hand for a threshold and for two power laws.
 compared = "Continuity of n is ContinuousOn on the closed interval, and the derivative exists there by the conditions of statement 1, to which the sentence belongs. growthCase is 6000 < (241/69)^7, as in the paragraph on what the mean exponent does not show. That a large increase of P is no evidence of a transition follows from this case."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "51f2c2e00edd156c"
+words = "f2905bb0ae44c5e9"
 lean = "c08aba3198b58bb1"
 
 [[review]]
@@ -1232,7 +1232,7 @@ tried = "30 integrals with random k, beta from 0.5 to 8 and stress, calculated b
 compared = "Lean needs only a positive stress. Without an integrable function both sides are zero there. The page requires a finite and positive integral and explains the empty case, so that the text is narrower and correct. Uniform stress and addition of the rates are the model and are printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "18189d4278a56446"
+words = "b67d7c0f463a10a3"
 lean = "27cbfc87e050dfa0"
 
 [[review]]
@@ -1242,7 +1242,7 @@ tried = "The integral 720, the exponent 3 + s/stress and the stress s/7 calculat
 compared = "factorial is the integral, and regionExponent the exponent of a region and the only stress at which it is 10. The factor 720 stress^10 is statement 2 with these numbers."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "2aacde276173f706"
+words = "6451fc41c00650af"
 lean = "59945a9e7dfb9c7c"
 
 [[review]]
@@ -1252,7 +1252,7 @@ tried = "The integral of y^(beta-1) from 1 to Y grows without bound for beta > 0
 compared = "The constant value above the ratio 1 is the hypothesis of notIntegrable, there for any ratio and any positive value. beta > 0 is printed. That both sides are zero in Lean is the convention for an integral that does not exist."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "32a953fe945095eb"
+words = "3f8d75b5af218c9b"
 lean = "8c0c33313b731408"
 
 [[review]]
@@ -1282,7 +1282,7 @@ tried = "60 cases with beta from 1 to 12, calculated by quadrature: the integral
 compared = "beta > 0, a positive stress and a positive highest strength are the hypotheses of boundedRate. The page restricts the stress to values below the highest strength, where the second integral is the remainder. Uniform stress is the model and is printed."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "265c23abf80a7a5f"
+words = "3891430776614e06"
 lean = "e61196abe4aa9f74"
 
 [[review]]
@@ -1292,7 +1292,7 @@ tried = "3,000 cases with k from 0.2 to 8, beta from 0.1 to 15, S from 1.02 to 3
 compared = "beta > 0 and S > 1 are the hypotheses of spreadPassage. Lean has no upper limit of the stress, and the page restricts it to values below the highest strength, where the model applies. The sentence that the range exists only for S > 2 is halfRange. It also needs a positive highest strength, which the word strength contains."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "523103d80a295e72"
+words = "26c4547d6d756cf4"
 lean = "28bc8a22b1224940"
 
 [[review]]
@@ -1302,7 +1302,7 @@ tried = "The derivative in 3,000 cases, the sum of two power laws in 3,000 cases
 compared = "boundedIncrease is the derivative, boundedTwo the sum of two power laws and twoBounded the converse. Their conditions (beta > 0, S > 1, positive stress, highest strength and constants) are those of statement 4 and of the text. The repeat on the chapter page has the range of stress."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "4ea57333c785331e"
+words = "20b398fb32e2c846"
 lean = "4931c42a8b71a1dd"
 
 [[review]]
@@ -1312,7 +1312,7 @@ tried = "3,000 thresholds with stresses from 1.05 to 150 times the threshold, an
 compared = "k > 0, s > 0 and a stress above s are the hypotheses of threshold, as printed. A constant factor B > 0 is left out in Lean without effect. The second half is heat, with s > 0 as its only hypothesis: exponent, slope and sign agree with the printed equations."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "89cbe1a6978b6a1e"
+words = "6bc41f4659891a34"
 lean = "b034f18833a77141"
 
 [[review]]
@@ -1322,7 +1322,7 @@ tried = "The exponents of the mixed law were calculated from numerical derivativ
 compared = "mixed gives the exponent for every stress above the threshold, and mixedCases the three values within 0.05. everyForm gives the exponent 10 at every positive stress in all five forms. It uses the formulas of the exponents that the other statements of the page prove. For the unbounded distribution the integral has to be finite, as the table says."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "54bacbbdb628dc99"
+words = "a1f738e9876674cd"
 lean = "352e8f1f7d6de6c5"
 
 [[review]]
@@ -1352,7 +1352,7 @@ tried = "200,000 random cases, n from -5 to 20, w'/w from 0.1 to 10: difference 
 compared = "A > 0 is hA, positive pressure hp, w > 0 and w' > 0 are hw and hw'. hd (d > 0) is not printed, but a diameter is positive. The stress is that of equation e1. w' < w is not needed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5d2c495b6836bbd4"
+words = "a30f6b2cb07fb133"
 lean = "bd82242e6d737d07"
 
 [[review]]
@@ -1373,7 +1373,7 @@ compared = "Triangles of any shape, stress linear and balanced (Mesh.Balanced), 
 unchecked = "Whether the program builds fields with these properties."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "cdbdd1a82b357fca"
+words = "39009f63bde0819f"
 lean = "8dd230643c756bdf"
 
 [[review]]
@@ -1384,7 +1384,7 @@ compared = "Radius above 0, stress times r linear and balanced, strain rates r^-
 unchecked = "Whether the program builds fields with these properties."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "3c88ec08865e7667"
+words = "bef2a82ec7f63585"
 lean = "3d73fdd12151ed67"
 
 [[review]]
@@ -1394,7 +1394,7 @@ tried = "200000 random sets of n, G, B and another factor κ': no κ' gave more.
 compared = "G ≥ 0, B > 0 and κ' ≥ 0 are printed. n > 0 is that of the statements before. best_multiple is (7), and best_multiple_greatest the inequality after it."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "87767cea5a4b0776"
+words = "b2026ff582eac60a"
 lean = "b590b545803b5ac1"
 
 [[review]]
@@ -1404,7 +1404,7 @@ tried = "100000 random sets of all quantities with q from 0.05 to 3: the inequal
 compared = "balance_ratio takes the inequality of Theorem 1 with the released part as its hypothesis, as the solution does. D, S, T, q and both parts of the creep power are positive. The rise ΔΩ > 0 is not printed, but without it the program has no guaranteed time. The quotient r is T_g/T."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "af3590ac1ce98a5b"
+words = "9ffbfc15b7002680"
 lean = "f0cf5140e6837600"
 
 [[review]]
@@ -1415,7 +1415,7 @@ compared = "Condition 2 is law, C_nonneg, v_nonneg, hD, hq of Growth. Condition 
 unchecked = "Whether condition 3 holds for real fronts. The page says that it is assumed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c841523ed61a02f2"
+words = "dc6aa76e1e015e80"
 lean = "acf96a33fd278a61"
 
 [[review]]
@@ -1425,7 +1425,7 @@ tried = "2000000 random pairs with q from 0.01 to 32 and x from 1e-6 to 1e6, and
 compared = "q > 0 and x ≥ 0 are the hypotheses of core_eq_iff, and the conclusion is the inequality with equality exactly at x = 1. No difference. young_core is the same inequality without the case of equality."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2dbda8254043f928"
+words = "1c641a4794fa9046"
 lean = "0c96031aec7dd901"
 
 [[review]]
@@ -1435,7 +1435,7 @@ tried = "100000 random cases with q from 0.01 to 10: both sides of (2) agree to 
 compared = "Lean (steady_sharp) needs D, S, T, c > 0. The page prints c > 0 and takes D > 0 from Theorem 1. S = 0 or T = 0 gives 0 = 0."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "aa00910845623f08"
+words = "35512c18f8ed9e8d"
 lean = "52cccaed863ff12f"
 
 [[review]]
@@ -1445,7 +1445,7 @@ tried = "20000 random step functions C with values from 0.01 to 100 and q from 0
 compared = "Continuity, positivity and q > 0 are the hypotheses of one_front, which proves the inequality of the integrals. The equation for T is exact_time of the chapter page. α > 0 is the hypothesis 0 < A. No difference."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "36ad3f44b76564a6"
+words = "d61c97e1205603e8"
 lean = "7de9d1440f6f6464"
 
 [[review]]
@@ -1455,7 +1455,7 @@ tried = "50000 random sets with a factor from 0.01 to 100: both equations agreed
 compared = "λ > 0 and ΔΩ > 0 are printed and are the hypotheses of least_scaling. It needs no sign for D and S."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "60cae09704e8c786"
+words = "31cf8e4e662051ad"
 lean = "936f3b5c8cf7dd8c"
 
 [[review]]
@@ -1475,7 +1475,7 @@ tried = "Differentiated ln of σ^n0 (ln(G/σ))^j numerically for 2000 random set
 compared = "lineEnergy has σ < G, which the label prints. lineEnergyNumber is the interval 0.14 to 0.15. The factor of proportionality between the large length and G/σ is 1 relative to the core in this form, which is the printed assumption on the creep rate."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "43f314f69bce1636"
+words = "7255065c8f29419a"
 lean = "dd5e46314a514b98"
 
 [[review]]
@@ -1485,7 +1485,7 @@ tried = "Differentiated the exponents of laws (a) and (c) numerically for 3000 r
 compared = "threshold needs k > 0, σ_th > 0 and σ > σ_th. The last is printed in the label. spread gives law (b) as a power law with the exponent k + β, from which the zero in (2) follows. bypass has no conditions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "9d8d8b15f8a1d7bf"
+words = "ac98e9fb3f18fd0e"
 lean = "c4f8deddb20ac91b"
 
 [[review]]
@@ -1495,7 +1495,7 @@ tried = "Calculated 0.8^-0.8 = 1.195, 0.2144 for (a) with k = 3, 0.480 with k = 
 compared = "k = 3, the exponent 11 and the fit at 0.8 σ_0 are printed and are in thresholdPair, thresholdNumber and bypassPair. thresholdFour is the case k = 4. The thresholds are 0.64 σ_0 and 0.56 σ_0 and so below 0.7 σ_0, which Lean does not say."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "b3801e86717bc6ed"
+words = "10bd451410cf5183"
 lean = "38e79a57d568491e"
 
 [[review]]
@@ -1528,7 +1528,7 @@ compared = "n > 0, N and the length X > 0 are printed as in Lean, where the inte
 unchecked = "Whether a strip with such a law exists in a steel."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "39dbf1e12310bf18"
+words = "b0a3d56b41fd4df6"
 lean = "604cddd9d4f8ce5a"
 
 [[review]]
@@ -1539,7 +1539,7 @@ compared = "The hypotheses are the assumed field and positive constants. Harmles
 unchecked = "The source of the assumed field."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "79d482c74c3445bd"
+words = "3b8dd8165ff0d2c4"
 lean = "2074905b6a7ca14e"
 
 [[review]]
@@ -1559,7 +1559,7 @@ tried = "3000 random bundles for case (a) and 3000 cases for (b) with a creep po
 compared = "(a) is walled_life, with no strain along y in any motion at any time. (b) is partly_walled_life, without this condition. Both need the uniform extension at the start, the slopes of the estimates with their factors, and the other conditions of Theorem 4. All are printed. walled_life_free is case (a) with the estimates of Theorem 4 without c. The statement does not claim this, and creep-power-bound does. The regularity in IsAxial is as in Theorem 4."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "dd37c6163413dda6"
+words = "d477088300bb9914"
 lean = "690feb2903deb101"
 
 [[review]]
@@ -1569,7 +1569,7 @@ tried = "Calculated c for n = 3 (9/16) and the factor 1.6308 for q = 0.85, print
 compared = "wall_gain needs p_i ≥ 0, which the positive slopes give. wallFactor_three is the value 9/16. The sentence is limited to equal constants of the growth law, and the page says that the law is another one in plane strain."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "919816e85f4e444d"
+words = "f36faee066fe9d47"
 lean = "19e84ece522ec1f7"
 
 [[review]]
@@ -1579,7 +1579,7 @@ tried = "All numbers were calculated again: the factor 9/16, D = 1.631, the slop
 compared = "creepPower_walled_bundle has positive A, n, length and uncut area and a load that is not negative. Its motions have plane ends and no strain along the second axis, and the first axis is free, as printed. The numbers of the text are those of the Lean case walled_life_applied. The label claims only the creep power."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d102b4962ec6399e"
+words = "083e34baead2823f"
 lean = "848f373260b9e5a5"
 
 [[review]]
@@ -1589,7 +1589,7 @@ tried = "4000 random growths with 50 blocks of load, λ from 0.3 to 3.2, n from 
 compared = "powerOfLoad scales the infimum, loadFactor the growth law, Early.life gives (9) and lifeFractions gives (10), for λ > 0. The other conditions of Theorem 5 at the reference load, the measurable and integrable factor and T_s > 0 are printed before (9) and are the hypotheses of Early.life and lifeFractions. That C* scales like its definition as a derivative of Ω is argued in step 1 and is not in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "fb659539e0d45930"
+words = "e10f9547209d71fc"
 lean = "96dbf7e5592a5478"
 
 [[review]]
@@ -1600,7 +1600,7 @@ compared = "λ_i > 0, τ_i ≥ 0, 0 < q < 1 and ∫g ≥ T_s are printed. loadBl
 unchecked = "Whether a crack follows this law after a change of the load. The page says that this is not known."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "aa9f18ede25684b7"
+words = "38817644a71f7430"
 lean = "247fc570582e9e63"
 
 [[review]]
@@ -1611,7 +1611,7 @@ compared = "The label claims only that the two integrals are zero, and noSingula
 unchecked = "The table of C(t), which was compared with the sentences below it and not calculated again."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "01444a0a4a17af94"
+words = "716dad6b8185b580"
 lean = "5fff1ed572fb6ae5"
 
 [[review]]
@@ -1622,7 +1622,7 @@ compared = "lowStress has the sum rule as a hypothesis, and n = m = 1. The page 
 unchecked = "The sum rule itself, which belongs to another page."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f3e988f12741cf39"
+words = "c1279b8c4198fe1f"
 lean = "6e53d30f3facf1cf"
 
 [[review]]
@@ -1632,7 +1632,7 @@ tried = "200000 random sets with Q_c ≥ Q_D: the ratio was never above θ. Two 
 compared = "twoStressesSoftening is the equality for k + β ≠ 0 and equal values at both stresses, which the page names after (1). coarsening is the inequality with k ≥ 0, β > 0, θ ≥ 0 as in the symbol list. softeningNumber is the number 469 for k = 3, β = 8, θ = 6 and the ratio 47. The equations of the class are statement 7 (e) of temperature-test."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e3f94b5994a4461e"
+words = "71934f00b6d2be85"
 lean = "29ea344cb1c47caa"
 
 [[review]]
@@ -1642,7 +1642,7 @@ tried = "Differentiated ln s numerically for 2000 random sets with up to 95 % di
 compared = "c > 0, G > 0 and w < f_0 in Lean follow from the meaning of a strength and a volume fraction. The derivatives of ln G and w are the printed definitions of θ_G and H. Lean writes that of w without the logarithm, so that w = 0 is also covered. dissolutionNumber has half of the particles dissolved as 0.5/(1 - 0.5), and H = 78 is the only solution."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "093b4799c50dcdd2"
+words = "4371e33e7e2585d7"
 lean = "704302adada4aefb"
 
 [[review]]
@@ -1663,7 +1663,7 @@ tried = "Looked for two different curves with the same start: none is possible i
 compared = "oneVariable needs a Lipschitz f (symbol list), an injective g (\"differ for different y\") and the same f and g for both specimens, which is the same stress and temperature. Lean states it up to any time t. No difference."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "0d4e851f298da3b9"
+words = "73c37c9fa8753c47"
 lean = "c8fe18cd61adbaa2"
 
 [[review]]
@@ -1685,7 +1685,7 @@ compared = "The theorems give the two derivatives, the bounds, the sign, the tot
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "9199cae13d83cdcf"
+words = "f6cabe054587f581"
 lean = "5a4c8b4872717d51"
 
 [[review]]
@@ -1696,7 +1696,7 @@ compared = "The theorem has the same displacement for any ω. The sentence on an
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "15397a6f4fc9819c"
+words = "fcac7f6c056285be"
 lean = "ae4b2259d9eba7cd"
 
 [[review]]
@@ -1707,7 +1707,7 @@ compared = "Each of the conditions 1 to 6 is a field of IsPlaneCrack or IsPlaneE
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "5c8edcdd31c823ff"
+words = "db7078d0d74f08ae"
 lean = "9af37a3df4d200e5"
 
 [[review]]
@@ -1718,7 +1718,7 @@ compared = "ℓ > 0, the admissible weight with its bound H, and the factor betw
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "4679a4657f3f597e"
+words = "4b82963891e0a371"
 lean = "c27a8495721f6f9e"
 
 [[review]]
@@ -1729,7 +1729,7 @@ compared = "The theorems give conditions 1 to 6 with the envelope 2, a bound for
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2e51e1cee6fdadc7"
+words = "94756504157d8357"
 lean = "ed553b53f273b350"
 
 [[review]]
@@ -1740,7 +1740,7 @@ compared = "IsPlaneCrack, IsPlaneEnvelope and IsBalancedCrack on the same fields
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c1e37a7df1734e8d"
+words = "d5dca856e24d6bc4"
 lean = "d4e444e3835fd968"
 
 [[review]]
@@ -1762,7 +1762,7 @@ compared = "Stresses, displacements and the constants are those of the definitio
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "fa026cf31449fc84"
+words = "89247fca11cba8a3"
 lean = "5341278d8ade19fd"
 
 [[review]]
@@ -1773,7 +1773,7 @@ compared = "The five printed conditions are those of StrengthEvolution.chain: ra
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d8ec053a1cbd8e8c"
+words = "3278ec04c4b68835"
 lean = "ef5b3b258618287d"
 
 [[review]]
@@ -1783,7 +1783,7 @@ tried = "The equation was compared with differences for 40 random sets of number
 compared = "x and y differentiable at t, S differentiable at x(t) and the equation along the path are the three hypotheses. The two sentences on the signs follow from the equation and are not in the Lean statement."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c528c968e98b8ca9"
+words = "f309cf1c7fd82a4b"
 lean = "7b6c9ad8e8bc6c91"
 
 [[review]]
@@ -1793,7 +1793,7 @@ tried = "The proof was repeated. F(0) < 0, and F' >= 0 asked only outside the re
 compared = "Differentiable on [0,t], F(0) >= 0 and F' >= 0 where F < 0 are the hypotheses. Lean asks for the derivative from both sides at the ends of the interval, which the text does not say; an extension of F beyond the ends supplies it."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1ccd276af8c0b094"
+words = "375c87b4ab3602da"
 lean = "51d89895d61850f2"
 
 [[review]]
@@ -1803,7 +1803,7 @@ tried = "150 random paths with random exponents, adaptation and start were integ
 compared = "The conditions on x', S' <= n_i <= N, the two signs of c and the start are the hypotheses one by one. L >= 0 is S <= y. The step from logarithms to rates is inRates, which is named. The proof uses the lemma twice, once for each limit."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "472c7726713e29e7"
+words = "e098d5bcab3a38f0"
 lean = "8d526806c89ea061"
 
 [[review]]
@@ -1813,7 +1813,7 @@ tried = "The limit held on the same 150 random paths, with the smallest exponent
 compared = "x' >= 0, n_i >= m and c >= -H times the creep rate are the hypotheses. Lean does not ask that the creep strain increases or that H is positive, so the printed statement is not larger."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e88d260042c6108e"
+words = "de421a94310d93fb"
 lean = "c3ba35eae1e9cbcd"
 
 [[review]]
@@ -1823,7 +1823,7 @@ tried = "The limit held on the same 150 random paths, the largest excess at the 
 compared = "All six conditions on the path, h > 0, d >= 0, B >= dκ/h, B >= 0 and the start are printed. Lean uses only the rate of the creep strain and not that it is the derivative of a strain, which is harmless."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2f7d6544a2b1d366"
+words = "c226a4922bd694d8"
 lean = "996b1494403bf2f6"
 
 [[review]]
@@ -1833,7 +1833,7 @@ tried = "The limit with the factor exp(-h Δε) held on the same 150 random path
 compared = "The conditions of Theorem C are repeated by reference and are the hypotheses of decay, with B + a at the start and a >= 0. The strain that leaves the excess δ is the separate theorem removed, in the text after the statement."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "41cf7a1491a9f0f2"
+words = "addee47126984a08"
 lean = "15c0ab0fb7ee5eb5"
 
 [[review]]
@@ -1843,7 +1843,7 @@ tried = "1,500 random paths under the conditions of Theorem C with a start up to
 compared = "removed has positive h, a and permitted excess, and the printed strain. It bounds the second term of the limit. The limit itself is the statement above it on the page, to which the text refers. The permitted excess need not be small."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d9e310cf8dfe6e1d"
+words = "56d59b40d73cee08"
 lean = "7941a7fecca684af"
 
 [[review]]
@@ -1853,7 +1853,7 @@ tried = "The derivative of ln σ for σ = s r^(-p) with r = a - vt was formed by
 compared = "v, p, s > 0 and a position ahead of the tip are the hypotheses. The creep rate may have any sign in Lean. The theorem gives a strain per increase of ln σ and no limit of the rate."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "a9f9052691911a2b"
+words = "a9dc6c603d7a695c"
 lean = "5c30d291c4eab843"
 
 [[review]]
@@ -1864,7 +1864,7 @@ compared = "The theorem gives the sign of both terms from n_i between S' and N, 
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "671008a242029ba1"
+words = "b764ae473d9f46a0"
 lean = "aae7cc82e8157651"
 
 [[review]]
@@ -1884,7 +1884,7 @@ tried = "200,000 random cases with sigma above S sigma0: the exponent of heat B 
 compared = "Exponent of the law: threshold, c > 0, sigma0 >= 0, sigma > sigma0 are hA, h₀, hσ. Exponent of heat B: strongerExponent, S > 0 and sigma > 0 follow from the printed conditions. Inequality: thresholdReversed, k > 0, sigma0 > 0, S > 1, sigma > S sigma0 are hn, h₀, hS, hσ."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2f32ef87f3dc013a"
+words = "93cbf11d88bdea40"
 lean = "9b686439eda1de94"
 
 [[review]]
@@ -1905,7 +1905,7 @@ compared = "The equal microstructure near the stress and the two derivatives are
 unchecked = "The source of the T91 tests was not opened."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2aeae3a3b6f87820"
+words = "24a28e2119ad5419"
 lean = "a66e3c3b2a79fc57"
 
 [[review]]
@@ -1915,7 +1915,7 @@ tried = "391 implicit laws solved numerically, with curved F and H, both signs o
 compared = "The equation near the stress and near the temperature, the derivatives of F and H at the state, and the derivatives of d and zeta are the hypotheses, as printed. R and T are not zero. rapidChange gives the first form of each equation. softening has the same hypotheses and gives the second forms, k + beta and, with beta eta Q_c on both sides, Q_D + beta theta."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c3053dbffee9a151"
+words = "8f7627835d357048"
 lean = "d4c0f4bed1bc6786"
 
 [[review]]
@@ -1925,7 +1925,7 @@ tried = "3,000 cases with beta eta > 0 and a positive exponent of the minimum cr
 compared = "The first part of largerAfterChange has the same three conditions: equation e4, beta eta > 0 and n_m > 0. Lean states the order, and the page also the difference."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "c2535d46b7fa40f8"
+words = "600af5892bd8a9d9"
 lean = "c70fe8775fa6970a"
 
 [[review]]
@@ -1935,7 +1935,7 @@ tried = "391 laws with curved F and g, also gamma below 0: the exponent, the act
 compared = "The statement agrees with substructure, condition by condition, and the page says that the rapid change concerns the stress only. The later sentence on two stresses is a product, the difference of Q is theta times that of n, and also holds if both differences are zero."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "385b467d5b415160"
+words = "3ba50dbac9552448"
 lean = "f18a34af0a9f6e43"
 
 [[review]]
@@ -1945,7 +1945,7 @@ tried = "About 1,500 cases with beta gamma > 0, both signs of beta. The differen
 compared = "The label claims the order of the exponents only. It is the second part of largerAfterChange, with the exponents of Theorem 14 as hypotheses. The relation between the differences of Q and n in the same paragraph refers to another page."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "f3ae1f2282bc6587"
+words = "9dc2dcdee65af6c6"
 lean = "c70fe8775fa6970a"
 
 [[review]]
@@ -1986,7 +1986,7 @@ tried = "1,993 rates with random exponents from -3 to 15, also with a negative d
 compared = "Positive stress, positive rate, a derivative that is not zero and the existence of the exponent are the hypotheses of internalStress. The definition of the internal stress is inserted there. Lean also states the intermediate equation of step 2. The page calls the internal stress a definition."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "22dab6b72d51637c"
+words = "38f9c2d56c2df049"
 lean = "77a9ed32435d19a0"
 
 [[review]]
@@ -1996,7 +1996,7 @@ tried = "The regression was made with both moduli for all 15 heats and five valu
 compared = "RuptureNotes.sameModulus has the printed conditions: positive stress and modulus, 1 + nu above zero and one ratio of the moduli in all tests. It gives equal slopes, equal values of the plane and the same sums for weights with the sum zero. Equal weights and standard errors of ordinary least squares follow."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "c809edaf122cb1d3"
+words = "33b23a294038e1cd"
 lean = "5ce9a94efce11a27"
 
 [[review]]
@@ -2028,7 +2028,7 @@ tried = "The time t/c^(m+1) is equal to t for a positive t only if c = 1 or m = 
 compared = "c > 0 and a positive time are the hypotheses of fixedScale, which has m different from -1. The label claims the waiting time only. The sentence that condition 2 is a hypothesis agrees with Lean, where the creep rate is assumed to exist."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "824dffe278380e29"
+words = "0f139b41f334a0e3"
 lean = "9a765c0efc04cd80"
 
 [[review]]
@@ -2039,7 +2039,7 @@ compared = "Condition 1 is Law.Covariant with its five fields, and c > 0 is prin
 unchecked = "Laws with an infinite number of copies, and laws other than the two tried."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "7cbc31d33e9d5e28"
+words = "32a0694de7cb3e89"
 lean = "f4da9b6128ecc581"
 
 [[review]]
@@ -2050,7 +2050,7 @@ compared = "Condition 1 is Covariant m, c > 0 is the same, and condition 2 for t
 unchecked = "The double limit of long times and large cells was not simulated."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "958e9b31e656f9cf"
+words = "cc4fac625b301a7f"
 lean = "31f85b227b70d452"
 
 [[review]]
@@ -2060,7 +2060,7 @@ tried = "Algebra of the three steps, B = 0, and the cases of the table with a fi
 compared = "Existence for all positive values and independence of the entries are the hypothesis h of natural, where R depends on the stress only. Lean takes 1 as the reference stress. The sentence on the exponent for B > 0 is powerSlope. The repeats on the chapter page, in the tables of symbols of exponent-data and index and on the page dislocation-creep name the conditions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1530d85a505ff57a"
+words = "bcdf7be6b2578341"
 lean = "7097191862521835"
 
 [[review]]
@@ -2070,7 +2070,7 @@ tried = "Calculated by hand for c above and below 1."
 compared = "density has the number of dislocations, the side of the cell and c. The page has a positive c. The number of dislocations is the same in the scaled copy, by the definition of this copy."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "d352386fa78a3195"
+words = "fd7e0f2d6f41b33d"
 lean = "d1a502e0885e94e3"
 
 [[review]]
@@ -2080,7 +2080,7 @@ tried = "1,999 random laws with n calculated from the rates at the stresses s an
 compared = "Condition 1, c > 0 and the existence of the rates at c s and with the changed entries are the hypotheses. The measured exponent enters as the rate c^n r at c s, as printed. Lean does not need the rate at s itself to be a creep rate, which is harmless. The example has n = 6, c = 2 and the factor 8."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "532ce77332c0f288"
+words = "69326f8fd7309c36"
 lean = "f5f744a11f3a88ad"
 
 [[review]]
@@ -2091,7 +2091,7 @@ compared = "The printed laws are friction, reduced and thermal in Lean, with the
 unchecked = "The sources of the laws of the velocity."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "669e3f9ab9372908"
+words = "cd70e72ce25ad71d"
 lean = "b99e146f6b59c7ff"
 
 [[review]]
@@ -2102,7 +2102,7 @@ compared = "fixedRate has positive B and a_0 and a positive factor other than 1.
 unchecked = "Whether a steel belongs to one of the three cases."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "8167aeaa6a77284b"
+words = "4d2e2e3375513c1d"
 lean = "3dd075bbcc65983d"
 
 [[review]]
@@ -2113,7 +2113,7 @@ compared = "covariant has no condition, and bulkRate has a positive stress, leng
 unchecked = "The published results in the last item."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "ebaf643910d654cf"
+words = "c9eefef9fe074cb0"
 lean = "4cec054a5e20fec8"
 
 [[review]]
@@ -2124,7 +2124,7 @@ compared = "screwScaled contains the applied stress in a fixed direction, the si
 unchecked = "The force between screw dislocations in the source."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "de8ce152a5358f6a"
+words = "06b440a9e92f2eb7"
 lean = "ba88ce5c83f0e3f6"
 
 [[review]]
@@ -2134,7 +2134,7 @@ tried = "Both factors, c^2 with a fixed width and c with a width divided by c, c
 compared = "squareField is both equations, for c not zero. The constant G b of the page does not change them. That step 1 fails follows for c other than 1."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "761d6ad0aef693d8"
+words = "070e96799fd902af"
 lean = "900d4d45c7649f60"
 
 [[review]]
@@ -2144,7 +2144,7 @@ tried = "150 random laws with 1 to 4 state variables under changing stress and t
 compared = "Differentiable f, derivatives of ln sigma and T, and a creep test with the same stress, temperature and state are printed and in StrengthEvolution.chain. The example has constant stress in the last term, as the theorem needs."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "8d754401f76bd232"
+words = "cb72661fc4adaa5e"
 lean = "ef5b3b258618287d"
 
 [[review]]
@@ -2164,7 +2164,7 @@ tried = "The same 200 histories with Z from 1 to 5, and the algebra for any Z di
 compared = "StrengthNotes.followUp has the same conditions with a constant Z different from zero, as printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1622225122dc4ab0"
+words = "2248799d21680b75"
 lean = "fa43579e5420857c"
 
 [[review]]
@@ -2174,7 +2174,7 @@ tried = "150 random laws with 1 to 4 state variables were integrated in relaxati
 compared = "Constant temperature, differentiable f, E different from zero and the stress rate are printed and in Lean. The stress rate is a hypothesis in both."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "a708ce5086c90b92"
+words = "d67832e80f376031"
 lean = "9c7b87faac8079b2"
 
 [[review]]
@@ -2184,7 +2184,7 @@ tried = "150 random laws were integrated at constant creep rate: the equation ho
 compared = "The derivative of ln sigma is a hypothesis in Lean and is printed. The constant rate near the moment is printed as an interval around it."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e574bc901e2e713c"
+words = "53bdcd16bdcbeaa1"
 lean = "5f5dea1fac159d95"
 
 [[review]]
@@ -2194,7 +2194,7 @@ tried = "The cube root solves the example: constant rate, exponent zero, slope o
 compared = "Lean has the example with the units set to 1, and the page says so. That e7 holds for no slope is proved."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "ebd6b0d7e23c498d"
+words = "8e6f5c6d43635a66"
 lean = "1f1264c21ffd42b6"
 
 [[review]]
@@ -2204,7 +2204,7 @@ tried = "400 random laws X' = h(X) with up to several zeros: no solution changed
 compared = "oneDirection is the first paragraph and noMinimum the second, for a creep rate that rises or falls with the state. The case with numbers in Example.lean was checked. The lead of the page names the theorems that assume one variable or one strength."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d96ca0673bd2af17"
+words = "f00e455e492049f7"
 lean = "9983ee581a59c20d"
 
 [[review]]
@@ -2214,7 +2214,7 @@ tried = "4,000 random laws, also with equal stresses and equal strengths: no vio
 compared = "Lean has a differentiable ln rate with a slope of at most N on the closed interval at the strength before the increase. The page includes both ends. One strength, constant temperature and a rate that does not rise with the strength are printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f05058961b875f97"
+words = "47c7eae5ab41b051"
 lean = "7224095e2e927966"
 
 [[review]]
@@ -2224,7 +2224,7 @@ tried = "60 random systems with three variables and a factor from 0 to 5: the st
 compared = "Lipschitz continuity on all states, the equation of the first test for all times and that of the second from 0 to the end are printed as in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f4a8dbe37b67557e"
+words = "c75607480bff420b"
 lean = "02e02e3f270c2a26"
 
 [[review]]
@@ -2234,7 +2234,7 @@ tried = "500 random functions F: the derivative with respect to the strength is 
 compared = "ln F differentiable at the ratio considered is the only condition in Lean and is printed. F positive is in the list of symbols."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "05920df9195b9e66"
+words = "c0dea021214ffa5f"
 lean = "f5fb89a686b9537f"
 
 [[review]]
@@ -2244,7 +2244,7 @@ tried = "Exercise 1 was calculated from equation e6: 10. In exercise 2 the solut
 compared = "The label stands in the solution of exercise 2 and claims only that no law e8 has this solution between 0 and 2 pi, which is StrengthNotes.clock. Exercise 1 is a calculation with Theorem 2, which has its own label."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "46cd63e785c9f789"
+words = "3fc1db5e5f198044"
 lean = "f4d8bc45d2fdac09"
 
 [[review]]
@@ -2254,7 +2254,7 @@ tried = "19958 random growths with 1 to 6 fronts, up to 7 steps at random areas,
 compared = "α_0 = 0, increasing α_i, growth by at least α_k, U_0 ≤ Ω(0), U_i ≥ Ω(t) at every time with the area α_i, p_i > 0 and slopes that do not fall are each a hypothesis of Growth.life. The conclusion in Lean stands before the division by D S, and the sequence α_i increases for all i. The page says both."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1d90562c2404b9bf"
+words = "de2d41f7c6274dcd"
 lean = "15f50dfbe64e0ce4"
 
 [[review]]
@@ -2264,7 +2264,7 @@ tried = "100000 random pairs with q from 0.001 to 10 and e from 0.001 to 0.5: th
 compared = "D, q, S, T, c > 0 and 0 < e < 1/2 are printed and are the hypotheses of falling_slopes. Estimates and slopes are the same."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "b3135ed861bcc0e8"
+words = "90ccce9753519429"
 lean = "1de1976b08d6083d"
 
 [[review]]
@@ -2274,7 +2274,7 @@ tried = "3000 random rising C* (linear, exponential, cubic after a constant part
 compared = "Continuity, positive value at the start, C* that does not fall, exact rise, exact estimates and the step length δ are the hypotheses of partition_error. The left inequality is sum_le_integral, which needs only positive C*. The identity of the integral with D S T is exact_time. Lean states both before the division by D S. The page says so."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "821852b11ccd4b82"
+words = "22cde0e91f66f741"
 lean = "86b0034bb152dfa3"
 
 [[review]]
@@ -2284,7 +2284,7 @@ tried = "3000 random choices of the number of steps, from 1 to 30, and of four r
 compared = "Continuity, C* that does not fall, positive constants, equal steps and the exact mean values are the conditions of (6), to which the exercise refers. step_error has q = 0.85 and the ratio 10. Its limit is 0.86 T_0/k, rounded up."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "0195c5d7bb545607"
+words = "7c7edc5b3ad265af"
 lean = "6fb60b61e238fd8f"
 
 [[review]]
@@ -2295,7 +2295,7 @@ compared = "multiple has a positive stress and a positive factor, and multipleCa
 unchecked = "The published fits themselves."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "d050011477f4bbd7"
+words = "246cc3fe6f93e042"
 lean = "c207cb4f7c9ca4a7"
 
 [[review]]
@@ -2305,7 +2305,7 @@ tried = "The mean distance and the unit of the creep rate derived by hand."
 compared = "The relation between stress and density, a positive stress and a positive density are the hypotheses of spacing, as printed in the label. The cubic law in the first sentence is proved on the page dislocation-creep, and the label does not claim it."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "9a494ecbb495e6bd"
+words = "2fc49d103ba11855"
 lean = "d2a7441128d2bf26"
 
 [[review]]
@@ -2316,7 +2316,7 @@ compared = "The label claims the equality of the ratios only, and lengthAsStreng
 unchecked = "The sources of the obstacles and of the atomic lengths."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "9be911f18063a940"
+words = "552f365bcac3a417"
 lean = "95af3d7635fb1db9"
 
 [[review]]
@@ -2327,7 +2327,7 @@ compared = "Hypothesis a of Lean is equation e6 of scaling-law for all c, stress
 unchecked = "The literature on the definitions of strength and length."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "6f55b9b3cc967c6a"
+words = "d5f9e25fb40c41c1"
 lean = "dfcfcda4919ad01d"
 
 [[review]]
@@ -2338,7 +2338,7 @@ compared = "excess has a rate that is positive at all stresses and has an expone
 unchecked = "The simulation was not run again."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "21bc8084f982afc1"
+words = "e46d83740dac21fd"
 lean = "f701ed64a79a4d17"
 
 [[review]]
@@ -2349,7 +2349,7 @@ compared = "Covariant m, a creep rate that exists and is positive near the point
 unchecked = "The simulation of the draft was not run again. Its sums were compared with the table of the draft."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2a8b311d3c0b9943"
+words = "d03ccde066e58049"
 lean = "31868ed06bc353f9"
 
 [[review]]
@@ -2359,7 +2359,7 @@ tried = "3,000 cases with beta from -5 to 9: the two sensitivities and the three
 compared = "oneStrength has B > 0 and, for the factors, a positive stress, strength and c. The page has k = 3. The label claims the example only, and not the sentences on the idea of the proof."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "b5690845de1b0b84"
+words = "73638c820179e4f4"
 lean = "0bf42803c945c7d4"
 
 [[review]]
@@ -2369,7 +2369,7 @@ tried = "2,000 laws with a single entry, as length and as strength: the sensitiv
 compared = "The first sentence is singleEntry, with the scaling law for all stresses and all values of the entry as printed. The sentences on two or more entries and on the example are partialOnly: a and b are 1 or -1, for the four combinations of length and strength, with the exponent 4 and both sensitivities 0. Lean has the example for two entries. Further entries without influence extend it."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d06d6aa2905f0238"
+words = "32f71f1b7ec384cd"
 lean = "a6a2bfb2b8a6c67a"
 
 [[review]]
@@ -2379,7 +2379,7 @@ tried = "Both sensitivities derived by hand, and the factor 128 calculated."
 compared = "B > 0 and G b > 0 are the hypotheses of particles, with k = 3. Positive stress and length are contained in the logarithms. The sum rule with m = 1 gives n - p = 3."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "ae373b41ee7e77a2"
+words = "243e35df64f06d41"
 lean = "07232ad54cae70b9"
 
 [[review]]
@@ -2389,7 +2389,7 @@ tried = "The derivatives repeated by hand. The values 9, -6 and 5.9 % calculated
 compared = "threshold gives n, thresholdStrength gives q and the sum, and thresholdCase the numbers. The page has the conditions B > 0 and a stress above a positive threshold. threshold leaves out the constant B, which does not change the exponent."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "a6e9640c68c0fc3e"
+words = "078a1bbde764380e"
 lean = "2d91540edbc01a6b"
 
 [[review]]
@@ -2400,7 +2400,7 @@ compared = "sources has a positive number of sources, stress and constant of pro
 unchecked = "The creep law in the source."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "3424c19b1ef97ee7"
+words = "9da0ef0cf036690d"
 lean = "91e6d7655a01078c"
 
 [[review]]
@@ -2411,7 +2411,7 @@ compared = "thresholdRatio has a stress above the threshold and n not zero. thre
 unchecked = "The two measured cases and their sources."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "fe7865e65610a8dc"
+words = "f758858a20049b58"
 lean = "0e2fd2c023502b09"
 
 [[review]]
@@ -2421,7 +2421,7 @@ tried = "Derivatives with respect to ln l at s = Gb/l and with respect to ln s a
 compared = "G b > 0 and constant is M > 0 in sameObstacle. The derivative with respect to one ratio, all others fixed, is the hypothesis of ratio. Differentiability is implied by the word sensitivity. The last equation is the second part of solved. Its hypotheses are the sum rule and beta_j = -q_j. The lengths are absent, because the page writes every length as a strength."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "da4b813496f98b5e"
+words = "16af265afe310f31"
 lean = "9e78b360acd814e5"
 
 [[review]]
@@ -2431,7 +2431,7 @@ tried = "3,000 cases: both sensitivities held to 1e-5, and their sum was 3."
 compared = "heat gives n and sinhStrength gives q, for a positive stress and strength. Both leave out the constant B > 0, which does not change them. The sum is a subtraction."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "b4decc79b7431c78"
+words = "f140ec9c5941d9f5"
 lean = "361847ae38683cfb"
 
 [[review]]
@@ -2441,7 +2441,7 @@ tried = "3,000 random laws that satisfy the scaling with a frequency, m from -0.
 compared = "The scaling for c near 1 and the total derivative are the hypotheses of frequency, as printed. The case of a rate in proportion to the frequency is its second part."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
-words = "80203e64801a1c51"
+words = "823fbda3d2db4cc9"
 lean = "955817d8bfe923b1"
 
 [[review]]
@@ -2452,7 +2452,7 @@ compared = "arrhenius, decreaseCase and spacingTheta are the three parts of the 
 unchecked = "The thermal expansion of the Burgers vector, and the cited table of the modulus."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "90ea842689e43825"
+words = "86fa0ae27a41cd54"
 lean = "b54b139088734dbb"
 
 [[review]]
@@ -2462,7 +2462,7 @@ tried = "3,000 random laws that meet (a) and (b), with m from -3 to 4, one lengt
 compared = "Each printed condition is a hypothesis of formPositive, and positive c, sigma, G, l and s are printed. StressExponentNotes.formConstant has (a) and (b) without lengths and strengths and gives the last sentence."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "757dae05cf180022"
+words = "ee96a9834260b2b4"
 lean = "f1e7b6504940042a"
 
 [[review]]
@@ -2473,7 +2473,7 @@ compared = "Lean proves the motion for t > 0 and the limit for a strain that is 
 unchecked = "That real arrangements with events meet condition (b). The page does not claim it."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "812a568ee6825760"
+words = "d632329dc3e2498f"
 lean = "6868d501e33e0cc6"
 
 [[review]]
@@ -2483,7 +2483,7 @@ tried = "3,000 random laws with 1 to 3 strengths, also with negative sensitiviti
 compared = "Conditions and formulas agree with StressExponent.exponent for n and with StressExponent.energy for Q."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "84170551ec199ca2"
+words = "fecea46dc9c00915"
 lean = "bbdd521cc3c690f5"
 
 [[review]]
@@ -2493,7 +2493,7 @@ tried = "About 1,000 random laws with one strength: the relation holds to 1e-7. 
 compared = "The hypotheses of StressExponent.line are those of statement 2 with one strength. R and T different from zero are implied."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e3ed54f4b82b4c59"
+words = "eca5ce12dd7acfc3"
 lean = "a24b2f1580d622a7"
 
 [[review]]
@@ -2503,7 +2503,7 @@ tried = "1,719 random cases with n > k and no negative sensitivity: the ratio li
 compared = "StressExponent.between gives a strength with positive sensitivity on each side, which is the printed minimum and maximum. Both conditions are printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f8a43a833cb73373"
+words = "fc523c372f9c1927"
 lean = "33f62155f36d255d"
 
 [[review]]
@@ -2513,7 +2513,7 @@ tried = "5,000 random cases: both forms of the exponent are equal, and the facto
 compared = "StressExponentNotes.thermalStress raises the temperature at constant strength, V0 and g. This is an increase of RT/V0, because V0 is a volume and positive. The label names the same constants and the condition on the activation free energy."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "88fbaed449eefa60"
+words = "cbd5a7a2fa623b19"
 lean = "287f2714f2556d6d"
 
 [[review]]
@@ -2523,7 +2523,7 @@ tried = "5,000 random laws with decreasing and increasing g, both signs of V0, a
 compared = "RT + theta > 0 is printed and needed. In Lean the factor A is exp(a), so A > 0. The page does not print it, but it follows from a positive creep rate."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e81c17ca0ace1d12"
+words = "f57e65e7586d2253"
 lean = "c4f9978b660f7533"
 
 [[review]]
@@ -2533,7 +2533,7 @@ tried = "About 4,000 random laws with four forms of g and numerical derivatives 
 compared = "bypassDifference starts from the relation of statement 5 and has RT + theta > 0, as printed. linearBypass and linearBypassCase have the law and the numbers of the example, and the decrease of Q with stress."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "99dd97553f27068b"
+words = "52e9ebfa069f4225"
 lean = "902ffb0c7bbc3c4d"
 
 [[review]]
@@ -2543,7 +2543,7 @@ tried = "About 1,900 pairs of power laws with unequal exponents: the numerical d
 compared = "Equality of the rates for all temperatures near T, total differentiability and unequal exponents are all in StressExponent.crossing."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "58ff7329b34e1569"
+words = "9acac7d6e67e1707"
 lean = "eed878c66c0b3b7e"
 
 [[review]]
@@ -2553,7 +2553,7 @@ tried = "Random laws: (a) about 1,000 cases, (b) 2,473 cases also with a falling
 compared = "(a) to (d) were compared with the four named theorems: the same F, g and constants at both stresses, RT + theta > 0 in (b), unequal exponents in (c), n2 > n1 and no falling sensitivity in (d). The repeats as a bound of the ratio have the condition that the exponent increases."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "26abb30fd0df6350"
+words = "395dd87f1f6d5680"
 lean = "0ef5ac2b442661f5"
 
 [[review]]
@@ -2563,7 +2563,7 @@ tried = "About 1,000 random laws with g = 1/y and numerical derivatives: n - k, 
 compared = "bypassInverse gives n and Q, bypassRatio the decrease of the exponent and the ratio for positive strength, V0 and theta, as the label says, and bypassRatioCase the numbers. The sentence on the sign of the change of n is a division of the inequality of statement 7 (b)."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "88c8f4299f41930f"
+words = "10e45aade71506d2"
 lean = "9f3edc5658de0844"
 
 [[review]]
@@ -2583,5 +2583,5 @@ tried = "5,000 random threshold laws with both signs of the temperature dependen
 compared = "threshold gives the exponent for positive k and a positive threshold below the stress. thresholdEnergy gives the energy and n - k without a condition on the sign of k. It takes the logarithm of D as the function, so that D is positive, as in statement 2."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "2f92238106974345"
+words = "46570a3084066551"
 lean = "23ea4f8dac9adb4d"

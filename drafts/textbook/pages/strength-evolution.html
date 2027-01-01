@@ -10,10 +10,10 @@
 
 <h2>Classical description</h2>
 <p>Norton's law has no history. Two common extensions add one quantity to it. These are definitions of laws, not results:</p>
-<eq id="e1">\begin{aligned}\text{Norton:}\quad &\rate = A\,\sigma^n\\ \text{strain hardening:}\quad &\rate = \varphi(\sigma,\,T,\,\strain)\\ \text{time hardening:}\quad &\rate = \psi(\sigma,\,T,\,t)\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\text{Norton:}\quad &\rate = \norton\,\sigma^n\\ \text{strain hardening:}\quad &\rate = \varphi(\sigma,\,T,\,\strain)\\ \text{time hardening:}\quad &\rate = \psi(\sigma,\,T,\,t)\end{aligned}</eq>
 <symbols>
 rate
-A.norton
+norton
 n
 sigma
 T
@@ -22,16 +22,16 @@ t
 $\varphi,\ \psi$ | functions that are fitted to creep curves at constant stress | 1/h
 </symbols>
 <p>In strain hardening the creep strain is the state of the material. In time hardening it is the time. A general description leaves open what the state is. It requires only that the creep rate and the rate of change of the state are functions of stress, temperature and the present state:</p>
-<eq id="e2">\begin{aligned}\ln\rate &= f(\ln\sigma,\,T,\,X)\\ \frac{\dd X}{\dd t} &= g(\ln\sigma,\,T,\,X)\end{aligned}</eq>
+<eq id="e2">\begin{aligned}\ln\rate &= \ratelaw(\ln\sigma,\,T,\,\state)\\ \frac{\dd \state}{\dd t} &= \statelaw(\ln\sigma,\,T,\,\state)\end{aligned}</eq>
 <symbols>
-$X$ | state of the microstructure: one number or several | depends on the quantity
-$f$ | function that gives the logarithm of the creep rate | none
-$g$ | function that gives the rate of change of the state | unit of $X$ per h
+state
+ratelaw
+statelaw
 </symbols>
 <div class="box"><h3>Definition: characteristic strength</h3>
-<p>A strength $s$ is a state variable with the dimension of stress that enters the creep rate only through the ratio $\sigma/s$. Unless stated otherwise, a higher strength does not increase the creep rate. The elastic modulus and the tensile strength are not meant. A change of the strength during creep is one form of a change of the state.</p></div>
+<p>A strength $\strength$ is a state variable with the dimension of stress that enters the creep rate only through the ratio $\sigma/\strength$. Unless stated otherwise, a higher strength does not increase the creep rate. The elastic modulus and the tensile strength are not meant. A change of the strength during creep is one form of a change of the state.</p></div>
 <symbols>
-$s$ | characteristic strength | MPa
+strength
 sigma
 </symbols>
 
@@ -56,22 +56,22 @@ E
 
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Main conditions</th><th>Status</th></tr></thead><tbody>
-<tr><td><a href="state-equation.html">Theorem 1</a>. The creep rate in any test changes with the stress, the temperature, and as in a creep test from the same state</td><td>equations [[:e2]], $f$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><a href="state-equation.html">Theorems 2 and 3</a>. The slopes of relaxation curves and of tests at constant creep rate, expressed by the exponent at constant state and the slope of the creep curve</td><td>equations [[:e2]], $f$ differentiable, constant temperature. Theorem 2: constant stiffness. Theorem 3: $\ln\sigma$ differentiable in time</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="state-equation.html">Theorem 1</a>. The creep rate in any test changes with the stress, the temperature, and as in a creep test from the same state</td><td>equations [[:e2]], $\ratelaw$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="state-equation.html">Theorems 2 and 3</a>. The slopes of relaxation curves and of tests at constant creep rate, expressed by the exponent at constant state and the slope of the creep curve</td><td>equations [[:e2]], $\ratelaw$ differentiable, constant temperature. Theorem 2: constant stiffness. Theorem 3: $\ln\sigma$ differentiable in time</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 4</a>. A state of one variable changes in one direction only</td><td>constant true stress and temperature, the rate of change depends on this variable only</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 5</a>. Upper bound of the creep rate after an increase of the stress without a loss of strength</td><td>one strength, constant temperature, exponent bounded at the strength before the increase</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 6</a>. One factor on all rates only rescales the time</td><td>same stress and initial state, rate of change Lipschitz continuous</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><a href="state-equation.html">Theorem 7</a>. Effect of the initial strength on the creep rate</td><td>$\rate=D\,\sigma^kF(\sigma/s_0)$, $\ln F$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="state-equation.html">Theorem 7</a>. Effect of the initial strength on the creep rate</td><td>$\rate=\ratefactor\,\sigma^\baseexponent \form(\sigma/\initialstrength)$, $\ln \form$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="equal-state.html">Theorems 8 and 9</a>. Two tests with the same stress and creep rate are in the same state. Exponent at constant state from two measured slopes. Equal slopes of two relaxation tests</td><td>one state variable, different states have different creep rates, same material functions, temperature and stiffness</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="equal-state.html">Theorem 10</a>. Activation energy from two relaxation tests in the same state</td><td>common state at one stress, same stress at the same creep strain from there on, same change of the state per creep strain at both temperatures, Lipschitz continuity</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="relaxation-data.html">Creep strain or time as the only state</a> gives creep rates 1.9 to 6 times the measured ones</td><td>P92 pipe, 650 °C, 40 to 80 MPa, five cases</td><td><status kind="data">Data</status></td></tr>
 <tr><td><a href="relaxation-data.html">Exponent at constant state</a> of about 10</td><td>P92 pipe, 650 °C, 60 and 80 MPa, if the state has one variable and different states have different creep rates</td><td><status kind="data">Data</status></td></tr>
 <tr><td><a href="relaxation-data.html">Two relaxation curves cross with different slopes</a>, which contradicts one state variable</td><td>Grade 91, 550 °C, at 71 MPa in every evaluation made. Theorem 9 was applied after the curves had been seen. Holds if different states have different creep rates, both specimens had the same material functions, temperature and stiffness, and the recorded stresses did not drift</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
 <symbols>
-$D$ | rate factor at the given temperature | depends on $k$
-$k$ | exponent of the law without the strength | none
-$F$ | positive function of the ratio of stress and strength | none
-$s_0$ | characteristic strength of the initial state | MPa
+ratefactor
+baseexponent
+form
+initialstrength
 </symbols>
 <div class="box"><h3>Known and added</h3>
 <p>The principle that two tests of one material with equal temperature, stress and creep rate have equal state if the state is one number, and if different states have different creep rates, is known ([[@hart-1970]]). That relaxation tests show such a state is disputed ([[@alden-1977]]). The correction of relaxation curves for strain hardening is known as well ([[@white-1974]]). The chapter adds written conditions and proofs in Lean, and applies the relations to published curves of two steels.</p></div>

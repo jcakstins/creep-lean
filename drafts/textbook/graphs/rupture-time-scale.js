@@ -12,17 +12,17 @@
   Book.figure("rupture-energies", {
     alt: "Difference of the activation energies of the minimum creep rate and of rupture for fifteen heats, with error bars", height: 590,
     draw(v, g) {
-      const d = DATA().heats, a = list(g, d, { from: -80, to: 280, ticks: g.width < 600 ? Book.ticks(0, 100, 200) : Book.ticks(-50, 0, 50, 100, 150, 200, 250), label: "difference *Q* − *Q*_{t} in kJ/mol" }, 540);
+      const d = DATA().heats, a = list(g, d, { from: -80, to: 280, ticks: g.width < 600 ? Book.ticks(0, 100, 200) : Book.ticks(-50, 0, 50, 100, 150, 200, 250), label: "difference [[$Q]] − [[$ruptureenergy]] in kJ/mol" }, 540);
       a.up(0, { colour: "ink" });
       d.forEach((h, i) => { const [m, e] = h.difference; bar(g, a, i, Math.max(-80, m - 2 * e), m + 2 * e, colour(h)); a.point(m, i + 1, { colour: colour(h), open: h.known, title: pm(h.difference) }); });
     },
-    legend: () => [["dash", "ink", "*Q* = *Q*_{t}: one factor, strengths proportional to the shear modulus"], ["dot", "blue", "Type 304"], ["open", "violet", "Type 316"], ["open", "red", "Grade 91"], ["dot", "gold", "2.25Cr-1Mo"], ["line", "soft", "two standard errors on each side"], ["open", "soft", "open symbols: result known in an earlier form before the criterion was fixed"]],
-    caption: () => `Measured, ${SOURCE}, at equal *σ*/*G*. *Q*: apparent activation energy of the minimum creep rate. *Q*_{t}: that of the reciprocal time to rupture. *G*: shear modulus. All heats with at least 15 tests of one source at three temperatures or more below 800 °C. The errors assume independent scatter of equal size. Two products of heat 796 differ by more than these errors allow.`
+    legend: () => [["dash", "ink", "[[$Q]] = [[$ruptureenergy]]: one factor, strengths proportional to the shear modulus"], ["dot", "blue", "Type 304"], ["open", "violet", "Type 316"], ["open", "red", "Grade 91"], ["dot", "gold", "2.25Cr-1Mo"], ["line", "soft", "two standard errors on each side"], ["open", "soft", "open symbols: result known in an earlier form before the criterion was fixed"]],
+    caption: () => `Measured, ${SOURCE}, at equal [[$sigma]]/[[$G]]. [[$Q]]: apparent activation energy of the minimum creep rate. [[$ruptureenergy]]: that of the reciprocal time to rupture. [[$G]]: shear modulus. All heats with at least 15 tests of one source at three temperatures or more below 800 °C. The errors assume independent scatter of equal size. Two products of heat 796 differ by more than these errors allow.`
   });
   Book.figure("rupture-strengths", {
     alt: "Values of theta that one factor permits for each heat and for two products of heat 796", height: 650,
     draw(v, g) {
-      const { heats, products } = DATA(), top = 250, d = [heats[0], ...products.map(p => ({ ...p, name: p.name.replace("Product ", "Type 304, product ") })), ...heats.slice(1)], a = list(g, d, { from: 0, to: top, ticks: Book.ticks(0, 50, 100, 150, 200, 250), label: "*θ* of the strength in kJ/mol" }, 600);
+      const { heats, products } = DATA(), top = 250, d = [heats[0], ...products.map(p => ({ ...p, name: p.name.replace("Product ", "Type 304, product ") })), ...heats.slice(1)], a = list(g, d, { from: 0, to: top, ticks: Book.ticks(0, 50, 100, 150, 200, 250), label: "[[$strengthdrop]] of the strength in kJ/mol" }, 600);
       a.up(5, { colour: "ink" });
       d.forEach((h, i) => {
         const [kind, p, q] = h.thetas, c = colour(h), y = a.Y(i + 1), from = kind === "outside" ? q : kind === "all" ? 0 : Math.max(0, p), to = kind === "inside" ? q : Infinity;
@@ -30,33 +30,33 @@
         for (const e of [from, to]) if (e > 0 && e <= top) g.raw(`<path d="M${a.X(e).toFixed(1)} ${(y - 6).toFixed(1)}v12" stroke="var(--${c})" stroke-width="2.5"/>`);
       });
     },
-    legend: () => [["line", "blue", "Type 304: values of *θ* with which one factor agrees with the tests (95 %)"], ["line", "violet", "Type 316"], ["line", "red", "Grade 91"], ["line", "gold", "2.25Cr-1Mo"], ["arrow", "soft", "the range extends beyond the graph"], ["dash", "ink", "*θ* = 5 kJ/mol. Strengths proportional to the shear modulus have 3 to 7 kJ/mol"]],
-    caption: () => `Measured, ${SOURCE}. *θ* = −*RT*^{2} d ln *s*/d*T*: decrease of the strength *s* with temperature, as an energy. A bar contains the values of *θ* ≥ 0 for which *Q* − *Q*_{t} = *θ* (*n* − *n*_{t}) at constant stress is not rejected at the 95 % level (Fieller's limits). One factor for all heats of a steel with one strength law would need one vertical line through all its bars.`
+    legend: () => [["line", "blue", "Type 304: values of [[$strengthdrop]] with which one factor agrees with the tests (95 %)"], ["line", "violet", "Type 316"], ["line", "red", "Grade 91"], ["line", "gold", "2.25Cr-1Mo"], ["arrow", "soft", "the range extends beyond the graph"], ["dash", "ink", "[[$strengthdrop]] = 5 kJ/mol. Strengths proportional to the shear modulus have 3 to 7 kJ/mol"]],
+    caption: () => `Measured, ${SOURCE}. [[$strengthdrop]] = −[[$R]][[$T]]^{2} d ln *s*/d[[$T]]: decrease of the strength *s* with temperature, as an energy. A bar contains the values of [[$strengthdrop]] ≥ 0 for which [[$Q]] − [[$ruptureenergy]] = [[$strengthdrop]] ([[$n]] − [[$ruptureexponent]]) at constant stress is not rejected at the 95 % level (Fieller's limits). One factor for all heats of a steel with one strength law would need one vertical line through all its bars.`
   });
   const warm = ["soft", "gold", "blue", "red", "violet", "ink"];
   Book.figure("rupture-product", {
     alt: "Product of minimum creep rate and time to rupture against stress over shear modulus at several temperatures", height: 430,
     choices: { h: { label: "Heat", options: [["Type 304, 796", "Type 304, heat 796"], ["Type 316, HEDL-2990", "Type 316, heat HEDL-2990"], ["Grade 91, F6", "Grade 91, plate F6"], ["2.25Cr-1Mo, 0.135 % C", "2.25Cr-1Mo, 0.135 % C"]], value: "Type 304, 796" } },
     draw({ h }, g) {
-      const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b), a = g.axes({ x: { from: 0.8, to: 10, log: true, ticks: Book.ticks(1, 2, 5, 10), label: "stress over modulus *σ*/*G* in 10^{−3}" }, y: { from: 0.001, to: 1, log: true, ticks: [[0.001, "0.001"], [0.01, "0.01"], [0.1, "0.1"], [1, "1"]], label: "product @^{c}_{min} *t*_{r}" } });
+      const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b), a = g.axes({ x: { from: 0.8, to: 10, log: true, ticks: Book.ticks(1, 2, 5, 10), label: "stress over modulus [[$sigma]]/[[$G]] in 10^{−3}" }, y: { from: 0.001, to: 1, log: true, ticks: [[0.001, "0.001"], [0.01, "0.01"], [0.1, "0.1"], [1, "1"]], label: "product [[$minrate]] [[$tr]]" } });
       const [c, n, q] = d.slopes;
       ts.forEach((t, i) => { const own = d.tests.filter(u => u[0] === t), x = own.map(u => u[1]), f = s => Math.exp(c + n * Math.log(s / 1000) - q / GAS * (1 / (t + KELVIN) - 1 / d.mean)); if (Math.max(...x) > Math.min(...x)) a.curve(f, { from: Math.min(...x), to: Math.max(...x), colour: warm[i], width: 2 }); for (const u of own) a.point(u[1], u[2] * u[3], { colour: warm[i], size: 5 }); });
     },
     legend: ({ h }) => { const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b); return [...ts.map((t, i) => ["dot", warm[i], `${t} °C, ${d.tests.filter(u => u[0] === t).length} tests`]), ["line", "ink", "regression, equation [[:e1]] of [[rupture-data]], one line for each temperature in its colour"]]; },
-    values: ({ h }) => [[pm(DATA().heats.find(x => x.name === h).difference), "*Q* − *Q*_{t} at equal *σ*/*G*"], [Book.num(DATA().points[h].slopes[1], 2), "*n* − *n*_{t}, slope of the lines"]],
-    caption: () => "Measured points, tests of [[sources]]. If one thermally activated factor governs creep and rupture and the strengths are proportional to the shear modulus *G*, the points of all temperatures lie on one curve. @^{c}_{min}: minimum creep rate. *t*_{r}: time to rupture."
+    values: ({ h }) => [[pm(DATA().heats.find(x => x.name === h).difference), "[[$Q]] − [[$ruptureenergy]] at equal [[$sigma]]/[[$G]]"], [Book.num(DATA().points[h].slopes[1], 2), "[[$n]] − [[$ruptureexponent]], slope of the lines"]],
+    caption: () => "Measured points, tests of [[sources]]. If one thermally activated factor governs creep and rupture and the strengths are proportional to the shear modulus [[$G]], the points of all temperatures lie on one curve. [[$minrate]]: minimum creep rate. [[$tr]]: time to rupture."
   });
   Book.figure("rupture-two-factors", {
     alt: "Time to rupture against minimum creep rate at three temperatures for one factor and for two factors", height: 450,
-    controls: { q: { label: "Activation energy *Q*_{2} of the changes up to rupture in kJ/mol", min: 250, max: 450, step: 10, value: 300 }, m: { label: "Ratio of the exponents *n*_{t}/*n*", min: 0.7, max: 1, step: 0.05, value: 0.9 } },
+    controls: { q: { label: "Activation energy [[$Q]]_{2} of the changes up to rupture in kJ/mol", min: 250, max: 450, step: 10, value: 300 }, m: { label: "Ratio of the exponents [[$ruptureexponent]]/[[$n]]", min: 0.7, max: 1, step: 0.05, value: 0.9 } },
     draw({ q, m }, g) {
-      const e = t => -1 / GAS * (1 / (t + KELVIN) - 1 / 873.15), a = g.axes({ x: { from: 1e-4, to: 1e3, log: true, ticks: Book.decades(-4, 3), label: "minimum creep rate @^{c}_{min} / @^{c}_{0}" }, y: { from: 1e-3, to: 1e4, log: true, ticks: Book.decades(-3, 4), label: "time to rupture *t*_{r} / *t*_{0}" } });
+      const e = t => -1 / GAS * (1 / (t + KELVIN) - 1 / 873.15), a = g.axes({ x: { from: 1e-4, to: 1e3, log: true, ticks: Book.decades(-4, 3), label: "minimum creep rate [[$minrate]] / [[$rate]]_{0}" }, y: { from: 1e-3, to: 1e4, log: true, ticks: Book.decades(-3, 4), label: "time to rupture [[$tr]] / [[$t]]_{0}" } });
       const at = (t, u) => [Math.exp(400 * e(t) + 8 * Math.log(u)), Math.exp(-q * e(t) - 8 * m * Math.log(u))];
       for (const u of [0.7, 1, 1.4]) a.line([550, 600, 650].map(t => at(t, u)), { colour: "soft", dash: true, width: 1.5 });
       [[550, "gold"], [600, "blue"], [650, "red"]].forEach(([t, c]) => { a.line(Book.range(0, 20).map(i => at(t, 0.6 * (1.5 / 0.6) ** (i / 20))), { colour: c, width: 3 }); for (const u of [0.7, 1, 1.4]) a.point(...at(t, u), { colour: c, size: 5 }); });
     },
-    legend: () => [["line", "gold", "550 °C"], ["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "ink", "tests at *σ*/*s* of 0.7, 1 and 1.4 times the reference value"], ["dash", "soft", "equal *σ*/*s* at three temperatures, slope −*Q*_{2}/*Q*_{1}"]],
-    values: ({ q, m }) => [[Book.num(m, 2), "*n*_{t}/*n*, slope along the stress with the opposite sign"], [Book.num(q / 400, 2), "*Q*_{2}/*Q*_{1}, slope along the temperature with the opposite sign"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
-    caption: () => "Calculation with invented values: *Q*_{1} = 400 kJ/mol for creep, *n* = 8, equations [[:e7]] and [[:e8]] of [[common-factor]]. *s*: characteristic strength. @^{c}_{0} and *t*_{0}: values at 600 °C and the reference value of *σ*/*s*. For *Q*_{2} = *Q*_{1} both rates have one factor."
+    legend: () => [["line", "gold", "550 °C"], ["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "ink", "tests at [[$sigma]]/[[$strength]] of 0.7, 1 and 1.4 times the reference value"], ["dash", "soft", "equal [[$sigma]]/[[$strength]] at three temperatures, slope −[[$Q]]_{2}/[[$Q]]_{1}"]],
+    values: ({ q, m }) => [[Book.num(m, 2), "[[$ruptureexponent]]/[[$n]], slope along the stress with the opposite sign"], [Book.num(q / 400, 2), "[[$Q]]_{2}/[[$Q]]_{1}, slope along the temperature with the opposite sign"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
+    caption: () => "Calculation with invented values: [[$Q]]_{1} = 400 kJ/mol for creep, [[$n]] = 8, equations [[:e7]] and [[:e8]] of [[common-factor]]. [[$strength]]: characteristic strength. [[$rate]]_{0} and [[$t]]_{0}: values at 600 °C and the reference value of [[$sigma]]/[[$strength]]. For [[$Q]]_{2} = [[$Q]]_{1} both rates have one factor."
   });
 }

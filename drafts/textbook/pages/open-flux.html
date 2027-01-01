@@ -11,42 +11,42 @@
 
 <h2>Flux at the tip for a finite dissipation</h2>
 <p>With the energy balance of [[crack-tip-energy]] the flux through two circles differs by the dissipation between them, divided by the speed of the crack:</p>
-<eq id="e1">\varPhi(r_2)-\varPhi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\,\dd S\;\ge0</eq>
+<eq id="e1">\flux(r_2)-\flux(r_1)=\frac1\speed\int_{r_1\lt\pointdistance\lt r_2}\dissipation\,\areaelement\;\ge0</eq>
 <div class="statement"><h3>Limit of the flux</h3><status kind="proved" by="OpenNotes.fluxLimit"></status>
-<p>Let $\varPhi(r)$ for $0\lt r\lt R$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\varPhi(r)$ has a limit $\varPhi_0$ for $r\to0$.</p></div>
+<p>Let $\flux(r)$ for $0\lt r\lt \disc$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\flux(r)$ has a limit $\flux_0$ for $r\to0$.</p></div>
 <lean name="OpenNotes.fluxLimit"></lean>
-<p>The reason is that $\varPhi$ falls towards the tip and stays above $\varPhi(R/2)-M$. Under the conditions of the energy balance, $M$ is the dissipation in the whole disc divided by $v$. A crack with finite dissipation therefore has a definite flux $\varPhi_0$ at its tip, with or without an envelope. Open is whether it is zero.</p>
+<p>The reason is that $\flux$ falls towards the tip and stays above $\flux(\disc/2)-M$. Under the conditions of the energy balance, $M$ is the dissipation in the whole disc divided by $\speed$. A crack with finite dissipation therefore has a definite flux $\flux_0$ at its tip, with or without an envelope. Open is whether it is zero.</p>
 <symbols>
-$\varPhi(r)$ | energy flux through the circle of radius $r$, per area of new crack | MJ/m²
-$\varPhi_0$ | limit of the flux at the tip | MJ/m²
+flux
+$\flux_0$ | limit of the flux at the tip | MJ/m²
 $M$ | bound of the difference between two values of the flux | MJ/m²
-$r,\ r_1,\ r_2$ | radii of circles around the tip | m
-$\rho$ | distance of a point from the tip | m
-$R$ | radius of the disc in which the conditions hold. Not the gas constant | m
-$v$ | speed of the crack | m/h
-$D$ | dissipation: energy that creep consumes per volume and time, $A\lvert\tau\rvert^{n+1}$ in anti-plane shear | MPa/h
-$S$ | area in the plane perpendicular to the crack front | m²
-$n$ | stress exponent of the creep law | none
-$A$ | constant of the creep law | 1/(h MPa$^n$)
-$\tau$ | vector of the two shear stresses in anti-plane shear | MPa
+r | $r_1$ and $r_2$ are the radii of two circles around the tip
+pointdistance
+disc
+speed
+dissipation | $\norton\lvert\shear\rvert^{n+1}$ in anti-plane shear
+areaelement
+n
+norton
+shear
 $\sigma_{zz},\ \varepsilon_{zz}$ | normal stress and strain along the crack front | MPa, none
 </symbols>
 
 <h2>Conjectures</h2>
-<p>Both conjectures concern a crack in anti-plane shear with $n\ge3$, $v\gt0$ and $A\ge0$. In the disc of radius $R$ it fulfils the conditions of the energy balance of [[crack-tip-energy]]. The creep strain with which the material enters the disc is bounded. The dissipation is finite:</p>
-<eq id="e2">\int_{\rho\lt R}|\tau|^{\,n+1}\,\dd S\;\lt\;\infty</eq>
+<p>Both conjectures concern a crack in anti-plane shear with $n\ge3$, $\speed\gt0$ and $\norton\ge0$. In the disc of radius $\disc$ it fulfils the conditions of the energy balance of [[crack-tip-energy]]. The creep strain with which the material enters the disc is bounded. The dissipation is finite:</p>
+<eq id="e2">\int_{\pointdistance\lt \disc}|\shear|^{\,n+1}\,\areaelement\;\lt\;\infty</eq>
 <div class="statement"><h3>Conjecture on the envelope</h3><status kind="open">Conjecture, not proved</status>
-<p>There is a function $T(\rho)$ that does not increase with $\rho$, with $|\tau|\le T(\rho)$ at every point of the disc off the line $y=0$, and</p>
-<eq id="e3">\int_0^RT(\rho)^{\,n+1}\,\rho\,\dd\rho\;\lt\;\infty</eq></div>
+<p>There is a function $\envelope(\pointdistance)$ that does not increase with $\pointdistance$, with $|\shear|\le \envelope(\pointdistance)$ at every point of the disc off the line $\across=0$, and</p>
+<eq id="e3">\int_0^\disc \envelope(\pointdistance)^{\,n+1}\,\pointdistance\,\dd\pointdistance\;\lt\;\infty</eq></div>
 <div class="statement"><h3>Conjecture on the flux at the tip</h3><status kind="open">Conjecture, not proved</status>
-<p>The limit $\varPhi_0$ of the flux at the tip is zero.</p></div>
+<p>The limit $\flux_0$ of the flux at the tip is zero.</p></div>
 <symbols>
-$T(\rho)$ | envelope, upper bound of the stress at the distance $\rho$. Not a temperature | MPa
-$y$ | coordinate across the crack plane | m
+envelope | $\envelope(\pointdistance)$ is that at the distance $\pointdistance$
+across
 </symbols>
-<p>By T1, the conjecture on the envelope implies that on the flux. The reverse is not known. For loading in the plane the same two statements are open, with $\sigma_{\mathrm e}$ or the largest stress component in the place of $|\tau|$.</p>
+<p>By T1, the conjecture on the envelope implies that on the flux. The reverse is not known. For loading in the plane the same two statements are open, with $\mises$ or the largest stress component in the place of $|\shear|$.</p>
 <symbols>
-$\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
+mises
 </symbols>
 <h3>Question for three dimensions</h3>
 <p>Under which conditions does the mean flux per length of a smooth curved crack front vanish with the radius of a tube around the front? No exact form is proposed. A tube around a curved front gains or loses energy along the front, the material does not cross the tube on straight lines at one distance from it, and the speed can change along the front.</p>
@@ -55,7 +55,7 @@ $\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
 <p>The criterion for growth in [[open-fracture-zone]] rests on a flux that vanishes at the tip. The envelope is the condition that is most difficult to check for a real field. In three dimensions nothing has been proved or computed in this book, although cracks in components have curved fronts.</p>
 <h2>Investigation and decision</h2>
 <ul>
-<li><b>Proof.</b> Ahead of the tip and on the faces the conditions fix one traction or one displacement. One way to an envelope is an estimate of the largest stress on a circle by the dissipation in a ring around it. For $A=0$ the field is elastic, and the stress on the circle is determined by the field in the ring and the conditions on the line $y=0$. For $A\gt0$ the creep strain on a line also depends on the stress ahead of the ring.</li>
+<li><b>Proof.</b> Ahead of the tip and on the faces the conditions fix one traction or one displacement. One way to an envelope is an estimate of the largest stress on a circle by the dissipation in a ring around it. For $\norton=0$ the field is elastic, and the stress on the circle is determined by the field in the ring and the conditions on the line $\across=0$. For $\norton\gt0$ the creep strain on a line also depends on the stress ahead of the ring.</li>
 <li><b>Refutation.</b> A field with equilibrium and compatible strains that concentrates on a sequence of small regions near the tip, and whose dissipation is finite, would refute the first conjecture. A limit of the flux above zero would refute both.</li>
 <li><b>Start of growth.</b> All results are for steady growth. For a crack that starts to grow, the strain at a point depends on the time as well, and the time in which the steady field develops has to be found first.</li></ul>
 <h2>Literature</h2>

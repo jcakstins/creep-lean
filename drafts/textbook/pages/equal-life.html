@@ -33,7 +33,7 @@ tr
 <eq id="e3">\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \frac1{n_A} - \frac1{n_B}</eq></div>
 <symbols>
 $\sigma_{\mathrm r,A}, \sigma_{\mathrm r,B}$ | rupture stresses of heats A and B for the same life | MPa
-$n_A, n_B$ | stress exponents of heats A and B at the same life | none
+n | $n_A$ and $n_B$ are those of heats A and B at the same life
 tr
 </symbols>
 <ol class="proof">
@@ -41,9 +41,9 @@ tr
 <li><h4>Derivative of each term</h4><p>Each curve is the inverse of the function $\ln\tr(\ln\sigma)$, whose slope is $-n$. The inverse of a function with a slope different from zero has the reciprocal slope, if the inverse is continuous. This is equation [[:e2]] for each heat.</p><eq>\frac{\dd\ln\sigma_{\mathrm r,A}}{\dd\ln\tr} = -\frac1{n_A},\qquad \frac{\dd\ln\sigma_{\mathrm r,B}}{\dd\ln\tr} = -\frac1{n_B}</eq></li>
 <li><h4>Difference</h4><eq>\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = -\frac1{n_B} + \frac1{n_A}</eq></li>
 </ol>
-<p>In Lean the theorem is written for the creep rate, where the variable is $y = \ln\minrate$ and the right side is $1/n_B - 1/n_A$. For the life, $y = -\ln\tr$, which changes the sign.</p>
+<p>In Lean the theorem is written for the creep rate, where the variable is $\lograte = \ln\minrate$ and the right side is $1/n_B - 1/n_A$. For the life, $\lograte = -\ln\tr$, which changes the sign.</p>
 <symbols>
-$y$ | logarithm of the creep rate, or minus the logarithm of the life | none
+lograte | Or minus the logarithm of the life
 minrate
 </symbols>
 <lean name="HeatFactors.strengthRatio"></lean>
@@ -71,13 +71,13 @@ $w$ | first term of [[:e4]] divided by the second, for heat A at the stress $\si
 sigma
 </symbols>
 <ol class="proof">
-<li><h4>Equal creep rates</h4><p>Let $r_1$ and $r_2$ be the two terms of heat A. In heat B the first term is $(q\sigma/(\rho S_A))^{12} = (q/\rho)^{12} r_1$ and the second $q^2 r_2$. Hence</p><eq>\left(\frac q\rho\right)^{12} r_1 + q^2 r_2 = r_1 + r_2</eq></li>
+<li><h4>Equal creep rates</h4><p>Let $c_1$ and $c_2$ be the two terms of heat A. In heat B the first term is $(q\sigma/(\rho S_A))^{12} = (q/\rho)^{12} c_1$ and the second $q^2 c_2$. Hence</p><eq>\left(\frac q\rho\right)^{12} c_1 + q^2 c_2 = c_1 + c_2</eq></li>
 <li><h4>Limits of $q$</h4><p>If $q \lt 1$, both terms on the left are not larger than those on the right, and the second is smaller. If $q \gt \rho$, both are not smaller, and the first is larger. Neither agrees with the equation, so that $1 \le q \le \rho$.</p></li>
-<li><h4>First bound</h4><p>The first term on the left is not negative. Thus $q^2 r_2 \le r_1 + r_2$. Division by $r_2$ gives $q^2 \le 1 + w$.</p></li>
-<li><h4>Second bound</h4><p>Solve for the first term and use $q^2 \le \rho^2$:</p><eq>\left(\frac q\rho\right)^{12} = 1 - \frac{(q^2-1)\,r_2}{r_1} \ge 1 - \frac{\rho^2 r_2}{r_1} = 1 - \frac{\rho^2}{w}</eq></li>
+<li><h4>First bound</h4><p>The first term on the left is not negative. Thus $q^2 c_2 \le c_1 + c_2$. Division by $c_2$ gives $q^2 \le 1 + w$.</p></li>
+<li><h4>Second bound</h4><p>Solve for the first term and use $q^2 \le \rho^2$:</p><eq>\left(\frac q\rho\right)^{12} = 1 - \frac{(q^2-1)\,c_2}{c_1} \ge 1 - \frac{\rho^2 c_2}{c_1} = 1 - \frac{\rho^2}{w}</eq></li>
 </ol>
 <symbols>
-$r_1, r_2$ | first and second term of [[:e4]] for heat A at the stress $\sigma$ | relative
+$c_1, c_2$ | first and second term of [[:e4]] for heat A at the stress $\sigma$ | relative
 $S_A$ | strength of heat A in the first mechanism | MPa
 $q,\ \rho,\ w$ | as in the statement | none
 sigma
@@ -85,13 +85,13 @@ sigma
 <lean name="HeatsNotes.ratioOfStresses"></lean>
 <figure data-figure="no-change"></figure>
 <symbols>
-$n_A, n_B$ | stress exponents $\dd\ln\rate/\dd\ln\sigma$ of the two heats at equal creep rate | none
+n | $n_A$ and $n_B$ are those of the two heats at equal creep rate
 rate
 </symbols>
 <div class="box"><h3>What can be concluded</h3><p>Different exponents at equal life and equal temperature show that one factor on strength, equal at all lives, does not describe the difference between the heats. They do not show which further quantity differs: a decrease of strength with time, a second mechanism, a threshold stress and damage remain possible.</p></div>
 
 <div class="box"><h3>Exercise</h3><p>Derive the exponent of equation [[:e4]] as a mean of 12 and 2. Which weights occur?</p>
-<details class="more"><summary>Solution</summary><p>Let $r_1$ and $r_2$ be the two terms. Then $\dd r_1/\dd\ln\sigma = 12 r_1$ and $\dd r_2/\dd\ln\sigma = 2 r_2$, so that</p><eq>n = \frac{12\,r_1 + 2\,r_2}{r_1 + r_2}</eq><p>The weights are the shares of the two mechanisms in the creep rate.</p><lean name="HeatsNotes.meanExponent"></lean><lean name="HeatsNotes.powerSlope"></lean></details></div>
+<details class="more"><summary>Solution</summary><p>Let $c_1$ and $c_2$ be the two terms. Then $\dd c_1/\dd\ln\sigma = 12 c_1$ and $\dd c_2/\dd\ln\sigma = 2 c_2$, so that</p><eq>n = \frac{12\,c_1 + 2\,c_2}{c_1 + c_2}</eq><p>The weights are the shares of the two mechanisms in the creep rate.</p><lean name="HeatsNotes.meanExponent"></lean><lean name="HeatsNotes.powerSlope"></lean></details></div>
 <symbols>
-$r_1, r_2$ | first and second term of equation [[:e4]] | relative
+$c_1, c_2$ | first and second term of equation [[:e4]] | relative
 </symbols>

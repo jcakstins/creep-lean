@@ -2,25 +2,26 @@
 <p class="lead">Tests of many heats are described by one equation with a common curve and up to four constants for each heat. This page explains the equation, proves what its constants mean, and states for each test of a hypothesis which assumption leads to which conclusion. Lean proves the step from the assumption to the conclusion. Whether a steel meets the assumption is a question for the data.</p>
 
 <h2>Regression equation</h2>
-<eq id="e1">\begin{aligned}\ln\tr &= P(u) + k + q\,z + e\\ u &= (1+d)\,(x-m)\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\ln\tr &= P(u) + k + q\,z + \scatter\\ u &= (1+\heatexponent)\,(\logstress-m)\end{aligned}</eq>
 <symbols>
 tr
 $P$ | common curve of the group: logarithm of the life of the average heat as a function of $u$. It is a polynomial that also depends on $z$ | none
 $u$ | reduced stress of the test, defined by the second line | none
-$x$ | $\ln(\sigma/\sigma_0)$, with the applied stress $\sigma$ in MPa and the reference stress $\sigma_0$, the geometric mean of the stresses of the group | none
+logstress | Here $\ln(\sigma/\sigma_0)$, with the applied stress $\sigma$ in MPa and the reference stress $\sigma_0$, the geometric mean of the stresses of the group
 $k$ | factor on time of the heat, as a logarithm | none
 $m$ | factor on strength of the heat, as a logarithm | none
-$d$ | relative departure of the exponent of the heat | none
+heatexponent
 $q$ | departure of the activation energy of the heat from that of the group | kJ/mol
 $z$ | temperature variable, $(1/T - 1/T_0)/R$ with the absolute temperature $T$, the reference temperature $T_0$ of the group in K, and the gas constant $R$ | mol/kJ
-$e$ | scatter of the test | none
+scatter
 minrate
 </symbols>
-<p>For creep rates, $-\ln\minrate$ replaces $\ln\tr$, with the minimum creep rate $\minrate$ in 1/h. The average heat has $k=m=q=d=0$. Two models are used. The model with $m$, $q$ and $d$ compares heats at equal life, the model with $k$, $q$ and $d$ at equal stress. The statements below hold at one temperature, where $k + q\,z$ is one constant $c$.</p>
+<p>For creep rates, $-\ln\minrate$ replaces $\ln\tr$, with the minimum creep rate $\minrate$ in 1/h. The average heat has $k=m=q=\heatexponent=0$. Two models are used. The model with $m$, $q$ and $\heatexponent$ compares heats at equal life, the model with $k$, $q$ and $\heatexponent$ at equal stress. The statements below hold at one temperature, where $k + q\,z$ is one constant $c$.</p>
 <figure data-figure="heat-constants"></figure>
 <symbols>
-$m,\ d$ | constants of the heat in equation [[:e1]] | none
-$n$ | stress exponent, $-\dd\ln\tr/\dd\ln\sigma$ at constant temperature | none
+heatexponent
+$m$ | constants of the heat in equation [[:e1]] | none
+n | Here from the times to rupture: $-\dd\ln\tr/\dd\ln\sigma$ at constant temperature
 $t_0$ | life of the average heat at the reference stress $\sigma_0$ | h
 sigma
 tr
@@ -28,28 +29,30 @@ $\sigma_0$ | reference stress | MPa
 </symbols>
 
 <h2>Exponent of a heat</h2>
-<p>The exponent of the average heat is $n_P(u) = -P'(u)$. For a heat with the constants $m$ and $d$, the chain rule gives</p>
-<eq id="e2">\begin{aligned}n(x) &= -\frac{\dd}{\dd x}\Bigl[P\bigl((1+d)(x-m)\bigr) + c\Bigr]\\ &= (1+d)\;n_P(u)\end{aligned}</eq>
+<p>The exponent of the average heat is $n_P(u) = -P'(u)$. For a heat with the constants $m$ and $\heatexponent$, the chain rule gives</p>
+<eq id="e2">\begin{aligned}n(\logstress) &= -\frac{\dd}{\dd \logstress}\Bigl[P\bigl((1+\heatexponent)(\logstress-m)\bigr) + c\Bigr]\\ &= (1+\heatexponent)\;n_P(u)\end{aligned}</eq>
 <symbols>
-$n(x)$ | exponent of the heat at the stress with the logarithm $x$ | none
+n | Here that of the heat at the stress with the logarithm $x$
 $n_P(u)$ | exponent of the common curve at the reduced stress $u$ | none
 $c$ | constant $k + q\,z$ of the heat at the temperature considered | none
-$P,\ u,\ x,\ m,\ d$ | as in equation [[:e1]] | none
+logstress
+heatexponent
+$P,\ u,\ m$ | as in equation [[:e1]] | none
 </symbols>
 <lean name="StatisticalInference.exponentOfHeat"></lean>
 
 <div class="statement"><h3>Exponents at equal life</h3><status kind="proved" by="StatisticalInference.equalLife"></status>
 <p>Let $P$ decrease strictly on a set that contains the reduced stresses $u_A$ and $u_B$ of two tests, and let both heats have the same constant $c$. Then the heats have the same life if and only if $u_A = u_B$. At equal life their exponents satisfy</p>
-<eq id="e3">(1+d_A)\,n_B = (1+d_B)\,n_A</eq>
-<p>Against the average heat ($d_A = 0$), $d_B$ is the relative difference of the exponent at equal life.</p></div>
+<eq id="e3">(1+\heatexponent_A)\,n_B = (1+\heatexponent_B)\,n_A</eq>
+<p>Against the average heat ($\heatexponent_A = 0$), $\heatexponent_B$ is the relative difference of the exponent at equal life.</p></div>
 <ol class="proof">
 <li><h4>Equal life</h4><p>Both lives contain the same $c$. Hence $P(u_A) = P(u_B)$. A strictly decreasing function takes each value once, so that $u_A = u_B$. The converse is immediate.</p></li>
-<li><h4>Exponents</h4><p>By [[:e2]], $n_A = (1+d_A)\,n_P(u_A)$ and $n_B = (1+d_B)\,n_P(u_B)$. With $u_A = u_B$ both contain the same $n_P$. Multiplication of the second by $1+d_A$ gives [[:e3]].</p></li>
+<li><h4>Exponents</h4><p>By [[:e2]], $n_A = (1+\heatexponent_A)\,n_P(u_A)$ and $n_B = (1+\heatexponent_B)\,n_P(u_B)$. With $u_A = u_B$ both contain the same $n_P$. Multiplication of the second by $1+\heatexponent_A$ gives [[:e3]].</p></li>
 </ol>
 <symbols>
 $u_A, u_B$ | reduced stresses of the tests of heats A and B | none
-$d_A, d_B$ | constants $d$ of the two heats | none
-$n_A, n_B$ | exponents of the two heats at equal life | none
+$\heatexponent_A, \heatexponent_B$ | constants $\heatexponent$ of the two heats | none
+n | $n_A$ and $n_B$ are those of the two heats at equal life
 $n_P,\ P,\ c$ | as above | none
 </symbols>
 <p>The condition on $c$ matters. With different $q$ the statement holds at the reference temperature only, where $z = 0$.</p>
@@ -57,67 +60,73 @@ $n_P,\ P,\ c$ | as above | none
 
 <h2>Strength of a heat and its dependence on life</h2>
 <div class="statement"><h3>Strength at a given life</h3><status kind="proved" by="StatisticalInference.strengthAtLife"></status>
-<p>Let $c = 0$ and $1+d \gt 0$, and let $P$ decrease strictly on a set that contains the reduced stresses considered. Let $x$ and $y$ be the logarithms of the stresses at which the heat and the average heat have the same life. Then</p>
-<eq id="e4">\ln S = x - y = m - \frac{d}{1+d}\,y</eq>
-<p>On an interval of $y$, the strength $S$ of the heat is the same at every life if and only if $d = 0$.</p></div>
+<p>Let $c = 0$ and $1+\heatexponent \gt 0$, and let $P$ decrease strictly on a set that contains the reduced stresses considered. Let $\logstress$ and $y$ be the logarithms of the stresses at which the heat and the average heat have the same life. Then</p>
+<eq id="e4">\ln \heatstrength = \logstress - y = m - \frac{\heatexponent}{1+\heatexponent}\,y</eq>
+<p>On an interval of $y$, the strength $\heatstrength$ of the heat is the same at every life if and only if $\heatexponent = 0$.</p></div>
 <ol class="proof">
-<li><h4>Equal life</h4><p>As above, equal life means equal reduced stress. The average heat has the reduced stress $y$, so that $(1+d)(x-m) = y$.</p></li>
-<li><h4>Solution for the stress</h4><p>Since $1+d \ne 0$,</p><eq>\begin{aligned}x &= m + \frac{y}{1+d}\\ x - y &= m + \left(\frac1{1+d}-1\right)y\\ &= m - \frac{d}{1+d}\,y\end{aligned}</eq></li>
-<li><h4>Dependence on life</h4><p>The right side is a straight line in $y$ with the slope $-d/(1+d)$. It is constant on an interval if and only if the slope is zero, which means $d = 0$.</p></li>
+<li><h4>Equal life</h4><p>As above, equal life means equal reduced stress. The average heat has the reduced stress $y$, so that $(1+\heatexponent)(\logstress-m) = y$.</p></li>
+<li><h4>Solution for the stress</h4><p>Since $1+\heatexponent \ne 0$,</p><eq>\begin{aligned}\logstress &= m + \frac{y}{1+\heatexponent}\\ \logstress - y &= m + \left(\frac1{1+\heatexponent}-1\right)y\\ &= m - \frac{\heatexponent}{1+\heatexponent}\,y\end{aligned}</eq></li>
+<li><h4>Dependence on life</h4><p>The right side is a straight line in $y$ with the slope $-\heatexponent/(1+\heatexponent)$. It is constant on an interval if and only if the slope is zero, which means $\heatexponent = 0$.</p></li>
 </ol>
 <symbols>
-$S$ | strength of the heat: stress at a given life divided by the stress at which the average heat has this life | none
+heatstrength
 $y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stands for the life | none
-$x,\ m,\ d$ | as in equation [[:e1]] | none
+logstress
+heatexponent
+$m$ | as in equation [[:e1]] | none
 </symbols>
-<p>The constant $m$ is therefore the logarithm of the strength at one life, that of the average heat at the reference stress ($y = 0$). A test of $d = 0$ is a test of one strength for all lives.</p>
+<p>The constant $m$ is therefore the logarithm of the strength at one life, that of the average heat at the reference stress ($y = 0$). A test of $\heatexponent = 0$ is a test of one strength for all lives.</p>
 <lean name="StatisticalInference.strengthAtLife"></lean>
 <lean name="StatisticalInference.oneStrengthIff"></lean>
 
 <h2>Exponent at equal stress</h2>
 <div class="statement"><h3>Relative difference at equal stress</h3><status kind="proved" by="StatisticalInference.equalStressSlope"></status>
-<p>Let $m = 0$. At the reference stress the exponent of the heat is $(1+d)$ times that of the average heat. At another stress, where $n_P$ is not zero and has the derivative $n_P'$, a small $d$ changes the exponent by the relative amount</p>
-<eq id="e5">\frac{1}{n_P(x)}\,\frac{\pd n}{\pd d}\bigg|_{d=0} = 1 + \frac{x\,n_P'(x)}{n_P(x)}</eq></div>
+<p>Let $m = 0$. At the reference stress the exponent of the heat is $(1+\heatexponent)$ times that of the average heat. At another stress, where $n_P$ is not zero and has the derivative $n_P'$, a small $\heatexponent$ changes the exponent by the relative amount</p>
+<eq id="e5">\frac{1}{n_P(\logstress)}\,\frac{\pd n}{\pd \heatexponent}\bigg|_{\heatexponent=0} = 1 + \frac{\logstress\,n_P'(\logstress)}{n_P(\logstress)}</eq></div>
 <ol class="proof">
-<li><h4>Exponent without $m$</h4><p>Equation [[:e2]] with $m=0$ is $n(x) = (1+d)\,n_P((1+d)\,x)$. At $x = 0$ this is $(1+d)\,n_P(0)$.</p></li>
-<li><h4>Derivative with respect to $d$</h4><p>By the product rule and the chain rule, at $d = 0$,</p><eq>\frac{\pd n}{\pd d}\bigg|_{d=0} = n_P(x) + x\,n_P'(x)</eq><p>Division by $n_P(x)$ gives [[:e5]].</p></li>
+<li><h4>Exponent without $m$</h4><p>Equation [[:e2]] with $m=0$ is $n(\logstress) = (1+\heatexponent)\,n_P((1+\heatexponent)\,\logstress)$. At $\logstress = 0$ this is $(1+\heatexponent)\,n_P(0)$.</p></li>
+<li><h4>Derivative with respect to $\heatexponent$</h4><p>By the product rule and the chain rule, at $\heatexponent = 0$,</p><eq>\frac{\pd n}{\pd \heatexponent}\bigg|_{\heatexponent=0} = n_P(\logstress) + \logstress\,n_P'(\logstress)</eq><p>Division by $n_P(\logstress)$ gives [[:e5]].</p></li>
 </ol>
 <symbols>
-$n$ | exponent of the heat at the stress with the logarithm $x$ | none
-$n_P,\ n_P'$ | exponent of the common curve and its derivative with respect to $x$ | none
-$x$ | $\ln(\sigma/\sigma_0)$ | none
-$d$ | constant of the heat | none
+n | Here that of the heat at the stress with the logarithm $x$
+$n_P,\ n_P'$ | exponent of the common curve and its derivative with respect to $\logstress$ | none
+logstress | Here $\ln(\sigma/\sigma_0)$
+heatexponent
 </symbols>
-<p>The value $d$ is the relative difference at the reference stress only, unless $n_P$ is constant. Below the reference stress the factor [[:e5]] can be negative: for $P(u) = -\mathrm e^{u}$ every heat with $d \gt 0$ has the higher exponent at $x = 0$ and the lower one at $x = -2$.</p>
+<p>The value $\heatexponent$ is the relative difference at the reference stress only, unless $n_P$ is constant. Below the reference stress the factor [[:e5]] can be negative: for $P(u) = -\euler^{u}$ every heat with $\heatexponent \gt 0$ has the higher exponent at $\logstress = 0$ and the lower one at $\logstress = -2$.</p>
 <symbols>
-$\mathrm e$ | base of the natural logarithm, 2.718 | none
-$P,\ u,\ x,\ d$ | as above | none
+euler
+logstress
+heatexponent
+$P,\ u$ | as above | none
 </symbols>
 <lean name="StatisticalInference.equalStressSlope"></lean>
 <lean name="StatisticalInference.equalStressSign"></lean>
 
 <h2>Dependence of the sign on the basis of comparison</h2>
 <div class="statement"><h3>Lower at equal stress, higher at equal life</h3><status kind="proved" by="StatisticalInference.signDependsOnBasis"></status>
-<p>There is a common curve whose exponent increases with stress, and a stronger heat ($m \gt 0$, $d \gt 0$), such that the exponent of the heat is lower than that of the average heat at the reference stress, and higher at equal life, for every life.</p></div>
-<div class="box"><h3>Example that proves the statement</h3><p>Let $P(u) = -\mathrm e^{u}$, so that $n_P(u) = \mathrm e^{u}$, with $m = 0.5$ and $d = 0.15$. At equal stress $x = 0$ the reduced stress is $1.15\cdot(-0.5) = -0.575$, and</p>
-<eq>n = 1.15\;\mathrm e^{-0.575} = 0.65 \;\lt\; 1 = n_P(0)</eq>
+<p>There is a common curve whose exponent increases with stress, and a stronger heat ($m \gt 0$, $\heatexponent \gt 0$), such that the exponent of the heat is lower than that of the average heat at the reference stress, and higher at equal life, for every life.</p></div>
+<div class="box"><h3>Example that proves the statement</h3><p>Let $P(u) = -\euler^{u}$, so that $n_P(u) = \euler^{u}$, with $m = 0.5$ and $\heatexponent = 0.15$. At equal stress $\logstress = 0$ the reduced stress is $1.15\cdot(-0.5) = -0.575$, and</p>
+<eq>n = 1.15\;\euler^{-0.575} = 0.65 \;\lt\; 1 = n_P(0)</eq>
 <p>At equal life, equation [[:e3]] gives $n = 1.15\,n_P$, which is higher by 15 %.</p></div>
 <symbols>
-$n$ | exponent of the heat | none
-$n_P,\ P,\ u,\ m,\ d$ | as above | none
+n | Here that of the heat
+heatexponent
+$n_P,\ P,\ u,\ m$ | as above | none
 </symbols>
 <p>A statement such as "vanadium lowers the exponent" has no meaning without the quantity that is held equal.</p>
 <lean name="StatisticalInference.signDependsOnBasis"></lean>
 
 <h2>Limits of the description</h2>
 <ul>
-<li><strong>Constant exponent.</strong> If the common exponent is constant, $P(u) = a - n_0 u$, two sets of constants give the same life at every stress if and only if they agree in $n_0(1+d)$ and in $k + n_0(1+d)\,m$. A factor on time and a factor on strength then cannot be separated. The separation in the data rests on the curvature of the common curve.</li>
-<li><strong>Strength that depends on temperature.</strong> Let a heat have one strength at each temperature that does not change with time, but changes with temperature in another way than that of the average heat. Cases exist that equation [[:e1]] with $d=0$ does not describe. The proof uses $P(u) = -\mathrm e^{u}$ and $m = z$. If $d = 0$ is rejected with tests at several temperatures, a change of the strength with time does not follow.</li>
+<li><strong>Constant exponent.</strong> If the common exponent is constant, $P(u) = a - n_0 u$, two sets of constants give the same life at every stress if and only if they agree in $n_0(1+\heatexponent)$ and in $k + n_0(1+\heatexponent)\,m$. A factor on time and a factor on strength then cannot be separated. The separation in the data rests on the curvature of the common curve.</li>
+<li><strong>Strength that depends on temperature.</strong> Let a heat have one strength at each temperature that does not change with time, but changes with temperature in another way than that of the average heat. Cases exist that equation [[:e1]] with $\heatexponent=0$ does not describe. The proof uses $P(u) = -\euler^{u}$ and $m = z$. If $\heatexponent = 0$ is rejected with tests at several temperatures, a change of the strength with time does not follow.</li>
 </ul>
 <symbols>
 $a$ | value of the common curve at $u = 0$ | none
 $n_0$ | constant exponent of the common curve | none
-$k,\ m,\ d,\ u,\ z,\ P$ | as in equation [[:e1]] | none
+heatexponent
+$k,\ m,\ u,\ z,\ P$ | as in equation [[:e1]] | none
 </symbols>
 <lean name="StatisticalInference.constantExponent"></lean>
 <lean name="StatisticalInference.strengthWithTemperature"></lean>
@@ -125,18 +134,18 @@ $k,\ m,\ d,\ u,\ z,\ P$ | as in equation [[:e1]] | none
 <h2>Probability of a rank</h2>
 <p>All tests of a hypothesis on this page use the same argument: if an observed number is one of several equivalent numbers, it is the largest with a small probability.</p>
 <div class="statement"><h3>Rank among exchangeable numbers</h3><status kind="proved" by="StatisticalInference.rankTest"></status>
-<p>Let $t_0, t_1, \dots, t_B$ be random numbers whose joint distribution does not change if their order is changed. Let</p>
+<p>Let $\tvalue_0, \tvalue_1, \dots, \tvalue_B$ be random numbers whose joint distribution does not change if their order is changed. Let</p>
 <eq id="e6">p = \frac{1 + N_\ge}{B+1}</eq>
-<p>where $N_\ge$ is the number of the values $t_1,\dots,t_B$ that are not smaller than $t_0$.</p>
+<p>where $N_\ge$ is the number of the values $\tvalue_1,\dots,\tvalue_B$ that are not smaller than $\tvalue_0$.</p>
 <p>Then the probability of $p \le \alpha$ is at most $\alpha$, for every $\alpha \ge 0$ and every $B$.</p></div>
 <ol class="proof">
-<li><h4>Translation</h4><p>The numerator of [[:e6]] is the number of all $t_0,\dots,t_B$ that are not smaller than $t_0$, with $t_0$ itself. Hence $p \le \alpha$ means that at most $c = \alpha(B+1)$ of the numbers are not smaller than $t_0$.</p></li>
-<li><h4>Number of such places</h4><p>Call an index $i$ "high" if at most $c$ of the numbers are not smaller than $t_i$. Take the smallest $t_i$ among the high indices. All other high indices have numbers that are not smaller. Their number is therefore at most $c$. Thus at most $c$ indices are high, whatever the values are.</p></li>
-<li><h4>Equal probabilities</h4><p>An exchange of $t_0$ and $t_i$ does not change the joint distribution. Each index is therefore high with the same probability $w$. The expected number of high indices is $(B+1)\,w$, and by step 2 it is at most $c$:</p><eq>(B+1)\,w \le \alpha\,(B+1)\quad\Rightarrow\quad w \le \alpha</eq></li>
+<li><h4>Translation</h4><p>The numerator of [[:e6]] is the number of all $\tvalue_0,\dots,\tvalue_B$ that are not smaller than $\tvalue_0$, with $\tvalue_0$ itself. Hence $p \le \alpha$ means that at most $c = \alpha(B+1)$ of the numbers are not smaller than $\tvalue_0$.</p></li>
+<li><h4>Number of such places</h4><p>Call an index $i$ "high" if at most $c$ of the numbers are not smaller than $\tvalue_i$. Take the smallest $\tvalue_i$ among the high indices. All other high indices have numbers that are not smaller. Their number is therefore at most $c$. Thus at most $c$ indices are high, whatever the values are.</p></li>
+<li><h4>Equal probabilities</h4><p>An exchange of $\tvalue_0$ and $\tvalue_i$ does not change the joint distribution. Each index is therefore high with the same probability $w$. The expected number of high indices is $(B+1)\,w$, and by step 2 it is at most $c$:</p><eq>(B+1)\,w \le \alpha\,(B+1)\quad\Rightarrow\quad w \le \alpha</eq></li>
 </ol>
 <symbols>
-$t_0$ | observed value of the test quantity | none
-$t_1, \dots, t_B$ | drawn or simulated values | none
+$\tvalue_0$ | observed value of the test quantity | none
+$\tvalue_1, \dots, \tvalue_B$ | drawn or simulated values | none
 $B$ | number of draws | none
 $p$ | p value as the program computes it | none
 $N_\ge$ | number of drawn values that are not smaller than the observed one | none
@@ -147,9 +156,9 @@ $w$ | probability that a given index is high | none
 <lean name="StatisticalInference.rankTest"></lean>
 
 <h2>Test of one strength for each heat</h2>
-<p>The largest likelihood of equation [[:e1]] is computed without and with $d$. Twice the logarithm of their quotient is the likelihood ratio. Then data are simulated from the model without $d$, and the ratio is computed for each simulated set.</p>
+<p>The largest likelihood of equation [[:e1]] is computed without and with $\heatexponent$. Twice the logarithm of their quotient is the likelihood ratio. Then data are simulated from the model without $\heatexponent$, and the ratio is computed for each simulated set.</p>
 <div class="statement"><h3>Limit from simulations</h3><status kind="proved" by="StatisticalInference.simulatedLimit"></status>
-<p>Assume that $d = 0$ for all heats, that the common curve is correct, that the strengths and activation energies of the heats and the scatter of the tests have the distributions from which the simulated sets are drawn, and that all sets are independent. Let the ratio be one and the same function of the data for all sets. If at least $j$ of the $B$ simulated ratios do not exceed the limit, the observed ratio exceeds it with a probability of at most</p>
+<p>Assume that $\heatexponent = 0$ for all heats, that the common curve is correct, that the strengths and activation energies of the heats and the scatter of the tests have the distributions from which the simulated sets are drawn, and that all sets are independent. Let the ratio be one and the same function of the data for all sets. If at least $j$ of the $B$ simulated ratios do not exceed the limit, the observed ratio exceeds it with a probability of at most</p>
 <eq id="e7">\frac{B-j+1}{B+1}</eq></div>
 <ol class="proof">
 <li><h4>Exchangeable ratios</h4><p>The observed set and the simulated sets are independent and have the same distribution. Their order can be changed without a change of the joint distribution. The same holds for the ratios, which are one function of the sets.</p></li>
@@ -160,13 +169,13 @@ $w$ | probability that a given index is high | none
 $B$ | number of simulated sets of data | none
 $j$ | number of simulated ratios that do not exceed the limit | none
 $c,\ w$ | as in the previous proof | none
-$d$ | constant of a heat in equation [[:e1]] | none
+heatexponent | See equation [[:e1]]
 </symbols>
 <lean name="StatisticalInference.simulatedLimit"></lean>
 <lean name="StatisticalInference.oneStrength"></lean>
 <figure data-figure="likelihood-ratios"></figure>
 <symbols>
-$d$ | constant of a heat in equation [[:e1]]. Without $d$: one strength for all lives | none
+heatexponent | See equation [[:e1]]. Without $\heatexponent$: one strength for all lives
 </symbols>
 <!-- RESULT-D -->
 
@@ -188,19 +197,19 @@ $\alpha$ | level of the test | none
 <lean name="StatisticalInference.permutationTest"></lean>
 <figure data-figure="permutations"></figure>
 <symbols>
-$t$ | t value: slope of the regression on the parameter divided by its standard error | none
+tvalue
 $p$ | p value, equation [[:e6]] | none
 </symbols>
 <!-- STRATA -->
 
 <h2>Several parameters, groups and variants</h2>
 <ul>
-<li><strong>Parameters.</strong> Each $|t|$ is compared with the largest $|t|$ of all parameters after each permutation. The largest of several numbers is not smaller than each of them. The probability of a false declaration among all parameters without a relation is therefore at most $\alpha$ for the whole set, and not for each parameter.</li>
+<li><strong>Parameters.</strong> Each $|\tvalue|$ is compared with the largest $|\tvalue|$ of all parameters after each permutation. The largest of several numbers is not smaller than each of them. The probability of a false declaration among all parameters without a relation is therefore at most $\alpha$ for the whole set, and not for each parameter.</li>
 <li><strong>Variants.</strong> An effect is declared only if it is found in every planned variant of the evaluation and if it also reduces the error of prediction. This is a part of the cases in which the planned evaluation declares it. Its probability cannot be larger.</li>
 <li><strong>Groups and quantities.</strong> For $F$ separate tests, the probability of any false declaration is at most $F\alpha$. Four groups and three quantities give 12 tests and a bound of $12\cdot0.05 = 0.6$. The level of 5 % belongs to one group and one quantity.</li>
 </ul>
 <symbols>
-$|t|$ | size of the t value of a parameter | none
+$|\tvalue|$ | size of the t value of a parameter | none
 $F$ | number of separate tests | none
 $\alpha$ | level of each test | none
 </symbols>
@@ -210,11 +219,11 @@ $\alpha$ | level of each test | none
 
 <h2>Effect of an omitted parameter</h2>
 <div class="statement"><h3>Slope of one parameter alone</h3><status kind="proved" by="StatisticalInference.singleParameter"></status>
-<p>Let the values depend on two parameters, $v_h = a + b_1 x_h + b_2 y_h + e_h$, and let $x_h$ not be the same for all compositions. The regression on $x$ alone has the slope</p>
-<eq id="e8">\hat b = b_1 + b_2\,\frac{C_{xy}}{C_{xx}} + \frac{C_{xe}}{C_{xx}}</eq></div>
+<p>Let the values depend on two parameters, $v_h = a + b_1 x_h + b_2 y_h + \scatter_h$, and let $x_h$ not be the same for all compositions. The regression on $x$ alone has the slope</p>
+<eq id="e8">\hat b = b_1 + b_2\,\frac{C_{xy}}{C_{xx}} + \frac{C_{x\scatter}}{C_{xx}}</eq></div>
 <ol class="proof">
 <li><h4>Slope of a regression</h4><p>The weighted least squares slope of $v$ on $x$ is $\hat b = C_{xv}/C_{xx}$.</p></li>
-<li><h4>Covariance with the values</h4><p>The covariance is linear in each argument, and the covariance with a constant is zero:</p><eq>C_{xv} = b_1 C_{xx} + b_2 C_{xy} + C_{xe}</eq></li>
+<li><h4>Covariance with the values</h4><p>The covariance is linear in each argument, and the covariance with a constant is zero:</p><eq>C_{xv} = b_1 C_{xx} + b_2 C_{xy} + C_{x\scatter}</eq></li>
 <li><h4>Division</h4><p>Division by $C_{xx} \neq 0$ gives [[:e8]].</p></li>
 </ol>
 <symbols>
@@ -222,9 +231,9 @@ $v_h$ | value of composition $h$: logarithm of the strength, or relative differe
 $x_h,\ y_h$ | two parameters of composition $h$, for example the contents of W and Si | % by mass
 $a$ | constant of the regression | none
 $b_1, b_2$ | effects of the two parameters | 1/(% by mass)
-$e_h$ | remainder of composition $h$ | none
+scatter | $\scatter_h$ is the remainder of composition $h$
 $\hat b$ | slope of the regression on $x$ alone | 1/(% by mass)
-$C_{xx}, C_{xy}, C_{xe}, C_{xv}$ | weighted covariances between the compositions | product of the units
+$C_{xx}, C_{xy}, C_{x\scatter}, C_{xv}$ | weighted covariances between the compositions | product of the units
 </symbols>
 <p>A parameter without any effect of its own ($b_1 = 0$) has a slope if it is correlated with one that has an effect. A slope is an association and no proof of a cause. In heats of steel, many contents are changed together.</p>
 <lean name="StatisticalInference.singleParameter"></lean>
@@ -259,22 +268,24 @@ $\Phi,\ v_h,\ \bar v_h$ | as in equation [[:e9]] | none
 
 <h2>Assumptions and conclusions</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Assumption</th><th>Conclusion that needs it</th><th>Evidence</th></tr></thead><tbody>
-<tr><td>The common curve is a polynomial of $\ln\sigma$ and $1/T$, and heats differ only by $k$, $m$, $q$ and $d$</td><td>All values of strength and exponent</td><td>A polynomial of one degree more gives nearly the same likelihood ratios for $d$. Other forms were not tried</td></tr>
+<tr><td>The common curve is a polynomial of $\ln\sigma$ and $1/T$, and heats differ only by $k$, $m$, $q$ and $\heatexponent$</td><td>All values of strength and exponent</td><td>A polynomial of one degree more gives nearly the same likelihood ratios for $\heatexponent$. Other forms were not tried</td></tr>
 <tr><td>Constants of the heats and scatter are normally distributed and independent</td><td>One strength for each heat is not sufficient</td><td>Assumed, not tested</td></tr>
-<tr><td>The life decreases with the reduced stress</td><td>Meaning of $m$ and $d$</td><td>Met by the fitted curves except at a few tests</td></tr>
+<tr><td>The life decreases with the reduced stress</td><td>Meaning of $m$ and $\heatexponent$</td><td>Met by the fitted curves except at a few tests</td></tr>
 <tr><td>Simulated and observed ratios are one function of the data</td><td>Probability [[:e7]]</td><td>Approximation. The constants of the simulation are estimated, and the observed ratio comes from the nonlinear regression, the simulated ones from its linear form</td></tr>
 <tr><td>Compositions are exchangeable if the parameter has no relation</td><td>Declared effects of single parameters</td><td>Not met between grades, because heats of one grade resemble each other</td></tr></tbody></table></div>
 <symbols>
 sigma
 T
-$k,\ m,\ q,\ d$ | constants of a heat in equation [[:e1]] | none
+heatexponent
+$k,\ m,\ q$ | constants of a heat in equation [[:e1]] | none
 </symbols>
 <p>No statement of this page concerns a cause. The results for the steels are in <a href="composition-results.html">[[composition-results]]</a>.</p>
 
-<div class="box"><h3>Exercise</h3><p>A heat has $m = 0.1$ and $d = 0.2$. Calculate its strength at the lives that the average heat has at $\sigma_0$ and at $\sigma_0/2$.</p>
-<details class="more"><summary>Solution</summary><p>For $\sigma_0$, $y = 0$ and $S = \mathrm e^{0.1} = 1.11$. For $\sigma_0/2$, $y = -\ln 2 = -0.693$ and by [[:e4]] $\ln S = 0.1 + (0.2/1.2)\cdot 0.693 = 0.216$, so that $S = 1.24$. The heat with the higher exponent at equal life is relatively stronger at the longer life, in agreement with <a href="equal-life.html#eq-e3">equation [[equal-life:e3]] of [[equal-life]]</a>.</p></details></div>
+<div class="box"><h3>Exercise</h3><p>A heat has $m = 0.1$ and $\heatexponent = 0.2$. Calculate its strength at the lives that the average heat has at $\sigma_0$ and at $\sigma_0/2$.</p>
+<details class="more"><summary>Solution</summary><p>For $\sigma_0$, $y = 0$ and $\heatstrength = \euler^{0.1} = 1.11$. For $\sigma_0/2$, $y = -\ln 2 = -0.693$ and by [[:e4]] $\ln \heatstrength = 0.1 + (0.2/1.2)\cdot 0.693 = 0.216$, so that $\heatstrength = 1.24$. The heat with the higher exponent at equal life is relatively stronger at the longer life, in agreement with <a href="equal-life.html#eq-e3">equation [[equal-life:e3]] of [[equal-life]]</a>.</p></details></div>
 <symbols>
-$S$ | strength of the heat at the given life | none
+heatstrength | Here at the given life
 $\sigma_0$ | reference stress | MPa
-$y,\ m,\ d$ | as in equation [[:e4]] | none
+heatexponent
+$y,\ m$ | as in equation [[:e4]] | none
 </symbols>

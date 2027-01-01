@@ -3,172 +3,172 @@
 
 <h2>Situation</h2>
 <figure data-figure="disc-line"></figure>
-<p>The coordinates move with the tip. The crack lies on $y=0$, $x\lt0$ and grows towards positive $x$. Seen from the tip, each material point travels from the right to the left on a line of constant height $y$. It enters the disc of radius $R$ at the front, creeps on its way, and leaves creep strain in the wake behind the tip. In polar coordinates $x=r\cos\theta$, $y=r\sin\theta$.</p>
+<p>The coordinates move with the tip. The crack lies on $\across=0$, $\ahead\lt0$ and grows towards positive $\ahead$. Seen from the tip, each material point travels from the right to the left on a line of constant height $\across$. It enters the disc of radius $\disc$ at the front, creeps on its way, and leaves creep strain in the wake behind the tip. In polar coordinates $\ahead=r\cos\azimuth$, $\across=r\sin\azimuth$.</p>
 <symbols>
-$x$ | coordinate from the tip in the direction of crack growth | m
-$y$ | coordinate across the crack plane, height of a material line | m
-$r$ | distance from the tip, and radius of a circle around it | m
-$\theta$ | angle around the tip, from $-\pi$ to $\pi$, measured from the line ahead of the crack | rad
-$R$ | radius of the disc in which the conditions hold. Not the gas constant | m
-$X$ | position at which the line enters the disc, $X=\sqrt{R^2-y^2}$ | m
+ahead
+across | Also the height of a material line
+r | Also the radius of a circle around the tip
+azimuth | From $-\pi$ to $\pi$
+disc
+entrance
 n
 </symbols>
 
 <h2>Definitions</h2>
 <h3>Stress, strain and creep law</h3>
 <p>In anti-plane shear two shear stresses and two shear strains are not zero. They form vectors in the plane. The strain is elastic strain plus creep strain:</p>
-<eq id="e1">\begin{aligned}\gamma &= \frac{\tau}{G} + \gamma^{\mathrm c},\qquad \tau=(\tau_{xz},\tau_{yz})\\ |\tau|&=\sqrt{\tau_{xz}^2+\tau_{yz}^2}\end{aligned}</eq>
-<eq id="e2">\dot\gamma^{\mathrm c} = A\,|\tau|^{n-1}\,\tau</eq>
-<p>The field moves with the tip at the speed $v$ and keeps its form. In the time $\dd t$ a material point moves by $\dd x=-v\,\dd t$ relative to the tip. The creep law becomes a differential equation along the line $y=\text{const}$:</p>
-<eq id="e3">\frac{\pd\gamma^{\mathrm c}}{\pd x} = -\frac{A}{v}\,|\tau|^{n-1}\,\tau</eq>
+<eq id="e1">\begin{aligned}\shearstrain &= \frac{\shear}{G} + \creepshear,\qquad \shear=(\shear_{xz},\shear_{yz})\\ |\shear|&=\sqrt{\shear_{xz}^2+\shear_{yz}^2}\end{aligned}</eq>
+<eq id="e2">\dot\creepshear = \norton\,|\shear|^{n-1}\,\shear</eq>
+<p>The field moves with the tip at the speed $\speed$ and keeps its form. In the time $\dd t$ a material point moves by $\dd \ahead=-\speed\,\dd t$ relative to the tip. The creep law becomes a differential equation along the line $\across=\text{const}$:</p>
+<eq id="e3">\frac{\pd\creepshear}{\pd \ahead} = -\frac{\norton}{\speed}\,|\shear|^{n-1}\,\shear</eq>
 <symbols>
-$\gamma$ | vector of the shear strains $(\gamma_{xz},\gamma_{yz})$ | none
-$\gamma^{\mathrm c}$ | vector of the creep shear strains. $\dot\gamma^{\mathrm c}$ is its rate for a material point, in 1/h | none
-$\tau$ | vector of the shear stresses, with the size $\lvert \tau\rvert$ | MPa
+shearstrain
+creepshear
+shear
 G
-$A$ | constant of the creep law in shear | 1/(h MPa$^n$)
+norton | Here of the law in shear, equation [[:e2]]
 n
-$v$ | speed of the crack tip | m/h
-$t$ | time | h
+speed
+t
 </symbols>
 
 <h3>Energy flux</h3>
-<p>Two contributions bring energy into the disc inside the circle of radius $r$. Per unit of time and of thickness, the material carries the elastic energy $|\tau|^2/(2G)$ per volume through the circle with the speed $v$, which gives $v\,|\tau|^2/(2G)\cos\theta$ per length of the circle. The traction $\tau_{\mathrm n}$ does work at the velocity $-v\,\gamma_{xz}$ of the displacement along the crack front, because $\gamma_{xz}=\pd u_z/\pd x$. Dividing by the new crack area $v$ per time and thickness gives</p>
-<eq id="e4">\begin{aligned}\Phi(r) &= \int_{-\pi}^{\pi}\Big(\frac{|\tau|^2}{2G}\cos\theta - \tau_{\mathrm n}\,\gamma_{xz}\Big)\, r\,\dd\theta\\ \tau_{\mathrm n} &= \tau_{xz}\cos\theta+\tau_{yz}\sin\theta\end{aligned}</eq>
+<p>Two contributions bring energy into the disc inside the circle of radius $r$. Per unit of time and of thickness, the material carries the elastic energy $|\shear|^2/(2G)$ per volume through the circle with the speed $\speed$, which gives $\speed\,|\shear|^2/(2G)\cos\azimuth$ per length of the circle. The traction $\traction$ does work at the velocity $-\speed\,\growthshear$ of the displacement along the crack front, because $\growthshear=\pd \displacement_z/\pd \ahead$. Dividing by the new crack area $\speed$ per time and thickness gives</p>
+<eq id="e4">\begin{aligned}\flux(r) &= \int_{-\pi}^{\pi}\Big(\frac{|\shear|^2}{2G}\cos\azimuth - \traction\,\growthshear\Big)\, r\,\dd\azimuth\\ \traction &= \shear_{xz}\cos\azimuth+\shear_{yz}\sin\azimuth\end{aligned}</eq>
 <symbols>
-$\Phi(r)$ | energy flux: energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack | J/m²
-$\tau_{\mathrm n}$ | traction on the circle, in the direction of the crack front | MPa
-$u_z$ | displacement along the crack front | m
-$\gamma_{xz}$ | component of the strain that belongs to the direction of growth, $\gamma_{xz}=\tau_{xz}/G+\gamma^{\mathrm c}_{xz}$ | none
+flux
+traction
+displacement | $\displacement_z$ is along the crack front
+growthshear | $\growthshear=\shear_{xz}/G+\creepshear_{xz}$
 </symbols>
-<p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses [[:e4]] as the definition of $\Phi$ and does not use that a displacement exists.</p>
+<p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses [[:e4]] as the definition of $\flux$ and does not use that a displacement exists.</p>
 
 <h2>Statement</h2>
 <div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_zero GrowingCrack.fluxDensity_integrable"></status>
-<p>Let $G\gt0$, $v\gt0$, $A\ge0$, $R\gt0$, and let $\tau$ and $\gamma^{\mathrm c}$ be measurable functions of the point. Suppose that in the disc $r\le R$, off the line $y=0$:</p>
+<p>Let $G\gt0$, $\speed\gt0$, $\norton\ge0$, $\disc\gt0$, and let $\shear$ and $\creepshear$ be measurable functions of the point. Suppose that in the disc $r\le \disc$, off the line $\across=0$:</p>
 <ol>
 <li><b>Steady power-law creep.</b> Equation [[:e3]] holds at every point.</li>
-<li><b>Bounded creep strain ahead.</b> There is a number $c_0$ with $|\gamma^{\mathrm c}(X,y)|\le c_0$ for all $y\ne0$, $|y|\le R$.</li>
-<li><b>Envelope of finite dissipation.</b> There is a function $T$ with $|\tau|\le T(r)$ at every point, $T$ does not increase with $r$, and $\int_0^R T(r)^{n+1}\,r\,\dd r$ is finite.</li>
+<li><b>Bounded creep strain ahead.</b> There is a number $\entrystrain$ with $|\creepshear(\entrance,\across)|\le \entrystrain$ for all $\across\ne0$, $|\across|\le \disc$.</li>
+<li><b>Envelope of finite dissipation.</b> There is a function $\envelope$ with $|\shear|\le \envelope(r)$ at every point, $\envelope$ does not increase with $r$, and $\int_0^\disc \envelope(r)^{n+1}\,r\,\dd r$ is finite.</li>
 </ol>
-<p>If $n\ge3$, then $\Phi(r)\to0$ for $r\to0$. For all sufficiently small $r$ the integral [[:e4]] exists.</p></div>
+<p>If $n\ge3$, then $\flux(r)\to0$ for $r\to0$. For all sufficiently small $r$ the integral [[:e4]] exists.</p></div>
 <lean name="GrowingCrack.energyFlux_tendsto_zero"></lean>
 <lean name="GrowingCrack.fluxDensity_integrable"></lean>
 <symbols>
-$c_0$ | bound of the creep strain with which the material enters the disc | none
-$T(r)$ | envelope, upper bound of the stress at the distance $r$. Not a temperature | MPa
+entrystrain
+envelope
 </symbols>
-<p>Condition 3 is a condition on the dissipation. The creep dissipation per volume is $\tau\cdot\dot\gamma^{\mathrm c}=A|\tau|^{n+1}$. For $A\gt0$, $2\pi A\int_0^R T^{n+1}r\,\dd r$ is the dissipation that belongs to a stress equal to the envelope on every circle. Condition 3 requires more than a finite dissipation of the field itself. <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a> shows that this difference matters.</p>
+<p>Condition 3 is a condition on the dissipation. The creep dissipation per volume is $\shear\cdot\dot\creepshear=\norton|\shear|^{n+1}$. For $\norton\gt0$, $2\pi \norton\int_0^\disc \envelope^{n+1}r\,\dd r$ is the dissipation that belongs to a stress equal to the envelope on every circle. Condition 3 requires more than a finite dissipation of the field itself. <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a> shows that this difference matters.</p>
 
 <h2>Idea of the proof</h2>
-<p>A finite dissipation limits the singularity of the stress: near the tip it is smaller than every multiple of $r^{-p}$ with $p=2/(n+1)$. The creep law then limits the creep strain on each material line. In the flux, the part with the creep strain vanishes for every $n\gt1$. The elastic part contains the stress squared times $r$. It vanishes if $1-2p\ge0$, and this is $n\ge3$.</p>
+<p>A finite dissipation limits the singularity of the stress: near the tip it is smaller than every multiple of $r^{-\limitpower}$ with $\limitpower=2/(n+1)$. The creep law then limits the creep strain on each material line. In the flux, the part with the creep strain vanishes for every $n\gt1$. The elastic part contains the stress squared times $r$. It vanishes if $1-2\limitpower\ge0$, and this is $n\ge3$.</p>
 
 <h2>Proof</h2>
 <p>All quantities are taken as numbers in fixed units. The unit of length is called 1, and “$r\le1$” means a distance below it. Two powers occur throughout:</p>
-<eq id="e5">\begin{aligned}p&=\frac{2}{n+1}\\ q&=np=\frac{2n}{n+1}\\ q-1&=\frac{n-1}{n+1}=1-p\end{aligned}</eq>
+<eq id="e5">\begin{aligned}\limitpower&=\frac{2}{n+1}\\ q&=n\limitpower=\frac{2n}{n+1}\\ q-1&=\frac{n-1}{n+1}=1-\limitpower\end{aligned}</eq>
 <symbols>
-$p$ | power of the largest stress singularity that condition 3 allows, $0\lt p\lt1$ for $n\gt1$ | none
+limitpower | $0\lt \limitpower\lt1$ for $n\gt1$
 $q$ | power of the creep rate that belongs to it, $1\lt q\lt2$ for $n\gt1$ | none
 </symbols>
 <ol class="proof">
 <li><h4>Bound of the stress from the finite dissipation</h4>
-<p><b>Claim.</b> For every $\epsilon\gt0$ there is a radius $\delta\le R$ with</p>
-<eq id="e6">T(r)\le\epsilon\,r^{-p}\qquad\text{for } 0\lt r\le\delta</eq>
-<p>The envelope is not negative, because it is an upper bound of $|\tau|$. Let $F(r)=\int_0^rT(s)^{n+1}s\,\dd s$. The integral up to $R$ is finite, so that $F(r)\to0$ for $r\to0$. Choose $\delta$ with $F(r)\lt\epsilon^{n+1}/4$ for all $r\le\delta$. Now look only at the outer half of the interval, $r/2\le s\le r$. There $T(s)\ge T(r)$, because $T$ does not increase with the distance, and $s\ge r/2$. Therefore</p>
-<eq>F(r)\;\ge\;\int_{r/2}^{r}T(s)^{n+1}s\,\dd s\;\ge\;T(r)^{n+1}\cdot\frac r2\cdot\frac r2</eq>
-<p>It follows that $T(r)^{n+1}r^2\le4F(r)\lt\epsilon^{n+1}$. The root of order $n+1$ gives [[:e6]], since $r^{-2/(n+1)}=r^{-p}$.</p></li>
+<p><b>Claim.</b> For every $\epsilon\gt0$ there is a radius $\delta\le \disc$ with</p>
+<eq id="e6">\envelope(r)\le\epsilon\,r^{-\limitpower}\qquad\text{for } 0\lt r\le\delta</eq>
+<p>The envelope is not negative, because it is an upper bound of $|\shear|$. Let $F(r)=\int_0^r\envelope(\xi)^{n+1}\xi\,\dd \xi$. The integral up to $\disc$ is finite, so that $F(r)\to0$ for $r\to0$. Choose $\delta$ with $F(r)\lt\epsilon^{n+1}/4$ for all $r\le\delta$. Now look only at the outer half of the interval, $r/2\le \xi\le r$. There $\envelope(\xi)\ge \envelope(r)$, because $\envelope$ does not increase with the distance, and $\xi\ge r/2$. Therefore</p>
+<eq>F(r)\;\ge\;\int_{r/2}^{r}\envelope(\xi)^{n+1}\xi\,\dd \xi\;\ge\;\envelope(r)^{n+1}\cdot\frac r2\cdot\frac r2</eq>
+<p>It follows that $\envelope(r)^{n+1}r^2\le4F(r)\lt\epsilon^{n+1}$. The root of order $n+1$ gives [[:e6]], since $r^{-2/(n+1)}=r^{-\limitpower}$.</p></li>
 
 <li><h4>Bound of the creep rate in the whole disc</h4>
 <p><b>Claim.</b> For every $\epsilon_1\gt0$ there is a $\delta$ with</p>
-<eq id="e7">T(r)^n\le T(\delta)^n+\epsilon_1\,r^{-q}\qquad\text{for } 0\lt r\le R</eq>
-<p>Use step 1 with $\epsilon=\epsilon_1^{1/n}$. For $r\le\delta$ it gives $T(r)^n\le\epsilon_1\,r^{-np}=\epsilon_1r^{-q}$. For $\delta\le r\le R$ the envelope is at most $T(\delta)$. In both cases [[:e7]] holds, because both terms on the right are not negative.</p></li>
+<eq id="e7">\envelope(r)^n\le \envelope(\delta)^n+\epsilon_1\,r^{-q}\qquad\text{for } 0\lt r\le \disc</eq>
+<p>Use step 1 with $\epsilon=\epsilon_1^{1/n}$. For $r\le\delta$ it gives $\envelope(r)^n\le\epsilon_1\,r^{-n\limitpower}=\epsilon_1r^{-q}$. For $\delta\le r\le \disc$ the envelope is at most $\envelope(\delta)$. In both cases [[:e7]] holds, because both terms on the right are not negative.</p></li>
 
 <li><h4>Creep strain on a material line</h4>
-<p><b>Claim.</b> For every $\epsilon\gt0$ there is a number $M$ such that at every point of the disc with $y\ne0$</p>
-<eq id="e8">|\gamma^{\mathrm c}(x,y)|\;\le\;M+\epsilon\,|y|^{\,p-1}</eq>
-<p>Let $\rho(s)=\sqrt{s^2+y^2}$ be the distance from the tip at the position $s$ of the line. By [[:e3]] and condition 3 the strain changes at most at the rate $(A/v)\,T(\rho)^n$ per length. A function changes by at most the integral of a bound of its derivative. From the entry at $X$ to the position $x$:</p>
-<eq>|\gamma^{\mathrm c}(x,y)|\;\le\;c_0+\frac Av\int_x^{X}T(\rho(s))^n\,\dd s</eq>
-<p>Insert [[:e7]]. The first term of [[:e7]] gives at most $2R\,T(\delta)^n$, because the line in the disc is not longer than $2R$. For the second term, $|s|\le\rho$ and $|y|\le\rho$ give $\rho\ge(|s|+|y|)/2$, and the negative power turns the inequality round: $\rho^{-q}\le2^q(|s|+|y|)^{-q}$. The integral over the whole line is</p>
-<eq>\int_{-\infty}^{\infty}\frac{\dd s}{(|s|+|y|)^{q}}=2\int_{|y|}^{\infty}\frac{\dd w}{w^{q}}=\frac{2}{q-1}\,|y|^{1-q}</eq>
+<p><b>Claim.</b> For every $\epsilon\gt0$ there is a number $\boundedstrain$ such that at every point of the disc with $\across\ne0$</p>
+<eq id="e8">|\creepshear(\ahead,\across)|\;\le\;\boundedstrain+\epsilon\,|\across|^{\,\limitpower-1}</eq>
+<p>Let $\pointdistance(\xi)=\sqrt{\xi^2+\across^2}$ be the distance from the tip at the position $\xi$ of the line. By [[:e3]] and condition 3 the strain changes at most at the rate $(\norton/\speed)\,\envelope(\pointdistance)^n$ per length. A function changes by at most the integral of a bound of its derivative. From the entry at $\entrance$ to the position $\ahead$:</p>
+<eq>|\creepshear(\ahead,\across)|\;\le\;\entrystrain+\frac \norton \speed\int_\ahead^{\entrance}\envelope(\pointdistance(\xi))^n\,\dd \xi</eq>
+<p>Insert [[:e7]]. The first term of [[:e7]] gives at most $2\disc\,\envelope(\delta)^n$, because the line in the disc is not longer than $2\disc$. For the second term, $|\xi|\le\pointdistance$ and $|\across|\le\pointdistance$ give $\pointdistance\ge(|\xi|+|\across|)/2$, and the negative power turns the inequality round: $\pointdistance^{-q}\le2^q(|\xi|+|\across|)^{-q}$. The integral over the whole line is</p>
+<eq>\int_{-\infty}^{\infty}\frac{\dd \xi}{(|\xi|+|\across|)^{q}}=2\int_{|\across|}^{\infty}\frac{\dd w}{w^{q}}=\frac{2}{q-1}\,|\across|^{1-q}</eq>
 <p>It is finite because $q\gt1$. This is the first use of $n\gt1$. Together</p>
-<eq>\begin{aligned}|\gamma^{\mathrm c}(x,y)|\le\;&\underbrace{c_0+\frac{2RA}{v}\,T(\delta)^n}_{M}\\&+\underbrace{\frac Av\,\frac{2^{q+1}}{q-1}\,\epsilon_1}_{\le\;\epsilon}\;|y|^{1-q}\end{aligned}</eq>
-<p>Choose $\epsilon_1$ so small that the second factor is at most $\epsilon$. With $1-q=p-1$ this is [[:e8]]. The smaller $\epsilon$ is chosen, the smaller is $\delta$ and the larger is $M$.</p></li>
+<eq>\begin{aligned}|\creepshear(\ahead,\across)|\le\;&\underbrace{\entrystrain+\frac{2\disc \norton}{\speed}\,\envelope(\delta)^n}_{M}\\&+\underbrace{\frac \norton \speed\,\frac{2^{q+1}}{q-1}\,\epsilon_1}_{\le\;\epsilon}\;|\across|^{1-q}\end{aligned}</eq>
+<p>Choose $\epsilon_1$ so small that the second factor is at most $\epsilon$. With $1-q=\limitpower-1$ this is [[:e8]]. The smaller $\epsilon$ is chosen, the smaller is $\delta$ and the larger is $\boundedstrain$.</p></li>
 
 <li><h4>Integral over the circle</h4>
-<p>On the circle $|y|=r|\sin\theta|$. The bound [[:e8]] contains $|\sin\theta|^{p-1}$, which is infinite at $\theta=0$ and at $\theta=\pm\pi$, where the circle crosses the line $y=0$. Its integral is finite. For $0\le\varphi\le\pi/2$ the sine lies above its chord, $\sin\varphi\ge2\varphi/\pi$. The four quarters of the circle contribute equally, and $p-1\lt0$:</p>
-<eq id="e9">\begin{aligned}J&=\int_{-\pi}^{\pi}|\sin\theta|^{p-1}\,\dd\theta\\&\le4\int_0^{\pi/2}\Big(\frac{2\varphi}{\pi}\Big)^{p-1}\dd\varphi\\&=4\cdot\frac{\pi}{2}\cdot\frac1p=\frac{2\pi}{p}=\pi(n+1)\end{aligned}</eq>
-<p>The integral converges because the power $p-1$ lies above $-1$.</p></li>
+<p>On the circle $|\across|=r|\sin\azimuth|$. The bound [[:e8]] contains $|\sin\azimuth|^{\limitpower-1}$, which is infinite at $\azimuth=0$ and at $\azimuth=\pm\pi$, where the circle crosses the line $\across=0$. Its integral is finite. For $0\le\varphi\le\pi/2$ the sine lies above its chord, $\sin\varphi\ge2\varphi/\pi$. The four quarters of the circle contribute equally, and $\limitpower-1\lt0$:</p>
+<eq id="e9">\begin{aligned}J&=\int_{-\pi}^{\pi}|\sin\azimuth|^{\limitpower-1}\,\dd\azimuth\\&\le4\int_0^{\pi/2}\Big(\frac{2\varphi}{\pi}\Big)^{\limitpower-1}\dd\varphi\\&=4\cdot\frac{\pi}{2}\cdot\frac1\limitpower=\frac{2\pi}{\limitpower}=\pi(n+1)\end{aligned}</eq>
+<p>The integral converges because the power $\limitpower-1$ lies above $-1$.</p></li>
 
 <li><h4>Part of the flux with the creep strain</h4>
-<p>Write $\Phi=\Phi_{\mathrm e}+\Phi_{\mathrm c}$, where $\Phi_{\mathrm c}$ contains $\gamma^{\mathrm c}_{xz}$ and $\Phi_{\mathrm e}$ the rest. Use [[:e8]] once and for all with $\epsilon=1$ and keep the number $M$ that belongs to it. The size of the traction is at most $|\tau|$. Let $\epsilon_2\gt0$ and take $r$ so small that [[:e6]] holds with $\epsilon_2$ and $r\le1$. Then</p>
-<eq id="e10">\begin{aligned}|\Phi_{\mathrm c}(r)|&\le\int_{-\pi}^{\pi}|\tau|\,|\gamma^{\mathrm c}|\,r\,\dd\theta\\&\le\epsilon_2\,r^{-p}\big(2\pi M+r^{p-1}J\big)\,r\\&=\epsilon_2\big(2\pi M\,r^{1-p}+J\big)\\&\le\epsilon_2\,(2\pi M+J)\end{aligned}</eq>
-<p>The powers of the singular part cancel exactly: $-p+(p-1)+1=0$. What makes it small is $\epsilon_2$, and not a power of $r$. In the last step $r^{1-p}\le1$ because $p\lt1$. Up to here only $n\gt1$ was used.</p></li>
+<p>Write $\flux=\flux_{\mathrm e}+\flux_{\mathrm c}$, where $\flux_{\mathrm c}$ contains $\creepshear_{xz}$ and $\flux_{\mathrm e}$ the rest. Use [[:e8]] once and for all with $\epsilon=1$ and keep the number $\boundedstrain$ that belongs to it. The size of the traction is at most $|\shear|$. Let $\epsilon_2\gt0$ and take $r$ so small that [[:e6]] holds with $\epsilon_2$ and $r\le1$. Then</p>
+<eq id="e10">\begin{aligned}|\flux_{\mathrm c}(r)|&\le\int_{-\pi}^{\pi}|\shear|\,|\creepshear|\,r\,\dd\azimuth\\&\le\epsilon_2\,r^{-\limitpower}\big(2\pi \boundedstrain+r^{\limitpower-1}J\big)\,r\\&=\epsilon_2\big(2\pi \boundedstrain\,r^{1-\limitpower}+J\big)\\&\le\epsilon_2\,(2\pi \boundedstrain+J)\end{aligned}</eq>
+<p>The powers of the singular part cancel exactly: $-\limitpower+(\limitpower-1)+1=0$. What makes it small is $\epsilon_2$, and not a power of $r$. In the last step $r^{1-\limitpower}\le1$ because $\limitpower\lt1$. Up to here only $n\gt1$ was used.</p></li>
 
 <li><h4>Elastic part of the flux</h4>
-<p>The elastic part of the integrand is $\frac{|\tau|^2}{2G}\cos\theta-\tau_{\mathrm n}\frac{\tau_{xz}}{G}$. Its size is at most $\frac{|\tau|^2}{2G}+\frac{|\tau|^2}{G}=\frac{3|\tau|^2}{2G}$. With [[:e6]] for a number $\epsilon_3$,</p>
-<eq id="e11">\begin{aligned}|\Phi_{\mathrm e}(r)|&\le\frac{3\pi}{G}\,r\,T(r)^2\\&\le\frac{3\pi}{G}\,\epsilon_3^2\;r^{1-2p}\\ 1-2p&=\frac{n-3}{n+1}\end{aligned}</eq>
-<p><b>Here the condition $n\ge3$ is used, and only here.</b> It makes the power $1-2p$ zero or positive, so that $r^{1-2p}\le1$ for $r\le1$, and $|\Phi_{\mathrm e}(r)|\le3\pi\epsilon_3^2/G$.</p></li>
+<p>The elastic part of the integrand is $\frac{|\shear|^2}{2G}\cos\azimuth-\traction\frac{\shear_{xz}}{G}$. Its size is at most $\frac{|\shear|^2}{2G}+\frac{|\shear|^2}{G}=\frac{3|\shear|^2}{2G}$. With [[:e6]] for a number $\epsilon_3$,</p>
+<eq id="e11">\begin{aligned}|\flux_{\mathrm e}(r)|&\le\frac{3\pi}{G}\,r\,\envelope(r)^2\\&\le\frac{3\pi}{G}\,\epsilon_3^2\;r^{1-2\limitpower}\\ 1-2\limitpower&=\frac{n-3}{n+1}\end{aligned}</eq>
+<p><b>Here the condition $n\ge3$ is used, and only here.</b> It makes the power $1-2\limitpower$ zero or positive, so that $r^{1-2\limitpower}\le1$ for $r\le1$, and $|\flux_{\mathrm e}(r)|\le3\pi\epsilon_3^2/G$.</p></li>
 
 <li><h4>Conclusion</h4>
-<p>Let any $\eta\gt0$ be given. Choose $\epsilon_2$ with $\epsilon_2(2\pi M+J)\le\eta/2$ and $\epsilon_3$ with $3\pi\epsilon_3^2/G\lt\eta/2$. Steps 5 and 6 give a radius below which both bounds hold, so that $|\Phi(r)|\lt\eta$. As $\eta$ is arbitrary, $\Phi(r)\to0$.</p>
-<p>For these $r$ the integrand of [[:e4]] is measurable and its size is at most a function of $\theta$ with a finite integral. Therefore the integral exists.</p></li>
+<p>Let any $\eta\gt0$ be given. Choose $\epsilon_2$ with $\epsilon_2(2\pi \boundedstrain+J)\le\eta/2$ and $\epsilon_3$ with $3\pi\epsilon_3^2/G\lt\eta/2$. Steps 5 and 6 give a radius below which both bounds hold, so that $|\flux(r)|\lt\eta$. As $\eta$ is arbitrary, $\flux(r)\to0$.</p>
+<p>For these $r$ the integrand of [[:e4]] is measurable and its size is at most a function of $\azimuth$ with a finite integral. Therefore the integral exists.</p></li>
 </ol>
 <symbols>
 $\epsilon,\ \epsilon_1,\ \epsilon_2,\ \epsilon_3$ | positive numbers that can be chosen as small as desired. Not strains | none
 $\delta$ | radius below which the bound [[:e6]] holds. It depends on the chosen $\epsilon$ | m
-$F(r)$ | integral of $T^{n+1}s$ from the tip to the distance $r$, a measure of the dissipation in the disc of radius $r$ | MPa$^{n+1}$ m²
-$s,\ w$ | variables of integration: distance, or position on a line | m
-$\rho$ | distance of a point of the line from the tip, $\rho=\sqrt{s^2+y^2}$ | m
-$M$ | bounded part of the creep strain near the tip | none
+$F(r)$ | integral of $\envelope^{n+1}\xi$ from the tip to the distance $r$, a measure of the dissipation in the disc of radius $r$ | MPa$^{n+1}$ m²
+$\xi,\ w$ | variables of integration: distance, or position on a line | m
+pointdistance | Here of a point of the line, $\pointdistance=\sqrt{s^2+\across^2}$
+boundedstrain
 $\varphi$ | variable of integration, angle from 0 to $\pi/2$ | rad
-$J$ | integral of $\lvert \sin\theta\rvert^{p-1}$ over the circle | none
-$\Phi_{\mathrm e},\ \Phi_{\mathrm c}$ | part of the flux without the creep strain, and part with it | J/m²
+$J$ | integral of $\lvert \sin\azimuth\rvert^{\limitpower-1}$ over the circle | none
+$\flux_{\mathrm e},\ \flux_{\mathrm c}$ | part of the flux without the creep strain, and part with it | J/m²
 $\eta$ | arbitrary positive number | J/m²
 </symbols>
 
 <figure data-figure="line-strain"></figure>
-<p>The graph shows step 3 for a stress that is a power of the distance. In the cases shown, the creep strain of a material point rises while it passes the tip and hardly changes in the wake. Lines that are closer to the crack plane keep more strain. For the field of the worked example below, the creep strain in a fixed direction $\theta$ changes with the distance exactly like $r^{1-ns}$, if $ns\gt1$ (equation [[:e13]]).</p>
+<p>The graph shows step 3 for a stress that is a power of the distance. In the cases shown, the creep strain of a material point rises while it passes the tip and hardly changes in the wake. Lines that are closer to the crack plane keep more strain. For the field of the worked example below, the creep strain in a fixed direction $\azimuth$ changes with the distance exactly like $r^{1-n\singularity}$, if $n\singularity\gt1$ (equation [[:e13]]).</p>
 <symbols>
-$s$ | in the graphs and in the worked example: power of the stress singularity, $\lvert \tau\rvert\propto r^{-s}$ | none
+singularity | In the graphs and in the worked example
 </symbols>
 
 <h2>Use of the conditions</h2>
 <table class="stack"><thead><tr><th>Condition</th><th>Step</th><th>Purpose</th></tr></thead><tbody>
-<tr><td>$T$ does not increase with $r$</td><td>1, 2</td><td>One value of $T$ bounds the integral over a whole interval from below</td></tr>
-<tr><td>$\int_0^RT^{n+1}r\,\dd r$ is finite</td><td>1</td><td>$F(r)\to0$</td></tr>
-<tr><td>Steady creep, $v\gt0$, $A\ge0$</td><td>3</td><td>The creep strain is an integral along the line</td></tr>
+<tr><td>$\envelope$ does not increase with $r$</td><td>1, 2</td><td>One value of $\envelope$ bounds the integral over a whole interval from below</td></tr>
+<tr><td>$\int_0^\disc \envelope^{n+1}r\,\dd r$ is finite</td><td>1</td><td>$F(r)\to0$</td></tr>
+<tr><td>Steady creep, $\speed\gt0$, $\norton\ge0$</td><td>3</td><td>The creep strain is an integral along the line</td></tr>
 <tr><td>Bounded creep strain at the entry</td><td>3</td><td>Start of the integration</td></tr>
-<tr><td>$n\gt1$</td><td>3, 5</td><td>$q\gt1$ and $p\lt1$</td></tr>
+<tr><td>$n\gt1$</td><td>3, 5</td><td>$q\gt1$ and $\limitpower\lt1$</td></tr>
 <tr><td>$n\ge3$</td><td>6</td><td>The elastic part does not grow towards the tip</td></tr>
-<tr><td>$\tau$, $\gamma^{\mathrm c}$ measurable</td><td>7</td><td>The integral [[:e4]] exists</td></tr>
+<tr><td>$\shear$, $\creepshear$ measurable</td><td>7</td><td>The integral [[:e4]] exists</td></tr>
 </tbody></table>
 
 <figure data-figure="term-exponents"></figure>
-<p>The graph shows the three powers of $r$ for a stress $r^{-s}$. The elastic part has the power $1-2s$. It vanishes at the tip for $s\lt\frac12$. At the limit $s=p$ the power is zero for $n=3$ and negative for $n\lt3$. T1 covers every field that the envelope admits, and this requires $n\ge3$. The exponent 3 itself is included, because the number $\epsilon_3$ in [[:e11]] is as small as desired.</p>
+<p>The graph shows the three powers of $r$ for a stress $r^{-\singularity}$. The elastic part has the power $1-2\singularity$. It vanishes at the tip for $\singularity\lt\frac12$. At the limit $\singularity=\limitpower$ the power is zero for $n=3$ and negative for $n\lt3$. T1 covers every field that the envelope admits, and this requires $n\ge3$. The exponent 3 itself is included, because the number $\epsilon_3$ in [[:e11]] is as small as desired.</p>
 <symbols>
 $e$ | power of $r$ in a bound $r^e$ of a part of the flux | none
-$f$ | ratio of the stress singularity to its limit, $f=s/p$ | none
+$f$ | ratio of the stress singularity to its limit, $f=\singularity/\limitpower$ | none
 </symbols>
 
 <h2 id="example">Worked example with an explicit field</h2>
-<p>The stress has the angular form of the elastic field of a crack and a free power $s$:</p>
-<eq id="e12">\begin{aligned}\tau &= k\,r^{-s}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)\\ |\tau| &= k\,r^{-s}\end{aligned}</eq>
+<p>The stress has the angular form of the elastic field of a crack and a free power $\singularity$:</p>
+<eq id="e12">\begin{aligned}\shear &= \fieldstrength\,r^{-\singularity}\Big(-\sin\frac\azimuth2,\;\cos\frac\azimuth2\Big)\\ |\shear| &= \fieldstrength\,r^{-\singularity}\end{aligned}</eq>
 <p>The material arrives with the creep strain that it would have if the same field extended ahead of the disc without an end:</p>
-<eq id="e13">\begin{aligned}\gamma^{\mathrm c}(x,y)&=\frac Av\int_x^{\infty}|\tau|^{n-1}\,\tau\;\dd x'\\&=\frac Av\,k^n\,r^{1-ns}\,g(\theta)\\ g(\theta)&=\int_{\cos\theta}^{\infty}\frac{\big(-\sin\frac\varphi2,\;\cos\frac\varphi2\big)}{(u^2+\sin^2\theta)^{ns/2}}\;\dd u\end{aligned}</eq>
+<eq id="e13">\begin{aligned}\creepshear(\ahead,\across)&=\frac \norton \speed\int_\ahead^{\infty}|\shear|^{n-1}\,\shear\;\dd \ahead'\\&=\frac \norton \speed\,\fieldstrength^n\,r^{1-n\singularity}\,\strainangle(\azimuth)\\ \strainangle(\azimuth)&=\int_{\cos\azimuth}^{\infty}\frac{\big(-\sin\frac\varphi2,\;\cos\frac\varphi2\big)}{(\lambda^2+\sin^2\azimuth)^{n\singularity/2}}\;\dd \lambda\end{aligned}</eq>
 <div class="statement"><h3>Flux of the field [[:e12]]</h3><status kind="proved" by="CrackTipNotes.power_flux CrackTipNotes.creepConstant_pos CrackTipNotes.creep_scaling CrackTipNotes.frontCreep_steady CrackTipNotes.dissipation_iff CrackTipNotes.powerField_envelope CrackTipNotes.worked_example"></status>
-<p>Let $G\gt0$, $k\gt0$ and $1\lt ns\lt2$. For the field [[:e12]] with the creep strain [[:e13]], on every circle,</p>
-<eq id="e14">\begin{aligned}\Phi(r)=\;&\frac{\pi k^2}{G}\,r^{\,1-2s}\\&+\frac Av\,k^{n+1}\,C(ns)\,r^{\,2-(n+1)s}\end{aligned}</eq>
-<eq id="e15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\theta2\;S(\theta)\,\dd\theta\\ S(\theta)&=\int_{\cos\theta}^{\infty}\frac{\sin\frac\varphi2}{(u^2+\sin^2\theta)^{q/2}}\;\dd u\end{aligned}</eq>
-<p>$C(q)$ is positive for $1\lt q\lt2$. Conditions 1 and 2 of T1 hold for $ns\gt1$, $n\ge1$. Condition 3 holds with the envelope $T=k\,r^{-s}$ exactly for $s\lt2/(n+1)=p$.</p></div>
+<p>Let $G\gt0$, $\fieldstrength\gt0$ and $1\lt n\singularity\lt2$. For the field [[:e12]] with the creep strain [[:e13]], on every circle,</p>
+<eq id="e14">\begin{aligned}\flux(r)=\;&\frac{\pi \fieldstrength^2}{G}\,r^{\,1-2\singularity}\\&+\frac \norton \speed\,\fieldstrength^{n+1}\,C(n\singularity)\,r^{\,2-(n+1)\singularity}\end{aligned}</eq>
+<eq id="e15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\azimuth2\;S(\azimuth)\,\dd\azimuth\\ S(\azimuth)&=\int_{\cos\azimuth}^{\infty}\frac{\sin\frac\varphi2}{(\lambda^2+\sin^2\azimuth)^{q/2}}\;\dd \lambda\end{aligned}</eq>
+<p>$C(q)$ is positive for $1\lt q\lt2$. Conditions 1 and 2 of T1 hold for $n\singularity\gt1$, $n\ge1$. Condition 3 holds with the envelope $\envelope=\fieldstrength\,r^{-\singularity}$ exactly for $\singularity\lt2/(n+1)=\limitpower$.</p></div>
 <symbols>
-$k$ | strength of the field | MPa m$^s$
-$s$ | power of the stress singularity | none
-$x'$ | position on the material line, variable of integration | m
-$g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, a function of the angle | none
-$u$ | position on the line divided by $r$, variable of integration | none
-$\varphi$ | angle of the point $(u,\sin\theta)$ around the tip, from $-\pi$ to $\pi$ | rad
-$C(q)$ | constant of the creep part, a function of $q=ns$ | none
-$S(\theta)$ | inner integral of [[:e15]] | none
+fieldstrength
+singularity
+$\ahead'$ | position on the material line, variable of integration | m
+strainangle
+$\lambda$ | position on the line divided by $r$, variable of integration | none
+$\varphi$ | angle of the point $(\lambda,\sin\azimuth)$ around the tip, from $-\pi$ to $\pi$ | rad
+$C(q)$ | constant of the creep part, a function of $q=n\singularity$ | none
+$S(\azimuth)$ | inner integral of [[:e15]] | none
 </symbols>
 <lean name="CrackTipNotes.power_flux"></lean>
 <lean name="CrackTipNotes.creepConstant"></lean>
@@ -178,23 +178,23 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 <lean name="CrackTipNotes.dissipation_iff"></lean>
 <lean name="CrackTipNotes.powerField_envelope"></lean>
 <details class="more"><summary>Proof of [[:e13]] and [[:e14]]</summary>
-<p><b>Elastic part.</b> The traction is $\tau_{\mathrm n}=k r^{-s}\big(-\sin\frac\theta2\cos\theta+\cos\frac\theta2\sin\theta\big)=k r^{-s}\sin\frac\theta2$. With $\cos\theta=1-2\sin^2\frac\theta2$ the integrand does not depend on the angle:</p>
-<eq>\begin{aligned}\frac{|\tau|^2}{2G}\cos\theta-\frac{\tau_{\mathrm n}\tau_{xz}}{G}&=\frac{k^2r^{-2s}}{2G}\Big(\cos\theta+2\sin^2\frac\theta2\Big)\\&=\frac{k^2r^{-2s}}{2G}\end{aligned}</eq>
+<p><b>Elastic part.</b> The traction is $\traction=\fieldstrength r^{-\singularity}\big(-\sin\frac\azimuth2\cos\azimuth+\cos\frac\azimuth2\sin\azimuth\big)=\fieldstrength r^{-\singularity}\sin\frac\azimuth2$. With $\cos\azimuth=1-2\sin^2\frac\azimuth2$ the integrand does not depend on the angle:</p>
+<eq>\begin{aligned}\frac{|\shear|^2}{2G}\cos\azimuth-\frac{\traction\shear_{xz}}{G}&=\frac{\fieldstrength^2r^{-2\singularity}}{2G}\Big(\cos\azimuth+2\sin^2\frac\azimuth2\Big)\\&=\frac{\fieldstrength^2r^{-2\singularity}}{2G}\end{aligned}</eq>
 <p>Multiplied by $r$ and integrated over $2\pi$ this is the first term of [[:e14]].</p>
-<p><b>Creep strain.</b> On the line of height $y=r\sin\theta$ set $x'=ru$. The distance from the tip is $r\sqrt{u^2+\sin^2\theta}$, and the angle of the point $(x',y)$ is that of $(u,\sin\theta)$, because both lie on one ray. The integrand is $k^n\,r^{-ns}(u^2+\sin^2\theta)^{-ns/2}$ times a unit vector, and $\dd x'=r\,\dd u$. This gives the second line of [[:e13]]. The integral exists for $ns\gt1$: by step 3 its size is at most</p>
-<eq>|g(\theta)|\le2^{q}\,\frac{2}{q-1}\,|\sin\theta|^{1-q},\qquad q=ns</eq>
-<p><b>Creep part.</b> Only the component $xz$ enters the flux:</p>
-<eq>\begin{aligned}\Phi_{\mathrm c}&=-\int_{-\pi}^{\pi}\tau_{\mathrm n}\,\gamma^{\mathrm c}_{xz}\,r\,\dd\theta\\&=\frac Av\,k^{n+1}\,r^{-s}\,r^{1-ns}\,r\;C(ns)\end{aligned}</eq>
-<p>The powers add up to $2-(n+1)s$. The integral over the angle exists, because $1-q\gt-1$ for $q\lt2$.</p>
-<p><b>Sign of $C$.</b> The points $(u,\sin\theta)$ and $(\cos\theta,\sin\theta)$ lie on the same side of the line $y=0$. Therefore $\sin\frac\theta2$ and $\sin\frac\varphi2$ have the same sign, and the integrand of [[:e15]] is positive.</p>
+<p><b>Creep strain.</b> On the line of height $\across=r\sin\azimuth$ set $\ahead'=r\lambda$. The distance from the tip is $r\sqrt{\lambda^2+\sin^2\azimuth}$, and the angle of the point $(\ahead',\across)$ is that of $(\lambda,\sin\azimuth)$, because both lie on one ray. The integrand is $\fieldstrength^n\,r^{-n\singularity}(\lambda^2+\sin^2\azimuth)^{-n\singularity/2}$ times a unit vector, and $\dd \ahead'=r\,\dd \lambda$. This gives the second line of [[:e13]]. The integral exists for $n\singularity\gt1$: by step 3 its size is at most</p>
+<eq>|\strainangle(\azimuth)|\le2^{q}\,\frac{2}{q-1}\,|\sin\azimuth|^{1-q},\qquad q=n\singularity</eq>
+<p><b>Creep part.</b> Only the component $\ahead z$ enters the flux:</p>
+<eq>\begin{aligned}\flux_{\mathrm c}&=-\int_{-\pi}^{\pi}\traction\,\creepshear_{xz}\,r\,\dd\azimuth\\&=\frac \norton \speed\,\fieldstrength^{n+1}\,r^{-\singularity}\,r^{1-n\singularity}\,r\;C(n\singularity)\end{aligned}</eq>
+<p>The powers add up to $2-(n+1)\singularity$. The integral over the angle exists, because $1-q\gt-1$ for $q\lt2$.</p>
+<p><b>Sign of $C$.</b> The points $(\lambda,\sin\azimuth)$ and $(\cos\azimuth,\sin\azimuth)$ lie on the same side of the line $\across=0$. Therefore $\sin\frac\azimuth2$ and $\sin\frac\varphi2$ have the same sign, and the integrand of [[:e15]] is positive.</p>
 </details>
 <p>Values of the constant, calculated numerically from [[:e15]]: $C(1.25)=7.361$, $C(1.5)=9.870$, $C(1.75)=17.77$.</p>
 <status kind="computed">Computed: data/crack-tip-energy-extract.py and crack-tip-energy-strip.py</status>
 <figure data-figure="family-flux"></figure>
-<p><b>Numbers.</b> Take $n=5$, $s=\frac14$ and $G=v=A=k=R=1$. The stress is infinite at the tip. The limit is $p=\frac13$, so that $s\lt p$ and condition 3 holds, with $\int_0^1r^{-6/4}\,r\,\dd r=2$. Both powers in [[:e14]] are $\frac12$, and $ns=1.25$:</p>
-<eq>\begin{aligned}\Phi(r)&=\big(\pi+C(1.25)\big)\,r^{1/2}\\&=10.50\,r^{1/2}\end{aligned}</eq>
+<p><b>Numbers.</b> Take $n=5$, $\singularity=\frac14$ and $G=\speed=\norton=\fieldstrength=\disc=1$. The stress is infinite at the tip. The limit is $\limitpower=\frac13$, so that $\singularity\lt \limitpower$ and condition 3 holds, with $\int_0^1r^{-6/4}\,r\,\dd r=2$. Both powers in [[:e14]] are $\frac12$, and $n\singularity=1.25$:</p>
+<eq>\begin{aligned}\flux(r)&=\big(\pi+C(1.25)\big)\,r^{1/2}\\&=10.50\,r^{1/2}\end{aligned}</eq>
 <lean name="CrackTipNotes.worked_example"></lean>
-<div class="scroll"><table><thead><tr><th class="n">$r$</th><th class="n">$T(r)\,r^{p}=r^{1/12}$</th><th class="n">$\Phi(r)$</th></tr></thead><tbody>
+<div class="scroll"><table><thead><tr><th class="n">$r$</th><th class="n">$\envelope(r)\,r^{\limitpower}=r^{1/12}$</th><th class="n">$\flux(r)$</th></tr></thead><tbody>
 <tr><td class="n">$10^{-2}$</td><td class="n">0.68</td><td class="n">1.05</td></tr>
 <tr><td class="n">$10^{-4}$</td><td class="n">0.46</td><td class="n">0.105</td></tr>
 <tr><td class="n">$10^{-6}$</td><td class="n">0.32</td><td class="n">0.0105</td></tr>
@@ -202,7 +202,7 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 <p>The second column is the number $\epsilon$ of step 1. It falls slowly. The flux falls faster than the bound of the proof requires, because the proof covers all fields within the conditions. The example also shows that the conditions of T1 do not contradict each other.</p>
 
 <h2>Statement in Lean</h2>
-<p>In Lean the plane is the set of complex numbers, $\tau$ and $\gamma^{\mathrm c}$ (there <code>c</code>) are complex-valued functions, and $G$ is called <code>μ</code>. The theorem needs no measurability. The existence of the integral for measurable fields is a theorem of its own.</p>
+<p>In Lean the plane is the set of complex numbers, $\shear$ and $\creepshear$ (there <code>c</code>) are complex-valued functions, and $G$ is called <code>μ</code>. The theorem needs no measurability. The existence of the integral for measurable fields is a theorem of its own.</p>
 <lean name="GrowingCrack.IsEnvelope"></lean>
 <lean name="GrowingCrack.IsSteadyCreep"></lean>
 <lean name="GrowingCrack.fluxDensity"></lean>
@@ -219,7 +219,7 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 <lean name="CrackTipNotes.flux_le"></lean>
 <lean name="CrackTipNotes.flux_le_of_three_le"></lean>
 <lean name="CrackTipNotes.powers"></lean>
-<p><b>Differences between this page and the Lean proof of T1.</b> The order is the same. The proof of T1 itself bounds $|\sin\theta|^{p-1}$ by a sum of three powers, one for each of the angles $-\pi$, $0$ and $\pi$, in place of [[:e9]], and compares the strain with a growing bound in place of the integral of step 3. The theorems above prove the estimates in the form printed here. In them $\epsilon_2=\epsilon_3=\epsilon$.</p>
+<p><b>Differences between this page and the Lean proof of T1.</b> The order is the same. The proof of T1 itself bounds $|\sin\azimuth|^{\limitpower-1}$ by a sum of three powers, one for each of the angles $-\pi$, $0$ and $\pi$, in place of [[:e9]], and compares the strain with a growing bound in place of the integral of step 3. The theorems above prove the estimates in the form printed here. In them $\epsilon_2=\epsilon_3=\epsilon$.</p>
 
 <h2>Limits</h2>
 <ul>
@@ -230,17 +230,17 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>Let $n\gt1$, $r\le1$, $\epsilon\ge0$ and $M\ge0$. On the circle of radius $r$, off the line $y=0$, let $|\tau|\le t\le\epsilon\,r^{-p}$ and $|\gamma^{\mathrm c}|\le M+|y|^{p-1}$. Show that</p>
-<eq>\begin{aligned}|\Phi(r)|\le\;&\epsilon\,\big(2\pi M+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,t^2\end{aligned}</eq>
+<p>Let $n\gt1$, $r\le1$, $\epsilon\ge0$ and $\boundedstrain\ge0$. On the circle of radius $r$, off the line $\across=0$, let $|\shear|\le \envelope_1\le\epsilon\,r^{-\limitpower}$ and $|\creepshear|\le \boundedstrain+|\across|^{\limitpower-1}$. Show that</p>
+<eq>\begin{aligned}|\flux(r)|\le\;&\epsilon\,\big(2\pi \boundedstrain+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,\envelope_1^2\end{aligned}</eq>
 <p>Which term decides whether the flux vanishes for $n\lt3$?</p>
-<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $t$ in place of $T(r)$. Neither uses $n\ge3$. The second term decides: $t\le\epsilon\,r^{-p}$ only gives $r\,t^2\le\epsilon^2r^{1-2p}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,t^2$ is constant. The inequality is the theorem <code>flux_le</code> above. <status kind="proved" by="CrackTipNotes.flux_le">Proved: the inequality</status></p></details></div>
+<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $\envelope_1$ in place of $\envelope(r)$. Neither uses $n\ge3$. The second term decides: $\envelope_1\le\epsilon\,r^{-\limitpower}$ only gives $r\,\envelope_1^2\le\epsilon^2r^{1-2\limitpower}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,\envelope_1^2$ is constant. The inequality is the theorem <code>flux_le</code> above. <status kind="proved" by="CrackTipNotes.flux_le">Proved: the inequality</status></p></details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>Compare the elastic strain and the creep strain of the field [[:e12]], [[:e13]] for $ns\gt1$. Let $A\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\theta$ with $\sin\theta\ne0$ changes with the distance like $r^{1-(n-1)s}$. Give the power and the limit of the ratio for $s=p$.</p>
-<details class="more"><summary>Solution</summary><p>The elastic strain has the size $k\,r^{-s}/G$. With [[:e13]] the ratio is</p>
-<eq>\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{\,1-(n-1)s}</eq>
-<p>The factor $|g(\theta)|$ is positive off the line $y=0$. At $s=p$ the condition $ns\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $A=0$ there is no creep strain, and the ratio is zero. <status kind="proved" by="CrackTipNotes.strain_ratio CrackTipNotes.ratio_power CrackTipNotes.unitCreep_pos CrackTipNotes.strain_ratio_at_limit">Proved: the ratio, the sign of $|g(\theta)|$, and the three cases at $s=p$</status></p></details></div>
+<p>Compare the elastic strain and the creep strain of the field [[:e12]], [[:e13]] for $n\singularity\gt1$. Let $\norton\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\azimuth$ with $\sin\azimuth\ne0$ changes with the distance like $r^{1-(n-1)\singularity}$. Give the power and the limit of the ratio for $\singularity=\limitpower$.</p>
+<details class="more"><summary>Solution</summary><p>The elastic strain has the size $\fieldstrength\,r^{-\singularity}/G$. With [[:e13]] the ratio is</p>
+<eq>\frac{|\creepshear|}{|\shear|/G}=\frac{\norton G}{\speed}\,\fieldstrength^{n-1}\,|\strainangle(\azimuth)|\;r^{\,1-(n-1)\singularity}</eq>
+<p>The factor $|\strainangle(\azimuth)|$ is positive off the line $\across=0$. At $\singularity=\limitpower$ the condition $n\singularity\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $\norton=0$ there is no creep strain, and the ratio is zero. <status kind="proved" by="CrackTipNotes.strain_ratio CrackTipNotes.ratio_power CrackTipNotes.unitCreep_pos CrackTipNotes.strain_ratio_at_limit">Proved: the ratio, the sign of $|\strainangle(\azimuth)|$, and the three cases at $\singularity=\limitpower$</status></p></details></div>
 <symbols>
-$t$ | in Exercise 1: bound of the stress on the circle | MPa
+$\envelope_1$ | in Exercise 1: bound of the stress on the circle | MPa
 </symbols>
 <lean name="CrackTipNotes.strain_ratio"></lean>
 <lean name="CrackTipNotes.ratio_power"></lean>

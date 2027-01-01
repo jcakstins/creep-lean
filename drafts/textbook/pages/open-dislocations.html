@@ -4,7 +4,7 @@
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> For parallel dislocations with a law that scales, and a creep rate that exists as a limit over long times and large cells, the exponent is $m+2$ without a strength or length of the material ([[scaling-law]]).</li>
+<li><b>Proved.</b> For parallel dislocations with a law that scales, and a creep rate that exists as a limit over long times and large cells, the exponent is $\velocitypower+2$ without a strength or length of the material ([[scaling-law]]).</li>
 <li><b>Computed.</b> Simulations of parallel dislocations were compared with this exponent in [[scaling-law]]. They do not prove that the limit exists.</li></ul>
 <h2>Not known</h2>
 <p>In three dimensions dislocations are curved. Their line energy contains the logarithm of a large length divided by the size of the core. If the large length is proportional to $G/\sigma$, a creep rate can contain a power $j$ of $\ln(G/\sigma)$, and the exponent becomes</p>
@@ -15,7 +15,7 @@ $n_0$ | exponent without the logarithm | none
 $j$ | power of the logarithm in the creep rate | none
 G
 sigma
-$m$ | power of the stress in the velocity of a dislocation, $v\propto\sigma^m$ | none
+velocitypower
 </symbols>
 <status kind="proved" by="OpenNotes.lineEnergy OpenNotes.lineEnergyNumber">Proved: equation [[:e1]], for a rate with this factor and $\sigma<G$</status>
 <lean name="OpenNotes.lineEnergy"></lean>
@@ -25,7 +25,7 @@ $m$ | power of the stress in the velocity of a dislocation, $v\propto\sigma^m$ |
 <p>The excess of a measured exponent over 3 is used in [[stress-exponent]] as a measure of what the material adds. This use rests on the value 3 for the case without additions.</p>
 <h2>Investigation and decision</h2>
 <h3>Question for parallel dislocations</h3>
-<p>The simplest case is that of parallel edge dislocations in a periodic cell under the stress $\sigma\gt0$, with the interaction of [[scaling-law]], a mobility for glide, a smaller one for climb, and annihilation within a fixed multiple of $G\,b/\sigma$. Under which conditions does the creep strain divided by the time have a limit for long times, and is it the same for almost every start? No exact form is proposed. Four conditions are necessary or have to be examined:</p>
+<p>The simplest case is that of parallel edge dislocations in a periodic cell under the stress $\sigma\gt0$, with the interaction of [[scaling-law]], a mobility for glide, a smaller one for climb, and annihilation within a fixed multiple of $G\,\burgers/\sigma$. Under which conditions does the creep strain divided by the time have a limit for long times, and is it the same for almost every start? No exact form is proposed. Four conditions are necessary or have to be examined:</p>
 <ol>
 <li><b>Net Burgers vector.</b> Glide, climb and annihilation in pairs do not change the sum of the Burgers vectors in a periodic cell. Two starts with different sums therefore never reach the same state. The case of interest is the sum zero.</li>
 <li><b>Sources.</b> Without sources the number of dislocations can only decrease. A pair that annihilates leaves no dislocation and no creep. A source law is needed that scales with the stress in the same way.</li>
@@ -33,7 +33,7 @@ $m$ | power of the stress in the velocity of a dislocation, $v\propto\sigma^m$ |
 <li><b>Start.</b> Arrangements without motion can exist. They are to be excluded by the word "almost".</li></ol>
 <p>A proof for curved dislocations would have to contain this case.</p>
 <symbols>
-$b$ | Burgers vector | m
+burgers
 </symbols>
 <ul>
 <li><b>Simulation.</b> Dislocation dynamics in three dimensions with climb, without particles and with sources whose length follows the stress, at $\sigma/G$ from $10^{-4}$ to $10^{-3}$.</li>

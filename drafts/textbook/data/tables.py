@@ -43,15 +43,15 @@ def power_of_ten(number, digits):
 
 def random_fields():
     rows = printed(ENERGY, "numbers", "**Table 1.")[1]
-    head = ["$n$", "$s$", "$r=0.1$", "$r=10^{-4}$", "$r=10^{-7}$", "$r=10^{-10}$"]
+    head = ["$n$", r"$\singularity$", "$r=0.1$", "$r=10^{-4}$", "$r=10^{-7}$", "$r=10^{-10}$"]
     return head, [[f"{float(c):g}" for c in row] for row in rows]
 
 
 def cracks(name, title):
     radii = [f"$r={r}$" for r in ("0.1", "0.01", "10^{-3}", "10^{-4}", "10^{-5}")]
-    results = ["$g$", r"$\frac{n-3}{n-1}$", "$s$", r"$\frac2{n+1}$", "balance"]
+    results = ["$g$", r"$\frac{n-3}{n-1}$", r"$\singularity$", r"$\frac2{n+1}$", "balance"]
     rows = printed(ENERGY, name, title)[1]
-    return ["$n$", "$R$", "cells", *radii, *results], [
+    return ["$n$", r"$\disc$", "cells", *radii, *results], [
         ["" if c == "none" else minus(c) for c in row] for row in rows
     ]
 
@@ -144,7 +144,7 @@ def grade91():
         if name in words:
             between = celsius.replace(" to ", " and ") if name.endswith("plate") else celsius
             rows.append([words[name].format(between), *values])
-    limits = [r"$\theta$ in (iii), kJ/mol", "95 % range", "<i>θ</i><sub><i>G</i></sub>"]
+    limits = [r"$\strengthdrop$ in (iii), kJ/mol", "95 % range", r"$\modulusdrop$"]
     return ["Product", "(i)", "(ii)", "(iii)", "(iv)", *limits], rows
 
 
@@ -167,12 +167,12 @@ def tubes():
     for product, kept, *values in printed(EXPONENT, "subsets")[1]:
         if product == "tube" and kept.startswith("without"):
             rows.append([kept, *(v.removeprefix("+") for v in values)])
-    return ["Tubes", "Tests", "(ii) minus (iii)", r"$\theta$, kJ/mol", "95 % range"], rows
+    return ["Tubes", "Tests", "(ii) minus (iii)", r"$\strengthdrop$, kJ/mol", "95 % range"], rows
 
 
 def activation_energies():
     words = {"pipe": "Pipe", "tube": "Tubes", "plate": "Plates"}
-    return ["Product", "$Q_D$ for $k=3$, kJ/mol", "95 % range"], [
+    return ["Product", r"$\QD$ for $\baseexponent=3$, kJ/mol", "95 % range"], [
         [words[product], *energy.removesuffix(")").split(" (")]
         for product, energy, *_ in printed(EXPONENT, "remaining")[1]
     ]
@@ -180,8 +180,8 @@ def activation_energies():
 
 def strains():
     names = {"all strains (Table 11)": "all strains", "strains of 2 % and more": "2 % and more"}
-    exponents = [r"$n_{\mathrm{i}}$, 665 °C", "Difference", r"$n_{\mathrm{i}}$, 700 °C"]
-    return [r"Strains used for $n_{\mathrm{i}}$", *exponents, "Difference", "Both"], [
+    exponents = [r"$\rapidexponent$, 665 °C", "Difference", r"$\rapidexponent$, 700 °C"]
+    return [r"Strains used for $\rapidexponent$", *exponents, "Difference", "Both"], [
         [names.get(name, name), *values] for name, *values in printed(EXPONENT, "strains")[1]
     ]
 
@@ -202,16 +202,16 @@ def two_strengths():
 
 def formula_at_tip():
     words = {"sin(θ/2)": r"$\sin(\vartheta/2)$", "sin θ": r"$\sin\vartheta$"}
-    head = ["$n$", "Stress on the rim", "Greatest computed $C(t)$ over the formula"]
-    return [*head, r"Needed $\tau\,\Cstar/G$"], [
+    head = ["$n$", "Stress on the rim", r"Greatest computed $\Ct$ over the formula"]
+    return [*head, r"Needed $\tred\,\Cstar/\releaserate$"], [
         [n, words[stress], *values] for n, stress, *values in printed(LIFE, "tip")[1]
     ]
 
 
 def early_plate():
     least = ["Least time, steady creep", "Life with early creep"]
-    early = [r"Least time, $\tau$ by [[:e6]]", r"Least time, shortest $\tau$"]
-    return [r"$\tau$ at the start", *least, *early], [
+    early = [r"Least time, $\tred$ by [[:e6]]", r"Least time, shortest $\tred$"]
+    return [r"$\tred$ at the start", *least, *early], [
         row[1:] for row in printed(LIFE, "early")[1] if row[0] == "5"
     ]
 
@@ -234,8 +234,14 @@ def early_pipe():
         assert law == name.replace("\\", "")
         constant = growth / 1000**q  # C* in N/(mm h) in place of MJ/(m2 h)
         found.append([label, f"{constant:.4g}", f"{q:g}", *map(hours, times)])
-    early = [rf"Early creep, $\tau={late}$" + "\u00a0h", r"Early creep, twice this $\tau$"]
-    return ["Growth law", "$D$", "$q$", "Steady creep, h", *early], found
+    early = [rf"Early creep, $\tred={late}$" + "\u00a0h", r"Early creep, twice this $\tred$"]
+    return [
+        "Growth law",
+        r"$\growthfactor$",
+        r"$\growthexponent$",
+        "Steady creep, h",
+        *early,
+    ], found
 
 
 def energy_balance():
@@ -269,12 +275,12 @@ def pipe_input():
     areas, powers, growth, q, front = pipe()
     whole, part = f"{areas[-1]:.1f}".split(".")
     return ["Quantity", "Value", "Unit"], [
-        [r"Grown area $\alpha$", f"{thousands(int(whole))}.{part}", "mm²"],
+        [r"Grown area $\grownarea$", f"{thousands(int(whole))}.{part}", "mm²"],
         ["Creep power at the start, lower value", powers[0], "N mm/h"],
         ["Creep power at the end, upper value", powers[-1], "N mm/h"],
-        ["Constant of the growth law $D$", growth, f"mm/h per (N/(mm h))$^{{{q}}}$"],
-        ["Exponent $q$", q, "none"],
-        ["Greatest front length $S$", front, "mm"],
+        [r"Constant of the growth law $\growthfactor$", growth, f"mm/h per (N/(mm h))$^{{{q}}}$"],
+        [r"Exponent $\growthexponent$", q, "none"],
+        [r"Greatest front length $\frontlength$", front, "mm"],
     ]
 
 
@@ -287,8 +293,13 @@ def pipe_steps():
         times.append((b - a) * factor / (float(growth) * float(front)))
         steps.append([f"{b - a:.1f}", low, high, power_of_ten(slope, 3), thousands(factor)])
     sums = accumulate(times)
-    powers_and_slope = ["$U_i$", "$U_{i+1}$", "$p_i$", "$p_i^{-q}$"]
-    head = ["Step $i$", r"$\alpha_{i+1}-\alpha_i$", *powers_and_slope]
+    powers_and_slope = [
+        r"$\estimate_i$",
+        r"$\estimate_{i+1}$",
+        r"$\slope_i$",
+        r"$\slope_i^{-\growthexponent}$",
+    ]
+    head = ["Step $i$", r"$\grownarea_{i+1}-\grownarea_i$", *powers_and_slope]
     return [*head, "Time of the step in h", "Sum in h"], [
         [str(i), *step, thousands(time), thousands(total)]
         for i, (step, time, total) in enumerate(zip(steps, times, sums, strict=True))

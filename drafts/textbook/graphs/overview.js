@@ -18,9 +18,9 @@ Book.figure("book-map", {
     }
     const at = low * end.blue, tangent = t => curve(low) + rate(low) / end.blue * (t - at); // the smallest slope of the blue curve
     path([at - 0.37, at + 0.4].map(t => [t, tangent(t)]), `stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"`); g.raw(`<circle cx="${X(at)}" cy="${Y(tangent(at))}" r="4.5" fill="var(--ink)"/>`);
-    g.text(X(at) + 6, Y(tangent(at)) + 34, "slope: creep rate @^{c}"); g.text(X(end.red) + 12, Y(curve(1)) + 5, "higher *σ*", { colour: "red" }); g.text(X(end.blue) - 14, Y(curve(1)) + 5, "lower *σ*", { at: "end", colour: "blue" });
-    g.text(X(end.blue), b + 24, "*t*_{r}", { at: "middle" }); g.text(X(end.red), b + 24, "*t*_{r}", { at: "middle" });
-    ["How strongly does @^{c} depend on *σ*, and why?  [[^stress-exponent]]", "Does the strength change during creep?  [[^strength-evolution]]", "Why do heats of one steel differ?  [[^heats]]", "Do @^{c} and *t*_{r} vary alike with temperature?  [[^rupture-time-scale]]"].forEach((t, i) => g.text(0, 318 + 26 * i, t));
+    g.text(X(at) + 6, Y(tangent(at)) + 34, "slope: creep rate [[$rate]]"); g.text(X(end.red) + 12, Y(curve(1)) + 5, "higher [[$sigma]]", { colour: "red" }); g.text(X(end.blue) - 14, Y(curve(1)) + 5, "lower [[$sigma]]", { at: "end", colour: "blue" });
+    g.text(X(end.blue), b + 24, "[[$tr]]", { at: "middle" }); g.text(X(end.red), b + 24, "[[$tr]]", { at: "middle" });
+    ["How strongly does [[$rate]] depend on [[$sigma]], and why?  [[^stress-exponent]]", "Does the strength change during creep?  [[^strength-evolution]]", "Why do heats of one steel differ?  [[^heats]]", "Do [[$rate]] and [[$tr]] vary alike with temperature?  [[^rupture-time-scale]]"].forEach((t, i) => g.text(0, 318 + 26 * i, t));
     // right: cracked component
     g.text(R, D + 18, "Component with a crack: growth of the crack", { bold: true });
     const x0 = R + 30, x1 = R + W - 30, y0 = D + 62, y1 = D + 262, ym = (y0 + y1) / 2, tip = x0 + 0.42 * (x1 - x0);
@@ -28,9 +28,9 @@ Book.figure("book-map", {
     g.raw(`<circle cx="${tip}" cy="${ym}" r="52" fill="var(--gold)" fill-opacity=".18"/><circle cx="${tip}" cy="${ym}" r="20" fill="var(--red)" fill-opacity=".3"/>`);
     g.raw(`<path d="M${x0} ${ym - 7}L${tip} ${ym}L${x0} ${ym + 7}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`); g.arrow(tip + 4, ym, tip + 44, ym, { colour: "red", width: 2.5 });
     for (const q of [0.2, 0.5, 0.8]) { const x = x0 + q * (x1 - x0); g.arrow(x, y0 - 2, x, y0 - 24, { colour: "blue" }); g.arrow(x, y1 + 2, x, y1 + 24, { colour: "blue" }); }
-    g.text(x1 - 8, y0 + 22, "stress *σ*", { at: "end" }); g.text(tip + 58, ym + 5, "growth");
+    g.text(x1 - 8, y0 + 22, "stress [[$sigma]]", { at: "end" }); g.text(tip + 58, ym + 5, "growth");
     ["Does energy reach the crack tip itself?  [[^crack-tip-energy]]", "How long does the crack need at least?  [[^crack-life]]", "Which exponent governs the tip zone?  [[^crack-tip-exponent]]"].forEach((t, i) => g.text(R, D + 318 + 26 * i, t));
   },
-  legend: () => [["line", "blue", "creep curve at a lower stress *σ*"], ["line", "red", "creep curve at a higher stress *σ*"], ["cross", "blue", "rupture at the time *t*_{r}"], ["dash", "ink", "tangent. Its slope is the creep rate @^{c}, here where the rate is smallest"], ["area", "gold", "zone at the crack tip in which creep governs"], ["area", "red", "zone at the crack tip in which the material separates"]],
+  legend: () => [["line", "blue", "creep curve at a lower stress [[$sigma]]"], ["line", "red", "creep curve at a higher stress [[$sigma]]"], ["cross", "blue", "rupture at the time [[$tr]]"], ["dash", "ink", "tangent. Its slope is the creep rate [[$rate]], here where the rate is smallest"], ["area", "gold", "zone at the crack tip in which creep governs"], ["area", "red", "zone at the crack tip in which the material separates"]],
   caption: () => "Schematic. Left: creep strain of a bar at constant stress and temperature. Right: a plate with a crack that grows by creep."
 });

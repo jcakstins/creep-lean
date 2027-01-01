@@ -9,113 +9,113 @@
 <h2>Classical procedure</h2>
 <h3>Growth law</h3><status kind="assumed"></status>
 <p>In steady creep the speed of a crack front is described by a power law of $\Cstar$, which is fitted to crack growth tests ([[@landes-1976]], [[@mehmanparast-2016]], Table 5):</p>
-<eq id="e1">v = D\,(\Cstar)^{q}</eq>
+<eq id="e1">\speed = \growthfactor\,(\Cstar)^{\growthexponent}</eq>
 <symbols>
-$v$ | speed of the crack front at one point, normal to the front and in the crack plane | m/h
-$D$ | constant of the growth law. Not a coefficient of diffusion | m/h per (MJ/(m² h))$^q$
-$\Cstar$ | crack tip parameter for steady creep at one point of a crack front: rise of the creep power per new crack area | MJ/(m² h)
-$q$ | exponent of the growth law | none
+speed | Normal to the front and in the crack plane
+growthfactor
+Cstar | At one point of a crack front
+growthexponent
 </symbols>
 <h3>Time of a single front</h3><status kind="proved" by="CrackLifeNotes.exact_time"></status>
-<p>Let $D\gt0$. Let a single front of the constant length $S\gt0$ have the same $\Cstar$ at all its points, let $\Cstar$ be a continuous and positive function of the grown area $\alpha$, and let the front move exactly by [[:e1]]. Then $\dd\alpha/\dd t = S\,D\,(\Cstar)^q$. Separation of the variables gives the time to sweep the area $\alpha_k$:</p>
-<eq id="e2">T = \frac{1}{D\,S}\int_0^{\alpha_k}\frac{\dd\alpha}{\Cstar(\alpha)^{\,q}}</eq>
+<p>Let $\growthfactor\gt0$. Let a single front of the constant length $\frontlength\gt0$ have the same $\Cstar$ at all its points, let $\Cstar$ be a continuous and positive function of the grown area $\grownarea$, and let the front move exactly by [[:e1]]. Then $\dd\grownarea/\dd t = \frontlength\,\growthfactor\,(\Cstar)^\growthexponent$. Separation of the variables gives the time to sweep the area $\grownarea_\steps$:</p>
+<eq id="e2">\growthtime = \frac{1}{\growthfactor\,\frontlength}\int_0^{\grownarea_\steps}\frac{\dd\grownarea}{\Cstar(\grownarea)^{\,\growthexponent}}</eq>
 <symbols>
-$T$ | time from the start to the end of the growth considered. Not the temperature | h
-$S$ | length of the crack front. In the theorems: upper limit of the total length of all crack fronts | m
-$\alpha$ | grown area: area that the crack fronts have swept since the start. Not the constant $\alpha$ of [[foundations]], and without the cracked area at the start | m²
-$\alpha_k$ | grown area at the end | m²
-$t$ | time since the start | h
+growthtime
+frontlength | For a single front its length
+grownarea
+$\grownarea_\steps$ | grown area at the end | m²
+t
 </symbols>
-<p>In Lean <code>C</code> is $\Cstar$ as a function of the grown area, <code>a</code> the grown area as a function of time, <code>A</code> is $\alpha_k$, and $(\Cstar)^{-q}$ stands for $1/(\Cstar)^q$.</p>
+<p>In Lean <code>C</code> is $\Cstar$ as a function of the grown area, <code>a</code> the grown area as a function of time, <code>A</code> is $\grownarea_\steps$, and $(\Cstar)^{-\growthexponent}$ stands for $1/(\Cstar)^\growthexponent$.</p>
 <lean name="CrackLifeNotes.exact_time"></lean>
 <p>This needs $\Cstar$ for every state between the start and the end. For several cracks, $\Cstar$ of each front depends on the sizes and positions of all others, and it changes while they grow. Calculations for every possible growth are not practicable.</p>
 
 <h2>Creep power of the component</h2>
 <p>In this chapter, creep power means the complementary creep power in steady Norton creep:</p>
-<eq id="e3">\Omega = \int_{\mathcal V}\frac{A\,\sigma_{\mathrm{eq}}^{\,n+1}}{n+1}\,\dd \mathcal V</eq>
+<eq id="e3">\creeppower = \int_{\volume}\frac{\norton\,\mises^{\,n+1}}{n+1}\,\dd \volume</eq>
 <symbols>
-$\Omega$ | creep power of the whole component. It measures how fast the component creeps | MJ/h
-$A$ | constant of the Norton law $\rate = A\sigma^n$ | 1/(h MPa$^n$)
-$\rate$ | creep rate | 1/h
-$\sigma$ | stress in a uniaxial test | MPa
-$n$ | stress exponent | none
-$\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises in steady creep, at a point of the component | MPa
-$\mathcal V$ | volume of the component | m³
+creeppower | It measures how fast the component creeps
+norton
+rate
+sigma | In a uniaxial test
+n
+mises | Here in steady creep, at a point of the component
+volume
 </symbols>
 <p>The units of this chapter are metre, hour, MN and MPa, so that the creep power has the unit MJ/h (1 MJ/h = 278 W). The equations hold in any other consistent set of units.</p>
-<p>Under one load $P$ whose points of application part at the rate $V$, this is $\Omega = PV/(n+1)$ (proved in <a href="creep-power-bound.html#eq-e5">[[^creep-power-bound]]</a>). The rate $V$ can be measured on a specimen. When cracks grow, the component creeps faster and $\Omega$ rises. The rise per new area is $\Cstar$. This is used here as the inequality</p>
-<eq id="e4">\begin{aligned}\Delta\Omega &= \Omega(T)-\Omega(0)\\ &\ge \int_0^T\!\!\int_{\Gamma(t)} \Cstar\,v\;\dd s\,\dd t\end{aligned}</eq>
+<p>Under one load $\load$ whose points of application part at the rate $\extensionrate$, this is $\creeppower = \load \extensionrate/(n+1)$ (proved in <a href="creep-power-bound.html#eq-e5">[[^creep-power-bound]]</a>). The rate $\extensionrate$ can be measured on a specimen. When cracks grow, the component creeps faster and $\creeppower$ rises. The rise per new area is $\Cstar$. This is used here as the inequality</p>
+<eq id="e4">\begin{aligned}\powerrise &= \creeppower(\growthtime)-\creeppower(0)\\ &\ge \int_0^\growthtime\!\!\int_{\fronts(t)} \Cstar\,\speed\;\dd \arc\,\dd t\end{aligned}</eq>
 <symbols>
-$P$ | load, constant in time | MN
-$V$ | rate at which the points of application of the load part | m/h
-$\Delta\Omega$ | rise of the creep power between the times 0 and $T$ | MJ/h
-$\Gamma(t)$ | all crack fronts together at the time $t$ | none
-$s$ | length along the fronts | m
+load | Constant in time
+extensionrate
+powerrise | Between the times 0 and $\growthtime$
+fronts | $\fronts(t)$ are those at the time $t$
+arc
 </symbols>
 <status kind="assumed"></status>
-<p>Inequality [[:e4]] is an assumption. Its source is the definition of $\Cstar$ as the rise of the creep power per new crack area at constant load ([[@webster-1994]], eq. 4.55, p. 103, and <a href="crack-tip-fields.html">[[^crack-tip-fields]]</a>). By this definition the two sides are equal for one crack that grows smoothly. The sign $\ge$ leaves room for an additional rise of $\Omega$ when cracks join or a crack appears.</p>
+<p>Inequality [[:e4]] is an assumption. Its source is the definition of $\Cstar$ as the rise of the creep power per new crack area at constant load ([[@webster-1994]], eq. 4.55, p. 103, and <a href="crack-tip-fields.html">[[^crack-tip-fields]]</a>). By this definition the two sides are equal for one crack that grows smoothly. The sign $\ge$ leaves room for an additional rise of $\creeppower$ when cracks join or a crack appears.</p>
 
 <h2>Idea of the bound</h2>
 <ol>
 <li>A front is fast only where $\Cstar$ is high, by the growth law [[:e1]].</li>
-<li>Where $\Cstar$ is high, each new area raises the creep power $\Omega$ strongly, by [[:e4]].</li>
-<li>If $\Omega$ can rise only by a known amount while the cracks grow by a given area, the mean $\Cstar$ of this growth is limited.</li>
+<li>Where $\Cstar$ is high, each new area raises the creep power $\creeppower$ strongly, by [[:e4]].</li>
+<li>If $\creeppower$ can rise only by a known amount while the cracks grow by a given area, the mean $\Cstar$ of this growth is limited.</li>
 <li>So the growth takes a minimum time. It does not matter which crack grew and where.</li>
 </ol>
 
 <h2>Conditions</h2>
 <ol>
 <li><b>Load and creep.</b> The loads are constant and creep is steady. Theorems 5 and 6 add the time before steady creep.</li>
-<li><b>Growth law.</b> Every point of every front moves at most at the speed $D(\Cstar)^q$, with $D\gt 0$ and $q\gt 0$. Theorems 5 and 6 replace this by a faster law.</li>
-<li><b>Energy balance.</b> In every interval of time, $\Omega$ rises at least by $\Cstar$ times the new area, summed over the fronts, as in [[:e4]].</li>
-<li><b>Fronts.</b> The grown area $\alpha$ is swept by the fronts, and all fronts together are at no time longer than $S\gt0$. For cracks through a plate of the thickness 1, $S$ is the number of crack tips.</li>
+<li><b>Growth law.</b> Every point of every front moves at most at the speed $\growthfactor(\Cstar)^\growthexponent$, with $\growthfactor\gt 0$ and $\growthexponent\gt 0$. Theorems 5 and 6 replace this by a faster law.</li>
+<li><b>Energy balance.</b> In every interval of time, $\creeppower$ rises at least by $\Cstar$ times the new area, summed over the fronts, as in [[:e4]].</li>
+<li><b>Fronts.</b> The grown area $\grownarea$ is swept by the fronts, and all fronts together are at no time longer than $\frontlength\gt0$. For cracks through a plate of the thickness 1, $\frontlength$ is the number of crack tips.</li>
 </ol>
 <p>Conditions 1 to 3 are assumptions about the material and the component. The theorems do not prove them. The sources are those of [[:e1]] and [[:e4]].</p>
 
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Theorem</th><th>Statement</th><th>Conditions beside 1 to 4</th><th>Status</th></tr></thead><tbody>
-<tr><td>1. <a href="one-step-bound.html">One step</a></td><td>$\alpha^{1+q}\le D\,S\,T\,\Delta\Omega^{\,q}$, where $\alpha$ is the area grown in the time $T$. Equality for a constant $\Cstar$, a constant front length $S$, the speed $D(\Cstar)^q$ and a creep power that rises exactly by $\Cstar$ per grown area</td><td>No further condition</td><td>Proved in Lean</td></tr>
-<tr><td>2. <a href="stepwise-bound.html">Many steps</a></td><td>$T\ge\dfrac{1}{DS}\displaystyle\sum_i \dfrac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}}$, where $p_i$ are the slopes of estimates $U_i$ of the creep power</td><td>$U_0$ is a lower estimate at the start. $U_i$ is an upper one for every state with the grown area $\alpha_i$. The slopes are positive and do not fall</td><td>Proved in Lean</td></tr>
-<tr><td>3. <a href="creep-power-bound.html">Creep power</a></td><td>Every stress field in equilibrium gives an upper bound of $\Omega$, and the real one gives $\Omega$ itself. A crack never lowers $\Omega$, if the body can still carry the load. For a bar: a formula with the uncracked area</td><td>Crack faces without load. For the real field: steady Norton creep. For the formula: Norton creep, tensile load $P\ge0$, ends that stay plane and parallel, cracks in one cross-section. For the lower bound at the start: free lateral contraction</td><td>Proved in Lean</td></tr>
-<tr><td>4. <a href="creep-power-bound.html#theorem-4">Life of a bar</a></td><td>Theorem 2 with the formula of Theorem 3. Needs load, size, creep law, growth law, cracked area at the start and $S$</td><td>Those of Theorem 3 for the bar, with free lateral contraction. Area cut when cracks join counts as cracked from the start ($F_{\mathrm c}$). An uncracked area is left at the end: $F-F_{\mathrm c}-\alpha_k\gt0$. Slopes as in Theorem 2</td><td>Proved in Lean</td></tr>
-<tr><td>5. <a href="early-creep.html">Faster growth</a></td><td>$\int_0^T g\,\dd t\ge T_{\mathrm s}$, if the speed is at most $g(t)\,D(\Cstar)^q$</td><td>$g\gt0$, integrable, the same for all fronts</td><td>Proved in Lean</td></tr>
-<tr><td>6. <a href="early-creep.html#theorem-6">Early creep</a></td><td>Without primary creep: $T\ge T_{\mathrm s}-\tred$</td><td>$0\lt q\lt1$. The crack tip parameter $C(t)$ is at most the formula of R5. The redistribution time $\tred$ is so long that the ratio of creep strain to elastic strain is at least $t/\tred$ at every front and time</td><td>Proved in Lean. That the formula is an upper value is an assumption with the source in [[^early-creep]]</td></tr>
+<tr><td>1. <a href="one-step-bound.html">One step</a></td><td>$\grownarea^{1+\growthexponent}\le \growthfactor\,\frontlength\,\growthtime\,\powerrise^{\,\growthexponent}$, where $\grownarea$ is the area grown in the time $\growthtime$. Equality for a constant $\Cstar$, a constant front length $\frontlength$, the speed $\growthfactor(\Cstar)^\growthexponent$ and a creep power that rises exactly by $\Cstar$ per grown area</td><td>No further condition</td><td>Proved in Lean</td></tr>
+<tr><td>2. <a href="stepwise-bound.html">Many steps</a></td><td>$\growthtime\ge\dfrac{1}{\growthfactor \frontlength}\displaystyle\sum_i \dfrac{\grownarea_{i+1}-\grownarea_i}{\slope_i^{\,\growthexponent}}$, where $\slope_i$ are the slopes of estimates $\estimate_i$ of the creep power</td><td>$\estimate_0$ is a lower estimate at the start. $\estimate_i$ is an upper one for every state with the grown area $\grownarea_i$. The slopes are positive and do not fall</td><td>Proved in Lean</td></tr>
+<tr><td>3. <a href="creep-power-bound.html">Creep power</a></td><td>Every stress field in equilibrium gives an upper bound of $\creeppower$, and the real one gives $\creeppower$ itself. A crack never lowers $\creeppower$, if the body can still carry the load. For a bar: a formula with the uncracked area</td><td>Crack faces without load. For the real field: steady Norton creep. For the formula: Norton creep, tensile load $\load\ge0$, ends that stay plane and parallel, cracks in one cross-section. For the lower bound at the start: free lateral contraction</td><td>Proved in Lean</td></tr>
+<tr><td>4. <a href="creep-power-bound.html#theorem-4">Life of a bar</a></td><td>Theorem 2 with the formula of Theorem 3. Needs load, size, creep law, growth law, cracked area at the start and $\frontlength$</td><td>Those of Theorem 3 for the bar, with free lateral contraction. Area cut when cracks join counts as cracked from the start ($\initialarea$). An uncracked area is left at the end: $\section-\initialarea-\grownarea_\steps\gt0$. Slopes as in Theorem 2</td><td>Proved in Lean</td></tr>
+<tr><td>5. <a href="early-creep.html">Faster growth</a></td><td>$\int_0^\growthtime \speedfactor\,\dd t\ge \leasttime$, if the speed is at most $\speedfactor(t)\,\growthfactor(\Cstar)^\growthexponent$</td><td>$\speedfactor\gt0$, integrable, the same for all fronts</td><td>Proved in Lean</td></tr>
+<tr><td>6. <a href="early-creep.html#theorem-6">Early creep</a></td><td>Without primary creep: $\growthtime\ge \leasttime-\tred$</td><td>$0\lt \growthexponent\lt1$. The crack tip parameter $\Ct$ is at most the formula of R5. The redistribution time $\tred$ is so long that the ratio of creep strain to elastic strain is at least $t/\tred$ at every front and time</td><td>Proved in Lean. That the formula is an upper value is an assumption with the source in [[^early-creep]]</td></tr>
 </tbody></table></div>
 <symbols>
-$\alpha_i$ | chosen grown areas, $0=\alpha_0\lt\alpha_1\lt\dots\lt\alpha_k$ | m²
-$U_i$ | estimate of the creep power at the grown area $\alpha_i$ | MJ/h
-$p_i$ | slope of the estimates in step $i$: $(U_{i+1}-U_i)/(\alpha_{i+1}-\alpha_i)$ | MJ/(m² h)
-$F$ | section of the bar without cracks | m²
-$F_{\mathrm c}$ | upper limit of the cracked area at the start, with all area that is cut later when cracks join | m²
-$g(t)$ | factor on the speed of growth before steady creep | none
-$T_{\mathrm s}$ | least time of Theorem 2 in steady creep | h
-$\tred$ | redistribution time: time in which secondary creep gives as much strain as the elastic strain, at the reference stress. The reference stress is the load divided by the plastic limit load of the cracked body, times the yield stress (<a href="early-creep.html">[[^early-creep]]</a>) | h
-$C(t)$ | crack tip parameter before steady creep | MJ/(m² h)
+$\grownarea_i$ | chosen grown areas, $0=\grownarea_0\lt\grownarea_1\lt\dots\lt\grownarea_\steps$ | m²
+estimate | $\estimate_i$ belongs to the grown area $\grownarea_i$
+slope
+section
+initialarea
+speedfactor
+leasttime
+tred | The reference stress is the load divided by the plastic limit load of the cracked body, times the yield stress (<a href="early-creep.html">[[^early-creep]]</a>)
+Ct
 </symbols>
 
 <h3>Example: a plate with one crack</h3><status kind="computed"></status>
 <figure data-figure="growth-window"></figure>
 <p>In this plate one step guarantees about half of the computed time for $n=3$, and almost nothing for $n=10$. With several steps the guarantee approaches the computed time. For cracks that affect each other it is lower (<a href="life-tests.html">[[^life-tests]]</a>).</p>
 <symbols>
-$T_{\mathrm c}$ | computed time in which the crack of the plate grows from 0.1 to 0.6 of the width | h
-$W$ | width of the plate | m
-$a$ | crack length in the plate | m
-$k$ | number of steps in Theorem 2 | none
+computedtime | From 0.1 to 0.6 of the width
+platewidth
+cracklength | Here in the plate
+steps
 </symbols>
 
 <h2>Use in an assessment</h2>
 <h3>Possible uses</h3>
 <ul>
-<li><b>Measured rate of displacement.</b> In steady Norton creep under one load, $\Omega = PV/(n+1)$. Theorem 1 then limits the area by which cracks have grown, from the absolute rise of $V$, if $D$, $q$, $S$ and the time are known. This includes cracks that have not been found, as long as the length of their fronts is limited.</li>
-<li><b>Calculations of later states.</b> Theorem 2 gives a least time from a few calculations. Each $U_i$ has to be an upper estimate for <em>every</em> arrangement of cracks with the same grown area. One calculation of a guessed final state is not enough.</li>
-<li><b>No calculation of the cracked component.</b> For a bar, Theorem 4 needs the load, the size, the creep law, the growth law, the cracked area $F_{\mathrm c}$ at the start and the front length $S$. It needs neither the places of the cracks nor their $\Cstar$. Its time is short for long bars and for many cracks.</li>
+<li><b>Measured rate of displacement.</b> In steady Norton creep under one load, $\creeppower = \load \extensionrate/(n+1)$. Theorem 1 then limits the area by which cracks have grown, from the absolute rise of $\extensionrate$, if $\growthfactor$, $\growthexponent$, $\frontlength$ and the time are known. This includes cracks that have not been found, as long as the length of their fronts is limited.</li>
+<li><b>Calculations of later states.</b> Theorem 2 gives a least time from a few calculations. Each $\estimate_i$ has to be an upper estimate for <em>every</em> arrangement of cracks with the same grown area. One calculation of a guessed final state is not enough.</li>
+<li><b>No calculation of the cracked component.</b> For a bar, Theorem 4 needs the load, the size, the creep law, the growth law, the cracked area $\initialarea$ at the start and the front length $\frontlength$. It needs neither the places of the cracks nor their $\Cstar$. Its time is short for long bars and for many cracks.</li>
 </ul>
 <h3>Limits of use</h3>
 <ul>
 <li>None of the uses was tried on a real component or on test data.</li>
 <li>A small relative rise of the rate of displacement does not exclude a large crack. In a plate 40 widths long, with $n=3$, a crack in the middle that grows from 0.1 to 0.6 of the width raises the rate by only 12 % (record.md of the draft).</li>
 <li>In primary creep the rate of displacement can fall while a crack grows. Then it gives no bound.</li>
-<li>The bound is as good as the growth law. $D$ has to be an upper value of the scatter of the tests.</li>
+<li>The bound is as good as the growth law. $\growthfactor$ has to be an upper value of the scatter of the tests.</li>
 </ul>
 
 <h2>Open points</h2>
@@ -124,7 +124,7 @@ $k$ | number of steps in Theorem 2 | none
 <li>Which arrangement of several cracks with the same grown area has the highest creep power is not known here. Theorem 2 needs an upper estimate for all of them.</li>
 <li>Condition 3, the energy balance, is assumed. A proof for crack fronts of any shape in steady creep is not known here.</li>
 <li>Theorem 4 needs free lateral contraction. A bar whose contraction is hindered in one transverse direction and free in the other, as in plane strain, is covered by further theorems with a smaller value at the start ([[creep-power-bound]], [[open-life]]). Contraction hindered in both transverse directions, and clamped ends, are not covered.</li>
-<li>That the formula for $C(t)$ with the chosen $\tred$ is an upper value was examined only for cracks that do not grow, in anti-plane shear.</li>
+<li>That the formula for $\Ct$ with the chosen $\tred$ is an upper value was examined only for cracks that do not grow, in anti-plane shear.</li>
 <li>Changing loads, imposed displacements, yielding at loading, thermal and residual stresses, large deformation and damage away from the cracks are not covered.</li>
 <li>No crack in three dimensions was computed. The theorems cover three dimensions.</li>
 <li>The search for earlier work was limited (<a href="life-tests.html#literature">[[^life-tests]]</a>).</li>

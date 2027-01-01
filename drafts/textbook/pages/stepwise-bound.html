@@ -5,91 +5,93 @@
 <p>Cracks grow in a component in steady creep under a constant load. An assessor has calculated the creep power of the component for a few states with more crack area. For the later states the values are upper estimates, for the state at the start a lower one. The values are joined by straight steps.</p>
 <figure data-figure="step-calculator"></figure>
 <symbols>
-$\alpha$ | grown area: area that all crack fronts together have swept since the start. In a plate of the thickness 1 it is the new crack length. Not the cracked area at the start | m²
-$\Omega$ | creep power of the whole component: integral of $A\sigma_{\mathrm{eq}}^{n+1}/(n+1)$ over its volume in steady Norton creep | MJ/h
-$\Omega_0$ | creep power at the start | MJ/h
-$\Cstar$ | crack tip parameter for steady creep: rise of the creep power per new crack area | MJ/(m² h)
+grownarea | In a plate of the thickness 1 it is the new crack length
+creeppower
+$\creeppower_0$ | creep power at the start | MJ/h
+Cstar
 $\Cstar_0$ | value of $\Cstar$ at the start | MJ/(m² h)
-$U_i$ | estimate of the creep power at the grown area $\alpha_i$ | MJ/h
-$p_i$ | slope of step $i$: $(U_{i+1}-U_i)/(\alpha_{i+1}-\alpha_i)$ | MJ/(m² h)
-$q$ | exponent of the growth law | none
-$T_{\mathrm c}$ | computed time of the growth in the plate | h
-$W$ | width of the plate | m
+estimate | $\estimate_i$ belongs to the grown area $\grownarea_i$
+slope
+growthexponent
+computedtime
+platewidth
 $e$ | relative margin of the estimates in the graph | none
-$A,\ n$ | constant and exponent of the Norton law $\rate=A\sigma^n$ | 1/(h MPa$^n$), none
-$\rate,\ \sigma$ | creep rate and stress in a uniaxial test | 1/h, MPa
-$\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
+norton
+n
+rate | In a uniaxial test
+sigma | In a uniaxial test
+mises
 </symbols>
-<p>The second graph explains the sum. For one front of the length $S$ with the same $\Cstar$ at all points, the time per grown area is $1/(D\,S\,(\Cstar)^q)$, and the area below the line of $1/(\Cstar)^q$ is in proportion to the time. The steps replace $\Cstar$ by the slopes $p_i$. A slope can be lower than $\Cstar$ at the end of its step. The sum is nevertheless a lower bound.</p>
+<p>The second graph explains the sum. For one front of the length $\frontlength$ with the same $\Cstar$ at all points, the time per grown area is $1/(\growthfactor\,\frontlength\,(\Cstar)^\growthexponent)$, and the area below the line of $1/(\Cstar)^\growthexponent$ is in proportion to the time. The steps replace $\Cstar$ by the slopes $\slope_i$. A slope can be lower than $\Cstar$ at the end of its step. The sum is nevertheless a lower bound.</p>
 
 <h2>Statement</h2>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="CrackLife.Growth.life"></status>
-<p>Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold: constant loads and steady creep, the speed $0\le v\le D(\Cstar)^q$ with $D\gt0$ and $q\gt0$, the energy balance, and fronts that are together at no time longer than $S\gt0$. Let further</p>
+<p>Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold: constant loads and steady creep, the speed $0\le \speed\le \growthfactor(\Cstar)^\growthexponent$ with $\growthfactor\gt0$ and $\growthexponent\gt0$, the energy balance, and fronts that are together at no time longer than $\frontlength\gt0$. Let further</p>
 <ul>
-<li>$0=\alpha_0\lt\alpha_1\lt\dots\lt\alpha_k$ be grown areas, and let the cracks have grown by at least $\alpha_k$ in the time $T$;</li>
-<li>$U_0\le\Omega(0)$: a lower estimate at the start;</li>
-<li>$U_i\ge\Omega(t)$ at every time $t$ at which the grown area is $\alpha_i$, for $i=1,\dots,k$: upper estimates later;</li>
-<li>$p_i\gt0$ for $i=0,\dots,k-1$, and $p_0\le p_1\le\dots\le p_{k-1}$: slopes that do not fall.</li>
+<li>$0=\grownarea_0\lt\grownarea_1\lt\dots\lt\grownarea_\steps$ be grown areas, and let the cracks have grown by at least $\grownarea_\steps$ in the time $\growthtime$;</li>
+<li>$\estimate_0\le\creeppower(0)$: a lower estimate at the start;</li>
+<li>$\estimate_i\ge\creeppower(t)$ at every time $t$ at which the grown area is $\grownarea_i$, for $i=1,\dots,\steps$: upper estimates later;</li>
+<li>$\slope_i\gt0$ for $i=0,\dots,\steps-1$, and $\slope_0\le \slope_1\le\dots\le \slope_{\steps-1}$: slopes that do not fall.</li>
 </ul>
 <p>Then</p>
-<eq id="e1">\begin{aligned}T&\ge\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}},\\p_i&=\frac{U_{i+1}-U_i}{\alpha_{i+1}-\alpha_i}\end{aligned}</eq></div>
+<eq id="e1">\begin{aligned}\growthtime&\ge\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\grownarea_{i+1}-\grownarea_i}{\slope_i^{\,\growthexponent}},\\\slope_i&=\frac{\estimate_{i+1}-\estimate_i}{\grownarea_{i+1}-\grownarea_i}\end{aligned}</eq></div>
 <symbols>
-$T$ | time from the start to the end of the growth considered | h
-$t$ | time since the start | h
-$v$ | speed of a crack front at one point | m/h
-$D$ | constant of the growth law, an upper value. Not a coefficient of diffusion | m/h per (MJ/(m² h))$^q$
-$S$ | upper limit of the total length of all crack fronts | m
-$k$ | number of steps | none
+growthtime
+t
+speed
+growthfactor | Here an upper value
+frontlength
+steps
 $i$ | number of a step or of an area | none
 </symbols>
-<p>With several cracks, different arrangements can have the same grown area $\alpha_i$. $U_i$ has to be an upper estimate for the arrangement that occurs. If it is not known, $U_i$ has to cover all possible arrangements.</p>
+<p>With several cracks, different arrangements can have the same grown area $\grownarea_i$. $\estimate_i$ has to be an upper estimate for the arrangement that occurs. If it is not known, $\estimate_i$ has to cover all possible arrangements.</p>
 
 <h2>Idea of the proof</h2>
-<p>In each step, the inequality of Theorem 1 is used with the number $p_i$ of this step. The estimates $U_i$ differ from the true creep power by errors. In the sum, the errors are rearranged by summation by parts. Each error then stands with a factor that has the safe sign, because the slopes do not fall.</p>
+<p>In each step, the inequality of Theorem 1 is used with the number $\slope_i$ of this step. The estimates $\estimate_i$ differ from the true creep power by errors. In the sum, the errors are rearranged by summation by parts. Each error then stands with a factor that has the safe sign, because the slopes do not fall.</p>
 
 <h2>Proof</h2>
 <ol class="proof">
 <li><h4>The grown area is continuous in time</h4>
-<p>Between $t$ and $t+\delta$ the fronts sweep the integral of $v$ over a set of time and front length. The measure of this set is at most $S\,\delta$ by condition 4, and tends to 0 with $\delta$. Since $v$ is integrable, the integral tends to 0 too. The grown area $\alpha(t)$ is therefore continuous. It does not decrease, because $v\ge0$.</p></li>
+<p>Between $t$ and $t+\delta$ the fronts sweep the integral of $\speed$ over a set of time and front length. The measure of this set is at most $\frontlength\,\delta$ by condition 4, and tends to 0 with $\delta$. Since $\speed$ is integrable, the integral tends to 0 too. The grown area $\grownarea(t)$ is therefore continuous. It does not decrease, because $\speed\ge0$.</p></li>
 <li><h4>Times of the steps</h4>
-<p>$\alpha(0)=0$ and $\alpha(T)\ge\alpha_k$. By the intermediate value theorem there are times $t_i\le T$ with $\alpha(t_i)=\alpha_i$, and $t_0=0$. They are in order: if $t_{i+1}\lt t_i$, then $\alpha_{i+1}=\alpha(t_{i+1})\le\alpha(t_i)=\alpha_i$, which contradicts $\alpha_i\lt\alpha_{i+1}$.</p></li>
+<p>$\grownarea(0)=0$ and $\grownarea(\growthtime)\ge\grownarea_\steps$. By the intermediate value theorem there are times $t_i\le \growthtime$ with $\grownarea(t_i)=\grownarea_i$, and $t_0=0$. They are in order: if $t_{i+1}\lt t_i$, then $\grownarea_{i+1}=\grownarea(t_{i+1})\le\grownarea(t_i)=\grownarea_i$, which contradicts $\grownarea_i\lt\grownarea_{i+1}$.</p></li>
 <li><h4>Inequality for one step</h4>
-<p>Inequality [[one-step-bound:e7]] of <a href="one-step-bound.html#eq-e7">[[^one-step-bound]]</a> holds for every interval and every positive number. Take the interval from $t_i$ to $t_{i+1}$ and the number $p_i\gt0$. Write $\Delta\alpha_i=\alpha_{i+1}-\alpha_i$ and $\Omega_i=\Omega(t_i)$:</p>
-<eq id="e2">\begin{aligned}(1+q)\,p_i^{-q}\,&\Delta\alpha_i\\-\,q\,p_i^{-(1+q)}\,&(\Omega_{i+1}-\Omega_i)\\&\le D\,S\,(t_{i+1}-t_i)\end{aligned}</eq></li>
+<p>Inequality [[one-step-bound:e7]] of <a href="one-step-bound.html#eq-e7">[[^one-step-bound]]</a> holds for every interval and every positive number. Take the interval from $t_i$ to $t_{i+1}$ and the number $\slope_i\gt0$. Write $\Delta\grownarea_i=\grownarea_{i+1}-\grownarea_i$ and $\creeppower_i=\creeppower(t_i)$:</p>
+<eq id="e2">\begin{aligned}(1+\growthexponent)\,\slope_i^{-\growthexponent}\,&\Delta\grownarea_i\\-\,\growthexponent\,\slope_i^{-(1+\growthexponent)}\,&(\creeppower_{i+1}-\creeppower_i)\\&\le \growthfactor\,\frontlength\,(t_{i+1}-t_i)\end{aligned}</eq></li>
 <li><h4>Errors of the estimates</h4>
-<p>Let $\eta_i=U_i-\Omega_i$. By the conditions, $\eta_0\le0$ and $\eta_i\ge0$ for $i\ge1$. The definition of the slope gives $U_{i+1}-U_i=p_i\,\Delta\alpha_i$, so that</p>
-<eq>\Omega_{i+1}-\Omega_i=p_i\,\Delta\alpha_i-(\eta_{i+1}-\eta_i)</eq>
-<p>Insert this in [[:e2]]. The terms with $\Delta\alpha_i$ combine: $(1+q)p_i^{-q}-q\,p_i^{-(1+q)}p_i=p_i^{-q}$. With the abbreviation $w_i=p_i^{-(1+q)}$:</p>
-<eq id="e3">\begin{aligned}\frac{\Delta\alpha_i}{p_i^{\,q}}&+q\,w_i\,(\eta_{i+1}-\eta_i)\\&\le D\,S\,(t_{i+1}-t_i)\end{aligned}</eq></li>
+<p>Let $\eta_i=\estimate_i-\creeppower_i$. By the conditions, $\eta_0\le0$ and $\eta_i\ge0$ for $i\ge1$. The definition of the slope gives $\estimate_{i+1}-\estimate_i=\slope_i\,\Delta\grownarea_i$, so that</p>
+<eq>\creeppower_{i+1}-\creeppower_i=\slope_i\,\Delta\grownarea_i-(\eta_{i+1}-\eta_i)</eq>
+<p>Insert this in [[:e2]]. The terms with $\Delta\grownarea_i$ combine: $(1+\growthexponent)\slope_i^{-\growthexponent}-\growthexponent\,\slope_i^{-(1+\growthexponent)}\slope_i=\slope_i^{-\growthexponent}$. With the abbreviation $w_i=\slope_i^{-(1+\growthexponent)}$:</p>
+<eq id="e3">\begin{aligned}\frac{\Delta\grownarea_i}{\slope_i^{\,\growthexponent}}&+\growthexponent\,w_i\,(\eta_{i+1}-\eta_i)\\&\le \growthfactor\,\frontlength\,(t_{i+1}-t_i)\end{aligned}</eq></li>
 <li><h4>Sum over the steps</h4>
-<p>On the right the times cancel in pairs, and $t_k\le T$.</p>
-<eq id="e4">\begin{aligned}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}&+q\sum_{i=0}^{k-1}w_i\,(\eta_{i+1}-\eta_i)\\&\le D\,S\,t_k\le D\,S\,T\end{aligned}</eq></li>
+<p>On the right the times cancel in pairs, and $t_\steps\le \growthtime$.</p>
+<eq id="e4">\begin{aligned}\sum_{i=0}^{\steps-1}\frac{\Delta\grownarea_i}{\slope_i^{\,\growthexponent}}&+\growthexponent\sum_{i=0}^{\steps-1}w_i\,(\eta_{i+1}-\eta_i)\\&\le \growthfactor\,\frontlength\,t_\steps\le \growthfactor\,\frontlength\,\growthtime\end{aligned}</eq></li>
 <li><h4>Summation by parts</h4>
-<p>Collect the terms with the same error. The error $\eta_i$ with $1\le i\le k-1$ stands at the end of step $i-1$ with the factor $w_{i-1}$, and at the start of step $i$ with the factor $-w_i$.</p>
-<eq id="e5">\begin{aligned}&\sum_{i=0}^{k-1}w_i\,(\eta_{i+1}-\eta_i)\\&=w_{k-1}\,\eta_k-w_0\,\eta_0\\&\quad+\sum_{i=1}^{k-1}(w_{i-1}-w_i)\,\eta_i\end{aligned}</eq>
+<p>Collect the terms with the same error. The error $\eta_i$ with $1\le i\le \steps-1$ stands at the end of step $i-1$ with the factor $w_{i-1}$, and at the start of step $i$ with the factor $-w_i$.</p>
+<eq id="e5">\begin{aligned}&\sum_{i=0}^{\steps-1}w_i\,(\eta_{i+1}-\eta_i)\\&=w_{\steps-1}\,\eta_\steps-w_0\,\eta_0\\&\quad+\sum_{i=1}^{\steps-1}(w_{i-1}-w_i)\,\eta_i\end{aligned}</eq>
 <details class="more"><summary>The same for three steps, written out</summary>
 <eq>\begin{aligned}&w_0(\eta_1-\eta_0)+w_1(\eta_2-\eta_1)\\&\quad+w_2(\eta_3-\eta_2)\\&=-w_0\eta_0+(w_0-w_1)\,\eta_1\\&\quad+(w_1-w_2)\,\eta_2+w_2\eta_3\end{aligned}</eq></details></li>
 <li><h4>Signs</h4>
 <p>No term on the right of [[:e5]] is negative:</p>
 <ul>
-<li>$w_{k-1}\,\eta_k\ge0$, because $w_{k-1}\gt0$ and $U_k$ is an upper estimate;</li>
-<li>$-w_0\,\eta_0\ge0$, because $w_0\gt0$ and $U_0$ is a lower estimate;</li>
-<li>$(w_{i-1}-w_i)\,\eta_i\ge0$, because $U_i$ is an upper estimate and $p_{i-1}\le p_i$ gives $w_{i-1}\ge w_i$. <b>Here the slopes that do not fall are needed.</b></li>
+<li>$w_{\steps-1}\,\eta_\steps\ge0$, because $w_{\steps-1}\gt0$ and $\estimate_\steps$ is an upper estimate;</li>
+<li>$-w_0\,\eta_0\ge0$, because $w_0\gt0$ and $\estimate_0$ is a lower estimate;</li>
+<li>$(w_{i-1}-w_i)\,\eta_i\ge0$, because $\estimate_i$ is an upper estimate and $\slope_{i-1}\le \slope_i$ gives $w_{i-1}\ge w_i$. <b>Here the slopes that do not fall are needed.</b></li>
 </ul></li>
 <li><h4>Conclusion</h4>
 <p>The second sum in [[:e4]] is not negative. Without it, the left side can only become smaller.</p>
-<eq>\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\le D\,S\,T</eq>
-<p>Division by $D\,S$ gives [[:e1]].</p></li>
+<eq>\sum_{i=0}^{\steps-1}\frac{\Delta\grownarea_i}{\slope_i^{\,\growthexponent}}\le \growthfactor\,\frontlength\,\growthtime</eq>
+<p>Division by $\growthfactor\,\frontlength$ gives [[:e1]].</p></li>
 </ol>
 <symbols>
-$t_i$ | a time at which the grown area is $\alpha_i$ | h
+$t_i$ | a time at which the grown area is $\grownarea_i$ | h
 $\delta$ | small interval of time | h
-$\Delta\alpha_i$ | grown area of step $i$ | m²
-$\Omega_i$ | true creep power at the time $t_i$ | MJ/h
-$\eta_i$ | error of the estimate: $U_i-\Omega_i$ | MJ/h
-$w_i$ | abbreviation for $p_i^{-(1+q)}$ | (MJ/(m² h))$^{-(1+q)}$
+$\Delta\grownarea_i$ | grown area of step $i$ | m²
+$\creeppower_i$ | true creep power at the time $t_i$ | MJ/h
+$\eta_i$ | error of the estimate: $\estimate_i-\creeppower_i$ | MJ/h
+$w_i$ | abbreviation for $\slope_i^{-(1+\growthexponent)}$ | (MJ/(m² h))$^{-(1+\growthexponent)}$
 </symbols>
-<p>Lean proves the statement for given times first (<code>Growth.steps</code>) and adds the times of the steps in <code>Growth.life</code>. It obtains steps 6 and 7 together by induction over the number of steps, as one inequality. The identity [[:e5]] is proved separately (<code>abel</code>, with the errors <code>η</code>, the factors <code>w</code> and $k-1$ in place of <code>m</code>). In Lean, $\alpha_i$ is a strictly increasing sequence for all $i$, of which only the members up to $k$ matter, and the conclusion is the inequality before the division by $D\,S$.</p>
+<p>Lean proves the statement for given times first (<code>Growth.steps</code>) and adds the times of the steps in <code>Growth.life</code>. It obtains steps 6 and 7 together by induction over the number of steps, as one inequality. The identity [[:e5]] is proved separately (<code>abel</code>, with the errors <code>η</code>, the factors <code>w</code> and $\steps-1$ in place of <code>m</code>). In Lean, $\grownarea_i$ is a strictly increasing sequence for all $i$, of which only the members up to $\steps$ matter, and the conclusion is the inequality before the division by $\growthfactor\,\frontlength$.</p>
 <lean name="CrackLife.Growth.life"></lean>
 <lean name="CrackLife.abel"></lean>
 <lean name="CrackLifeNotes.least_time"></lean>
@@ -98,61 +100,61 @@ $w_i$ | abbreviation for $p_i^{-(1+q)}$ | (MJ/(m² h))$^{-(1+q)}$
 <p>If an upper estimate in the middle is too high, the slope before it is high and the slope after it is low. The sum in [[:e1]] can then be longer than the true time.</p>
 <figure data-figure="falling-slopes"></figure>
 <div class="statement"><h3>Theorem 2 needs the condition on the slopes</h3><status kind="proved" by="CrackLifeNotes.falling_slopes"></status>
-<p>Let one front of the constant length $S$ have the constant $\Cstar=c\gt0$ and obey the growth law exactly, with $D,q,S,T\gt0.$ Let the creep power rise exactly by $c$ per grown area. The front grows by $\alpha_2=S\,D\,c^q\,T$. Take two equal steps, $\alpha_1=\alpha_2/2$, and for $0\lt e\lt\tfrac12$ the estimates</p>
-<eq>\begin{aligned}U_0&=\Omega(0)\\U_1&=\Omega(0)+c\,\alpha_2\left(\tfrac12+e\right)\\U_2&=\Omega(0)+c\,\alpha_2\end{aligned}</eq>
-<p>All conditions of Theorem 2 hold, except that the slopes fall. The sum in [[:e1]] is longer than the true time $T$.</p></div>
+<p>Let one front of the constant length $\frontlength$ have the constant $\Cstar=c\gt0$ and obey the growth law exactly, with $\growthfactor,\growthexponent,\frontlength,\growthtime\gt0.$ Let the creep power rise exactly by $c$ per grown area. The front grows by $\grownarea_2=\frontlength\,\growthfactor\,c^\growthexponent\,\growthtime$. Take two equal steps, $\grownarea_1=\grownarea_2/2$, and for $0\lt e\lt\tfrac12$ the estimates</p>
+<eq>\begin{aligned}\estimate_0&=\creeppower(0)\\\estimate_1&=\creeppower(0)+c\,\grownarea_2\left(\tfrac12+e\right)\\\estimate_2&=\creeppower(0)+c\,\grownarea_2\end{aligned}</eq>
+<p>All conditions of Theorem 2 hold, except that the slopes fall. The sum in [[:e1]] is longer than the true time $\growthtime$.</p></div>
 <ol class="proof">
 <li><h4>Estimates</h4>
-<p>Since the creep power rises exactly by $c$ per grown area, $\Omega=\Omega(0)+c\,\alpha$. $U_0$ and $U_2$ are exact. $U_1$ is too high by $e\,c\,\alpha_2$. All three are permitted.</p></li>
+<p>Since the creep power rises exactly by $c$ per grown area, $\creeppower=\creeppower(0)+c\,\grownarea$. $\estimate_0$ and $\estimate_2$ are exact. $\estimate_1$ is too high by $e\,c\,\grownarea_2$. All three are permitted.</p></li>
 <li><h4>Slopes</h4>
-<eq>\begin{aligned}p_0&=c\,(1+2e)\\p_1&=c\,(1-2e)\end{aligned}</eq>
-<p>Both are positive because $e\lt\tfrac12$, and $p_0\gt p_1.$</p></li>
+<eq>\begin{aligned}\slope_0&=c\,(1+2e)\\\slope_1&=c\,(1-2e)\end{aligned}</eq>
+<p>Both are positive because $e\lt\tfrac12$, and $\slope_0\gt \slope_1.$</p></li>
 <li><h4>Sum</h4>
-<p>With $\alpha_2=S\,D\,c^q\,T$ the sum in [[:e1]], relative to the true time, is</p>
-<eq>\tfrac12\left[(1+2e)^{-q}+(1-2e)^{-q}\right]</eq></li>
+<p>With $\grownarea_2=\frontlength\,\growthfactor\,c^\growthexponent\,\growthtime$ the sum in [[:e1]], relative to the true time, is</p>
+<eq>\tfrac12\left[(1+2e)^{-\growthexponent}+(1-2e)^{-\growthexponent}\right]</eq></li>
 <li><h4>Comparison with 1</h4>
-<p>For $y\gt0$ and $y\ne1$ the strict form of the basic inequality of <a href="one-step-bound.html#eq-e4">[[^one-step-bound]]</a>, divided by $y^q$, gives $y^{-q}\gt1+q-q\,y$. Insert $y=1+2e$ and $y=1-2e$ and add. The mean of the two right sides is 1, so that the bracket is greater than 2.</p></li>
+<p>For $y\gt0$ and $y\ne1$ the strict form of the basic inequality of <a href="one-step-bound.html#eq-e4">[[^one-step-bound]]</a>, divided by $y^\growthexponent$, gives $y^{-\growthexponent}\gt1+\growthexponent-\growthexponent\,y$. Insert $y=1+2e$ and $y=1-2e$ and add. The mean of the two right sides is 1, so that the bracket is greater than 2.</p></li>
 </ol>
-<p>For $q=0.85$ and $e=0.25$ the sum is 1.26 times the true time. All estimates are correct, but the result is no lower bound.</p>
+<p>For $\growthexponent=0.85$ and $e=0.25$ the sum is 1.26 times the true time. All estimates are correct, but the result is no lower bound.</p>
 <symbols>
 $c$ | constant value of $\Cstar$ in this case | MJ/(m² h)
-$e$ | error of the middle estimate $U_1$, relative to $c\,\alpha_2$. In the first graph of this page $e$ is the relative margin of all estimates | none
+$e$ | error of the middle estimate $\estimate_1$, relative to $c\,\grownarea_2$. In the first graph of this page $e$ is the relative margin of all estimates | none
 $y$ | any positive number | none
 </symbols>
 <lean name="CrackLifeNotes.falling_slopes"></lean>
-<p><b>Estimates with falling slopes.</b> An estimate after which the slope falls is left out. Theorem 2 is then applied to the remaining estimates with fewer steps, once their slopes do not fall. The program of the draft keeps those points that form the lower convex boundary of all points $(\alpha_i, U_i)$.</p>
+<p><b>Estimates with falling slopes.</b> An estimate after which the slope falls is left out. Theorem 2 is then applied to the remaining estimates with fewer steps, once their slopes do not fall. The program of the draft keeps those points that form the lower convex boundary of all points $(\grownarea_i, \estimate_i)$.</p>
 
 <h2>Small steps</h2>
 <div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="CrackLifeNotes.partition_error CrackLifeNotes.sum_le_integral CrackLifeNotes.exact_time"></status>
-<p>Let a front of the constant length $S$ obey the growth law exactly, with $D,q,S\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates be exact: $U_i=\Omega$ at the grown area $\alpha_i$. If no step is longer than $\delta_\alpha$, the sum in [[:e1]] is at most the true time $T$, and</p>
-<eq id="e6">\begin{aligned}0&\le T-\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\\&\le\frac{\delta_\alpha}{D\,S}\left[\frac{1}{\Cstar(0)^{q}}-\frac{1}{\Cstar(\alpha_k)^{q}}\right]\end{aligned}</eq>
-<p>Here $T$ is the time in which the grown area reaches $\alpha_k$.</p></div>
+<p>Let a front of the constant length $\frontlength$ obey the growth law exactly, with $\growthfactor,\growthexponent,\frontlength\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates be exact: $\estimate_i=\creeppower$ at the grown area $\grownarea_i$. If no step is longer than $\delta_\grownarea$, the sum in [[:e1]] is at most the true time $\growthtime$, and</p>
+<eq id="e6">\begin{aligned}0&\le \growthtime-\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\Delta\grownarea_i}{\slope_i^{\,\growthexponent}}\\&\le\frac{\delta_\grownarea}{\growthfactor\,\frontlength}\left[\frac{1}{\Cstar(0)^{\growthexponent}}-\frac{1}{\Cstar(\grownarea_\steps)^{\growthexponent}}\right]\end{aligned}</eq>
+<p>Here $\growthtime$ is the time in which the grown area reaches $\grownarea_\steps$.</p></div>
 <symbols>
-$\delta_\alpha$ | upper limit of the length of a step, in Lean <code>δ</code> | m²
-$\Cstar(\alpha)$ | $\Cstar$ when the grown area is $\alpha$ | MJ/(m² h)
+$\delta_\grownarea$ | upper limit of the length of a step, in Lean <code>δ</code> | m²
+$\Cstar(\grownarea)$ | $\Cstar$ when the grown area is $\grownarea$ | MJ/(m² h)
 </symbols>
 <ol class="proof">
 <li><h4>True time and slopes</h4>
-<p>By [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, $D\,S\,T$ is the integral of $\Cstar(\alpha)^{-q}$ from 0 to $\alpha_k$. The creep power rises exactly by $\Cstar$ per grown area and the estimates are exact. So $p_i$ is the mean value of $\Cstar$ over step $i$.</p></li>
+<p>By [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, $\growthfactor\,\frontlength\,\growthtime$ is the integral of $\Cstar(\grownarea)^{-\growthexponent}$ from 0 to $\grownarea_\steps$. The creep power rises exactly by $\Cstar$ per grown area and the estimates are exact. So $\slope_i$ is the mean value of $\Cstar$ over step $i$.</p></li>
 <li><h4>Left inequality</h4>
-<p>In each step the inequality for the mean of a convex function holds (<a href="one-step-bound.html#eq-e8">[[^one-step-bound]]</a>): the integral of $\Cstar(\alpha)^{-q}$ over the step is at least $\Delta\alpha_i\,p_i^{-q}$. The sum over the steps gives the left inequality.</p></li>
+<p>In each step the inequality for the mean of a convex function holds (<a href="one-step-bound.html#eq-e8">[[^one-step-bound]]</a>): the integral of $\Cstar(\grownarea)^{-\growthexponent}$ over the step is at least $\Delta\grownarea_i\,\slope_i^{-\growthexponent}$. The sum over the steps gives the left inequality.</p></li>
 <li><h4>Right inequality in one step</h4>
-<p>$\Cstar$ does not fall. In step $i$ the function $\Cstar(\alpha)^{-q}$ and the number $p_i^{-q}$ therefore both lie between $\Cstar(\alpha_{i+1})^{-q}$ and $\Cstar(\alpha_i)^{-q}$. The integral over the step and $\Delta\alpha_i\,p_i^{-q}$ differ by at most</p>
-<eq>\delta_\alpha\left[\Cstar(\alpha_i)^{-q}-\Cstar(\alpha_{i+1})^{-q}\right]</eq></li>
+<p>$\Cstar$ does not fall. In step $i$ the function $\Cstar(\grownarea)^{-\growthexponent}$ and the number $\slope_i^{-\growthexponent}$ therefore both lie between $\Cstar(\grownarea_{i+1})^{-\growthexponent}$ and $\Cstar(\grownarea_i)^{-\growthexponent}$. The integral over the step and $\Delta\grownarea_i\,\slope_i^{-\growthexponent}$ differ by at most</p>
+<eq>\delta_\grownarea\left[\Cstar(\grownarea_i)^{-\growthexponent}-\Cstar(\grownarea_{i+1})^{-\growthexponent}\right]</eq></li>
 <li><h4>Sum</h4>
-<p>In the sum over the steps the brackets cancel in pairs. The first and the last value remain. Division by $D\,S$ gives [[:e6]].</p></li>
+<p>In the sum over the steps the brackets cancel in pairs. The first and the last value remain. Division by $\growthfactor\,\frontlength$ gives [[:e6]].</p></li>
 </ol>
-<p>So the sum tends to the true time if the steps become small. In Lean <code>A</code> is $\alpha_k$, <code>C</code> is $\Cstar$ and <code>mean</code> is the condition on the slopes $p_i$. The main theorem is <code>partition_error</code>, the right inequality before the division by $D\,S$. The left inequality is <code>sum_le_integral</code>. It holds also if $\Cstar$ falls in places, as long as it is positive. That the integral is $D\,S\,T$ is <code>exact_time</code>.</p>
+<p>So the sum tends to the true time if the steps become small. In Lean <code>A</code> is $\grownarea_\steps$, <code>C</code> is $\Cstar$ and <code>mean</code> is the condition on the slopes $\slope_i$. The main theorem is <code>partition_error</code>, the right inequality before the division by $\growthfactor\,\frontlength$. The left inequality is <code>sum_le_integral</code>. It holds also if $\Cstar$ falls in places, as long as it is positive. That the integral is $\growthfactor\,\frontlength\,\growthtime$ is <code>exact_time</code>.</p>
 <lean name="CrackLifeNotes.sum_le_integral"></lean>
 <lean name="CrackLifeNotes.partition_error"></lean>
 <lean name="CrackLifeNotes.exact_time"></lean>
 
 <h2 id="example">Example</h2><status kind="computed"></status>
-<p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The creep law is $\rate=A\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $A$ of this steel, as a margin for scatter (sources in <a href="early-creep.html#pipe">[[^early-creep]]</a>). The growth law has $D=16.26$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. The greatest front length is $S=1168.7$ mm, so that $D\,S=19\,003$. The program gives a lower value of the creep power for 4 mm and upper values for the later depths. The units are N, mm and h.</p>
+<p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The creep law is $\rate=\norton\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $\norton$ of this steel, as a margin for scatter (sources in <a href="early-creep.html#pipe">[[^early-creep]]</a>). The growth law has $\growthfactor=16.26$ mm/h per (N/(mm h))$^{0.85}$ and $\growthexponent=0.85$. The greatest front length is $\frontlength=1168.7$ mm, so that $\growthfactor\,\frontlength=19\,003$. The program gives a lower value of the creep power for 4 mm and upper values for the later depths. The units are N, mm and h.</p>
 <datatable file="tables" name="pipe-steps"></datatable>
 <ol>
 <li>The slopes rise, so that the condition on the slopes is fulfilled.</li>
-<li>The time of a step is $\Delta\alpha_i\,p_i^{-q}/(D\,S)$. For step 0: $4624.4\cdot231\,126/19\,003=56\,245$ h.</li>
+<li>The time of a step is $\Delta\grownarea_i\,\slope_i^{-\growthexponent}/(\growthfactor\,\frontlength)$. For step 0: $4624.4\cdot231\,126/19\,003=56\,245$ h.</li>
 <li>The sum of 75 728 h agrees with the least time that the program prints (75 730 h, from values with more digits).</li>
 <li>One step over the whole growth gives 27 250 h (<a href="one-step-bound.html">[[^one-step-bound]]</a>).</li>
 </ol>
@@ -160,18 +162,18 @@ $\Cstar(\alpha)$ | $\Cstar$ when the grown area is $\alpha$ | MJ/(m² h)
 
 <h2>Limits</h2>
 <ul>
-<li>The displacement rate of a finite element calculation can be too low, and then the time is too long. In the cases tried in the draft it was too low by a sixth with ten elements across the plate. The estimates $U_i$ have to be true upper values (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>).</li>
+<li>The displacement rate of a finite element calculation can be too low, and then the time is too long. In the cases tried in the draft it was too low by a sixth with ten elements across the plate. The estimates $\estimate_i$ have to be true upper values (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>).</li>
 <li>For cracks that affect each other, the highest creep power at a given grown area is not known here.</li>
 <li>In the cases computed, Theorem 2 with many steps and the computed creep power gave more than half of the computed time for interacting cracks (<a href="life-tests.html">[[^life-tests]]</a>).</li>
 </ul>
 
 <div class="box"><h3>Exercise</h3>
-<p>In a front that fulfils the conditions of [[:e6]] $\Cstar$ rises tenfold while the cracks grow, and $q=0.85$. The growth is divided into $k$ equal steps. Estimate from [[:e6]] by how much the sum can be below the true time, relative to the time $T_0=\alpha_k/(D\,S\,\Cstar(0)^q)$ that the growth would take at the value of $\Cstar$ at the start.</p>
+<p>In a front that fulfils the conditions of [[:e6]] $\Cstar$ rises tenfold while the cracks grow, and $\growthexponent=0.85$. The growth is divided into $\steps$ equal steps. Estimate from [[:e6]] by how much the sum can be below the true time, relative to the time $\growthtime_0=\grownarea_\steps/(\growthfactor\,\frontlength\,\Cstar(0)^\growthexponent)$ that the growth would take at the value of $\Cstar$ at the start.</p>
 <symbols>
-$T_0$ | time of the same growth at the constant value $\Cstar(0)$ | h
+$\growthtime_0$ | time of the same growth at the constant value $\Cstar(0)$ | h
 </symbols>
-<details class="more"><summary>Solution</summary><p>Insert $\delta_\alpha=\alpha_k/k$ and $\Cstar(\alpha_k)=10\,\Cstar(0)$ in [[:e6]]. The difference is at most</p>
-<eq>\frac{T_0}{k}\left(1-10^{-0.85}\right)=0.86\,\frac{T_0}{k}</eq>
-<p>With ten steps it is at most 8.6 % of $T_0$. In Lean <code>c</code> is $\Cstar(0)$.</p>
+<details class="more"><summary>Solution</summary><p>Insert $\delta_\grownarea=\grownarea_\steps/\steps$ and $\Cstar(\grownarea_\steps)=10\,\Cstar(0)$ in [[:e6]]. The difference is at most</p>
+<eq>\frac{\growthtime_0}{\steps}\left(1-10^{-0.85}\right)=0.86\,\frac{\growthtime_0}{\steps}</eq>
+<p>With ten steps it is at most 8.6 % of $\growthtime_0$. In Lean <code>c</code> is $\Cstar(0)$.</p>
 <p><status kind="proved" by="CrackLifeNotes.step_error"></status></p>
 <lean name="CrackLifeNotes.step_error"></lean></details></div>

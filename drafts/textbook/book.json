@@ -60,7 +60,7 @@
        "slug": "scaling-law",
        "title": "Scaling of stress, length and strength",
        "short": "Scaling",
-       "about": "Derivation from the elastic field of a dislocation, the exponent $m+2$, and the condition for a higher exponent"
+       "about": "Derivation from the elastic field of a dislocation, the exponent $\\velocitypower+2$, and the condition for a higher exponent"
       },
       {
        "slug": "sum-rule",
@@ -200,7 +200,7 @@
        "slug": "opening-mode-proof",
        "title": "Opening mode: proof for the mean flux",
        "short": "Proof in the opening mode",
-       "about": "The rotation of the material, the force function, the divergence and the proof of T3. The elastic crack that shows the need for $n\\ge3$ for $A=0$."
+       "about": "The rotation of the material, the force function, the divergence and the proof of T3. The elastic crack that shows the need for $n\\ge3$ for $\\norton=0$."
       },
       {
        "slug": "flux-numbers",

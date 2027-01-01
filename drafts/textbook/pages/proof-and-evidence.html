@@ -27,15 +27,15 @@ Cstar
 <p>A label belongs to one statement with its conditions. If a condition is changed, the label no longer applies.</p>
 
 <h2>A complete example</h2>
-<p>The example is a theorem of <a href="heats.html">[[^heats]]</a>. Two heats of one steel creep at the same temperature. Heat B is stronger than heat A by a factor $S$: it has at the stress $\sigma$ the creep rate that heat A has at the lower stress $\sigma/S$. Which heat has the higher stress exponent if both are tested at the same stress?</p>
+<p>The example is a theorem of <a href="heats.html">[[^heats]]</a>. Two heats of one steel creep at the same temperature. Heat B is stronger than heat A by a factor $\strengthfactor$: it has at the stress $\sigma$ the creep rate that heat A has at the lower stress $\sigma/\strengthfactor$. Which heat has the higher stress exponent if both are tested at the same stress?</p>
 
 <h3>Statement in symbols</h3>
-<p>The logarithms are used, because the exponent is a slope in logarithmic axes. Let $z$ be the logarithm of the stress, $f(z)$ the logarithm of the creep rate of heat A and $g(z)$ that of heat B. Dividing the stress by $S$ means subtracting $q = \ln S$ from $z$. The exponents are the derivatives $n_{\mathrm{A}} = f'$ and $n_{\mathrm{B}} = g'$.</p>
+<p>The logarithms are used, because the exponent is a slope in logarithmic axes. Let $z$ be the logarithm of the stress, $f(z)$ the logarithm of the creep rate of heat A and $g(z)$ that of heat B. Dividing the stress by $\strengthfactor$ means subtracting $q = \ln \strengthfactor$ from $z$. The exponents are the derivatives $n_{\mathrm{A}} = f'$ and $n_{\mathrm{B}} = g'$.</p>
 <symbols>
-$\sigma$ | applied stress. In $\ln\sigma$ it is divided by a unit of stress | MPa
-$S$ | strength ratio of heat B to heat A, $S\ge1$ | none
+sigma | In $\ln\sigma$ it is divided by a unit of stress
+strengthfactor | $\strengthfactor\ge1$
 $z$ | logarithm of the stress, $z=\ln\sigma$ | none
-$q$ | logarithm of the strength ratio, $q=\ln S\ge0$ | none
+$q$ | logarithm of the strength ratio, $q=\ln \strengthfactor\ge0$ | none
 $f(z),\ g(z)$ | logarithm of the creep rate of heat A and of heat B | none
 $n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the same stress, $f'(z)$ and $g'(z)$ | none
 </symbols>
@@ -68,19 +68,19 @@ $u,\ w$ | lower and upper end of the range of $z$ that is considered | none
 <p>The condition $q\ge0$ is used in step 2, the relation between the heats in step 1, and the condition on the exponent in step 3. No condition is left over.</p>
 
 <div class="box"><h3>Example with numbers</h3>
-<p>Heat A follows the exponential law with the strength $s$, so that $\ln\rate = \sigma/s$ apart from a constant. Its exponent $n_{\mathrm{A}} = \sigma/s$ increases with stress. Heat B has the strength $1.3\,s$. At $\sigma = 7s$ the exponents are $n_{\mathrm{A}} = 7$ and $n_{\mathrm{B}} = 7/1.3 = 5.4$.</p></div>
+<p>Heat A follows the exponential law with the strength $\strength$, so that $\ln\rate = \sigma/\strength$ apart from a constant. Its exponent $n_{\mathrm{A}} = \sigma/\strength$ increases with stress. Heat B has the strength $1.3\,\strength$. At $\sigma = 7\strength$ the exponents are $n_{\mathrm{A}} = 7$ and $n_{\mathrm{B}} = 7/1.3 = 5.4$.</p></div>
 <symbols>
 rate
-$s$ | characteristic strength of heat A in the exponential law | MPa
+strength | Here of heat A, in the exponential law
 </symbols>
 <figure data-figure="stronger-heat"></figure>
 <p>The exponent of the exponential law is proved in <a href="creep-curve.html">[[^creep-curve]]</a>.</p>
 <h3>Necessity of the third condition</h3>
-<p>The second law in the graph has a threshold stress $\sigma_0 = 2s$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
+<p>The second law in the graph has a threshold stress $\sigma_0 = 2\strength$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
 <div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="Foundations.thresholdReversed Foundations.threshold Foundations.strongerExponent"></status>
-<p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $S>1$, then at every stress $\sigma>S\,\sigma_0$ the stronger heat B has the larger exponent:</p>
-<eq id="e2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
-<p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/S$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $S\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
+<p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $\strengthfactor>1$, then at every stress $\sigma>\strengthfactor\,\sigma_0$ the stronger heat B has the larger exponent:</p>
+<eq id="e2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/\strengthfactor}{\sigma/\strengthfactor-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
+<p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/\strengthfactor$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $\strengthfactor\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
 <p>The conclusion of the theorem is false for these heats. The third condition cannot be left out.</p>
 <symbols>
 $\sigma_0$ | threshold stress of heat A | MPa
@@ -135,7 +135,7 @@ $a,\ b,\ m,\ x$ | in the Lean text: the numbers that are called $u$, $w$, $q$ an
 <p>A proof leaves the second question of this page open. The standard of the repository (<code>series/docs/verification.md</code>) therefore asks for further checks. Not every check was made for every result of this book.</p>
 <ul>
 <li><b>Axioms.</b> A proof in Lean may contain the word <code>sorry</code> for a missing step, or an added axiom. Both are searched for. The theorems of this book use the standard axioms of Lean only.</li>
-<li><b>Application to a case.</b> Conditions can contradict each other. A theorem with such conditions is true and says nothing: for a number $\xi$ with $\xi>1$ and $\xi\lt0$ every conclusion can be proved. Theorems whose conditions could do so unseen are therefore applied to a case with numbers. For the theorem above the file contains the exponential law with the strength ratio $e = 2.718$.</li>
+<li><b>Application to a case.</b> Conditions can contradict each other. A theorem with such conditions is true and says nothing: for a number $\xi$ with $\xi>1$ and $\xi\lt0$ every conclusion can be proved. Theorems whose conditions could do so unseen are therefore applied to a case with numbers. For the theorem above the file contains the exponential law with the strength ratio $\euler = 2.718$.</li>
 <li><b>Attempts to refute.</b> A program draws cases that meet the printed conditions and tests the conclusion. A counterexample shows a fault of the statement earlier than a failed proof.</li>
 <li><b>Second derivation.</b> Important formulas are derived again by computer algebra, from the equations of the model and not from the result.</li>
 <li><b>Comparison of programs.</b> A program that solves the equations is compared with exact solutions and with other programs, and its error has to decrease as the mesh becomes finer.</li>
@@ -143,7 +143,7 @@ $a,\ b,\ m,\ x$ | in the Lean text: the numbers that are called $u$, $w$, $q$ an
 <li><b>Criteria before data.</b> Where a prediction is compared with tests, the criterion for success and failure is written down and stored with its date before the data are evaluated.</li>
 </ul>
 <symbols>
-$e$ | base of the natural logarithm | none
+euler
 $\xi$ | any real number | none
 </symbols>
 <lean name="Foundations.contradiction"></lean>

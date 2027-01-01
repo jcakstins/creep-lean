@@ -7,30 +7,30 @@
 <tr><td>Strip of high stress, <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a></td><td>1 and 2 of T1, finite dissipation, no envelope</td><td>Is the envelope needed?</td></tr>
 <tr><td>Table 2: crack in anti-plane shear</td><td>Creep law, equilibrium, compatibility, faces without traction</td><td>How does the flux of a crack behave, and is condition 3 satisfied?</td></tr>
 <tr><td>Table 3: crack in the opening mode</td><td>The same in plane strain</td><td>The same for T3</td></tr>
-<tr><td>Table 4: fields without creep</td><td>1 to 6 of T3 with $A=0$</td><td>Is $n\ge3$ needed in T3?</td></tr>
+<tr><td>Table 4: fields without creep</td><td>1 to 6 of T3 with $\norton=0$</td><td>Is $n\ge3$ needed in T3?</td></tr>
 </tbody></table>
 <symbols>
 n
-$A$ | constant of the creep law. $A=0$ means no creep | 1/(h MPa$^n$)
+norton | $\norton=0$ means no creep
 </symbols>
-<p>The numbers of the tables have no units, because the constants of the problem are set to 1. In anti-plane shear these are $G=v=A=1$, in the opening mode $E=v=A=1$. The cracks of Tables 2 and 3 are loaded through the edge of a square of half width $R$, on which the displacement of the elastic field with $K=1$ is prescribed.</p>
+<p>The numbers of the tables have no units, because the constants of the problem are set to 1. In anti-plane shear these are $G=\speed=\norton=1$, in the opening mode $E=\speed=\norton=1$. The cracks of Tables 2 and 3 are loaded through the edge of a square of half width $\disc$, on which the displacement of the elastic field with $K=1$ is prescribed.</p>
 <symbols>
 G
 E
-$v$ | speed of the crack tip | m/h
-$K$ | stress intensity factor of the elastic field that loads the body | MPa$\,\sqrt{\mathrm{m}}$
-$R$ | half width of the body in Tables 2 and 3, radius of the disc in Table 1 | unit of length
-$r$ | distance from the tip. In Tables 2 and 3 half width of the square through which the flux is computed | unit of length
-$\theta$ | angle around the tip, from the line ahead of the crack | rad
-$\Phi(r)$ | energy flux towards the tip per unit area of new crack | $K^2/G$ in anti-plane shear, $K^2/E$ in the opening mode
+speed
+K
+disc | Here the radius of the disc in Table 1, and half the width of the body in Tables 2 and 3
+r | In Tables 2 and 3 half width of the square through which the flux is computed
+azimuth
+flux | In Tables 2 and 3 it passes through a square. The unit in the tables is $K^2/G$ in anti-plane shear and $K^2/E$ in the opening mode
 </symbols>
 
 <h2>Random fields</h2>
-<p>The stress is $\tau=r^{-s}f(\theta)$ with a smooth random function $|f|\lt1$ that has different values on the two crack faces. The power $s=0.97\cdot2/(n+1)$ is close to the largest that condition 3 allows. The creep strain is integrated along each line, with a random value at the entry. Eight fields were computed for each exponent. The flux can have either sign. The graph and Table 1 give the largest size $|\Phi(r)|$ among the eight fields.</p>
+<p>The stress is $\shear=r^{-\singularity}f(\azimuth)$ with a smooth random function $|f|\lt1$ that has different values on the two crack faces. The power $\singularity=0.97\cdot2/(n+1)$ is close to the largest that condition 3 allows. The creep strain is integrated along each line, with a random value at the entry. Eight fields were computed for each exponent. The flux can have either sign. The graph and Table 1 give the largest size $|\flux(r)|$ among the eight fields.</p>
 <symbols>
-$\tau$ | vector of the shear stresses in anti-plane shear | MPa
-$s$ | power of the stress singularity, $\lvert\tau\rvert\propto r^{-s}$ | none
-$f(\theta)$ | angular function of the random field | none
+shear
+singularity
+$f(\azimuth)$ | angular function of the random field | none
 </symbols>
 <figure data-figure="random-fields"></figure>
 <status kind="computed"></status>
@@ -47,48 +47,48 @@ $f(\theta)$ | angular function of the random field | none
 <h3>Exponent of the flux</h3>
 <figure data-figure="slope-compare"></figure>
 <status kind="assumed">Assumed for the comparison: stress $r^{-1/(n-1)}$ at the tip of a growing crack for $n\gt3$, after [[@hui-1981]]</status>
-<p>With this stress the elastic energy on the circle, $|\tau|^2r$, has the power</p>
+<p>With this stress the elastic energy on the circle, $|\shear|^2r$, has the power</p>
 <eq>1-\frac{2}{n-1}=\frac{n-3}{n-1}</eq>
 <p><status kind="proved" by="CrackTipNotes.flux_power">Proved: this equation, for $n\ne1$</status></p>
 <lean name="CrackTipNotes.flux_power"></lean>
 <status kind="computed">Computed: exponent of the flux</status>
 <p>In anti-plane shear the computed exponent $g$ of the flux lies near this value for $n\gt3$. In the opening mode it lies below it. For $n=4$ it comes close to it only at smaller distances: between $10^{-8}$ and $10^{-6}$ it is $0.31$, and the predicted value is $0.33$.</p>
 <symbols>
-$g$ | exponent of the flux, $\Phi\propto r^g$, between $r=10^{-5}$ and $10^{-3}$ | none
+$g$ | exponent of the flux, $\flux\propto r^g$, between $r=10^{-5}$ and $10^{-3}$ | none
 </symbols>
 <h3>Exponent 3</h3>
 <figure data-figure="inverse-flux"></figure>
 <status kind="computed"></status>
-<p>For $n=3$ the computed flux falls like one over a logarithm. In anti-plane shear with $R=100$ the inverse of the flux grows by 1.23, 1.26, 1.27 and 1.27 in the four decades from $r=10^{-1}$ to $10^{-5}$. In the opening mode it grows by 0.11, 0.12, 0.12 and 0.11. The flux there falls by about a quarter only between $r=0.1$ and $10^{-5}$. These numbers do not show that it vanishes at the tip. T1 and T3 (c) give the limit under their conditions. The numbers do not settle whether condition 3 holds down to the tip.</p>
+<p>For $n=3$ the computed flux falls like one over a logarithm. In anti-plane shear with $\disc=100$ the inverse of the flux grows by 1.23, 1.26, 1.27 and 1.27 in the four decades from $r=10^{-1}$ to $10^{-5}$. In the opening mode it grows by 0.11, 0.12, 0.12 and 0.11. The flux there falls by about a quarter only between $r=0.1$ and $10^{-5}$. These numbers do not show that it vanishes at the tip. T1 and T3 (c) give the limit under their conditions. The numbers do not settle whether condition 3 holds down to the tip.</p>
 
 <h3>Exponents below 3</h3>
 <status kind="computed"></status>
-<p>For $n=2$ and $n=2.5$ the flux levels off at a positive value in the computed cases. The value depends on the size of the body: for $n=2$ in anti-plane shear it is 0.19 for $R=1$ and 0.021 for $R=100$. No single value belongs to an exponent.</p>
+<p>For $n=2$ and $n=2.5$ the flux levels off at a positive value in the computed cases. The value depends on the size of the body: for $n=2$ in anti-plane shear it is 0.19 for $\disc=1$ and 0.021 for $\disc=100$. No single value belongs to an exponent.</p>
 
 <h3>Check of condition 3</h3>
 <figure data-figure="stress-compare"></figure>
 <status kind="computed"></status>
-<p>For a stress that grows like a power of the distance, condition 3 holds exactly if the power $s$ is below $2/(n+1)$ (<a href="antiplane-proof.html#eq-e14">[[^antiplane-proof]]</a>). All computed cases are below this limit. For the opening mode with $n=4$ the value between $10^{-5}$ and $10^{-3}$ is almost at the limit, $0.396$ against $0.400$. Closer to the tip it falls to $0.343$. This is a check over the computed distances and not down to the tip.</p>
+<p>For a stress that grows like a power of the distance, condition 3 holds exactly if the power $\singularity$ is below $2/(n+1)$ (<a href="antiplane-proof.html#eq-e14">[[^antiplane-proof]]</a>). All computed cases are below this limit. For the opening mode with $n=4$ the value between $10^{-5}$ and $10^{-3}$ is almost at the limit, $0.396$ against $0.400$. Closer to the tip it falls to $0.343$. This is a check over the computed distances and not down to the tip.</p>
 
 <h3>Errors</h3>
 <status kind="computed"></status>
 <ul>
-<li><b>Energy balance.</b> The flux at $r=10^{-5}$ plus the dissipation outside should equal the supply. The difference is at most 1.2 % in Table 2 and 1.3 % in Table 3. In Table 3 the balance is taken inside the half width $R/2$. Further out it is worse, because the prescribed displacement does not fit the crept material that leaves through the edge behind the tip.</li>
+<li><b>Energy balance.</b> The flux at $r=10^{-5}$ plus the dissipation outside should equal the supply. The difference is at most 1.2 % in Table 2 and 1.3 % in Table 3. In Table 3 the balance is taken inside the half width $\disc/2$. Further out it is worse, because the prescribed displacement does not fit the crept material that leaves through the edge behind the tip.</li>
 <li><b>Mesh.</b> In the opening mode the two meshes differ by at most 1.0 % at $r=0.1$, 5.5 % at $10^{-3}$ and 15.9 % at $10^{-5}$. The difference is largest for large $n$ and small $r$.</li>
 </ul>
 <details class="more"><summary>Table 2. Anti-plane shear: energy flux through a square of half width $r$</summary>
 <status kind="computed"></status>
 <datatable file="tables" name="cracks-antiplane"></datatable>
-<p class="note">$g$ and $s$: exponent of the flux and of the largest stress between $r=10^{-5}$ and $10^{-3}$. Balance: relative error of the energy balance. The supply through the outermost contour is 0.40 to 0.50. The elastic field alone supplies 0.5.</p>
+<p class="note">$g$ and $\singularity$: exponent of the flux and of the largest stress between $r=10^{-5}$ and $10^{-3}$. Balance: relative error of the energy balance. The supply through the outermost contour is 0.40 to 0.50. The elastic field alone supplies 0.5.</p>
 </details>
 <details class="more"><summary>Table 3. Opening mode, plane strain, Poisson's ratio 0.3: energy flux through a square of half width $r$</summary>
 <status kind="computed"></status>
 <datatable file="tables" name="cracks-opening"></datatable>
-<p class="note">Columns as in Table 2. The flux through the square of half width $R/2$ is 0.55 to 0.90. The elastic field alone has 0.91. On a mesh that goes closer to the tip, with $R=1$, the flux at $r=10^{-6}$, $10^{-7}$ and $10^{-8}$ is 0.547, 0.514 and 0.485 for $n=3$, and 0.105, 0.052 and 0.0255 for $n=4$.</p>
+<p class="note">Columns as in Table 2. The flux through the square of half width $\disc/2$ is 0.55 to 0.90. The elastic field alone has 0.91. On a mesh that goes closer to the tip, with $\disc=1$, the flux at $r=10^{-6}$, $10^{-7}$ and $10^{-8}$ is 0.547, 0.514 and 0.485 for $n=3$, and 0.105, 0.052 and 0.0255 for $n=4$.</p>
 </details>
 
 <h2>Fields without creep</h2>
-<p>For $A=0$ exact elastic fields satisfy the conditions of T3. The program checks the faces, the displacement ahead of the tip and Hooke's law, and integrates the flux for $E=1$.</p>
+<p>For $\norton=0$ exact elastic fields satisfy the conditions of T3. The program checks the faces, the displacement ahead of the tip and Hooke's law, and integrates the flux for $E=1$.</p>
 <datatable file="tables" name="elastic-fields"></datatable>
 <symbols>
 nu
@@ -108,9 +108,9 @@ nu
 <p>The programs are in the folder <code>drafts/crack-tip-energy</code>: <code>tip_numbers.py</code> for Tables 1 and 2 and <code>opening_mode.py</code> for Tables 3 and 4. They need Python with numpy, scipy and sympy, and run in less than three minutes on four processor cores. The curves of this chapter come from the same programs through <code>data/crack-tip-energy-extract.py</code>, which also checks that the curves agree with the tables to 1 %.</p>
 
 <div class="box"><h3>Exercises</h3>
-<p><b>1.</b> In the table of the fields without creep, compute the exponent of the flux of the second field from the first and the last radius. Compare it with the power $1-2s$ of $|\sigma|^2r$ for the stress $r^{-s}$ with $s=0.3$.</p>
+<p><b>1.</b> In the table of the fields without creep, compute the exponent of the flux of the second field from the first and the last radius. Compare it with the power $1-2\singularity$ of $|\sigma|^2r$ for the stress $r^{-\singularity}$ with $\singularity=0.3$.</p>
 <details class="more"><summary>Solution</summary><p>$\dfrac{\lg(3.38/0.213)}{\lg(10^{-1}/10^{-4})}=\dfrac{1.2005}{3}=0.400$. The power is $1-0.6=0.4$.</p></details>
-<p><b>2.</b> In Table 2 the flux for $n=6$, $R=1$ on the finer mesh is 0.0474 at $r=10^{-3}$ and 0.00354 at $10^{-5}$. Compute the exponent of the flux and compare it with $(n-3)/(n-1)$.</p>
+<p><b>2.</b> In Table 2 the flux for $n=6$, $\disc=1$ on the finer mesh is 0.0474 at $r=10^{-3}$ and 0.00354 at $10^{-5}$. Compute the exponent of the flux and compare it with $(n-3)/(n-1)$.</p>
 <details class="more"><summary>Solution</summary><p>$g=\dfrac{\lg(0.0474/0.00354)}{\lg(10^{-3}/10^{-5})}=\dfrac{1.127}{2}=0.56$. The value from the stress of Hui and Riedel is $3/5=0.60$.</p></details></div>
 <symbols>
 $\lg$ | logarithm to the base 10 | none
