@@ -15,7 +15,7 @@ random cases. Corrected were:
     steel itself the times in steady creep would be 1.80 times as long for q = 0.85;
 41. "Both values are safe wherever this stops, except for rounding" (the tool for CalculiX). This had no proof. The two principles and the rule for the integrals
     were called textbook results. It is now proved without rounding, with its conditions (`Mesh.two_sides_plane` and `Mesh.two_sides_ring` in
-    `CrackLifeNotes.lean`). The code and its rounding are tested and not proved;
+    `CrackLifeNotes/TwoValues.lean`). The code and its rounding are tested and not proved;
 42. what one step gives at n = 10. The textbook said "less than a tenth", and the table has 0.10. This text gave no number. It now says "at most about
     a tenth";
 43. "A new crack, a longer crack and cracks that join never lower Ω", without the condition that the body can still carry the load. Only the description
