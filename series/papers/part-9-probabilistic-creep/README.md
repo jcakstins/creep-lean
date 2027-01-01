@@ -65,7 +65,12 @@ continuous distributions a measured rank correlation `r` does not exclude it if
 `2 p³ - 1 ≤ r ≤ 1 - 6 p (1 - p)`, with `p` the highest failure probability. This interval is
 wide at low failure probabilities.
 
-**Evidence.** Proved in Lean (E1, D1 to D3, F1, F2).
+If creep strain and ductility are jointly lognormal, and the median of the creep strain is below the
+median of the ductility, a positive correlation of their logarithms lowers the failure probability.
+It is then conservative to neglect it. If the median of the creep strain is the higher one, the
+correlation raises the failure probability.
+
+**Evidence.** Proved in Lean (E1, D1 to D3 for the first paragraph, F1 and F2 for the second).
 
 ### 6. Comparison with tests
 

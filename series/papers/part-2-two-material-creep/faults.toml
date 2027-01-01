@@ -407,3 +407,11 @@ why = "The condition was printed, but carburised steel has a modulus about 1.31 
 verdict = "repaired"
 severity = "minor"
 now = "with inferred strengths of the layer and 1.31 times the modulus of the bulk, the computed creep strain of the layer is within −0.04 to +0.15 % strain"
+
+[[fault]]
+found = "2027-01-01 by the author, after referee normal of Part 9"
+was = "It is proved in [@cakstins2026] and does not require a Lipschitz condition on the creep laws."
+why = "The lemma is a numbered result, and the paper printed no proof of it. A paper stands alone."
+verdict = "repaired"
+severity = "minor"
+now = "This lemma is classical. It is also proved in [@cakstins2026] and does not require a Lipschitz condition on the creep laws."

@@ -173,8 +173,9 @@ def section(paper: Context) -> list:
             "*Unknown dependence.* The highest failure probability for any dependence between "
             f"creep rate and ductility is obtained from one solution ({n.name('anylink')}). A "
             "range of measured rank correlations that do not exclude it is given "
-            f"({n.name('correlation')}), and for lognormal variables the condition under which "
-            f"it is conservative to neglect a positive correlation ({n.name('normal')}).",
+            f"({n.name('correlation')}), and for jointly lognormal variables the condition "
+            "under which it is conservative for the failure probability to neglect a positive "
+            f"correlation ({n.name('normal')}).",
             "*Comparison with tests.* The model is compared with six groups of published tests "
             "on Type 304 steel at 593 °C, against criteria that were fixed beforehand "
             "(@sec:comparison). One of the six comparisons fails.",

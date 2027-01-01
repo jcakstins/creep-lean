@@ -4,12 +4,12 @@
 [[review]]
 result = "comparison"
 verdict = "holds"
-tried = "4000 pairs of functions, each of 12 parabola pieces, in exact fractions: v is any function and u - v starts at or below zero, and a piece is thrown away if u - v is positive at an instant at which it rises. More than 1000 pieces touch zero exactly. By hand: T = 0, equal starts, and u = t^2/4 against v = 0, which breaks the condition as it should."
-compared = "Continuity on [a, b], right derivatives on [a, b), the start and the condition where u > v are the hypotheses of R0, one for one. Lean has any interval [a, b] and the print has [0, T]. A right derivative is a finite one in Lean, which is the usual reading."
-unchecked = "The paper prints no proof and refers to Part I, which was not read for it. Functions with infinitely many pieces. The Lean proofs were not read, only the statements and definitions."
+tried = "4000 pairs of functions, each of 12 parabola pieces, in exact fractions: v is any function and u - v starts at or below zero, and a piece is thrown away if u - v is positive at an instant at which it rises. More than 1000 pieces touch zero exactly. By hand: T = 0, equal starts, and u = t^2/4 against v = 0, which breaks the condition as it should. In the second review the new printed proof was followed step by step, also for T = 0, for s = T and for instants that accumulate at s from the right. In 2693 pairs of chains of straight pieces with u > v_eta somewhere, the first such instant lies after 0, u > v there, and the slope of u exceeds that of v by at least eta, so that the condition is broken."
+compared = "Continuity on [a, b], right derivatives on [a, b), the start and the condition where u > v are the hypotheses of R0, one for one. Lean has any interval [a, b] and the print has [0, T]. A right derivative is a finite one in Lean, which is the usual reading. The second review covers the printed proof, which is new: the statement and Lean are those of the first. The proof is right, and its strict step needs the finite derivative. It is the proof that Part I prints for its own lemma, so the sentence after the lemma is true. That sentence calls the lemma classical without a source, where Part I cites one: harmless, since the proof is printed."
+unchecked = "Functions with infinitely many pieces. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "def0a5c0ffbd3440"
+date = 2027-01-01
+seal = "e066a4a7fb8647b4"
 
 [[review]]
 result = "reduction"

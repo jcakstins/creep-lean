@@ -61,6 +61,14 @@ def section(paper: Context) -> list:
             creep rate ratio, life ratio and ductility ratio are $abs(n)$, $abs(m)$ and $abs(m -
             n)$ times that of $ln S$.""",
         ),
+        proof(
+            text(
+                "The ductility ratio is the product of the creep rate ratio and the life ratio, $y",
+                "= S^(-n) S^m$. The logarithms of the three ratios are $-n ln S$, $m ln S$ and $(m",
+                "- n) ln S$. The standard deviation of a multiple $c$ of a random variable is",
+                "$abs(c)$ times that of the variable.",
+            )
+        ),
         text(
             f"For Type 304 steel at 593 °C the mean laws have $n = {steel.RATE_EXPONENT:.3f}$ and",
             f"$m = {steel.LIFE_EXPONENT:.3f}$ [@mcafee1980]. A cast with a strength 10 % above the",

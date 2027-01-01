@@ -74,12 +74,12 @@ seal = "c2be06894a415a5d"
 [[review]]
 result = "testscatter"
 verdict = "holds"
-tried = "20 000 finite laws of ln S, some heavy-tailed or constant, with n and m from -12 to 12 and the cases n = 0, m = 0, m = n and m = -n. The ductility ratio was formed as the product of the ratios of creep rate and life. With m + n in place of m - n the test fails."
-compared = "S > 0 and the free exponents are as in H2, whose four parts are the product and the three standard deviations. The text asks for a finite variance of ln S and Lean does not, because it sets an infinite one to 0: the text is the stricter. The factors 2.1 and 0.81 for a strength 10 % above the mean now follow from the printed exponents 9.703 and 7.555. The ratio 0.779, the correlation -1 of the model, the predicted 0.30 for the ductility and the line in the figure of the tests follow from the result; the introduction gives the single strength as its condition."
-unchecked = "The exponents of the mean laws were not compared with the cited report. The paper prints no proof; the result follows from ln S^p = p ln S."
+tried = "20 000 finite laws of ln S, some heavy-tailed or constant, with n and m from -12 to 12 and the cases n = 0, m = 0, m = n and m = -n. The ductility ratio was formed as the product of the ratios of creep rate and life. With m + n in place of m - n the test fails. In the second review each step of the new printed proof was tried in 5000 finite laws, with heavy tails."
+compared = "S > 0 and the free exponents are as in H2, whose four parts are the product and the three standard deviations. The text asks for a finite variance of ln S and Lean does not, because it sets an infinite one to 0: the text is the stricter. The factors 2.1 and 0.81 for a strength 10 % above the mean now follow from the printed exponents 9.703 and 7.555. The ratio 0.779, the correlation -1 of the model, the predicted 0.30 for the ductility and the line in the figure of the tests follow from the result; the introduction gives the single strength as its condition. The second review covers the printed proof, which is new: the statement and Lean are those of the first. The proof is right. It uses S > 0 for the logarithms and the finite variance for the standard deviations, and both are in the statement."
+unchecked = "The exponents of the mean laws were not compared with the cited report. The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-28
-seal = "bb17dde444ac669f"
+date = 2027-01-01
+seal = "08d2b9c42ccc47f8"
 
 [[review]]
 result = "worst"
@@ -204,12 +204,12 @@ seal = "6f1753198bf391c6"
 [[review]]
 result = "normal"
 verdict = "holds"
-tried = "An own test compared the formula with a quadrature over the ductility in 400 cases, with medians over six decades, standard deviations from 0.01 to 5, a third of them equal, and correlations up to 1e-4 from both ends. The direction in rho was checked strictly on the argument of Phi, and a median damage of exactly one gives one half. By hand: the root is positive for every rho below one, and x_0 / y_0 is the median of the damage. After the repairs the text was read again and the test run again."
-compared = "The jointly lognormal pair is written in F1 with two independent standard normal quantities, which gives every such pair with the correlation rho between -1 and 1. The signs of x_0, y_0, alpha and beta are hx, hy, hα and hβ. F2 has the strict decrease, the strict increase and the value one half, and needs no lower limit for rho. The text after the statement and the contributions in the introduction keep the lognormal variables; the median damage below one stands in the text after the statement. The formula is now said to correspond to the reliability index, which is right: it is Phi of the negative index."
-unchecked = "Whether creep strain and ductility of real casts, or those in the example of Zentuti et al., are jointly lognormal. The Lean proofs were not read, only the statements and definitions."
+tried = "600 cases with two correlations each: medians over twelve decades, equal in a third of the cases and close in another third, standard deviations from 0.001 to 20, often equal, and correlations up to 1e-6 from both ends. The formula agrees with a quadrature over the creep strain to 1e-9, and the quadrature with a count of 20000 drawn casts. The direction in rho is strict on the logarithm of the smaller tail, and equal medians give one half. A wrong sign of rho, a missing factor 2, an inverted ratio and a reversed direction make the test fail. By hand: the variance (alpha - beta)^2 + 2 alpha beta (1 - rho) is zero for alpha = beta at rho = 1, so the printed limit is needed. Each step of the printed proof, and the sentence of the README on a positive correlation against none, in 20000 cases."
+compared = "The signs of x_0, y_0, alpha and beta are hx, hy, hα and hβ, and the range of rho is hρ and hρ'. The jointly lognormal pair is written in F1 with two independent standard normal quantities, which gives every such pair. F1 no longer asks for a probability measure: this follows from the law of z, which was proved in a separate Lean file. F2 has the strict decrease, the strict increase and the value one half, and needs no lower limit for rho. No value that exists only in Lean occurs. The first reading found no printed proof, the word 'jointly' missing in the contributions and after the proposition, and F1 and F2 named in the README for a passage that did not state them. After the repairs the new words were read: the proof is right, and the contributions, the advice after the proposition and the README have the conditions. The proof uses x and y for the creep strain and the ductility of a cast and says so, while the list of symbols gives them another meaning: harmless."
+unchecked = "Whether creep strain and ductility of real casts, or those in the example of Zentuti et al., are jointly lognormal. The values and the unchanged median damage quoted from that example, whose source is not in the repository. The Lean proofs were not read line by line, only the statements, the definitions and the axioms."
 by = "a referee agent with a fresh context"
-date = 2026-12-28
-seal = "16e3adcf4e82b5aa"
+date = 2027-01-01
+seal = "42ff9a224e3db98b"
 
 [[review]]
 result = "level"

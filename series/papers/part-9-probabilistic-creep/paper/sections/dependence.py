@@ -127,9 +127,22 @@ def section(paper: Context) -> list:
             it if the median damage is above one. If the median damage is one, the probability is $1
             \\/ 2$ for every $rho$.""",
         ),
+        proof(
+            text(
+                "Let $x$ be the creep strain and $y$ the ductility of a cast. The difference $ln x",
+                "- ln y$ is normal with the mean $ln(x_0\\/y_0)$ and the variance $alpha^2 +",
+                "beta^2 - 2 rho alpha beta = (alpha - beta)^2 + 2 alpha beta (1 - rho)$, which is",
+                "positive for $rho < 1$. The creep strain reaches the ductility if the difference",
+                "is not negative, and the probability of this is $Phi$ of the mean divided by the",
+                "standard deviation. Since $alpha beta > 0$, the variance decreases with $rho$.",
+                "The argument of $Phi$ therefore departs further from zero if $x_0 != y_0$,",
+                "downwards for $x_0 < y_0$ and upwards for $x_0 > y_0$. It is zero for $x_0 =",
+                "y_0$, and $Phi(0) = 1 \\/ 2$.",
+            )
+        ),
         text(
-            "The formula corresponds to the classical reliability index for two lognormal",
-            "variables. Under",
+            "The formula corresponds to the classical reliability index for two jointly",
+            "lognormal variables. Under",
             "this assumption the omission of a positive correlation is conservative for the",
             "failure probability of a component whose median damage is below one. This agrees",
             "with the example of Zentuti et al. [@zentuti2018], in which the correlation reduced",

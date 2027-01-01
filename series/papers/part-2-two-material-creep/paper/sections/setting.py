@@ -6,6 +6,7 @@ import tabard as tb
 from paperkit import (
     KIT,
     Context,
+    proof,
     text,
 )
 
@@ -82,9 +83,21 @@ def section(paper: Context) -> list:
             If $u(0) <= v(0)$, and $D^+ u(t) <= D^+ v(t)$ at every instant at which
             $u(t) > v(t)$, then $u <= v$ on $[0, T]$.""",
         ),
+        proof(
+            text(
+                "For $eta > 0$ let $v_eta (t) = v(t) + eta (1 + t)$, so that $u(0) < v_eta (0)$.",
+                "Suppose that $u > v_eta$ at some instants, and let $s$ be their greatest lower",
+                "bound. Both functions are continuous, hence $s > 0$ and $u(s) = v_eta (s) >",
+                "v(s)$. If $s < T$, then $D^+ u(s) <= D^+ v(s) < D^+ v_eta (s)$, and $u < v_eta$",
+                "for some time after $s$, which contradicts the choice of $s$. If $s = T$, then",
+                "$T$ itself is such an instant, which contradicts $u(s) = v_eta (s)$. Hence $u <=",
+                "v_eta$ on $[0, T]$ for every $eta > 0$, and $u <= v$.",
+            )
+        ),
         text(
-            "It is proved in [@cakstins2026] and does not require a Lipschitz condition on the",
-            "creep laws. The second is obtained by elimination of $sigma_1$ from @eq:model:",
+            "This lemma is classical. It is also proved in [@cakstins2026] and does not require a",
+            "Lipschitz condition on the creep laws. The second is obtained by elimination of",
+            "$sigma_1$ from @eq:model:",
         ),
         tb.equation(
             "sigma_2 (t) = sigma_2 (0) - E_2 / Z (c_2 (t) - c_1 (t)), quad "

@@ -342,24 +342,61 @@ def test_oneanalysis(seed):
     assert max(failed) == limit
 
 
-@pytest.mark.parametrize("seed", range(200))
+def drawn_correlation(rng: np.random.Generator) -> float:
+    """Any correlation between -1 and 1, often close to an end."""
+    near = 1 - 10 ** rng.uniform(-6, 0)
+    return float([rng.uniform(-1, 1), near, -near][rng.integers(3)])
+
+
+def chance_of_reaching(x0, y0, alpha, beta, rho) -> float:
+    """`P(x >= y)` of two lognormals: given `ln x = ln x0 + alpha z`, `ln y` is normal with the mean
+    `ln y0 + beta rho z` and the standard deviation `beta sqrt(1 - rho^2)`. Summed over `z`."""
+    width = beta * math.sqrt((1 - rho) * (1 + rho))
+    slope = alpha - beta * rho
+    ends = np.linspace(-10, 10, 41)
+    if slope != 0:  # finer where the strain and the mean ductility cross
+        ends = np.concatenate([ends, -math.log(x0 / y0) / slope + width / abs(slope) * ends])
+    ends = np.unique(np.clip(ends, -10, 10))
+    nodes, weights = np.polynomial.legendre.leggauss(20)
+    half = np.diff(ends)[:, None] / 2
+    z = ends[:-1, None] + half * (1 + nodes)
+    reached = norm.cdf((math.log(x0 / y0) + slope * z) / width)
+    return float(np.sum(half * weights * norm.pdf(z) * reached))
+
+
+@pytest.mark.parametrize("seed", range(600))
 def test_normal(seed):
-    """The failure probability, integrated over the creep rate, against the printed formula."""
+    """Draws both medians over twelve decades, often close or equal, both deviations from 0.001 to
+    20, often equal, and two correlations up to 1e-6 from -1 and 1."""
     rng = generator(12, seed)
-    median, alpha, beta = np.exp(rng.normal(0, 1)), *np.exp(rng.uniform(-3, 1, 2))
-    z = np.linspace(-9, 9, 40001)
+    x0 = 10 ** rng.uniform(-6, 6)
+    y0 = [10 ** rng.uniform(-6, 6), x0 * math.exp(rng.normal(0, 1)), x0][seed % 3]
+    alpha, beta = np.exp(rng.uniform(math.log(1e-3), math.log(20), 2))
+    if rng.integers(4) == 0:
+        beta = alpha
+    low, high = sorted(drawn_correlation(rng) for _ in range(2))
 
-    def failure(rho):
-        top = (math.log(median) + (alpha - beta * rho) * z) / (beta * math.sqrt(1 - rho**2))
-        return np.trapezoid(norm.pdf(z) * norm.cdf(top), z)
+    def argument(rho):
+        return math.log(x0 / y0) / math.sqrt(alpha**2 + beta**2 - 2 * rho * alpha * beta)
 
-    def printed(rho):
-        return norm.cdf(math.log(median) / math.sqrt(alpha**2 + beta**2 - 2 * rho * alpha * beta))
-
-    low, high = np.sort(rng.uniform(-0.98, 0.98, 2))
-    assert failure(low) == pytest.approx(printed(low), abs=1e-6)
-    assert failure(high) == pytest.approx(printed(high), abs=1e-6)
-    assert (failure(high) - failure(low)) * (median - 1) >= -1e-6
+    for rho in (low, high):
+        chance = chance_of_reaching(x0, y0, alpha, beta, rho)
+        assert chance == pytest.approx(norm.cdf(argument(rho)), abs=1e-9)
+        # the same from the words: casts drawn with these medians, deviations and correlation
+        n = 20000
+        z, other = rng.normal(size=(2, n))
+        strain = np.log(x0) + alpha * z
+        ductility = np.log(y0) + beta * (rho * z + math.sqrt((1 - rho) * (1 + rho)) * other)
+        spread_of_count = max(chance * (1 - chance), 0) / n  # the sum may round to 1 + 1e-16
+        error = 6 * math.sqrt(spread_of_count) + 10 / n
+        assert abs(np.mean(strain >= ductility) - chance) < error
+        if x0 == y0:
+            assert chance == pytest.approx(0.5, abs=1e-9)
+    # strictly, by the logarithm of the smaller tail, which does not round to 0 or 1
+    if x0 < y0:
+        assert norm.logcdf(argument(high)) < norm.logcdf(argument(low))
+    if x0 > y0:
+        assert norm.logsf(argument(high)) < norm.logsf(argument(low))
 
 
 # --------------------------------------------------------------------- the scatter passed on

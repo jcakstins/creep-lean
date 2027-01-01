@@ -671,3 +671,19 @@ why = "In the sections on strength and on the application m and n are the stress
 verdict = "rejected"
 severity = "minor"
 because = "The symbols of the results are kept. The section now says that m, n and p are numbers of casts there, and the assessment names the exponents m and n where it uses them."
+
+[[fault]]
+found = "2027-01-01 by referee normal"
+was = "The formula corresponds to the classical reliability index for two lognormal variables."
+why = "The paper printed no proof or derivation of this proposition, and none of the proposition on the scatter of creep tests. The sentence also left out that the two variables are jointly lognormal."
+verdict = "repaired"
+severity = "minor"
+now = "The formula corresponds to the classical reliability index for two jointly lognormal variables."
+
+[[fault]]
+found = "2027-01-01 by referee normal"
+was = "for lognormal variables the condition under which it is conservative to neglect a positive correlation"
+why = "With lognormal margins alone it is false. For two standard deviations of one, a median damage of exp(-3) and the ranks paired by a shift, the rank correlation is 0.31 and the failure probability 13.4 %, against 1.7 % for independence."
+verdict = "repaired"
+severity = "minor"
+now = "for jointly lognormal variables the condition under which it is conservative for the failure probability to neglect a positive correlation"
