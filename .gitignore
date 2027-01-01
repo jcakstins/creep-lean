@@ -1,3 +1,4 @@
 # series/ has its own. These are here for tools run from this folder.
 __pycache__/
 .ruff_cache/
+.venv/

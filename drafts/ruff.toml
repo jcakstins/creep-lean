@@ -1,0 +1,2 @@
+# The rules of the papers hold for the drafts as well.
+extend = "../series/ruff.toml"
