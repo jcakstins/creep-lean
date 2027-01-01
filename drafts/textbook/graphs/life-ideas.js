@@ -379,7 +379,7 @@
     { name: "bar 3 cut", cut: [2], best: [0.5, 0.5, 0], colour: "violet" },
     { name: "bars 2, 3 cut", cut: [1, 2], best: [1, 0, 0], colour: "red" },
   ];
-  Book.figure("three-bars", {
+  Book.figure("cut-bars", {
     alt: "Three parallel bars without a crack, with one and with two bars cut. All stress fields in equilibrium form a triangle, then one of its sides, then one corner. The least creep power rises",
     height: (w) => (w < 640 ? 560 : 430),
     controls: { n: { label: "Stress exponent [[$n]]", min: 1, max: 10, step: 1, value: 3 } },
@@ -401,7 +401,7 @@
         });
         if (!narrow) g.text(x + 100, y + 30, ["every division of the load", "no load in bar 3", "all load in bar 1"][i]).text(x + 100, y + 50, `least [[$creeppower]]: ${["1", "(3/2)^{[[$n]]}", "3^{[[$n]]}"][i]}`);
       });
-      g.raw(`<defs><clipPath id="three-bars-clip"><path d="M${points(corners)}Z"/></clipPath></defs><g clip-path="url(#three-bars-clip)">`);
+      g.raw(`<defs><clipPath id="cut-bars-clip"><path d="M${points(corners)}Z"/></clipPath></defs><g clip-path="url(#cut-bars-clip)">`);
       shape(g, corners, { colour: "none", fill: "blue", fade: 0.4 });
       for (const part of [0.85, 0.6, 0.36, 0.18, 0.06]) shape(g, grid(0, 2 * Math.PI, 120).map((t) => place(onContour(t, corner(n) ** part, n))), { colour: "blue", width: 1, fill: "bg", fade: 0.3 });
       g.raw("</g>");
