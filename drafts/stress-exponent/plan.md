@@ -168,3 +168,9 @@ All constants except C are those of the fits of Table 1. C = 0.65 % is the produ
 - P11 considers stresses from 120 MPa only. The ratios at 649 °C and 76 to 103 MPa are evaluated in addition.
 - The bound of Theorem 13 (c) was derived after the rates had been read.
 - For 193 MPa no rate without exposure is available. The reference is the specimen exposed at 482 °C, because this exposure had no effect at 159 MPa.
+
+## Ninth amendment: corrections after the fifth review
+
+- The sixth amendment states that the classes (a) to (d) require n_i = n_m. This is wrong. They are laws of the minimum creep rate and do not determine the rate after a change of stress. P10a therefore tests a microstructure that is the same at all stresses.
+- The seventh amendment states R_a/R = 1 for the classes (a) to (d). This holds if the exposure does not change the strength, which is part of the assumption of a strength that depends on temperature only.
+- The statement n_i = n₀ of class (e) requires that the factor σ^k responds without delay.

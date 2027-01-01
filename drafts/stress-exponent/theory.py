@@ -80,12 +80,12 @@ def history() -> dict:
     fits = {p: changes.Softening(*v) for p, v in compare.grade91().items()}
     tube = fits["tube"]
     groups: dict[tuple, list] = {}
-    for heat, aged, hours, celsius, stress, ratio, _ in changes.exposures(fits)[1]:
+    for heat, aged, hours, celsius, stress, ratio, *_, bound in changes.exposures(fits)[1]:
         if heat == "30394" and aged == celsius:
-            groups.setdefault((aged, hours), []).append([round(stress), digits(ratio)])
+            groups.setdefault((aged, hours), []).append([round(stress), digits(ratio), int(bound)])
     aged = []
     for (t, h), points in groups.items():
-        k, stresses = t + compare.KELVIN, [s for s, _ in points]
+        k, stresses = t + compare.KELVIN, [s for s, *_ in points]
         curve = [
             [round(s, 1), digits(tube.factor(k, s, (k, h), changes.HOURS[1]))]
             for s in np.geomspace(min(stresses), max(stresses), 9)

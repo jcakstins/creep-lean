@@ -1,17 +1,17 @@
 # Tests for the origin of the high stress exponent in dislocation creep of steels
 
-**Draft.** Not a paper of the series. The theorems are proved in Lean 4. Six independent reviewers examined successive versions. Their findings are listed in [`corrections.md`](corrections.md).
+**Draft.** Not a paper of the series. The theorems are proved in Lean 4. Eight independent reviewers examined successive versions. Their findings are listed in [`corrections.md`](corrections.md).
 
 ## Abstract
 
 Pressure parts of Grade 91 and Type 316H steel in high-temperature steam service are assessed with creep equations in which the minimum creep rate depends on stress with an exponent n of about 10. Dislocations that interact only through their elastic fields, with a velocity proportional to the driving force, give n = 3. This work examines which material property causes the difference.
 It combines scaling theorems, which are proved in Lean 4, with published creep data and a two-dimensional dislocation simulation. No conclusion uses a stress or a temperature outside the measured range.
 
-1. **Necessary condition.** Under the scaling conditions of Theorem 1 with a force-proportional velocity, n = 3 unless the creep rate depends on at least one material strength or length besides the elastic modulus.
+1. **Necessary condition.** Under the scaling conditions of Theorem 1 with a force-proportional velocity, n = 3 unless the creep rate depends on at least one characteristic strength or characteristic length of the material, as defined below, besides the elastic modulus and the Burgers vector.
 2. **Test without a diffusion energy.** Let n and the apparent activation energy Q be known at two stresses and one temperature. Under the conditions of Theorem 7, the ratio ΔQ/Δn is the temperature dependence θ of a strength or of the stress of equal rates of two mechanisms, or a lower bound of it. The activation energy of diffusion, the exponent of the matrix and the prefactor are not needed. If the strength decreases with the duration of the test, the ratio is not bounded by θ.
 3. **Grade 91 steel, minimum creep rate of tubes from 575 to 675 °C and plates at 575 and 625 °C.** Within the forms examined, a single obstacle strength that is proportional to the modulus and constant during the test does not describe the minimum creep rates. This holds for an athermal strength and for thermally activated bypass whose activation free energy does not increase with stress. The ratio ΔQ/Δn is 47 kJ/mol in tubes and 42 kJ/mol in plates, compared with 6 kJ/mol for the modulus. For one pipe, evaluated at 550 to 650 °C, its value depends on the tests at 600 °C.
-4. **Grade 91 steel, changes of stress and previous exposure.** In one T91 tube, the exponent after small increments of stress is 12.4 at 665 °C and 10.8 at 700 °C, and that of the lowest creep rates is 7.5 and 5.6. The creep rate of this tube is therefore not a function of stress and temperature alone. This excludes strengths that depend on temperature only and a sum of two power laws with constant microstructure. In a second heat, exposure without stress increased the minimum creep rate at 593 °C and 159 to 193 MPa by factors of 3.5 to 17, but not at 649 °C and 76 MPa.
-   The softening law fitted to the minimum creep rates, in which the strength depends on temperature and duration only, does not describe these factors. What remains among the forms considered is a strength that also depends on the stress or the strain of the test.
+4. **Grade 91 steel, changes of stress and previous exposure.** In one T91 tube, the exponent after small increments of stress is 12.4 at 665 °C and 10.8 at 700 °C, and that of the lowest creep rates is 7.5 and 5.6. The microstructure that governs the creep rate therefore changes with the stress. In one heat, exposure without stress for 5,000 h at 593 or 649 °C increased the minimum creep rate at 593 °C and 159 MPa by factors of 3.5 and 8.9, whereas 5,000 h at 482 or 538 °C did not increase it. The minimum creep rate of this heat thus depends on the previous exposure.
+   A strength that depends on temperature and duration only, with one exponent at constant microstructure and constants fitted to other heats, does not describe these factors. With an exponent that increases with stress it is not excluded. The tests do not identify the law by which the strength changes.
 5. **Type 316H steel, 538 to 650 °C.** The data do not separate the temperature dependence of a strength from the activation energy of the rate-controlling process.
 
 The strength or process that causes the large ratio ΔQ/Δn is not identified, and the value n ≈ 10 is not predicted.
@@ -35,7 +35,11 @@ R is the minimum creep rate, σ the applied stress, T the absolute temperature, 
 \theta = -R_g T^2\,\frac{d\ln s}{dT}
 ```
 
-A value of θ = 30 kJ/mol corresponds to a decrease of s by 0.47 % per kelvin at 600 °C. The value for the shear modulus is θ_μ. *Athermal* denotes an obstacle that is not overcome with the aid of thermal activation. *Bypass* denotes thermally activated passage of an obstacle.
+A value of θ = 30 kJ/mol corresponds to a decrease of s by 0.47 % per kelvin at 600 °C. The value for the shear modulus is θ_μ. **Characteristic strength.** A property of the material, or of its present microstructure, that has the dimension of stress and enters the equation of the creep rate only through the ratio of the applied stress to this property. An increase of the strength does not increase the creep rate unless stated otherwise. Examples are the stress at which a dislocation passes a row of particles without thermal activation, approximately μb/λ for the particle spacing λ, and the stress at which a dislocation separates from its solute atmosphere. The elastic modulus, the yield strength and the tensile strength are not meant.
+
+**Characteristic length.** A dimension of the microstructure that enters the equation of the creep rate and is not determined by the applied stress, such as the spacing of particles, the size of grains, or a subgrain size that is set by the heat treatment. The mean distance of dislocations, 1/√ρ, is not a characteristic length if it adjusts in proportion to μb/σ. A length l is equivalent to the strength μb/l.
+
+*Athermal* denotes an obstacle that is not overcome with the aid of thermal activation. *Bypass* denotes thermally activated passage of an obstacle.
 
 ## Theoretical results
 
@@ -92,11 +96,11 @@ For bypass of obstacles with θ = θ_μ and ΔG(σ₂) ≤ ΔG(σ₁), Q increas
 
 **Theorem 13 (rapid change and previous exposure).**
 
-- (a) *Rapid change.* Under the conditions of Theorem 7 (e), let the stress or the temperature change so rapidly that H keeps its value. The exponent and the activation energy from the rates immediately before and after the change are n_i = (1 + βη) n = n₀ and Q_i = (1 + βη) Q − βη Q_c = Q₀.
+- (a) *Rapid change.* Under the conditions of Theorem 7 (e), let H keep its value during a small change of the stress or the temperature, and let the factors D(T) and σ^k respond without delay. In the limit of a small change, the exponent and the activation energy from the rates before and after the change are n_i = (1 + βη) n = n₀ and Q_i = (1 + βη) Q − βη Q_c = Q₀.
 - (b) *Previous exposure.* At one stress and temperature, let the minimum creep rate not decrease with the exposure. Let the exposure be the sum of a previous exposure and the duration of the test, and let this duration be positive and not increase with the creep rate. Then a previous exposure does not decrease the minimum creep rate.
 - (c) *Bound without a fit.* At one temperature, let the minimum creep rate be a function of the stress and the exposure w that does not decrease with w and is differentiable in ln σ at the exposure w₁. Let R₁ belong to σ₁ and w₁, and R₂ to σ₂ > σ₁ and w₂ ≥ w₁. Then, at a stress between σ₁ and σ₂, the exponent at the constant exposure w₁ is at most ln(R₂/R₁)/ln(σ₂/σ₁).
 
-In the classes (a) to (d) of Theorem 7 the strengths depend on temperature only, so that R is a function of σ and T. The rate after a change is then that of a test at the new stress and temperature, and n_i = n and Q_i = Q.
+The classes (a) to (d) of Theorem 7 are laws of the minimum creep rate. They make no statement on the rate after a change. Only if the microstructure is the same at all stresses and temperatures is the rate after a change that of a test at the new stress and temperature, so that n_i = n and Q_i = Q.
 
 **Theorem 14 (strength that follows the stress).** Let ln R = ln D(T) + k ln σ + Φ(u − g(u)) with u = ln σ − ln s(T). The strength s(T) exp g(u) then depends on the stress, for example through the dislocation substructure. Let Φ, g, ln D and ln s be differentiable, let θ belong to s(T), and let β = Φ′ and γ = g′ at the stress considered. Then
 
@@ -104,7 +108,9 @@ In the classes (a) to (d) of Theorem 7 the strengths depend on temperature only,
 n = k+\beta\,(1-\gamma),\qquad n_i = k+\beta,\qquad Q-Q_D = \theta\,(n-k)
 ```
 
-where n_i belongs to a rapid change of stress at constant strength. Hence γ = (n_i − n)/(n_i − k) for β ≠ 0. A strength proportional to the stress has γ = 1 and gives n = k. Since Theorem 3 holds, ΔQ/Δn = θ also holds, by Theorem 7 (a).
+where n_i belongs to a small change of stress during which the strength is constant and the factor σ^k responds without delay. As a law of the minimum creep rate this is class (a) of Theorem 7, so that ΔQ/Δn = θ. Here θ belongs to the scale s(T) and not to the strength itself, and the ratio of the strength to s(T) has to be a function of σ/s(T) only. A strength proportional to the stress has γ = 1 and gives n = k.
+
+The factor σ^k with k = 3 contains the dislocation density, which is proportional to σ² without obstacles, and the velocity. If the density does not follow a rapid change of stress, only the velocity responds, and n_i = 1 + β in place of 3 + β.
 
 **Auxiliary results.** Theorems 8 to 11 are elementary calculus or of limited use for the data. They are included because they delimit the forms that can produce a high exponent.
 
@@ -180,7 +186,7 @@ For Grade 91 a fifth description is added, because the source [7] attributes the
 <!-- end of remaining -->
 
 - **Excluded for tubes and plates, within the forms considered:** constant n and Q (i), a single athermal strength proportional to the modulus (ii), and bypass of such obstacles with an activation free energy that does not increase with stress (iv). Each has an AICc at least 12 above that of (iii).
-- **Temperature dependence of the strength.** In description (iii) the 95 % range of θ lies above θ_μ for tubes and plates. For tubes this also holds if any one of the three temperatures is omitted, although the difference in AICc between (ii) and (iii) is then only 5 to 7 without 575 or 625 °C. In this description the strength, or the stress of equal rates of two parallel mechanisms, decreases with temperature considerably faster than the modulus. By Theorem 14 the description also holds for a strength that follows the stress. Tables 11 and 12 exclude a dependence on temperature only.
+- **Temperature dependence of the strength.** In description (iii) the 95 % range of θ lies above θ_μ for tubes and plates. For tubes this also holds if any one of the three temperatures is omitted, although the difference in AICc between (ii) and (iii) is then only 5 to 7 without 575 or 625 °C. In this description the strength, or the stress of equal rates of two parallel mechanisms, decreases with temperature considerably faster than the modulus. By Theorem 14 the description also holds for a strength that follows the stress.
 - **Strength that decreases with the duration of the test.** Description (v) is equivalent to (iii) for tubes, slightly worse for plates and better for the pipe. For the pipe the difference exceeds 10. Its ratio (Q₀ − Q_c)/n₀ is close to the θ of description (iii): by Theorem 7 (a) and (e), both are the same ratio ΔQ/Δn. The minimum creep rates of tubes and plates do not separate the two descriptions.
 - **Pipe.** The evidence is weaker. The difference between (ii) and (iii) is below 10. Without the 7 tests at 600 °C, θ_μ lies within the 95 % range and (ii) is the better description.
 - **Activation energy.** For k = 3, descriptions (iii) and (v) both require a rate-controlling process with Q_D above the 251 kJ/mol of self-diffusion in ferrite [5]. A high θ alone therefore does not explain the activation energy of Grade 91.
@@ -335,9 +341,9 @@ The simulation shows that one athermal strength is sufficient for an exponent we
 
 ## Grade 91 steel: changes of stress and previous exposure
 
-The minimum creep rates of tubes and plates do not separate a strength that decreases with temperature from one that decreases with the duration of the test. Theorems 13 and 14 name the tests that do. Criterion P10 was written before the literature was searched for them, and P11 before a creep rate of exposed steel was read.
+The minimum creep rates of tubes and plates do not separate a strength that decreases with temperature from one that decreases with the duration of the test. Tests with changes of stress and with a previous exposure contain further information. Criterion P10 was written before the literature was searched for them, and P11 before a creep rate of exposed steel was read.
 
-**Exponent after increments of stress.** Hayakawa et al. [9] increased the stress of creep tests on a T91 tube by 1 to 10 % at several strains. From the change of the creep rate they determined an internal stress σ_i = σ − R/(dR/dσ), so that n_i = 1/(1 − σ_i/σ). Values of σ_i/σ, of the mobile dislocation density and of the mobility were read from their Figs. 5, 7 and 8, and the creep rate was calculated with their equation. Inserted are the mean of n_i over all strains of a specimen, as a geometric mean, and the lowest creep rate. The standard error of n_m is derived from the scatter of the tubes in description (v).
+**Exponent after increments of stress.** Hayakawa et al. [9] increased the stress of constant-load creep tests on a T91 tube by 1 to 10 % at several strains up to about 7 %. They used the creep rate after the transient that follows each increment, which lasts about 100 s. From the tangent of this rate against the stress they determined an internal stress σ_i = σ − R/(dR/dσ), so that n_i = 1/(1 − σ_i/σ). Values of σ_i/σ, of the mobile dislocation density and of the mobility were read from their Figs. 5, 7 and 8, and the creep rate was calculated with their equation. The Burgers vector is taken as 2.49·10⁻¹⁰ m; the source prints 10⁻¹¹, which does not agree with its Fig. 9. The table contains the geometric mean of n_i over all strains of a specimen and the lowest creep rate of these strains. The standard error of n_m is derived from the scatter of the tubes in description (v).
 
 **Table 11. Exponent n_i after increments of stress and exponent n_m of the lowest creep rate, T91 tube of [9].**
 
@@ -345,10 +351,10 @@ The minimum creep rates of tubes and plates do not separate a strength that decr
 | T, °C | σ, MPa | Increments at | n_i (relative standard error) | Lowest creep rate, 1/h | n_i, mean | n_m | Difference in standard errors |
 |---|---|---|---|---|---|---|---|
 | 640 | 98 | 8 strains | 10.2 (14 %) | 3.5e-05 | - | - | - |
-| 665 | 58 | 5 strains | 14.3 (20 %) | 5.5e-06 | 12.4 ± 0.9 | 7.5 ± 0.8 | 4.1 |
+| 665 | 58 | 5 strains | 14.3 (20 %) | 5.5e-06 | 12.4 ± 1.2 | 7.5 ± 0.8 | 3.5 |
 | 665 | 72 | 7 strains | 11.6 (16 %) | 1.9e-05 | - | - | - |
 | 665 | 98 | 7 strains | 11.4 (13 %) | 2.7e-04 | - | - | - |
-| 700 | 39 | 10 strains | 9.7 (8 %) | 1.3e-05 | 10.8 ± 0.9 | 5.6 ± 0.7 | 4.8 |
+| 700 | 39 | 10 strains | 9.7 (8 %) | 1.3e-05 | 10.8 ± 0.8 | 5.6 ± 0.7 | 5.1 |
 | 700 | 59 | 7 strains | 12.6 (16 %) | 1.1e-04 | - | - | - |
 | 700 | 72 | 6 strains | 10.3 (12 %) | 4.4e-04 | - | - | - |
 <!-- end of changes -->
@@ -362,12 +368,14 @@ Description (v) of the tubes requires n_i = n₀ = 12.5 ± 0.9 at all stresses. 
 <!-- end of prediction -->
 
 <!-- followed -->
-With k = 3, which is assumed here and not measured, Theorem 14 gives γ = 0.52 at 665 °C and 0.67 at 700 °C. An increase of stress by 10 % multiplies the creep rate immediately by 3.2 instead of 2.0 at 665 °C and 2.8 instead of 1.7 at 700 °C, if the exponent of the minimum creep rate is replaced by n_i.
+The ratio of the mean values n_i/n_m is 1.65 at 665 °C and 1.93 at 700 °C. In the equation of [9] the creep rate is proportional to the mobile dislocation density and to the difference of the stress and the internal stress. The exponents of these quantities in the stress are 5.6 for the density and 0.97 for the internal stress at 665 °C and 5.1 for the density and 1.02 for the internal stress at 700 °C. The internal stress is thus proportional to the stress within the scatter, and the stress dependence of the lowest creep rate lies in the mobile density, which is also the interpretation of the authors.
 <!-- end of followed -->
 
-**Effect of a previous exposure.** DiStefano et al. [10] and Brinkman et al. [11] exposed two heats without stress for 5,000 h or 25,000 h and then measured the minimum creep rate. Rates without exposure were taken from tables of [11] and, for three stresses, read from Fig. 41 of [10]. The calculated ratios belong to description (v) with the constants of Table 3.
+**Effect of a previous exposure.** DiStefano et al. [10] and Brinkman et al. [11] exposed two heats without stress for 5,000 h or 25,000 h and then measured the minimum creep rate. Heat 30176 was supplied as plate. The product form of the specimens of heat 30394 is not stated. Rates without exposure were taken from [11] and, for five tests, read from Fig. 41 of [10] and Fig. 3 of [11]. The symbol of heat 30176 at 649 °C and 103 MPa is partly hidden there. The calculated ratios belong to description (v) with the constants of Table 3.
 
-**Table 12. Minimum creep rate after exposure without stress, divided by that without exposure.** Calculated values for C = 0.65 % and, in brackets, 2.3 %, where C is the product of the minimum creep rate and the duration of the test. They are given only if the temperatures and the stress lie inside the range of the fit. \* One of the rates is interpolated between two tests by a power law. † Relative to the specimen exposed at 482 °C.
+Both reports conclude that exposure up to 25,000 h has no or a minimum effect on the creep properties. They compare times to rupture after 25,000 h with the mean curve of all heats. Table 12 compares creep rates within one heat and includes the specimens exposed for 5,000 h. The times to rupture of these specimens at 593 °C and 159 MPa confirm the difference: 3,405 h after exposure at 482 °C, 995 h after 593 °C and 605 to 609 h after 649 °C [10].
+
+**Table 12. Minimum creep rate after exposure without stress, divided by that without exposure.** Calculated values for C = 0.65 % and, in brackets, 2.3 %, where C is the product of the minimum creep rate and the time to the minimum. They are given only if the temperatures and the stress lie inside the range of the fit. \* One of the rates is interpolated between two tests by a power law. At 193 MPa no test without exposure exists, and the reference is the specimen exposed at the temperature in brackets. ≤: the exposed test at 110 MPa was in progress, and its mean creep rate over the last 11,600 h or more is used as an upper bound. Where two values are given, the sources list two rates, 5.8·10⁻⁴ and 9.7·10⁻⁴ %/h, for the exposed test at 649 °C and 76 MPa.
 
 <!-- exposures -->
 | Heat | Exposure | Test | Ratio of the rates, measured | (v), pipe | (v), tubes | (v), plates |
@@ -376,56 +384,64 @@ With k = 3, which is assumed here and not measured, Theorem 14 gives γ = 0.52 a
 | 30394 | 5,000 h at 538 °C | 593 °C, 159 MPa | 0.9 | - | - | - |
 | 30394 | 5,000 h at 593 °C | 593 °C, 159 MPa | 3.5 | 2.6 (1.4) | 1.7 (1.2) | 1.2 (1.1) |
 | 30394 | 5,000 h at 649 °C | 593 °C, 159 MPa | 8.9 | 204 (32) | 10 (2.6) | - |
-| 30394 | 5,000 h at 593 °C | 593 °C, 193 MPa † | 9.8 | 2.7 (1.4) | 1.7 (1.2) | - |
-| 30394 | 5,000 h at 649 °C | 593 °C, 193 MPa † | 17 | 211 (33) | 11 (2.6) | - |
-| 30394 | 25,000 h at 593 °C | 593 °C, 110 MPa * | 1.2 | 3.0 (1.4) | 2.8 (1.3) | 2.0 (1.2) |
-| 30394 | 25,000 h at 593 °C | 593 °C, 124 MPa * | 1.8 | 6.3 (1.9) | 4.4 (1.6) | 2.4 (1.3) |
-| 30176 | 25,000 h at 593 °C | 593 °C, 124 MPa * | 1.9 | 6.3 (1.9) | 4.4 (1.6) | 2.4 (1.3) |
-| 30394 | 25,000 h at 649 °C | 649 °C, 76 MPa * | 1.0 | 80 (12) | 64 (7.2) | - |
-| 30394 | 25,000 h at 649 °C | 649 °C, 90 MPa * | 1.3 | 381 (54) | 126 (14) | - |
-| 30394 | 25,000 h at 649 °C | 649 °C, 103 MPa * | 2.5 | 1155 (162) | 156 (17) | - |
+| 30394 | 5,000 h at 593 °C | 593 °C, 193 MPa (to 482 °C) | 9.8 | 2.7 (1.4) | 1.7 (1.2) | - |
+| 30394 | 5,000 h at 593 °C | 593 °C, 193 MPa (to 538 °C) | 5.8 | 2.7 (1.4) | 1.7 (1.2) | - |
+| 30394 | 5,000 h at 649 °C | 593 °C, 193 MPa (to 482 °C) | 17 | 211 (33) | 11 (2.6) | - |
+| 30394 | 5,000 h at 649 °C | 593 °C, 193 MPa (to 538 °C) | 10 | 211 (33) | 11 (2.6) | - |
+| 30394 | 25,000 h at 593 °C | 593 °C, 110 MPa * | ≤ 0.9 | 3.0 (1.4) | 2.8 (1.3) | 2.0 (1.2) |
+| 30394 | 25,000 h at 593 °C | 593 °C, 124 MPa * | ≤ 1.6 | 6.3 (1.9) | 4.4 (1.6) | 2.4 (1.3) |
+| 30394 | 25,000 h at 593 °C | 593 °C, 145 MPa * | 2.0 | 12 (3.1) | 6.2 (2.0) | 2.6 (1.4) |
+| 30394 | 25,000 h at 593 °C | 593 °C, 159 MPa * | 3.0 | 13 (3.4) | 6.7 (2.1) | 2.7 (1.4) |
+| 30394 | 25,000 h at 649 °C | 649 °C, 76 MPa * | 1.0 or 1.6 | 80 (12) | 64 (7.2) | - |
+| 30394 | 25,000 h at 649 °C | 649 °C, 90 MPa * | 1.3 or 1.7 | 381 (54) | 126 (14) | - |
+| 30394 | 25,000 h at 649 °C | 649 °C, 103 MPa * | 2.5 or 2.7 | 1155 (162) | 156 (17) | - |
+| 30176 | 25,000 h at 593 °C | 593 °C, 124 MPa * | ≤ 1.3 | 6.3 (1.9) | 4.4 (1.6) | 2.4 (1.3) |
+| 30176 | 25,000 h at 649 °C | 649 °C, 103 MPa * | 5.3 | 1155 (162) | 156 (17) | - |
 <!-- end of exposures -->
 
 <!-- consistent -->
-The product of the minimum creep rate and the rupture time of the exposed specimens is 3.0 to 6.4 %, so that C of these heats can exceed the values of P11. With C as a free constant between 0.05 and 300 %, the largest deviation of the 10 ratios from description (v) is at least 5.3 standard errors for the constants of the pipe and 5.1 standard errors for the constants of the tubes. The standard error of ln(R_a/R) is 0.42, from the scatter of single tests of the tubes.
+The product of the minimum creep rate and the time to rupture of the exposed specimens is 3.0 to 6.4 %, so that C of these heats can exceed the values of P11. With C as a free constant between 0.05 and 300 %, the largest deviation of the ratios from description (v), in standard errors, is at least 5.2 (reference 482 °C), 4.1 (538 °C) and 2.9 (without 193 MPa) for the constants of the pipe; 5.1 (reference 482 °C), 3.9 (538 °C) and 3.7 (without 193 MPa) for the constants of the tubes. The standard error of ln(R_a/R) is 0.42, from the scatter of single tests of the tubes. It does not include the uncertainty of the constants. Upper bounds are not used.
 <!-- end of consistent -->
-The test at 649 °C and 76 MPa after exposure is listed with 5.8·10⁻⁴ %/h in [10] and with 9.7·10⁻⁴ %/h in [11]. Table 12 uses the first value. The largest deviation is given for the value that is more favourable to description (v). The times to rupture at 593 °C and 159 MPa confirm the effect: 3,405 h after exposure at 482 °C, 995 h after 593 °C and 605 to 609 h after 649 °C [10].
 
-**Table 13. Upper bound of the exponent at constant exposure, heat 30394, from Theorem 13 (c).** The fourth column is C/R for C = 0.65 % (2.3 %). It is shorter than 25,000 h, as the theorem requires, except in the first two rows with the higher value of C.
+<!-- flexible -->
+The 20 tests of heat 30394 with and without exposure were also fitted alone by class (e) of Theorem 7, with a strength proportional to the modulus that depends on temperature and duration only. With a constant exponent at constant microstructure the standard deviation of ln R is 0.61 (6 constants). If this exponent increases with the ratio of stress and strength, from 6 to 15, it is 0.37 (9 constants), compared with 0.29 for single tests of the tubes.
+<!-- end of flexible -->
 
-<!-- bounds -->
-| T, °C | Without exposure | With exposure of 25,000 h at T | Time to the minimum without exposure, h | Upper bound of n at constant exposure |
+**Table 13. Exponent of the minimum creep rate after exposure for 25,000 h at the test temperature,** without the tests in progress.
+
+<!-- exposed -->
+| Heat | T, °C | Stresses, MPa | Exponent after exposure | With the second value of test 24299 |
 |---|---|---|---|---|
-| 593 | 103 MPa, 3.0e-05 %/h | 145 MPa, 9.0e-04 %/h | 21,667 (76,667) | 10.1 ± 1.2 |
-| 593 | 103 MPa, 3.0e-05 %/h | 172 MPa, 1.1e-02 %/h | 21,667 (76,667) | 11.5 ± 0.8 |
-| 649 | 62 MPa, 1.7e-04 %/h | 76 MPa, 5.8e-04 %/h | 3,892 (13,772) | 6.2 ± 2.1 |
-| 649 | 62 MPa, 1.7e-04 %/h | 110 MPa, 1.3e-02 %/h | 3,892 (13,772) | 7.5 ± 0.7 |
-<!-- end of bounds -->
+| 30394 | 593 | 145, 172 | 14.3 ± 2.4 | - |
+| 30394 | 649 | 76, 110 | 8.2 ± 1.1 | 6.8 |
+| 30176 | 593 | 145, 172 | 12.3 ± 2.4 | - |
+| 30176 | 649 | 76, 110 | 11.3 ± 1.1 | - |
+<!-- end of exposed -->
 
-<!-- other heat -->
-For heat 30176 no test without exposure is available in this range. With the mean of all heats without exposure as the reference, equation (5) of [10], the same two stresses give a bound of 11.0, with an error of at least 0.7.
-<!-- end of other heat -->
+<!-- bounded -->
+For heat 30394 at 649 °C, the test without exposure at 62 MPa reached rupture after about 19,000 h [10, Fig. 42], so that its exposure at the minimum creep rate is below 25,000 h. With the exposed specimen at 110 MPa, Theorem 13 (c) gives an exponent at constant exposure of at most 7.5 ± 0.7 at a stress between the two.
+<!-- end of bounded -->
 
 **Result.**
 
-- **Classes (a) to (d) of Theorem 7.** n_i exceeds n_m at both temperatures. The creep rate of this tube depends on the microstructure that was formed during the test, and is not a function of σ and T alone. Strengths that depend on temperature only, such as an unchanged dispersion of precipitates, and two parallel power laws with constant microstructure do not describe it.
-- **Strength that depends on temperature and duration only, class (e).** The value of n_i agrees with n₀ of description (v). The effect of exposure does not: it is too small at 649 °C and low stress, and too large at 593 °C and high stress. In addition, Theorem 13 (c) limits the exponent at constant exposure to 7.5 ± 0.7 at 649 °C for heat 30394, whereas class (e) requires n_i, which is 11 to 14 in the T91 tube at 665 °C. This comparison concerns two different heats, and heat 30176 gives no such contradiction.
-- **Strength that follows the stress.** Theorem 14 permits n_i > n_m and retains ΔQ/Δn = θ. With the θ of Table 1, the strength s(T) that determines the substructure decreases with temperature faster than the modulus. With θ = θ_μ the theorem reduces to description (ii), which is excluded for the tubes and plates of Table 1.
-  Theorem 14 alone does not contain an effect of a previous exposure, which is observed at 593 °C. A complete description needs the initial microstructure, its change with time and its change under stress.
-- **Observation by electron microscopy.** In heat 30176, 25,000 h at 649 °C produced subgrains that were nearly free of dislocations [10]. In heat 30394 the minimum creep rate at 649 °C and 76 MPa was the same with and without this exposure. At low stress the rate is thus not determined by the initial dislocation density, if both heats behave alike.
-- **Value of n.** The exponent of the minimum creep rate, 5 to 9 in this tube, is the lower of the two. That of the unchanged microstructure is 10 to 14 and shows no trend with stress. Its magnitude is measured and not derived.
+- **Constant microstructure.** In the T91 tube n_i exceeds n_m at both temperatures. A microstructure that is the same at all stresses is therefore excluded, and with it a sum of two power laws in such a microstructure. The classes (a) to (d) of Theorem 7 as laws of the minimum creep rate are not excluded, because Theorem 14 belongs to class (a) and has n_i > n_m.
+- **Quantity that follows the stress.** The tests do not show whether a strength or the mobile dislocation density follows the stress. In the evaluation of [9] it is the density.
+- **Previous exposure.** In heat 30394 the minimum creep rate at 593 °C and 159 MPa depends on the previous exposure. A law that contains only σ and T does not describe this. The effect after 25,000 h is not larger than that after 5,000 h. At 649 °C the exposed steel creeps 2.5 to 2.7 times as fast at 103 MPa (heat 30394) and about 5 times as fast in heat 30176. At 76 MPa the two published rates of the exposed specimen give a factor of 1.0 or 1.6, which is not significantly different from 1.
+- **Description (v).** With the constants of pipe and tubes it does not describe the factors for any C. The calculated increase is too small after 5,000 h at 593 °C and too large after 25,000 h at 649 °C.
+- **Class (e) in general.** It is not excluded. If the exponent at constant microstructure increases with stress, a strength that depends on temperature and duration only describes heat 30394 with a scatter close to that of single tests. In this fit the exponent at low stress is below the n_i of the T91 tube, but the two are different heats.
+- **Value of n.** At constant microstructure the exponent of the T91 tube is 10 to 14, without a significant trend between 58 and 98 MPa at 665 °C and between 39 and 72 MPa at 700 °C. Its magnitude is measured and not derived.
 
 **Table 14. Criteria P10 and P11.**
 
 <!-- criteria -->
 | Rule | Criterion | Result | Verdict |
 |---|---|---|---|
-| **P10a**, classes (a) to (d) | n_i = n_m within two standard errors | n_i is larger, by 4.1 standard errors at 665 °C and 4.8 standard errors at 700 °C | excluded for the T91 tube of [9]. The criterion was written before [9] was found, the method of averaging afterwards |
-| **P10a**, class (e) | n_i = n₀ | 11.8 ± 0.8 measured; 12.5 ± 0.9 from the minimum creep rates of other tubes, recorded as 12 before [9] was read | satisfied |
+| **P10a** | n_i = n_m within two standard errors; without errors in the source, factor above 1.5 at every stress | n_i is larger, by 3.5 standard errors at 665 °C and 5.1 standard errors at 700 °C; by factors of 1.5 to 2.3 at the single stresses | not equal. This excludes a constant microstructure for the T91 tube of [9], and not the classes (a) to (d), contrary to the wording of the plan |
+| **P10a**, class (e) | n_i = n₀ | 11.8 ± 0.8 measured; 12.5 ± 0.9 from the minimum creep rates of other tubes if the factor σ^k responds without delay, and 10.5 if only the velocity of the dislocations does | no decision between the two |
 | **P10b** | ΔQ_i/Δn_i = θ_μ | No test with a rapid change of temperature was found | not evaluated |
-| **P10c** | Higher rate after a longer exposure at the same stress and temperature | At 593 °C and 124 to 193 MPa after exposure at 593 or 649 °C: factors 1.8 to 17. At 649 °C and 76 MPa: 0.95 | satisfied at 593 °C and the higher stresses; not satisfied at 649 °C and 76 MPa |
-| **P11**, classes (a) to (d) | Excluded if the factor exceeds 1.5 at every stress from 120 MPa | 1.8 to 17 after exposure at 593 or 649 °C; 0.9 to 1.0 after 5,000 h at 482 or 538 °C | excluded for heat 30394 |
-| **P11**, description (v) | Excluded for a product if the factor from 120 MPa is below the value for C = 2.3 % | Below this value for the constants of the pipe only: 8.9 instead of 32 after 5,000 h at 649 °C | excluded for the pipe; not excluded by the criterion for tubes and plates. With C as a free constant it is excluded for pipe and tubes by all measured ratios together, an evaluation that was chosen after the data had been read |
+| **P10c** | Higher rate after a longer exposure at the same stress and temperature | At 593 °C and 159 MPa after 5,000 h: 3.5; after 25,000 h: 3.0, relative to no exposure | satisfied against no exposure, not between 5,000 and 25,000 h |
+| **P11**, classes (a) to (d) | Excluded if the factor exceeds 1.5 at every stress from 120 MPa | At 124 MPa at most 1.57 (heat 30394) and 1.26 (heat 30176) | not excluded by the criterion. At 159 MPa the factors 3.5 and 8.9 exceed 1 by 3.0 and 5.3 standard errors, so that the minimum creep rate of heat 30394 depends on the exposure |
+| **P11**, description (v) | Excluded for a product if the factor from 120 MPa is below the value for C = 2.3 % | At 124 MPa at most 1.57 and 1.26, against 1.95 (pipe), 1.61 (tubes) and 1.29 (plates) | excluded for the constants of pipe and tubes; for those of the plates only by heat 30176 and by less than one standard error |
 <!-- end of criteria -->
 
 **Data found and not used.**
@@ -434,23 +450,23 @@ For heat 30176 no test without exposure is available in this range. With the mea
 In [13] the pipe was unloaded to 36, 60 or 84 MPa for 24 h after every six days at 120 MPa and 600 °C. If the duration at the lower stress counts fully, description (v) gives an increase of the minimum creep rate by 4 to 11 %. This is below the scatter of single tests, and the series is not used.
 <!-- end of interrupted -->
 - Hayakawa et al. 2009 [12]: one further test of T91 at 640 °C and 98 MPa without a second stress, and low-alloy steels.
-- Exposure for 50,000 to 75,000 h [14]: rupture strength only. Tests of [10, 11] at 538 °C and exposures at 704 °C: outside the temperature range of the fits. Fig. 3 of [11]: includes exposed specimens among those without exposure.
+- Exposure for 50,000 to 75,000 h [14]: rupture strength only. Tests of [10, 11] at 538 °C and exposures at 704 °C: outside the temperature range of the fits. A fourth test of heat 30394 without exposure at 649 °C, near 103 MPa: its creep rate is hidden in the figures.
 - Works on P91 and P92 exposed at 650 °C for 10,000 h, and on transient creep of 9Cr steels: the full text was not accessible.
 - No rate after a rapid change of temperature was found for these steels.
 
 ## Implications for assessment
 
 - **Grade 91 tubes and plates, 575 to 675 °C.** A description of the minimum creep rate with one activation energy at constant stress for all stresses, as in the Orr-Sherby-Dorn parameter, corresponds to θ = 0 in description (iii). It lies outside the 95 % range of θ and is not supported by these data.
-- **Changes of load.** In the T91 tube of Table 11 the exponent of the minimum creep rate underestimates the immediate response to a small increase of stress. An equation fitted to minimum creep rates describes the response after the microstructure has adapted to the new stress. Whether this is conservative depends on the load sequence and was not examined.
-- **Previous exposure.** For the heats of Table 12, exposure of 5,000 h at 593 or 649 °C without stress reduced the creep resistance at 593 °C and 159 to 193 MPa. Minimum creep rates of steel without exposure are not conservative for exposed steel under these conditions.
-- **Missing test.** Rapid changes of temperature at constant stress would give Q_i. Description (v) requires Q_i = Q₀ of Table 3, which is 819 kJ/mol for tubes. A different value would exclude it without the use of a second heat.
+- **Changes of load.** In the T91 tube of Table 11 the exponent of the minimum creep rate underestimates the creep rate after a small increase of stress and after the following transient of about 100 s.
+- **Previous exposure.** In heat 30394, exposure of 5,000 h at 593 or 649 °C without stress reduced the creep resistance at 593 °C and 159 to 193 MPa. Minimum creep rates of this heat without exposure are not conservative for the exposed steel under these conditions.
+- **Missing test.** Changes of temperature at constant stress would give Q_i. For a comparison with Q₀ of class (e), the minimum creep rates of the same material are needed over a range of stress and temperature.
 - **Type 304 at 593 °C.** An exponent from tests above 200 MPa is not confirmed at 69 to 117 MPa. In the same four casts the difference of the exponents is not significant (p = 0.13).
 
 ## Limitations
 
-- **Identity of the strength.** Tables 11 and 12 show that the strength depends on the history of the test. They do not show whether the density of dislocations, the size of subgrains, precipitates that coarsen under strain, or internal stresses between regions of different strength carry this dependence. The strengths of Theorems 2 to 6 and 7 (a) to (d) depend on temperature only.
-- **Changes of stress.** Table 11 is based on one tube and seven specimens, and its values were read from figures. The values at 700 °C lie outside the temperature range of the fits and are compared only with each other. The criterion P10a was written before the source was found, but the method of averaging was chosen after the values had been read. The increments were made at strains before and after the minimum creep rate.
-- **Previous exposure.** Each ratio of Table 12 consists of single tests, and most belong to one heat. Heats of Tables 1, 11 and 12 differ. The evaluation with a free C and Table 13 were chosen after the rates had been read.
+- **Identity of the strength.** Tables 11 and 12 show that the microstructure that governs the creep rate depends on the stress and on the previous exposure. They do not show whether the mobile or the total density of dislocations, the size of subgrains, precipitates that coarsen under strain, or internal stresses between regions of different strength carry this dependence. The strengths of Theorems 2 to 6 and 7 (a) to (d) depend on temperature only.
+- **Changes of stress.** Table 11 is based on one tube and seven specimens, and its values were read from figures. Its chemical composition is given with 0.007 % Nb, below the 0.06 to 0.10 % of Grade 91, which is a misprint or a deviating composition. Anelastic strain and a partial change of the microstructure during the transient are not separated. The specimens at 700 °C lie outside the temperature range of the fits and are compared only with each other. The criterion P10a was written before the source was found, but the method of averaging was chosen after the values had been read. The increments were made at strains before and after the minimum creep rate.
+- **Previous exposure.** Each ratio of Table 12 consists of single tests, several ratios share a test, and the heats of Tables 1, 11 and 12 differ. At 193 MPa the result depends on the reference. The evaluation with a free C, the fit to heat 30394 alone and Table 13 were chosen after the rates had been read. Theorem 13 (c) counts exposure without stress and under stress equally, which is the assumption of class (e).
 - **Form of the softening.** Description (v) assumes one power law at constant microstructure, a duration inversely proportional to the creep rate, and one activation energy Q_c. Other forms were not tried. Its constants are known poorly for the plates, which were evaluated at two temperatures only.
 - **Two mechanisms.** Description (iii) of the minimum creep rates does not distinguish one strength from two parallel power laws.
 - **Local theorem, finite range.** The theorems hold at one temperature. The evaluation assumes a constant θ and Q₀ over 50 to 100 K.
@@ -466,7 +482,7 @@ The search comprised about 20 queries, and a second one for changes of stress an
 
 - **Known.** The cubic law [1]; the association of high n with high Q, and the explanation of most of the excess Q in 25Cr-35Ni steels by a friction stress that decreases with temperature [2]; relations with a threshold stress and the modulus from which a line between Q and n follows in one step [3]; the reduction of Q by normalisation with the tensile
   strength [4]; the slope of the boundary between two mechanisms, Theorem 6 [5]; the attribution of the excess Q in Type 316H to solutes, mainly molybdenum [6]; a threshold stress in Grade 91 that decreases strongly with temperature between 600 and 700 °C, and by which Q is reduced from 510 to 225 kJ/mol [8]. That threshold stress was obtained by extrapolation to a creep rate of zero and is not used here.
-- **Not found.** Theorem 3 for an arbitrary F, Theorem 4, Theorem 7 as a test that does not need the activation energy of diffusion, its application to Grade 91, Theorem 14, and the simulation. That the exponent after a rapid change of stress exceeds that of the minimum creep rate is known for pure metals, and the internal stress of T91 is a result of [9]. The effect of exposure on creep rate is listed in [10] without an evaluation of its dependence on stress. Softening during the test as the cause of the low strength of Grade 91 at low stress is known [7].
+- **Not found.** Theorem 3 for an arbitrary F, Theorem 4, Theorem 7 as a test that does not need the activation energy of diffusion, its application to Grade 91, Theorem 14, and the simulation. That the exponent after a rapid change of stress exceeds that of the minimum creep rate is known for pure metals, and the internal stress of T91 is a result of [9]. The sources [10, 11] state no or a minimum effect of exposure on the creep properties, see above. Softening during the test as the cause of the low strength of Grade 91 at low stress is known [7].
 
 ## References
 

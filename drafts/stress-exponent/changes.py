@@ -85,6 +85,8 @@ def specimens() -> dict[tuple, dict]:
             "error": n.std(ddof=1) / math.sqrt(len(n)),
             "count": len(n),
             "rate": rate.min(),
+            "mobile": density[rate.argmin()],
+            "internal": internal.mean(),
             "rates": rate,
         }
     return found
@@ -110,7 +112,7 @@ def changes(scatter: float) -> tuple[str, list]:
             n = np.log([r["n"] for _, r in rows])
             held, held_error = (
                 math.exp(n.mean()),
-                math.exp(n.mean()) * n.std(ddof=1) / math.sqrt(len(n)),
+                math.exp(n.mean()) * math.hypot(*(r["error"] for _, r in rows)) / len(n),
             )
             creep = slope(x, np.log([r["rate"] for _, r in rows]))
             creep_error = scatter / math.sqrt(np.sum((x - x.mean()) ** 2))
@@ -143,24 +145,36 @@ def at(tests: list, stress: float) -> tuple[float, bool]:
     return low[1] + (high[1] - low[1]) * (x - low[0]) / (high[0] - low[0]), False
 
 
-CASES = [  # heat, ageing temperature and hours, test temperature, stress
-    ("30394", 482, 5000, 593, 158.6),
-    ("30394", 538, 5000, 593, 158.6),
-    ("30394", 593, 5000, 593, 158.6),
-    ("30394", 649, 5000, 593, 158.6),
-    ("30394", 593, 5000, 593, 193.1),
-    ("30394", 649, 5000, 593, 193.1),
-    ("30394", 593, 25000, 593, 110.3),
-    ("30394", 593, 25000, 593, 124.1),
-    ("30176", 593, 25000, 593, 124.1),
-    ("30394", 649, 25000, 649, 75.8),
-    ("30394", 649, 25000, 649, 89.6),
-    ("30394", 649, 25000, 649, 103.4),
+CASES = [  # heat, ageing temperature and hours, test temperature, stress, temperature of the reference (0: no exposure)
+    ("30394", 482, 5000, 593, 158.6, 0),
+    ("30394", 538, 5000, 593, 158.6, 0),
+    ("30394", 593, 5000, 593, 158.6, 0),
+    ("30394", 649, 5000, 593, 158.6, 0),
+    ("30394", 593, 5000, 593, 193.1, 482),
+    ("30394", 593, 5000, 593, 193.1, 538),
+    ("30394", 649, 5000, 593, 193.1, 482),
+    ("30394", 649, 5000, 593, 193.1, 538),
+    ("30394", 593, 25000, 593, 110.3, 0),
+    ("30394", 593, 25000, 593, 124.1, 0),
+    ("30394", 593, 25000, 593, 144.8, 0),
+    ("30394", 593, 25000, 593, 158.6, 0),
+    ("30394", 649, 25000, 649, 75.8, 0),
+    ("30394", 649, 25000, 649, 89.6, 0),
+    ("30394", 649, 25000, 649, 103.4, 0),
+    ("30176", 593, 25000, 593, 124.1, 0),
+    ("30176", 649, 25000, 649, 103.4, 0),
 ]
+OTHER = 9.67e-4  # test 24299 (649 °C, 76 MPa): Table 10 of [10] and Table 5 of [11]; Table 13 of [10] has 5.8e-4
 
 
 def short(x: float) -> str:
     return f"{x:.1f}" if x < 10 else f"{x:.0f}"
+
+
+def with_other(tests: dict) -> dict:
+    """The tests with the second published rate of test 24299."""
+    key = "30394", 649, 25000, 649
+    return {**tests, key: [(x, math.log(OTHER) if x < math.log(80) else y) for x, y in tests[key]]}
 
 
 def exposures(fits: dict) -> tuple[str, list]:
@@ -171,15 +185,11 @@ def exposures(fits: dict) -> tuple[str, list]:
         "|---|---|---|---|---|---|---|",
     ]
     found = []
-    for heat, aged, hours, celsius, stress in CASES:
-        mark = ""
-        without = tests[heat, 0, 0, celsius]
-        if stress > 190:  # no test without exposure at this stress
-            without, mark = tests[heat, 482, 5000, celsius], " †"
-        (a, one), (b, two) = (
-            at(tests[heat, aged, hours, celsius], stress),
-            at(without, stress),
-        )
+    for heat, aged, hours, celsius, stress, reference in CASES:
+        without = tests[heat, reference, 5000 if reference else 0, celsius]
+        key = heat, aged, hours, celsius
+        (a, one), (b, two) = at(tests[key], stress), at(without, stress)
+        second = math.exp(at(with_other(tests)[key], stress)[0] - b)
         ratio, kelvin = math.exp(a - b), celsius + KELVIN
         cells = [
             [f.factor(kelvin, stress, (aged + KELVIN, hours), h) for h in HOURS]
@@ -187,72 +197,163 @@ def exposures(fits: dict) -> tuple[str, list]:
             else None
             for f in fits.values()
         ]
-        found.append((heat, aged, hours, celsius, stress, ratio, cells))
+        bound = hours == 25000 and celsius == 593 and stress < 125
+        found.append((heat, aged, hours, celsius, stress, ratio, cells, second, reference, bound))
         words = " | ".join(f"{short(c[0])} ({short(c[1])})" if c else "-" for c in cells)
+        mark = f" (to {reference} °C)" if reference else "" if one and two else " *"
+        value = f"{'≤ ' if bound else ''}{short(ratio)}"
+        if abs(second / ratio - 1) > 0.01:
+            value += f" or {short(second)}"
         lines.append(
-            f"| {heat} | {hours:,} h at {aged} °C | {celsius} °C, {stress:.0f} MPa{mark if one and two else ' *'} | {short(ratio)} | {words} |"
+            f"| {heat} | {hours:,} h at {aged} °C | {celsius} °C, {stress:.0f} MPa{mark} | {value} | {words} |"
         )
     return "\n".join(lines), found
-
-
-OTHER = (
-    9.67e-4 / 5.8e-4
-)  # test 24299 (649 °C, 76 MPa): rate in Table 5 of [11] over that in Table 13 of [10]
 
 
 def consistent(fits: dict, found: list) -> str:
     """The smallest possible largest deviation of the ratios from description (v), if C is free."""
     error = math.sqrt(2) * fits["tube"].scatter
     own = [float(r["rate"]) * float(r["rupture"]) for r in read(DATA / "aged.csv") if r["rupture"]]
-    words, counts = [], set()
-    for i, (product, f) in enumerate(fits.items()):
-        cases = [c for c in found if c[6][i]]
-        if not any(c[3] == 649 for c in cases):
-            continue
-        counts.add(str(len(cases)))
-        values = []
-        for change in (1, OTHER):
-            best = (math.inf, 0.0)
-            for hours in np.geomspace(0.05, 300, 300):
-                apart = [
-                    abs(
-                        math.log(c[5] * (change if c[3] == 649 and c[4] < 80 else 1))
-                        - math.log(f.factor(c[3] + KELVIN, c[4], (c[1] + KELVIN, c[2]), hours))
-                    )
-                    / error
+    words = []
+    for i, product in ((0, "pipe"), (1, "tubes")):
+        f, values = list(fits.values())[i], []
+        for reference in (482, 538, None):  # None: without the tests at 193 MPa
+            cases = [c for c in found if c[6][i] and not c[9] and c[8] in (0, reference)]
+            best = math.inf
+            for hours in np.geomspace(0.05, 300, 200):
+                calculated = [
+                    math.log(f.factor(c[3] + KELVIN, c[4], (c[1] + KELVIN, c[2]), hours))
                     for c in cases
                 ]
-                best = min(best, (max(apart), hours))
+                for k in (5, 7):
+                    apart = [
+                        abs(math.log(c[k]) - v) / error
+                        for c, v in zip(cases, calculated, strict=True)
+                    ]
+                    best = min(best, max(apart))
             values.append(best)
         words.append(
-            f"{min(v[0] for v in values):.1f} standard errors for the constants of the {product}{'' if product == 'pipe' else 's'}"
+            f"{values[0]:.1f} (reference 482 °C), {values[1]:.1f} (538 °C) and {values[2]:.1f} (without 193 MPa) for the constants of the {product}"
         )
     return (
-        f"The product of the minimum creep rate and the rupture time of the exposed specimens is {min(own):.1f} to {max(own):.1f} %, so that C of these heats can exceed the values of P11. "
-        f"With C as a free constant between 0.05 and 300 %, the largest deviation of the {' or '.join(sorted(counts))} ratios from description (v) is at least {' and '.join(words)}. "
-        f"The standard error of ln(R_a/R) is {error:.2f}, from the scatter of single tests of the tubes."
+        f"The product of the minimum creep rate and the time to rupture of the exposed specimens is {min(own):.1f} to {max(own):.1f} %, so that C of these heats can exceed the values of P11. "
+        f"With C as a free constant between 0.05 and 300 %, the largest deviation of the ratios from description (v), in standard errors, is at least {'; '.join(words)}. "
+        f"The standard error of ln(R_a/R) is {error:.2f}, from the scatter of single tests of the tubes. It does not include the uncertainty of the constants. Upper bounds are not used."
     )
 
 
-def bounds(scatter: float) -> tuple[str, list]:
-    """Theorem 13 (c): upper bounds of the exponent at constant exposure, heat 30394."""
-    tests, found = series(), []
+def flexible() -> str:
+    """Class (e) with an exponent at constant microstructure that depends on the stress: fit to heat 30394 alone."""
+    rows = [r for r in read(DATA / "aged.csv") if r["heat"] == "30394"]
+    s, y, hours = (np.array([float(r[k]) for r in rows]) for k in ("stress", "rate", "aged_hours"))
+    t = np.array([float(r["celsius"]) for r in rows]) + KELVIN
+    aged = np.where(hours > 0, [float(r["aged_celsius"]) + KELVIN for r in rows], 900)
+    y, u = np.log(y), np.log(s) - np.log(modulus(t, "ferrite"))
+    u, inverse = u - u.mean(), np.mean(1 / t)
+
+    def ease(v):
+        return (1 / v - inverse) / GAS * 100
+
+    def rate(c):
+        before = np.where(hours > 0, np.exp(c[4] - c[5] * ease(aged)) * hours / HOURS[1], 0)
+        low, high = np.full(len(t), -60.0), np.full(len(t), 40.0)
+        for _ in range(45):  # bisection
+            z = (low + high) / 2
+            held = np.exp(np.clip(c[4] - c[5] * ease(t) - z, -50, 50))
+            x = u + c[3] * np.log(1 + before + held)
+            value = (
+                c[0] - c[1] * ease(t) + c[2] * x + c[6] * np.logaddexp(0, c[7] * (x - c[8])) / c[7]
+            )
+            low, high = np.where(value < z, low, z), np.where(value < z, z, high)
+        return (low + high) / 2
+
+    found = []
+    for top, size in ((1e-6, 6), (40, 9)):
+        limits = [-60, 0, 0, 0, -20, 0, 0, 1, -2], [30, 25, 20, 8, 20, 30, top, 20, 2]
+        best = min(
+            (
+                least_squares(
+                    lambda c: rate(c) - y,
+                    [-10, q, n, a, k, e, min(top / 2, 8), 5, 0.3],
+                    bounds=limits,
+                    max_nfev=150,
+                    diff_step=1e-4,
+                )
+                for q in (5, 7)
+                for n in (5, 9)
+                for a in (0.05, 0.3)
+                for k, e in ((-8, 4), (0, 4))
+            ),
+            key=lambda r: r.cost,
+        )
+        found.append((math.sqrt(2 * best.cost / (len(y) - size)), best.x))
+    n = found[1][1]
+    return (
+        f"The {len(y)} tests of heat 30394 with and without exposure were also fitted alone by class (e) of Theorem 7, with a strength proportional to the modulus that depends on temperature and duration only. "
+        f"With a constant exponent at constant microstructure the standard deviation of ln R is {found[0][0]:.2f} (6 constants). If this exponent increases with the ratio of stress and strength, from {n[2]:.0f} to {n[2] + n[6]:.0f}, it is {found[1][0]:.2f} (9 constants), compared with 0.29 for single tests of the tubes."
+    )
+
+
+def exposed(scatter: float) -> str:
+    """Exponent of the steel after 25,000 h at the test temperature, and the bound of Theorem 13 (c)."""
+    tests = series()
     lines = [
-        "| T, °C | Without exposure | With exposure of 25,000 h at T | Time to the minimum without exposure, h | Upper bound of n at constant exposure |",
+        "| Heat | T, °C | Stresses, MPa | Exponent after exposure | With the second value of test 24299 |",
         "|---|---|---|---|---|",
     ]
-    for celsius in (593, 649):
-        first = min(tests["30394", 0, 0, celsius])
-        for x, y in sorted(tests["30394", celsius, 25000, celsius]):
-            if x - first[0] < 0.1:
-                continue
-            hours = [h / math.exp(first[1]) for h in HOURS]
-            value, error = (y - first[1]) / (x - first[0]), scatter * math.sqrt(2) / (x - first[0])
-            found.append((celsius, math.exp(first[0]), math.exp(x), value, error, hours))
+    for heat in ("30394", "30176"):
+        for celsius in (593, 649):
+            key, values = (heat, celsius, 25000, celsius), []
+            for group in (tests, with_other(tests)):
+                x, y = np.array(
+                    [p for p in sorted(group[key]) if celsius == 649 or p[0] > math.log(125)]
+                ).T
+                values.append((slope(x, y), scatter / math.sqrt(np.sum((x - x.mean()) ** 2))))
+            second = f"{values[1][0]:.1f}" if abs(values[1][0] - values[0][0]) > 0.05 else "-"
             lines.append(
-                f"| {celsius} | {math.exp(first[0]):.0f} MPa, {math.exp(first[1]):.1e} %/h | {math.exp(x):.0f} MPa, {math.exp(y):.1e} %/h | {hours[0]:,.0f} ({hours[1]:,.0f}) | {value:.1f} ± {error:.1f} |"
+                f"| {heat} | {celsius} | {', '.join(f'{math.exp(v):.0f}' for v in x)} | {values[0][0]:.1f} ± {values[0][1]:.1f} | {second} |"
             )
-    return "\n".join(lines), found
+    return "\n".join(lines)
+
+
+def bounded(scatter: float) -> str:
+    tests = series()
+    (a, b), (c, d) = min(tests["30394", 0, 0, 649]), max(tests["30394", 649, 25000, 649])
+    value, error = (d - b) / (c - a), scatter * math.sqrt(2) / (c - a)
+    return (
+        f"For heat 30394 at 649 °C, the test without exposure at {math.exp(a):.0f} MPa reached rupture after about 19,000 h [10, Fig. 42], so that its exposure at the minimum creep rate is below 25,000 h. "
+        f"With the exposed specimen at {math.exp(c):.0f} MPa, Theorem 13 (c) gives an exponent at constant exposure of at most {value:.1f} ± {error:.1f} at a stress between the two."
+    )
+
+
+def followed(pairs: list) -> str:
+    """Where the stress dependence of the lowest creep rate lies in the equation of [9]."""
+    groups = defaultdict(list)
+    for (t, s), r in specimens().items():
+        groups[t].append([math.log(s), math.log(r["mobile"]), math.log(r["internal"] * s)])
+    words = []
+    for t, *_ in pairs:
+        x, mobile, internal = np.array(groups[t]).T
+        words.append(
+            f"{slope(x, mobile):.1f} for the density and {slope(x, internal):.2f} for the internal stress at {t:.0f} °C"
+        )
+    ratios = " and ".join(f"{p[1] / p[2]:.2f} at {p[0]:.0f} °C" for p in pairs)
+    return (
+        f"The ratio of the mean values n_i/n_m is {ratios}. In the equation of [9] the creep rate is proportional to the mobile dislocation density and to the difference of the stress and the internal stress. The exponents of these quantities in the stress are {' and '.join(words)}. "
+        "The internal stress is thus proportional to the stress within the scatter, and the stress dependence of the lowest creep rate lies in the mobile density, which is also the interpretation of the authors."
+    )
+
+
+def interrupted(fits: dict) -> str:
+    """Sawada et al.: 24 h at a lower stress after every 6 days at 120 MPa, 600 °C."""
+    hours = (
+        HOURS[0] / 1.48e-4 / 6
+    )  # at the lower stress, until the minimum creep rate of the pipe at 120 MPa
+    values = [f.factor(600 + KELVIN, 120, (600 + KELVIN, hours), HOURS[0]) for f in fits.values()]
+    return (
+        f"In [13] the pipe was unloaded to 36, 60 or 84 MPa for 24 h after every six days at 120 MPa and 600 °C. If the duration at the lower stress counts fully, description (v) gives an increase of the minimum creep rate by {100 * (min(values) - 1):.0f} to {100 * (max(values) - 1):.0f} %. "
+        "This is below the scatter of single tests, and the series is not used."
+    )
 
 
 FIG9 = (
@@ -297,64 +398,30 @@ def prediction(tube: Softening) -> tuple[str, float, float]:
 def criteria(fits: dict, pairs: list, cases: list) -> str:
     tube = fits["tube"]
     _, mean, error = prediction(tube)
-    high = [c for c in cases if c[4] > 119]
-    aged, idle = [c for c in high if c[1] >= 593], [c[5] for c in high if c[1] < 593]
     apart = " and ".join(f"{p[3]:.1f} standard errors at {p[0]:.0f} °C" for p in pairs)
-    ratios = [c[5] for c in aged]
-    low = next(c[5] for c in cases if c[3] == 649)
-    below = [
-        product
-        for i, product in enumerate(fits)
-        if any(c[6][i] and c[5] < c[6][i][1] for c in aged)
-    ]
-    hot = next(c for c in aged if c[1] == 649)
+    groups = {p[0]: p[2] for p in pairs}
+    factors = [r["n"] / groups[t] for (t, _), r in specimens().items() if t in groups]
+
+    def ratio(heat, aged, hours, stress, reference=0):
+        for c in cases:
+            if c[:3] == (heat, aged, hours) and round(c[4]) == stress and c[8] == reference:
+                return c
+        raise KeyError
+
+    low, other = ratio("30394", 593, 25000, 124), ratio("30176", 593, 25000, 124)
+    brief, long = ratio("30394", 593, 5000, 159), ratio("30394", 593, 25000, 159)
+    hot = ratio("30394", 649, 5000, 159)
     return "\n".join(
         [
             "| Rule | Criterion | Result | Verdict |",
             "|---|---|---|---|",
-            f"| **P10a**, classes (a) to (d) | n_i = n_m within two standard errors | n_i is larger, by {apart} | excluded for the T91 tube of [9]. The criterion was written before [9] was found, the method of averaging afterwards |",
-            f"| **P10a**, class (e) | n_i = n₀ | {mean:.1f} ± {error:.1f} measured; {tube.c[2]:.1f} ± {tube.error:.1f} from the minimum creep rates of other tubes, recorded as 12 before [9] was read | satisfied |",
+            f"| **P10a** | n_i = n_m within two standard errors; without errors in the source, factor above 1.5 at every stress | n_i is larger, by {apart}; by factors of {min(factors):.1f} to {max(factors):.1f} at the single stresses | not equal. This excludes a constant microstructure for the T91 tube of [9], and not the classes (a) to (d), contrary to the wording of the plan |",
+            f"| **P10a**, class (e) | n_i = n₀ | {mean:.1f} ± {error:.1f} measured; {tube.c[2]:.1f} ± {tube.error:.1f} from the minimum creep rates of other tubes if the factor σ^k responds without delay, and {tube.c[2] - 2:.1f} if only the velocity of the dislocations does | no decision between the two |",
             "| **P10b** | ΔQ_i/Δn_i = θ_μ | No test with a rapid change of temperature was found | not evaluated |",
-            f"| **P10c** | Higher rate after a longer exposure at the same stress and temperature | At 593 °C and 124 to 193 MPa after exposure at 593 or 649 °C: factors {min(ratios):.1f} to {max(ratios):.0f}. At 649 °C and 76 MPa: {low:.2f} | satisfied at 593 °C and the higher stresses; not satisfied at 649 °C and 76 MPa |",
-            f"| **P11**, classes (a) to (d) | Excluded if the factor exceeds 1.5 at every stress from 120 MPa | {min(ratios):.1f} to {max(ratios):.0f} after exposure at 593 or 649 °C; {min(idle):.1f} to {max(idle):.1f} after 5,000 h at 482 or 538 °C | excluded for heat 30394 |",
-            f"| **P11**, description (v) | Excluded for a product if the factor from 120 MPa is below the value for C = 2.3 % | Below this value for the constants of the {' and '.join(below)} only: {hot[5]:.1f} instead of {hot[6][0][1]:.0f} after 5,000 h at 649 °C | excluded for the pipe; not excluded by the criterion for tubes and plates. With C as a free constant it is excluded for pipe and tubes by all measured ratios together, an evaluation that was chosen after the data had been read |",
+            f"| **P10c** | Higher rate after a longer exposure at the same stress and temperature | At 593 °C and 159 MPa after 5,000 h: {brief[5]:.1f}; after 25,000 h: {long[5]:.1f}, relative to no exposure | satisfied against no exposure, not between 5,000 and 25,000 h |",
+            f"| **P11**, classes (a) to (d) | Excluded if the factor exceeds 1.5 at every stress from 120 MPa | At 124 MPa at most {low[5]:.2f} (heat 30394) and {other[5]:.2f} (heat 30176) | not excluded by the criterion. At 159 MPa the factors {brief[5]:.1f} and {hot[5]:.1f} exceed 1 by {math.log(brief[5]) / tube.scatter / 2**0.5:.1f} and {math.log(hot[5]) / tube.scatter / 2**0.5:.1f} standard errors, so that the minimum creep rate of heat 30394 depends on the exposure |",
+            f"| **P11**, description (v) | Excluded for a product if the factor from 120 MPa is below the value for C = 2.3 % | At 124 MPa at most {low[5]:.2f} and {other[5]:.2f}, against {low[6][0][1]:.2f} (pipe), {low[6][1][1]:.2f} (tubes) and {low[6][2][1]:.2f} (plates) | excluded for the constants of pipe and tubes; for those of the plates only by heat 30176 and by less than one standard error |",
         ]
-    )
-
-
-def followed(pairs: list) -> str:
-    """Theorem 14: the part of a change of stress that the strength follows, and the response to an increase of 10 %."""
-    part = " and ".join(f"{(p[1] - p[2]) / (p[1] - 3):.2f} at {p[0]:.0f} °C" for p in pairs)
-    rise = " and ".join(
-        f"{1.1 ** p[1]:.1f} instead of {1.1 ** p[2]:.1f} at {p[0]:.0f} °C" for p in pairs
-    )
-    return (
-        f"With k = 3, which is assumed here and not measured, Theorem 14 gives γ = {part}. "
-        f"An increase of stress by 10 % multiplies the creep rate immediately by {rise}, if the exponent of the minimum creep rate is replaced by n_i."
-    )
-
-
-def other_heat(scatter: float) -> str:
-    """The bound of Theorem 13 (c) for heat 30176, with the mean of all heats without exposure as reference."""
-    low, high = 62.1, 110.3
-    mean = 27.3 + 0.025265 * low + 3.2172 * math.log10(low) - 35594 / (649 + KELVIN)
-    rate = dict(series()["30176", 649, 25000, 649])[math.log(high)]
-    value = (rate - mean * math.log(10)) / math.log(high / low)
-    return (
-        f"For heat 30176 no test without exposure is available in this range. With the mean of all heats without exposure as the reference, equation (5) of [10], the same two stresses give a bound of {value:.1f}, "
-        f"with an error of at least {scatter * math.sqrt(2) / math.log(high / low):.1f}."
-    )
-
-
-def interrupted(fits: dict) -> str:
-    """Sawada et al.: 24 h at a lower stress after every 6 days at 120 MPa, 600 °C."""
-    hours = (
-        HOURS[0] / 1.48e-4 / 6
-    )  # at the lower stress, until the minimum creep rate of the pipe at 120 MPa
-    values = [f.factor(600 + KELVIN, 120, (600 + KELVIN, hours), HOURS[0]) for f in fits.values()]
-    return (
-        f"In [13] the pipe was unloaded to 36, 60 or 84 MPa for 24 h after every six days at 120 MPa and 600 °C. If the duration at the lower stress counts fully, description (v) gives an increase of the minimum creep rate by {100 * (min(values) - 1):.0f} to {100 * (max(values) - 1):.0f} %. "
-        "This is below the scatter of single tests, and the series is not used."
     )
 
 
@@ -362,7 +429,6 @@ def main() -> None:
     fits = {p: Softening(*v) for p, v in grade91().items()}
     table, pairs = changes(fits["tube"].scatter)
     factors, cases = exposures(fits)
-    limits, _ = bounds(fits["tube"].scatter)
     found = {
         "changes": table,
         "check": check(),
@@ -370,8 +436,9 @@ def main() -> None:
         "followed": followed(pairs),
         "exposures": factors,
         "consistent": consistent(fits, cases),
-        "bounds": limits,
-        "other heat": other_heat(fits["tube"].scatter),
+        "flexible": flexible(),
+        "exposed": exposed(fits["tube"].scatter),
+        "bounded": bounded(fits["tube"].scatter),
         "interrupted": interrupted(fits),
         "criteria": criteria(fits, pairs, cases),
     }

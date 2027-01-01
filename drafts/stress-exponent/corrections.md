@@ -46,5 +46,16 @@ The corrections 20 to 26 have not been reviewed again. The simulation with sever
 
 **Tests with changes of stress and with previous exposure** (Theorems 13 and 14, Tables 11 to 14, added after the fourth review):
 
-27. the conclusion that a strength depending on temperature only, and two parallel power laws, remain compatible with Grade 91. This holds for the minimum creep rates, but tests with increments of stress exclude both for the T91 tube examined. Description (iii) is now interpreted by Theorem 14, in which the strength follows the stress;
-28. the statement that Theorem 7 (a) predicts ΔQ₀/Δn₀ = θ_μ as the distinguishing test for class (e). The exponent after increments of stress shows no trend with stress, so that the ratio is not determined. The test is now Q_i = Q₀.
+27. a statement of the version before. It called Q_i and n_i of class (e) predictions of Theorem 7 (a) with ΔQ₀/Δn₀ = θ_μ. The exponent after increments of stress shows no significant trend with stress, so that this ratio is not determined.
+
+**Fifth review** (two reviewers, one for Theorems 13 and 14 and the conclusions, one for the data). Theorems 7 (e), 13 and 14, all readings of Hayakawa et al. and the calculations were confirmed. Corrected were:
+
+28. the exclusion of strengths that depend on temperature only, by n_i ≠ n_m. Theorem 7 concerns the minimum creep rate. Theorem 14 belongs to its class (a) and has n_i > n_m. Only a microstructure that is the same at all stresses is excluded. The sixth amendment of the plan contains the same error;
+29. the exclusion of a strength that depends on temperature and duration only, class (e). Only description (v), with one exponent at constant microstructure, is excluded with the constants of pipe and tubes. A reviewer showed, and a fit in `changes.py` confirms, that an exponent increasing with stress describes the tests of heat 30394;
+30. the missing condition of Theorems 13 (a) and 14 that the factor σ^k responds without delay. The values of γ derived with k = 3 are deleted, and the interpretation by the mobile dislocation density is added;
+31. two rates at 593 °C and 110 MPa that were not minimum values, because the tests were in progress. The ratios at 124 MPa are at most 1.57 and 1.26, and not 1.8 and 1.9. The verdicts of P10c and P11 change;
+32. data that had been left out: the test of heat 30176 at 649 °C and 103 MPa without exposure, the second published rate of the test at 649 °C and 76 MPa, the reference specimen exposed at 538 °C for 193 MPa, and the ratios at 145 and 159 MPa after 25,000 h;
+33. the conclusions of the two ORNL reports, which state no or a minimum effect of exposure and had not been mentioned;
+34. the conclusion from electron microscopy, which combined two heats that do not behave alike. It is deleted;
+35. the description of the increments of stress. The rates were measured after a transient of about 100 s, and not immediately;
+36. the error of the mean n_i, the composition and the Burgers vector given in the source, and the conditions of temperature and duration in the abstract.
