@@ -13,15 +13,28 @@ function math(tex, block, where) {
   try { return katex.renderToString(plain(tex).trim(), { displayMode: block, macros: { ...macros }, strict: "error", throwOnError: true }); }
   catch (e) { throw new Error(`${where}: ${e.message}\n${tex.trim().slice(0, 200)}`); }
 }
+const listed = {};
+function names(file) {                                                                  // declarations of a Lean file with their full names
+  if (listed[file]) return listed[file];
+  const lines = fs.readFileSync(path.join(DRAFTS, file), "utf8").split("\n"), open = [], found = [];
+  lines.forEach((l, i) => {
+    let m = l.match(/^(namespace|(?:noncomputable )?section)\b\s*([\w.']*)/); if (m) { open.push(m[1] === "namespace" ? m[2] : null); return; }
+    if (/^end\b/.test(l)) { open.pop(); return; }
+    m = l.match(/^\s*(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable )*(?:theorem|lemma|def|structure|abbrev|class|instance)\s+([^\s({\[:]+)/); if (m) found.push([[...open.filter(Boolean), m[1]].join("."), i]);
+  });
+  return listed[file] = { lines, found };
+}
 function lean(file, name, where) {
-  const full = path.join(DRAFTS, file), lines = fs.readFileSync(full, "utf8").split("\n"), last = name.split(".").pop();
-  const at = lines.findIndex(l => new RegExp(`^\\s*(?:@\\[[^\\]]*\\]\\s*)?(?:private |protected |noncomputable )*(theorem|lemma|def|structure|abbrev|class|instance)\\s+(?:[\\w.']+\\.)?${last.replace(/'/g, "\\'")}(?![\\w'.])`).test(l));
-  if (at < 0) throw new Error(`${where}: no ${name} in ${file}`);
+  const { lines, found } = names(file), fit = found.filter(([n]) => n === name || n.endsWith("." + name));
+  if (!fit.length) throw new Error(`${where}: no ${name} in ${file}`);
+  const least = Math.min(...fit.map(([n]) => n.split(".").length)), best = fit.filter(([n]) => n.split(".").length === least);
+  if (best.length > 1) throw new Error(`${where}: ${name} is not unique in ${file}`);
+  const at = best[0][1];
   let from = at; if (/-\/\s*$/.test(lines[at - 1] || "")) { from = at - 1; while (from > 0 && !/^\s*\/--/.test(lines[from])) from--; }
   const isProof = /theorem|lemma/.test(lines[at]); let to = at;
   while (to < lines.length - 1 && !(isProof ? /:=\s*(by\b.*)?$|:= by\b/.test(lines[to]) : lines[to + 1].trim() === "")) to++;
   const code = lines.slice(from, to + 1).join("\n").replace(/\s*:=\s*by\b[\s\S]*$|\s*:=\s*$/, isProof ? "" : "$&");
-  return `<details class="more"><summary>Statement in Lean: <code>${esc(name)}</code></summary><pre>${esc(code)}</pre><p class="note">The full proof is in <a href="${SOURCE}${file}#L${at + 1}">${esc(file)}, line ${at + 1}</a>.</p></details>`;
+  return `<details class="more"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${esc(name)}</code></summary><pre>${esc(code)}</pre><p class="note">${isProof ? "The full proof" : "The definition"} is in <a href="${SOURCE}${file}#L${at + 1}">${esc(file)}, line ${at + 1}</a>.</p></details>`;
 }
 function symbolList(body, where) {
   const rows = body.trim().split("\n").map(l => l.trim()).filter(Boolean).map(l => {
@@ -39,7 +52,7 @@ function body(slug) {
   s = s.replace(/<symbols>([\s\S]*?)<\/symbols>/g, (_, b) => symbolList(b, where));
   s = s.replace(/<status kind="(\w+)"\s*>([\s\S]*?)<\/status>/g, (_, k, t) => { if (!KINDS[k]) throw new Error(`${where}: status ${k}`); return `<span class="status ${k}">${t.trim() || KINDS[k]}</span>`; });
   s = s.replace(/<eq(?: n="([^"]+)")?>([\s\S]*?)<\/eq>/g, (_, n, t) => `<div class="eq"${n ? ` id="eq-${n}"` : ""}>${keep(math(t, true, where))}${n ? `<span class="no">(${n})</span>` : ""}</div>`);
-  s = s.replace(/\$([^$]+)\$/g, (_, t) => keep(math(t, false, where)));
+  s = s.replace(/([(\[]?)\$([^$]+)\$([.,;:)\]]*)/g, (_, a, t, z) => { const m = keep(math(t, false, where)); return (a || z) && t.length < 28 ? `<span class="whole">${a}${m}${z}</span>` : a + m + z; });
   if (s.includes("$")) throw new Error(`${where}: single $`);
   for (let i = 0; i < 3; i++) s = s.replace(/\u0001(\d+)\u0002/g, (_, n) => kept[n]);
   return s;

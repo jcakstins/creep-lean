@@ -108,3 +108,50 @@
     caption: () => "Line of argument of the chapter."
   });
 }
+{
+  const G = Book.data("heats"), { num, ticks, decades } = Book;
+  const P = u => -(9 * u + 2.5 * u * u), nP = u => 9 + 5 * u;                          // ln of the life and exponent of the average heat
+  Book.figure("heat-constants", {
+    alt: "Life of the average heat and of a heat with its own strength and exponent against stress", height: 400,
+    controls: { m: { label: "Factor on strength, *m*", min: -0.3, max: 0.3, step: 0.02, value: 0.16 }, d: { label: "Departure of the exponent, *d*", min: -0.3, max: 0.3, step: 0.02, value: 0.2 }, y: { label: "Stress of the average heat *σ*/*σ*_{0} at the life compared", min: 0.6, max: 1.5, step: 0.02, value: 0.8 } },
+    draw({ m, d, y }, g) {
+      const a = g.axes({ x: { from: 0.4, to: 2.2, log: true, ticks: ticks(0.5, 0.7, 1, 1.5, 2), label: "stress *σ*/*σ*_{0} (logarithmic)" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "life *t*_{r}/*t*_{0} (logarithmic)" } });
+      const A = s => Math.exp(P(Math.log(s))), B = s => Math.exp(P((1 + d) * (Math.log(s) - m))), t = A(y), s = Math.exp(m + Math.log(y) / (1 + d));
+      a.curve(A, { colour: "blue" }); a.curve(B, { colour: "red" }); a.line([[y, t], [s, t]], { colour: "ink", width: 2 }); a.line([[y, t], [y, B(y)]], { colour: "ink", width: 1.5, dash: true });
+      a.point(y, t, { colour: "blue" }); a.point(s, t, { colour: "red" }); a.point(y, B(y), { colour: "red", open: true });
+    },
+    legend: () => [["line", "blue", "average heat, *m* = *d* = 0"], ["line", "red", "heat with the constants *m* and *d*"], ["line", "ink", "equal life, points compared: full"], ["dash", "ink", "equal stress, point compared: open"]],
+    values: ({ m, d, y }) => { const u = Math.log(y), n = nP(u), e = (1 + d) * nP((1 + d) * (u - m)); return [[num(Math.exp(m - u * d / (1 + d))), "strength at this life, equation (4)"], [`${num(n, 1)} and ${num((1 + d) * n, 1)}`, "*n* of the average heat and of the heat at equal life"], [`${num(n, 1)} and ${num(e, 1)}`, "the same at equal stress"]]; },
+    caption: () => "Calculation with the example curve *P*(*u*) = −9*u* − 2.5*u*^{2} and *k* = *q* = 0. It is not fitted to a steel."
+  });
+
+  const groups = [["2.25Cr, life", "2.25Cr"], ["9Cr, life", "9Cr"], ["12Cr, life", "12Cr"], ["304 at 593 °C, rate", "Type 304"]];
+  Book.figure("likelihood-ratios", {
+    alt: "Observed likelihood ratio of four groups of steels and the limit from simulations", height: 300,
+    draw(v, g) {
+      const a = g.axes({ x: { from: 1, to: 400, log: true, ticks: ticks(1, 3, 10, 30, 100, 300), label: "likelihood ratio for *d* (no dimension)" }, y: { from: 4.5, to: 0.5, ticks: groups.map((q, i) => [i + 1, q[1]]), label: "group of steels" }, box: [74, 34, g.width - 14, 250] });
+      groups.forEach(([k], i) => { const [r, l] = G[k].test; a.line([[l, i + 1], [r, i + 1]], { colour: "soft", width: 1.5 }); a.point(l, i + 1, { colour: "gold", open: true }); a.point(r, i + 1, { colour: "blue" }); a.label(r, i + 1, num(r, 0), { dx: 10, dy: 5 }); });
+    },
+    legend: () => [["dot", "blue", "observed ratio, with its value"], ["open", "gold", "limit from data simulated with *d* = 0 for all heats"]],
+    caption: () => "Model with *m*, *q* and *d* against the model with *m* and *q*. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C."
+  });
+
+  // simulated example of the permutation test: 20 compositions, one parameter, fixed sequence of random numbers
+  const random = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const normal = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  const tValue = (c, v) => { const n = c.length, mean = a => a.reduce((s, x) => s + x, 0) / n, mc = mean(c), mv = mean(v); let cc = 0, cv = 0, vv = 0; for (let i = 0; i < n; i++) { cc += (c[i] - mc) ** 2; cv += (c[i] - mc) * (v[i] - mv); vv += (v[i] - mv) ** 2; } const b = cv / cc; return b / Math.sqrt((vv - b * cv) / (n - 2) / cc); };
+  Book.figure("permutations", {
+    alt: "Distribution of the t value after random permutations and the observed t value", height: 360,
+    controls: { b: { label: "True effect per standard deviation, in units of the scatter", min: 0, max: 1.5, step: 0.1, value: 0.8 }, s: { label: "Number of the simulated set", min: 1, max: 20, step: 1, value: 1, show: v => v } },
+    compute({ b, s }) { const r = random(100 + s), c = Array.from({ length: 20 }, () => normal(r)), v = c.map(x => b * x + normal(r)), t = Math.abs(tValue(c, v)), w = v.slice(), all = []; for (let k = 0; k < 999; k++) { for (let i = w.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [w[i], w[j]] = [w[j], w[i]]; } all.push(Math.abs(tValue(c, w))); } return { t, all }; },
+    draw(v, g) {
+      const { t, all } = this.compute(v), bins = Array(32).fill(0); all.forEach(x => { bins[Math.min(31, Math.floor(x * 4))]++; }); const top = 220;
+      const a = g.axes({ x: { from: 0, to: 8, ticks: ticks(0, 2, 4, 6, 8), label: "size of the t value, |*t*| (no dimension)" }, y: { from: 0, to: top, ticks: ticks(0, 50, 100, 150, 200), label: "number of permutations" } });
+      bins.forEach((n, i) => { if (n) g.raw(`<rect x="${a.X(i / 4) + 1}" y="${a.Y(Math.min(n, top))}" width="${a.X(0.25) - a.X(0) - 2}" height="${a.bottom - a.Y(Math.min(n, top))}" fill="var(--${(i + 1) / 4 > t ? "red" : "blue"})" fill-opacity="0.45"/>`); });
+      a.line([[Math.min(t, 7.98), 0], [Math.min(t, 7.98), top]], { colour: "ink", width: 2 });
+    },
+    legend: () => [["area", "blue", "|*t*| after a permutation, smaller than observed"], ["area", "red", "not smaller than observed (to the width of a bar)"], ["line", "ink", "|*t*| of the data as observed"]],
+    values(v) { const { t, all } = this.compute(v), n = all.filter(x => x >= t).length; return [[num(t), "|*t*| of the data"], [n, "of 999 permutations are not smaller"], [num((n + 1) / 1000, 3), "*p*, equation (6)"]]; },
+    caption: () => "Simulation with 20 compositions and one parameter, normally distributed values and 999 permutations. These are no data of steels. With the effect 0, a set has *p* ≤ 0.05 with a probability of at most 5 %."
+  });
+}

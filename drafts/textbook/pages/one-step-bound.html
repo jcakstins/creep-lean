@@ -1,0 +1,233 @@
+<!-- known: d -->
+<p class="lead">In a given time, under a constant load and in steady creep, the area by which all cracks grow is limited by the rise of the creep power of the whole component. This page proves the limit from one inequality for a single point of a crack front.</p>
+
+<h2>Situation</h2>
+<p>A component contains one or several cracks. Each crack has an edge inside the material, the crack front. The fronts move and sweep new crack area. The quantities of interest are the swept area, the total length of the fronts and the rise of the creep power.</p>
+<figure data-figure="swept-area"></figure>
+<symbols>
+$\alpha(t)$ | grown area: area that all fronts together have swept between the times 0 and $t$. Not the cracked area at the start | m²
+$t$ | time since the start | h
+$T$ | end of the interval of time considered. Not the temperature | h
+$v$ | speed of the front at one point, normal to the front and in the crack plane. Never negative | m/h
+$S$ | upper limit of the length of all crack fronts together, at any time | m
+$s$ | length along the fronts | m
+$\Gamma(t)$ | all crack fronts together at the time $t$ | none
+</symbols>
+<eq n="1">\alpha(t) = \int_0^{t}\!\!\int_{\Gamma(t')} v\;\dd s\,\dd t'</eq>
+<symbols>
+$t'$ | time as variable of integration | h
+</symbols>
+
+<h2>Statement</h2>
+<div class="statement"><h3>Theorem 1</h3><status kind="proved"></status>
+<p>Let the following conditions hold for $0\le t\le T$.</p>
+<ol>
+<li>The loads are constant and creep is steady. This gives $\Cstar$ and $\Omega$ their meaning.</li>
+<li>At every point of every front $0\le v\le D(\Cstar)^q$, with $D\gt0$, $q\gt0$ and $\Cstar\ge0$.</li>
+<li>In every interval from $t_1$ to $t_2$ the creep power rises at least by what the fronts release:
+$\displaystyle\int_{t_1}^{t_2}\!\!\int_{\Gamma(t)}\Cstar v\,\dd s\,\dd t\le\Omega(t_2)-\Omega(t_1)$.</li>
+<li>The fronts together are at no time longer than $S$.</li>
+</ol>
+<p>Then the grown area $\alpha=\alpha(T)$ and the rise $\Delta\Omega=\Omega(T)-\Omega(0)$ satisfy</p>
+<eq n="2">\alpha^{\,1+q}\;\le\; D\,S\,T\;\Delta\Omega^{\,q}</eq>
+<p>If $\Delta\Omega\gt0$, the time is at least</p>
+<eq n="3">T\;\ge\;\frac{\alpha^{\,1+q}}{D\,S\,\Delta\Omega^{\,q}}</eq></div>
+<symbols>
+$\Cstar$ | crack tip parameter for steady creep at a point of a front: rise of the creep power per new crack area | MJ/(m² h)
+$\Omega(t)$ | creep power of the whole component with its cracks at the time $t$: integral of $A\sigma_{\mathrm{eq}}^{n+1}/(n+1)$ over the volume in steady Norton creep (<a href="creep-power-bound.html">Section 3.3</a>) | MJ/h
+$\Delta\Omega$ | rise of the creep power between 0 and $T$ | MJ/h
+$D$ | constant of the growth law, as an upper value. Not a coefficient of diffusion | m/h per (MJ/(m² h))$^q$
+$q$ | exponent of the growth law | none
+$t_1,\,t_2$ | any two times with $0\le t_1\le t_2\le T$ | h
+$A$ | constant of the Norton law $\rate=A\sigma^n$ | 1/(h MPa$^n$)
+$\rate$ | creep rate | 1/h
+$\sigma$ | stress in a uniaxial test | MPa
+$n$ | stress exponent. It does not enter the theorem | none
+$\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
+</symbols>
+<p>The fronts may lengthen, join, disappear and appear, as long as the conditions hold. For cracks through a plate of the thickness 1, $S$ is the number of crack tips and $\alpha$ the total new crack length. As in every statement with integrals, $v$ and $\Cstar v$ have to be integrable over the fronts and the time.</p>
+
+<h2>Idea of the proof</h2>
+<p>A fast front needs a high $\Cstar$, and then it raises the creep power. For each point of a front, an inequality expresses this exchange with a free number $p$. The inequality is added up over all points and times. At the end the best $p$ is chosen.</p>
+
+<h2>The basic inequality</h2>
+<div class="statement"><h3>Lemma</h3><status kind="proved"></status>
+<p>For every $q\gt0$ and every $x\ge0$</p>
+<eq n="4">\varphi(x) = (1+q)\,x^{q}-q\,x^{1+q}\;\le\;1</eq>
+<p>Equality holds only at $x=1$.</p></div>
+<symbols>
+$x$ | any number that is not negative. Later $x=\Cstar/p$ | none
+$\varphi(x)$ | left side of the inequality | none
+$p$ | free positive number with the unit of $\Cstar$ | MJ/(m² h)
+$q$ | exponent of the growth law | none
+</symbols>
+<figure data-figure="young-inequality"></figure>
+
+<h3>Proof by calculus</h3>
+<ol class="proof">
+<li><h4>Derivative</h4>
+<p>For $x\gt0$ both powers can be differentiated. The common factor $q(1+q)x^{q-1}$ is taken out.</p>
+<eq>\begin{aligned}\varphi'(x)&=(1+q)\,q\,x^{q-1}-q\,(1+q)\,x^{q}\\&=q\,(1+q)\,x^{q-1}\,(1-x)\end{aligned}</eq></li>
+<li><h4>Sign</h4>
+<p>The factor $q(1+q)x^{q-1}$ is positive because $q\gt0$. So $\varphi'$ has the sign of $1-x$: $\varphi$ rises for $0\lt x\lt1$ and falls for $x\gt1$.</p></li>
+<li><h4>Greatest value</h4>
+<p>$\varphi$ is continuous on $x\ge0$, also at $x=0$, where $\varphi(0)=0$. So its greatest value is at $x=1$.</p>
+<eq>\varphi(1)=(1+q)-q=1</eq>
+<p>It is taken only there, since $\varphi$ is strictly monotonic on both sides.</p></li>
+</ol>
+
+<h3>Proof by the inequality of the means</h3>
+<p>The draft proves (4) in this way. The weighted arithmetic mean of two numbers is at least their weighted geometric mean. For $w_1,w_2\gt0$ with $w_1+w_2=1$ and $y_1,y_2\ge0$:</p>
+<eq n="5">y_1^{\,w_1}\,y_2^{\,w_2}\;\le\;w_1y_1+w_2y_2</eq>
+<symbols>
+$w_1,\,w_2$ | weights | none
+$y_1,\,y_2$ | the two numbers | none
+</symbols>
+<ol class="proof">
+<li><h4>Choice of weights and numbers</h4>
+<eq>\begin{aligned}w_1&=\frac{q}{1+q},& w_2&=\frac{1}{1+q},\\ y_1&=x^{1+q},& y_2&=1\end{aligned}</eq>
+<p>The weights are positive because $q\gt0$, and their sum is 1.</p></li>
+<li><h4>Insertion</h4>
+<p>On the left the exponent is $(1+q)\cdot\frac{q}{1+q}=q$.</p>
+<eq>x^{q}\;\le\;\frac{q}{1+q}\,x^{1+q}+\frac{1}{1+q}</eq></li>
+<li><h4>Multiplication by $1+q$</h4>
+<eq>(1+q)\,x^{q}\;\le\;q\,x^{1+q}+1</eq>
+<p>This is (4).</p></li>
+</ol>
+<details class="more"><summary>Proof of the inequality of the means</summary>
+<p>If one of the numbers is 0, the left side is 0 and the right side is not negative. Otherwise take the logarithm. The function $\ln$ is concave, because its second derivative $-1/y^2$ is negative. So its value at a weighted mean is at least the weighted mean of its values:</p>
+<eq>\begin{aligned}\ln(w_1y_1+w_2y_2)&\ge w_1\ln y_1+w_2\ln y_2\\&=\ln\!\left(y_1^{w_1}y_2^{w_2}\right)\end{aligned}</eq>
+<p>The exponential function is increasing, so that (5) follows.</p>
+<symbols>
+$y$ | any positive number | none
+</symbols></details>
+<p>The first Lean statement is the inequality, the second adds the case of equality. Lean obtains the second one from the strict inequality of Bernoulli, $1+r\,y\lt(1+y)^r$ for $r\gt1$ and $y\ge-1$ with $y\ne0$, for $y=x^q-1$ and $r=(1+q)/q$. The printed proof by calculus is another way to the same statement.</p>
+<symbols>
+$y$ | number in the inequality of Bernoulli | none
+$r$ | exponent in the inequality of Bernoulli | none
+</symbols>
+<lean file="crack-life-bound/CrackLife.lean" name="young_core"></lean>
+<lean file="textbook/CrackLifeNotes.lean" name="core_eq_iff"></lean>
+
+<h2>Proof of Theorem 1</h2>
+<ol class="proof">
+<li><h4>One point of a front</h4>
+<p>Take any $p\gt0$ and put $x=\Cstar/p$. Consider the expression</p>
+<eq n="6">\begin{aligned}E&=(1+q)\,p^{-q}\,v-q\,p^{-(1+q)}\,\Cstar v\\&=p^{-q}\,v\,\bigl(1+q-q\,x\bigr)\end{aligned}</eq>
+<p>It is at most $D$. Two cases are needed.</p>
+<p><b>Case $1+q-qx\le0$.</b> Since $v\ge0$, $E\le0\lt D$.</p>
+<p><b>Case $1+q-qx\gt0$.</b> A higher speed raises $E$. By condition 2, $v\le D(\Cstar)^q=D\,p^q x^q$. With (4)</p>
+<eq>E\le D\,x^{q}\,(1+q-q\,x)=D\,\varphi(x)\le D</eq>
+<p>So a front that is slower than the growth law does not disturb the proof.</p></li>
+<li><h4>Sum over the fronts and the time</h4>
+<p>Integrate $E\le D$ over all fronts and from $t_1$ to $t_2$. By (1), the integral of $v$ is the new area. By condition 4, the integral of $D$ is at most $D$ times $S$ times the time.</p>
+<eq>\begin{aligned}(1+q)\,p^{-q}\,&\bigl[\alpha(t_2)-\alpha(t_1)\bigr]\\-\,q\,p^{-(1+q)}&\int_{t_1}^{t_2}\!\!\int_{\Gamma(t)}\!\Cstar v\,\dd s\,\dd t\\&\le D\,S\,(t_2-t_1)\end{aligned}</eq></li>
+<li><h4>Energy balance</h4>
+<p>By condition 3 the double integral is at most $\Omega(t_2)-\Omega(t_1)$. It has the negative factor $-q\,p^{-(1+q)}$. So the left side does not increase if the rise of the creep power takes its place.</p>
+<eq n="7">\begin{aligned}(1+q)\,p^{-q}\,&\bigl[\alpha(t_2)-\alpha(t_1)\bigr]\\-\,q\,p^{-(1+q)}\,&\bigl[\Omega(t_2)-\Omega(t_1)\bigr]\\&\le D\,S\,(t_2-t_1)\end{aligned}</eq>
+<p>This holds for every $p\gt0$ and every interval. Theorem 2 uses it again.</p></li>
+<li><h4>Best choice of $p$</h4>
+<p>Take the whole interval, $t_1=0$ and $t_2=T$, with $\alpha\gt0$ and $\Delta\Omega\gt0$. The left side is</p>
+<eq>f(p)=(1+q)\,p^{-q}\alpha-q\,p^{-(1+q)}\Delta\Omega</eq>
+<p>Its derivative is</p>
+<eq>f'(p)=q\,(1+q)\,p^{-q-2}\,(\Delta\Omega-p\,\alpha)</eq>
+<p>So $f$ is greatest at $p=\Delta\Omega/\alpha$, the mean rise of the creep power per new area. There $p^{-(1+q)}\Delta\Omega=p^{-q}\alpha$, and</p>
+<eq>\begin{aligned}f\!\left(\frac{\Delta\Omega}{\alpha}\right)&=p^{-q}\alpha\,(1+q-q)\\&=\alpha\left(\frac{\alpha}{\Delta\Omega}\right)^{q}=\frac{\alpha^{1+q}}{\Delta\Omega^{\,q}}\end{aligned}</eq>
+<p>With (7) this is at most $D\,S\,T$. Multiplication by $\Delta\Omega^{\,q}$ gives (2).</p></li>
+<li><h4>Special cases</h4>
+<p>If $\alpha=0$, the left side of (2) is 0, and (2) holds because $\Delta\Omega\ge0$ by condition 3. The case $\alpha\gt0$ with $\Delta\Omega=0$ cannot occur: (7) would give $(1+q)\,p^{-q}\alpha\le D\,S\,T$ for every $p\gt0$, but the left side grows without limit for $p\to0$.</p></li>
+</ol>
+<symbols>
+$E$ | expression for one point of a front. Not Young's modulus | m/h per (MJ/(m² h))$^q$
+$f(p)$ | left side of (7) for the whole interval, as a function of $p$ | m² per (MJ/(m² h))$^q$
+</symbols>
+<p>Lean follows the same steps. For Theorem 1 it does not maximise over $p$, but inserts $p=\Delta\Omega/\alpha$ at once. That this $p$ is the best one is a separate statement (<code>best_p</code>, where <code>E</code> is $\Delta\Omega$). In Lean the measure of time and front length replaces the double integral, so that the fronts need no smooth shape.</p>
+<lean file="crack-life-bound/CrackLife.lean" name="point_bound"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="Growth"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="one_step"></lean>
+<lean file="textbook/CrackLifeNotes.lean" name="best_p"></lean>
+<lean file="textbook/CrackLifeNotes.lean" name="least_time"></lean>
+
+<h2>Equality</h2>
+<div class="statement"><h3>Theorem 1 cannot be improved</h3><status kind="proved"></status>
+<p>A front of the constant length $S$ with one constant $\Cstar=c\gt0$ and the speed $v=D c^q$, whose growth raises the creep power exactly by $c$ per area, gives equality in (2).</p></div>
+<ol class="proof">
+<li><h4>Grown area and rise of the creep power</h4>
+<eq>\alpha=S\,T\,D\,c^{q},\qquad \Delta\Omega=c\,\alpha</eq></li>
+<li><h4>Insertion in the right side of (2)</h4>
+<eq>D\,S\,T\,\Delta\Omega^{\,q}=\underbrace{D\,S\,T\,c^{q}}_{\alpha}\,\alpha^{q}=\alpha^{1+q}</eq></li>
+</ol>
+<symbols>
+$c$ | constant value of $\Cstar$ | MJ/(m² h)
+</symbols>
+<p>In this case $x=\Cstar/p=1$ at every point and time, the only point of equality of (4).</p>
+<lean file="crack-life-bound/CrackLife.lean" name="steady_sharp"></lean>
+
+<figure data-figure="one-step-window"></figure>
+
+<h3>One front: the mean of a convex function</h3><status kind="proved"></status>
+<p>For a single front Theorem 1 can be proved in another way. Let a front of the constant length $S$ obey the growth law exactly, with the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous and positive function of the grown area, and let $\Omega$ rise exactly by $\Cstar$ per area. The time is (2) of the <a href="crack-life.html#eq-2">chapter page</a>, and</p>
+<eq n="8">\begin{aligned}T&=\frac{1}{D\,S}\int_0^{\alpha}\frac{\dd\alpha'}{\Cstar(\alpha')^{q}}\\&\ge\frac{\alpha^{1+q}}{D\,S\,\Delta\Omega^{\,q}}\end{aligned}</eq>
+<symbols>
+$\alpha'$ | grown area as variable of integration | m²
+$\bar C$ | mean value of $\Cstar$ over the grown area, $\Delta\Omega/\alpha$ | MJ/(m² h)
+</symbols>
+<ol class="proof">
+<li><h4>Tangent of a convex function</h4>
+<p>Divide (4) by $x^q$, for $x\gt0$:</p>
+<eq>x^{-q}\ge1+q-q\,x</eq>
+<p>The right side is the tangent of $x^{-q}$ at $x=1$.</p></li>
+<li><h4>Insertion of the mean value</h4>
+<p>Put $x=\Cstar(\alpha')/\bar C$ and multiply by $\bar C^{\,-q}$:</p>
+<eq>\Cstar(\alpha')^{-q}\ge\bar C^{\,-q}\left(1+q-q\,\frac{\Cstar(\alpha')}{\bar C}\right)</eq></li>
+<li><h4>Integration</h4>
+<p>The integral of $\Cstar$ from 0 to $\alpha$ is $\Delta\Omega=\bar C\alpha$. The terms with $q$ cancel:</p>
+<eq>\int_0^{\alpha}\frac{\dd\alpha'}{\Cstar(\alpha')^{q}}\ge\bar C^{\,-q}\alpha=\frac{\alpha^{1+q}}{\Delta\Omega^{\,q}}</eq>
+<p>Division by $D\,S$ gives (8).</p></li>
+</ol>
+<p>This is the inequality of Jensen for the convex function $x^{-q}$. For given $\alpha$ and $\Delta\Omega$ the time is shortest if $\Cstar$ is constant. Theorem 1 says more: it holds for many fronts with different $\Cstar$.</p>
+<lean file="textbook/CrackLifeNotes.lean" name="one_front"></lean>
+
+<h2>Example</h2>
+<p>The draft computes a pipe of Type 316H steel under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. In the units N, mm and h:</p>
+<div class="scroll"><table><thead><tr><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead><tbody>
+<tr><td>Grown area $\alpha$</td><td>13 571.7</td><td>mm²</td></tr>
+<tr><td>Creep power at the start, lower value</td><td>0.0023933</td><td>N mm/h</td></tr>
+<tr><td>Creep power at the end, upper value</td><td>0.057667</td><td>N mm/h</td></tr>
+<tr><td>Constant of the growth law $D$</td><td>16.26</td><td>mm/h per (N/(mm h))$^{0.85}$</td></tr>
+<tr><td>Exponent $q$</td><td>0.85</td><td>none</td></tr>
+<tr><td>Greatest front length $S$</td><td>1168.7</td><td>mm</td></tr>
+</tbody></table></div>
+<ol>
+<li>Rise of the creep power: $\Delta\Omega\le 0.057667-0.0023933=0.055274$ N mm/h.</li>
+<li>Rise per area: $p=\Delta\Omega/\alpha=4.073\cdot10^{-6}$ N/(mm h).</li>
+<li>Least time: $T\ge\dfrac{\alpha}{D\,S\,p^{q}}=27\,250$ h.</li>
+</ol>
+<p>The time is a lower bound for steady creep with this growth law. It does not cover early creep, which decides in this example (<a href="early-creep.html#pipe">Section 3.4</a>). With three steps the same numbers give 75 700 h (<a href="stepwise-bound.html#example">Section 3.2</a>).</p>
+
+<h2>Limits</h2>
+<ul>
+<li>One step is a weak bound if $\Cstar$ rises by orders of magnitude during the growth. In the plate of the chapter page it gives 54 % of the computed time for $n=3$ and 4 % for $n=10$.</li>
+<li>The constant $D$ has to cover the scatter of the growth tests, since condition 2 is a condition on every point of every front.</li>
+<li>$S$ has to be known from elsewhere. For cracks of irregular shape this can be difficult.</li>
+<li>Condition 3 is an assumption. In plates with moving cracks it was examined numerically (<a href="life-tests.html">Section 3.5</a>).</li>
+</ul>
+
+<div class="box"><h3>Exercise 1</h3>
+<p>The rise of the creep power $\Delta\Omega$ is known only within a factor of 2. By which factor can the least time (3) be too long, for $q=0.85$? By which factor if the front length is known only within a factor of 2?</p>
+<details class="more"><summary>Solution</summary><p>Let $T_{\mathrm g}$ be the right side of (3), and $\lambda\gt0$ a factor on $\Delta\Omega$ or on $S$:</p>
+<eq>\begin{aligned}T_{\mathrm g}(\lambda\,\Delta\Omega)&=\lambda^{-q}\,T_{\mathrm g}(\Delta\Omega)\\T_{\mathrm g}(\lambda\,S)&=\lambda^{-1}\,T_{\mathrm g}(S)\end{aligned}</eq>
+<p>If the true value is twice the value used, the time is too long by the factor $2^{0.85}=1.80$ for $\Delta\Omega$, and by the factor 2 for $S$. In both cases the upper value has to be used.</p>
+<symbols>
+$T_{\mathrm g}$ | guaranteed time, the right side of (3) | h
+$\lambda$ | factor, in Lean <code>r</code> | none
+</symbols>
+<lean file="textbook/CrackLifeNotes.lean" name="least_scaling"></lean></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>Two separate fronts of the constant lengths $S_1$ and $S_2$ have the constant values $c_1\neq c_2$ of $\Cstar$ and obey the growth law exactly. Show that (2) holds with $S=S_1+S_2$, and that it is not an equality.</p>
+<symbols>
+$S_1,\,S_2$ | lengths of the two fronts | m
+$c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts | MJ/(m² h)
+</symbols>
+<details class="more"><summary>Solution</summary><p>All four conditions hold, so that (2) holds. For equality, the inequality $E\le D$ would have to be an equality at every point, with one common $p$. By the Lemma this needs $c_1/p=1$ and $c_2/p=1$, which is impossible for $c_1\ne c_2$. Since both fronts have a positive length, the sum is strictly smaller. In Lean the grown area $D\,T\,(S_1c_1^{\,q}+S_2c_2^{\,q})$ and the rise $D\,T\,(S_1c_1^{\,1+q}+S_2c_2^{\,1+q})$ are inserted.</p>
+<lean file="textbook/CrackLifeNotes.lean" name="two_fronts"></lean></details></div>
