@@ -52,11 +52,8 @@ number of bars the spread is unchanged when a bar is divided into slices with it
 state.
 <!-- end of claim -->
 
-For the published tests on pre-carburised Type 316H steel, with strengths of the layer inferred from those tests and a
-modulus of the layer 1.31 times that of the bulk (a value of the thesis), the computed creep strain of the layer
-remains within −0.04 to +0.15 % strain of that of the steady state. In these cases the stress of the layer after loading
-is 2.0 and 2.7 times that of the bulk. For the range of 1.3 to 3.1 times given by single specimens, the bound for the
-deeper layer is −0.14 to +0.18 %. With equal moduli the first range is −0.05 to +0.19 %.
+The paper evaluates the bound for published tests on pre-carburised Type 316H steel, with creep strengths of the layer
+inferred from those tests and several ratios of the initial stress and the modulus of the layer to those of the bulk.
 
 An additional creep strain of approximately one elastic strain due to redistribution is a standard estimate. The present
 result is an exact bound of that kind for each bar. The classical energy theorems bound the deflection of the whole body

@@ -39,7 +39,7 @@ Lean: F7, F8.
 
 ### `law-in-transition`
 
-> For Norton creep without a primary load and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, and if only the creep coefficient scatters, the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$. Otherwise the conservative law is the one that relaxes the stress to $x^* sigma_0$, or, if every law of the band relaxes the stress further, the one with the lowest creep rate. With a primary load this rule does not apply.
+> For Norton creep without a primary load and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, and if only the creep coefficient scatters, the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$. Otherwise the conservative law is the one that relaxes the stress to $x^* sigma_0$, or, if every law of the band relaxes the stress further, the one with the lowest creep rate.
 
 Lean: F5, F15.
 

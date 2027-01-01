@@ -58,6 +58,14 @@ def section(paper: Context) -> list:
     loading = results["graded_loading"]
     _, graded = loading["rows"]
     assert min(over) < 0 < max(over), "the text says the transient can have either sign"
+    proof = study["proof_stress_as_received"]
+    lowest = min(row["load"] for row in cases)
+    below = [row for row in cases if row["start_stresses"][0] < proof]
+    assert proof < lowest, "the text says that all test stresses exceed the proof stress"
+    assert all(row["load"] == lowest and row["layer_share"] > 0.05 for row in below), (
+        "the text names one stress and one layer for which the bulk is below its proof stress"
+    )
+    unyielded = [row["start_stresses"][0] for row in below]
     ratio = results["cases"]["modulus_ratio"]
     others = results["cases"]["other_moduli"]
     assert others[0]["modulus_ratio"] == 1.0, "the text begins with one modulus"
@@ -89,8 +97,11 @@ def section(paper: Context) -> list:
         ),
         "### Redistribution strain of the layer",
         text(
-            "All test stresses exceed the proof stress of the bulk, so that the initial state of",
-            "the dwell is determined by plasticity. One parameter of the tensile curve of the",
+            "All test stresses exceed the proof stress of the as-received material,",
+            f"{proof:.0f} MPa, and the initial state of the dwell is assumed to be determined by",
+            f"plasticity. At {lowest:.0f} MPa the bulk below the deeper layer then carries",
+            f"{min(unyielded):.0f} to {max(unyielded):.0f} MPa, which is less than this proof",
+            "stress. One parameter of the tensile curve of the",
             "layer enters the model, the *tensile ratio* $tau$, defined as the stress of the",
             "layer divided by that of the bulk at the end of loading. The initial and the",
             "steady-state stresses then have the same form,",
@@ -122,16 +133,17 @@ def section(paper: Context) -> list:
             "range of the values given in [@cakstins2020], the bound is widest with equal",
             f"moduli, {signed(widest[0], 1)} to {signed(widest[1], 2)} %.",
             f"Single specimens give $tau$ from {sig(single['tensile_ratios'][0], 2)} to",
-            f"{sig(single['tensile_ratios'][1], 2)}. Over this range, for the same stresses,",
-            "creep strength ratios and moduli, the bound for the deeper layer is",
+            f"{sig(single['tensile_ratios'][1], 2)}. Over this range, for the same stresses and",
+            f"creep strength ratios and a modulus of {sig(ratio, 3)} times that of the bulk, the",
+            "bound for the deeper layer is",
             f"{signed(single['over_strain'][0], 2)} to {signed(single['over_strain'][1], 2)} %.",
             "For given ratios and stress the allowance of a thin layer is inversely proportional",
             "to its modulus (@eq:thin). For comparison, cracks as deep as the layer were",
             "reported in the tests once the creep strain of the specimen had reached",
             f"{100 * cracking:.1f} %. The time constant of the redistribution,",
             f"{hours(float(sig(min(constants), 2)))} to {hours(float(sig(max(constants), 2)))}",
-            "hours for the same stresses and creep strength ratios and both layers, does not",
-            "enter the bound.",
+            "hours for the same stresses, creep strength ratios and modulus and both layers, does",
+            "not enter the bound.",
         ),
         tb.figure(
             figures.redistribution(results),

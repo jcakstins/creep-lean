@@ -343,3 +343,11 @@ was = "With primary creep restarted at each dwell, the damage increased more tha
 now = "With primary creep restarted at each dwell and no primary load, the damage increased more than in proportion to $Z$ in 14 of 72 computed cases"
 why = "144 of the 216 cases also had a primary load, which the proposition excludes as well, so that they did not show the effect of primary creep alone. The excesses of 9 % and 37 % do not change."
 verdict = "repaired"
+
+[[fault]]
+found = "2027-01-01 in reading 015d6050b9c232bf"
+was = "With a primary load this rule does not apply (Corollary 5)."
+why = "Corollary 5 and its Lean statements (F15, F16, F16a, F17) do not treat a primary load, so they do not show that the rule fails with one. The README says that this sentence 'rests on a computed case', but the paper gives no such case. The sentence itself is right: for Norton creep, the base curve without shelves, 300 MPa, 1500 h, Z = 3 and a primary stress of 100 MPa, a coefficient 1000 times the mean relaxes the stress to 0.33 of the start stress, below x* = 0.454, and still gives more damage (0.223) than the one that relaxes it to x* (0.145). Computed again with the package and apart from it, the two values are 0.233 and 0.161, and the order is the same. The case of the paper is that of test_dwell.py."
+verdict = "repaired"
+severity = "minor"
+now = "the one with the lowest creep rate (Corollary 5). With a primary load this rule does not apply. In a computed case of Norton creep every creep rate of a scatter band relaxes the stress below $x^* sigma_0$, and the highest one gives the greatest damage."

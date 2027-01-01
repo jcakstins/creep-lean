@@ -27,6 +27,7 @@ def section(paper: Context) -> list:
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
     allowances = quoted_allowances(paper.results)
+    low_tensile, high_tensile = paper.results["cases"]["tensile_ratios"]
     return [
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
@@ -47,9 +48,10 @@ def section(paper: Context) -> list:
             "modelled as bars, and the following is proved in Lean.",
             paper.claim("abstract"),
             "Classical energy theorems are tighter in some cases. For published tests on",
-            "pre-carburised specimens, with inferred strengths of the layer and",
-            f"{sig(paper.results['cases']['modulus_ratio'], 3)} times the",
-            "modulus of the bulk, the computed creep strain of the layer is within",
+            "pre-carburised specimens, with inferred creep strengths of the layer, an initial",
+            f"stress of the layer of {sig(low_tensile, 2)} or {sig(high_tensile, 2)} times that of",
+            f"the bulk and a modulus of {sig(paper.results['cases']['modulus_ratio'], 3)} times",
+            "that of the bulk, the computed creep strain of the layer is within",
             f"{signed(min(allowances), 1)} to {signed(max(allowances), 2)} % strain of that of the",
             "steady state.",
         ),

@@ -260,7 +260,8 @@ def prior(n: Numbered):
             "stress of a layer of one bar",
         ),
         (
-            "Additional total strain (Norton creep, elastic loading, tensile load)",
+            "Additional total strain (Norton creep with a single exponent, elastic loading, "
+            "tensile load)",
             "$Delta epsilon(t) >= 0$ at every instant; in the limit of long time "
             "$S <= Delta epsilon <= (n + 2) S$",
             '$-q_"max" <= Delta epsilon(t) <= -q_"min"$ at every instant',

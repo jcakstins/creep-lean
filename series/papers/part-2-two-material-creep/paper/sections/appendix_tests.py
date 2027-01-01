@@ -3,6 +3,8 @@ cases computed for Section 4."""
 
 from __future__ import annotations
 
+import math
+
 from paperkit import (
     Context,
     count,
@@ -16,6 +18,12 @@ import tables
 
 def _percent(strain: float, digits: int = 2) -> str:
     return sig(100.0 * strain, digits)
+
+
+def _limit(value: float) -> str:
+    """Two digits for a sentence that says "within": a limit is not rounded down."""
+    step = 10.0 ** (math.floor(math.log10(value)) - 1)
+    return sig(math.ceil(value / step) * step, 2)
 
 
 def section(paper: Context) -> list:
@@ -93,8 +101,8 @@ def section(paper: Context) -> list:
             f"state. {n.name('strain-bound')} bounds this ratio for a strain $epsilon$ without",
             "integration: from below by $1 - a^* \\/ epsilon$ for a layer that sheds stress, and",
             "from above by $1 + a^* \\/ epsilon$ for a layer that gains stress. The ratio from",
-            f"the numerical solution is within {sig(bound_gap, 1)} of the bound in every case.",
-            f"For the thin layer @eq:thin is within {_percent(thin_error, 2)} % strain of the",
+            f"the numerical solution is within {_limit(bound_gap)} of the bound in every case.",
+            f"For the thin layer @eq:thin is within {_limit(100 * thin_error)} % strain of the",
             "exact allowance. The lowest value over the dwell of the rate of the total strain,",
             "which is the quantity recorded in a creep test, is in every case lower than the",
             f"steady-state rate by approximately {sig(100 * undershoot, 1)} % at most, for a",
@@ -103,12 +111,13 @@ def section(paper: Context) -> list:
             f"rate if the test ends after 0.1 of a time constant, and up to {sig(later, 3)}",
             "times after one time constant. In these cases the minimum creep rate is therefore",
             "close to the steady-state rate of the model if the test lasts at least",
-            "approximately one time constant. After elastic loading the initial stress of the",
+            "approximately one time constant. After elastic loading, and with the two inferred",
+            "creep strength ratios, the initial stress of the",
             f"deeper layer would be {sig(min(r['start_over_steady_layer'] for r in elastic), 2)}",
             f"to {sig(max(r['start_over_steady_layer'] for r in elastic), 2)} of its",
             "steady-state stress, and the layer would gain stress, for a modulus of the layer of",
-            f"{sig(moduli[0], 3)} to {sig(moduli[-1], 3)} times that of the bulk, the range of",
-            "the values given in [@cakstins2020].",
+            f"{sig(moduli[0], 3)} to {sig(moduli[-1], 3)} times that of the bulk, which includes",
+            "the range of the values given in [@cakstins2020].",
         ),
         text(
             "**Creep strength proportional to hardness.** As a check on the interpretation, the",
@@ -129,8 +138,9 @@ def section(paper: Context) -> list:
             "last comparison is weak because only one as-received rate is published for that",
             "cast. No single relation between hardness and creep strength fits the three",
             "conditions, which illustrates the fourth limitation given in @sec:tests. Under the",
-            f"same assumption the steady-state stress at the surface is {sig(min(surface), 2)}",
-            f"to {sig(max(surface), 2)} times that of the equivalent uniform layer of",
+            "same assumption the steady-state stress at the surface of the deeper layer is",
+            f"{sig(min(surface), 2)} to {sig(max(surface), 2)} times that of the equivalent",
+            "uniform layer of",
             f"{n.name('uniform-equivalent')}.",
         ),
         text(

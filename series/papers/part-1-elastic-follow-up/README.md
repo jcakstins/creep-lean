@@ -81,12 +81,11 @@ For Norton creep without a primary load and a power-law ductility without shelve
 $m_1 \ge 0$, and if only the creep coefficient scatters, the highest creep rate of a band is conservative only
 if it leaves the stress at the end of the dwell at or above $x^\ast \sigma_0$. Otherwise the conservative law
 is the one that relaxes the stress to $x^\ast \sigma_0$, or, if every law of the band relaxes the stress
-further, the one with the lowest creep rate. With a primary load this rule does not apply.
+further, the one with the lowest creep rate.
 <!-- end of claim -->
 
-**Evidence.** Proved in Lean, except the last sentence on a primary load, which rests on a computed case. The
-scatter between casts is assumed to change the creep coefficient $A$ and to leave the ductility constants
-unchanged.
+**Evidence.** Proved in Lean. The scatter between casts is assumed to change the creep coefficient $A$ and to
+leave the ductility constants unchanged.
 
 ### 3. Effect of a non-relaxing mean stress
 

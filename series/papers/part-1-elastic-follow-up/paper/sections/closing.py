@@ -108,8 +108,11 @@ def _use(paper: Context) -> list:
             to which the ductility model belongs should be identified before a creep law is
             selected for a relaxation dwell.
             {paper.claim("law-on-a-shelf", see=n.name("clock"))}
-            {paper.claim("law-in-transition", see=n.name("conservative-law"))} An assessment in
-            which the creep rate is sampled covers these cases without modification.""",
+            {paper.claim("law-in-transition", see=n.name("conservative-law"))} With a primary load
+            this rule does not apply. In a computed case of Norton creep every creep rate of a
+            scatter band relaxes the stress below $x^* sigma_0$, and the highest one gives the
+            greatest damage. An assessment in which the creep rate is sampled covers these cases
+            without modification.""",
             f"""**Screening bound.** {paper.claim("bound", see="@eq:bound")} The creep exponent is
             required. The bound is not sharp, and it improves on the lower-shelf estimate only for
             short dwells (@sec:bound).""",

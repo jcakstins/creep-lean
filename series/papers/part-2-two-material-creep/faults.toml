@@ -415,3 +415,83 @@ why = "The lemma is a numbered result, and the paper printed no proof of it. A p
 verdict = "repaired"
 severity = "minor"
 now = "This lemma is classical. It is also proved in [@cakstins2026] and does not require a Lipschitz condition on the creep laws."
+
+[[fault]]
+found = "2027-01-01 in reading bd67460ab798b2c5"
+was = "For Norton creep after elastic loading under a tensile load, the total strain does not lag the steady-state line at any instant (last row of @tbl:prior), whereas Theorem 5 admits a lag of $q_\"max\"$."
+why = "Result 2 is for a power law with a single exponent (row \"Creep law\" of the same table). With Norton laws of different exponents the sentence is false. Two bars, E = 150 GPa each, area fractions 0.5 each, n = 1 and 10, rates 1e-6 and 1e-7 per hour at 100 MPa, P = 120 MPa, elastic loading: steady stresses 112.6 and 127.4 MPa, and the total strain lags the steady-state line from the start, by 3.8e-5 in the limit of long time, while S = +1.5e-6. The last row of the table (\"Norton creep, elastic loading, tensile load\") omits the same condition."
+verdict = "repaired"
+severity = "minor"
+now = "For Norton creep with a single exponent after elastic loading under a tensile load, the total strain does not lag the steady-state line at any instant"
+
+[[fault]]
+found = "2027-01-01 in reading bd67460ab798b2c5"
+was = "The ratio from the numerical solution is within 0.01 of the bound in every case."
+why = "results.json, cases/rows: the difference between time_to_cracking_strain_over_steady and bound_on_that_ratio exceeds 0.01 in 6 of the 36 cases, all with one of the two inferred creep strength ratios. The largest is 0.0142 (296 MPa, 7.7 %, tensile ratio 2.0, rho 2.27: 1.0574 against 1.0716). Table tbl:plastic alone gives 0.011 (240 MPa, 2.73, 1.75: 0.801 against 0.790)."
+verdict = "repaired"
+severity = "minor"
+now = "The ratio from the numerical solution is within 0.015 of the bound in every case."
+
+[[fault]]
+found = "2027-01-01 in reading bd67460ab798b2c5"
+was = "Over this range, for the same stresses, creep strength ratios and moduli, the bound for the deeper layer is −0.14 to +0.18 %."
+why = "The sentence before last varies the modulus of the layer from 1 to 1.5 times that of the bulk, so \"the same moduli\" reads as that range. The values are for 1.31 only (results.json, cases/single_specimens: -0.00141, +0.00177). By the formula of Proposition 11 with equal moduli the range is -0.18 to +0.23 % (296 MPa, tensile ratio 1.27 with rho 2.27, and 3.12 with rho 1.75)."
+verdict = "repaired"
+severity = "minor"
+now = "Over this range, for the same stresses and creep strength ratios and a modulus of 1.31 times that of the bulk, the bound for the deeper layer is −0.14 to +0.18 %."
+
+[[fault]]
+found = "2027-01-01 in reading bd67460ab798b2c5"
+was = "For published tests on pre-carburised specimens, with inferred strengths of the layer and 1.31 times the modulus of the bulk, the computed creep strain of the layer is within −0.04 to +0.15 % strain of that of the steady state."
+why = "The range holds for the tensile ratios 2.0 and 2.73 only (results.json, cases/tensile_ratios), and the first is a rounded assumed value, not an inferred one. The ratios inferred from single specimens of the same tests, 1.3 to 3.1, give -0.14 to +0.18 % for the deeper layer (section on the redistribution strain). The lower limit changes by a factor of 3.5. The README names both ranges, the abstract does not name the case."
+verdict = "repaired"
+severity = "minor"
+now = "For published tests on pre-carburised specimens, with inferred creep strengths of the layer, an initial stress of the layer of 2.0 or 2.7 times that of the bulk and a modulus of 1.31 times that of the bulk, the computed creep strain of the layer is within −0.04 to +0.15 % strain of that of the steady state."
+
+[[fault]]
+found = "2027-01-01 in reading bd67460ab798b2c5"
+was = "Under the same assumption the steady-state stress at the surface is 1.3 to 1.5 times that of the equivalent uniform layer of Proposition 10."
+why = "The paragraph speaks of three conditions. results.json, uniform_or_graded, surface_stress_over_uniform: 1.32 to 1.45 for the deeper layer, 1.23 to 1.31 for the shallow layer, 1.31 to 1.44 for the low Mn cast. Over all three the range is 1.2 to 1.5, and 1.3 to 1.5 is true only without the shallow layer, which the sentence does not say."
+verdict = "repaired"
+severity = "minor"
+now = "Under the same assumption the steady-state stress at the surface of the deeper layer is 1.3 to 1.5 times that of the equivalent uniform layer of Proposition 10."
+
+[[fault]]
+found = "2027-01-01 in reading bd67460ab798b2c5"
+was = "All test stresses exceed the proof stress of the bulk, so that the initial state of the dwell is determined by plasticity."
+why = "The premise compares the mean stress with 189 MPa, but the bulk carries less than the mean stress. At 200 MPa with the deeper layer the computed initial stress of the bulk is 186 MPa (tensile ratio 2.0) and 176 MPa (2.73), both below 189 MPa (results.json, start_stresses), and the proof stress of these specimens is 193 to 220 MPa with a mean of 208 MPa. The conclusion does not follow for the cases at 200 MPa, where the use of the ratio of the 0.2 % proof stresses is an assumption."
+verdict = "repaired"
+severity = "minor"
+now = "All test stresses exceed the proof stress of the as-received material, 189 MPa, and the initial state of the dwell is assumed to be determined by plasticity. At 200 MPa the bulk below the deeper layer then carries 176 to 186 MPa, which is less than this proof stress."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading bd67460ab798b2c5 were repaired"
+was = "| Additional total strain (Norton creep, elastic loading, tensile load) |"
+why = "The same condition as in the text on the tighter energy bounds: the bounds of this row are those of Result 2, which is for a single exponent."
+verdict = "repaired"
+severity = "minor"
+now = "| Additional total strain (Norton creep with a single exponent, elastic loading, tensile load) |"
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading bd67460ab798b2c5 were repaired"
+was = "After elastic loading the initial stress of the deeper layer would be 0.48 to 0.88 of its steady-state stress, and the layer would gain stress, for a modulus of the layer of 1.00 to 1.52 times that of the bulk, the range of the values given in [@cakstins2020]."
+why = "The sentences before it are on all 36 cases, which include the creep strength ratio of 1.35. With that ratio and 1.52 times the modulus the initial stress is 1.11 times the steady-state stress, and the layer sheds stress (results.json, elastic). The range of the source is 1.12 to 1.52, and the study adds equal moduli."
+verdict = "repaired"
+severity = "minor"
+now = "After elastic loading, and with the two inferred creep strength ratios, the initial stress of the deeper layer would be 0.48 to 0.88 of its steady-state stress, and the layer would gain stress, for a modulus of the layer of 1.00 to 1.52 times that of the bulk, which includes the range of the values given in [@cakstins2020]."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading bd67460ab798b2c5 were repaired"
+was = "The time constant of the redistribution, 62 to 4 800 hours for the same stresses and creep strength ratios and both layers, does not enter the bound."
+why = "The time constant depends on the modulus of the layer as well, which the sentences before it vary. The values are for 1.31 times the modulus of the bulk."
+verdict = "repaired"
+severity = "minor"
+now = "The time constant of the redistribution, 62 to 4 800 hours for the same stresses, creep strength ratios and modulus and both layers, does not enter the bound."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading bd67460ab798b2c5 were repaired"
+was = "For the thin layer @eq:thin is within 0.0071 % strain of the exact allowance."
+why = "The largest difference is 0.00711 %. Like the limit of 0.01 on the ratio of the times, it was rounded to the nearest value and not up."
+verdict = "repaired"
+severity = "minor"
+now = "For the thin layer @eq:thin is within 0.0072 % strain of the exact allowance."

@@ -214,8 +214,9 @@ def section(paper: Context) -> list:
         ),
         tables.prior(n),
         text(
-            "*Cases with tighter energy bounds.* For Norton creep after elastic loading under a",
-            "tensile load, the total strain does not lag the steady-state line at any instant",
+            "*Cases with tighter energy bounds.* For Norton creep with a single exponent after",
+            "elastic loading under a tensile load, the total strain does not lag the steady-state",
+            "line at any instant",
             f'(last row of @tbl:prior), whereas {n.name("many-bars")} admits a lag of $q_"max"$.',
             'The upper bound $(n + 2) S$ of Result 2 and the present bound $-q_"min"$ are not',
             "ordered. For a thin layer on a bulk, $(n + 2) S$ is the smaller when the layer",

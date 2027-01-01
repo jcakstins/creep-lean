@@ -1,0 +1,8 @@
+# Written by tools/readings.py. Do not edit.
+
+[[reading]]
+by = "a reader agent with a fresh context"
+date = "2027-01-01"
+report = "bd67460ab798b2c5"
+planted = 12
+caught = 4
