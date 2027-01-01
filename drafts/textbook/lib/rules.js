@@ -11,26 +11,32 @@ function formulas(source) {
   return [...text.matchAll(/<eq[^>]*>([\s\S]*?)<\/eq>|\$([^$]+)\$/g)].map((m) => (m[1] || m[2]).replace(/&lt;/g, "<"));
 }
 
-/** Every letter of a formula is defined on the page, in a list of symbols or in a comment `known: a b`. So are the letters in the meanings and
- * units of the lists, which symbols.json brings to the page. A letter in an index is a label.
- * It is defined too if it is the symbol of a quantity of the list: \sigma_{xy} beside \ahead and \across, whose symbols are x and y. */
-function symbolsAreDefined(source, symbols) {
-  const known = new Set([...source.matchAll(/<!-- known: (.*?) -->/g)].flatMap((m) => m[1].split(/[ ,]+/)));
-  const rows = listed(source, symbols), printedHere = new Set([...known, ...rows.flatMap((r) => [...letters(printed(r.symbol, symbols), symbols)])]);
-  const withoutLabels = (tex) => tex.replace(/_\s*(?:\{[A-Za-z0-9,\s]*\}|[A-Za-z])/g, (index) => ([...index.matchAll(/[A-Za-z]/g)].every(([x]) => printedHere.has(x)) ? " " : index));
-  for (const { symbol } of rows) for (const x of letters(symbol, symbols)) known.add(x);
-  const missing = [...new Set([...formulas(source), ...rows.flatMap((r) => formulas(`${r.meaning} ${r.unit}`))].flatMap((tex) => [...letters(withoutLabels(tex), symbols)]))].filter((x) => !known.has(x));
-  return missing.length ? [`symbols without a definition on this page: ${missing.join(" ")}`] : [];
-}
-
 /** A formula in one spelling: _D and _{D}, \mathrm i and \mathrm{i}, \dot x and \dot{x} are equal. */
 const spelling = (tex) =>
   tex.replace(/\\mathrm\s*(\w)/g, "\\mathrm{$1}").replace(/(\\(?:dot|bar|hat|tilde))\s*\{\s*(\\[A-Za-z]+|\w)\s*\}/g, "$1 $2").replace(/([_^])\s*(\\[A-Za-z]+(?:\{[^{}]*\})?|[\w*])/g, "$1{$2}").replace(/(\\[A-Za-z]+)\s*|\s+/g, (_, command) => (command ? `${command} ` : "")).trim();
 
 /** The symbols that a line defines: `$a,\ b$` are two. */
 const own = (row) => row.symbol.split(/,(?:\\,|\\ |\s)*/);
-const isVariable = (row) => /^(any|arbitrary|number of (a|the))\b|variable of integration/.test(row.meaning);
 const isLetter = (symbol) => /^\\?[A-Za-z]+$/.test(symbol);
+
+/** Every letter of a formula is defined on the page, in a list of symbols or in a comment `known: a b`. So are the letters in the meanings and
+ * units of the lists, which symbols.json brings to the page. A letter in an index is a label.
+ * It is defined too if it is the symbol of a quantity of the list: \sigma_{xy} beside \ahead and \across, whose symbols are x and y.
+ * \sigma_0 in the list does not define \sigma: a quantity of symbols.json that stands without an index has its own line. */
+function symbolsAreDefined(source, symbols) {
+  const known = new Set([...source.matchAll(/<!-- known: (.*?) -->/g)].flatMap((m) => m[1].split(/[ ,]+/)));
+  const rows = listed(source, symbols), printedHere = new Set([...known, ...rows.flatMap((r) => [...letters(printed(r.symbol, symbols), symbols)])]);
+  const withoutLabels = (tex) => tex.replace(/_\s*(?:\{[A-Za-z0-9,\s]*\}|[A-Za-z])/g, (index) => ([...index.matchAll(/[A-Za-z]/g)].every(([x]) => printedHere.has(x)) ? " " : index));
+  for (const { symbol } of rows) for (const x of letters(symbol, symbols)) known.add(x);
+  const texts = [...formulas(source), ...rows.flatMap((r) => formulas(`${r.meaning} ${r.unit}`))];
+  const unknown = texts.flatMap((tex) => [...letters(withoutLabels(tex), symbols)]).filter((x) => !known.has(x));
+  const symbolsHere = rows.flatMap(own).map(spelling), defined = new Set(symbolsHere.map((symbol) => symbol.replace(/\(.*\)$/, "").trim()));
+  const alone = texts.flatMap((tex) => [...symbolsHere.filter((symbol) => !isLetter(symbol)).reduce((rest, symbol) => rest.replaceAll(symbol, " "), spelling(tex)).matchAll(/\\([A-Za-z]{2,})(?!\s*_|[A-Za-z])/g)].map((m) => m[1]));
+  const missing = [...new Set([...unknown, ...alone.filter((name) => Object.hasOwn(symbols, name) && !defined.has(written(name)))])];
+  return missing.length ? [`symbols without a definition on this page: ${missing.join(" ")}`] : [];
+}
+
+const isVariable = (row) => /^(any|arbitrary|number of (a|the))\b|variable of integration/.test(row.meaning);
 
 /** A quantity of symbols.json is not typed: n_{\mathrm{i}} is \rapidexponent. A typed letter is not found here but by `symbolsAreDefined`,
  * because the list of the page has the name and not the letter. */

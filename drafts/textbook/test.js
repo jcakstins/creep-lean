@@ -217,6 +217,8 @@ test("rules: undefined symbols and typed numbers", () => {
   assert.match(defined("$\\sigma^k\\,\\speed$")[0], /: sigma k speed$/);
   assert.match(defined("<symbols>\nspeed\n</symbols>$v$")[0], /: v$/, "a typed letter is not the quantity");
   assert.deepEqual(defined("<symbols>\nsigma\nspeed\n</symbols>$\\sigma_{v}$"), [], "but it is a label in an index");
+  assert.match(defined("<symbols>\n$\\sigma_0$ | stress at the start | MPa\n</symbols>$\\sigma/\\sigma_0$")[0], /: sigma$/, "an index makes another quantity");
+  assert.deepEqual(defined("<symbols>\n$|\\sigma|$ | size of the stress | MPa\n</symbols>$|\\sigma|$"), []);
   const slope = { ...SYMBOLS, n: { ...SYMBOLS.n, meaning: "slope of $\\rate$ against $\\sigma$" } };
   assert.match(rules.symbolsAreDefined("<symbols>\nn\nrate\n</symbols>$n$", slope)[0], /: sigma$/, "the meaning of n contains both");
   assert.equal(rules.numbersAreNotTyped("In 1982, see section 4.1 and equation (3)").length, 2);
