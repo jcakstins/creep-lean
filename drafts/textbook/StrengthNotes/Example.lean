@@ -139,17 +139,19 @@ theorem Example.energyPerShift_value : (52 : ℝ) < 0.008314 * 10 * 0.05 / (1 / 
     (0.008314 : ℝ) * 10 * 0.05 / (1 / 773.15 - 1 / 823.15) < 54 := by
   constructor <;> norm_num
 
-/-- Stationary creep: `ln ε' = 10 ln σ + ln ρ` with a state that does not change. Relaxation has the
-exponent 10, and so has the creep law at constant state. -/
-theorem Example.stationary_applied : (10 : ℝ) = 10 := by
-  have hx : HasDerivAt (fun u : ℝ => -u) (-1) 0 := hasDerivAt_neg 0
-  refine StrengthEvolution.stationary (f := fun p => 10 * p.1 + p.2.2) (g := fun _ => 0)
-    (x := fun u => -u) (X := fun _ => 0) (Y := fun _ => 0) (T := 900) (E := 1) (t := 0) (s := 0)
-    (q := 0) one_ne_zero (fun a b h => by simpa using h) rfl (by fun_prop)
-    (hx.congr_deriv (by norm_num)) (hasDerivAt_const _ _) (hasDerivAt_const _ _)
-    (hasDerivAt_const _ _) ?_ ?_ ?_
-  · simpa using ((hasDerivAt_id' (-0 : ℝ)).const_mul 10).add_const 0
+/-- Stationary creep with `ln ε' = 10 ln σ + ln ρ`. In the relaxation test `ln σ = -u`, and the state
+`ln ρ = u ^ 2` has the rate zero at `u = 0`. Every exponent `r` of the creep rate along this path at
+`u = 0` is the exponent 10 at constant state. -/
+theorem Example.stationary_applied (r : ℝ)
+    (path : HasDerivAt (fun u : ℝ => 10 * -u + u ^ 2) (r * -1) 0) : 10 = r := by
+  have hX : HasDerivAt (fun u : ℝ => u ^ 2) 0 0 := (hasDerivAt_pow 2 (0 : ℝ)).congr_deriv (by simp)
+  refine StrengthEvolution.stationary (f := fun p => 10 * p.1 + p.2.2) (g := fun p => -p.2.2)
+    (x := fun u => -u) (X := fun u => u ^ 2) (Y := fun u => u ^ 2) (T := 900) (E := 1) (t := 0)
+    (s := 0) (q := 0) one_ne_zero (fun a b h => by simpa using h) rfl (by fun_prop)
+    ((hasDerivAt_neg 0).congr_deriv (by norm_num)) (hX.congr_deriv (by norm_num))
+    (hX.congr_deriv (by norm_num)) ?_ ?_ ?_ (path.congr_deriv (by norm_num))
+  · simpa using hX.const_add (10 * -(0 : ℝ))
+  · simpa using ((hasDerivAt_id' (-0 : ℝ)).const_mul 10).add_const ((0 : ℝ) ^ 2)
   · simpa using hasDerivAt_const (900 : ℝ) (0 : ℝ)
-  · exact ((hx.const_mul 10).add_const 0).congr_deriv (by norm_num)
 
 end StrengthNotes

@@ -44,5 +44,9 @@ The referees read these labels and found faults in 14 of them, none in a theorem
 | `forms-of-law` | An unbounded distribution of strengths with a finite integral gives a power law | The integral has to be positive too |
 | `creep-power-bound`, `forms-of-law`, `opening-mode-proof`, `temperature-test` | A label claimed more than the named theorems contain | The label is narrower or names the other theorem too |
 | `common-factor` | Two sentences on measured stresses stood under the label "proved" | They have the label "data" |
+| `open-tip-exponent` | The criterion for the exponent of the adapted state had no condition on the two exponents | As in `adaptation-group` |
+| `exponent-data`, `temperature-test` | θ of the austenitic steels was given without the constant of their modulus | The constant is 0.85, from the same table |
+
+The case of Theorem 8 for stationary creep had the statement 10 = 10. `lake test` refused it. The case has a path of relaxation now.
 
 **What the checks did not see.** Labels showed a second theorem below the statement that they did not name, so that a review would not have been tied to it. The build now reports such a theorem. Sentences above a label were not part of the sealed text. They are now.
