@@ -354,7 +354,7 @@
     },
     legend: () => [["line", "red", "upper curve [[$uppercurve]], and a material that follows it"], ["line", "gold", "lower curve [[$lowercurve]], and a material that follows it"], ["area", "blue", "band of creep rates"], ["dash", "ink", "material that hardens: on the upper curve at first, on the lower curve later"]],
     values: ({ F, h, m }) => { const end = f => single(f, 5, m === "length", [0, 3])[1][1]; return [[num(end(() => F), 2), "damage × ductility / elastic strain at 3 [[$tred]], upper curve"], [num(single(passing(F, h), 5, m === "length", [0, ...spaced(1e-3, 3, 60)]).at(-1)[1], 2), "material that hardens"], [num(end(() => 1 / F), 2), "lower curve"]]; },
-    caption: ({ m }) => `Calculated on this page for one bar ${m === "length" ? "that is loaded and then held at constant length. Its stress relaxes" : "under constant stress"}. The two curves are 1/[[$bandfactor]] and [[$bandfactor]] times the fifth power of the stress, and the rate of (a) is divided by the middle one at the start. The full point is the start, the open one the end. No single creep curve describes the material that hardens. The ductility is constant here, so that the damage is the creep strain divided by it, as in [[:damage]].`
+    caption: ({ m }) => `Calculated on this page for one bar ${m === "length" ? "that is loaded and then held at constant length. Its stress relaxes" : "under constant stress"}. The two curves are 1/[[$bandfactor]] and [[$bandfactor]] times the fifth power of the stress, and the rate of (a) is divided by the middle one at the start. The full point is the start, the open one the end. For a scatter factor above 1 no single creep curve describes the material that hardens. The ductility is constant here, so that the damage is the creep strain divided by it, as in [[:damage]].`
   });
 
   // ---------------------------------------------------------------- one displacement
@@ -400,7 +400,7 @@
     },
     legend: () => [["line", "red", "fast solution: upper curve in both bars"], ["dash", "ink", "another material in the band, (a) bar 1 slow and bar 2 fast, (b) both bars with the rate of the largest magnitude"]],
     values: ({ F, n }) => [[LOADED, [F, F], [1 / F, F], "(a) material over fast solution at 2 [[$tred]]"], [MISFIT, [F, 1 / F], [F, F], "(b) the same, outside the conditions"]].map(([el, fast, other, name]) => [num(secondBar(el, other, n, [0, 2])[1] / secondBar(el, fast, n, [0, 2])[1], 2), name]),
-    caption: () => "Calculated on this page. The damage is multiplied by the ductility, which is constant here, and divided by the unit of elastic strain. (a) Two equal bars carry a steady load. Their stresses at the start are 1.6 and 0.4 times the mean stress, and Theorem 2 applies. (b) Without a load a misfit places bar 1 in tension and bar 2 in compression. In compression the upper curve has the smallest magnitude. Theorem 2 does not apply, and the fast solution underestimates the damage of bar 2. The creep rate lies between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] |[[$sigma]]|^{[[$n]]} in magnitude. In (b) stress and time are divided by the values for the stress of the misfit."
+    caption: () => "Calculated on this page. The damage is multiplied by the ductility, which is constant here, and divided by the unit of elastic strain. (a) Two equal bars carry a steady load. Their stresses at the start are 1.6 and 0.4 times the mean stress, and Theorem 2 applies. (b) Without a load a misfit places bar 1 in tension and bar 2 in compression. In compression the upper curve has the smallest magnitude. Theorem 2 does not apply, and for a scatter factor above 1 the fast solution underestimates the damage of bar 2. The creep rate lies between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] |[[$sigma]]|^{[[$n]]} in magnitude. In (b) stress and time are divided by the values for the stress of the misfit."
   });
 
   // ---------------------------------------------------------------- redistribution matrix and directions
@@ -539,7 +539,7 @@
 
   Book.figure("band-flowcost", {
     alt: "Effective stress of a trial solution against its plastic strain, with the area up to the highest yield stress", height: 380,
-    controls: { d: { label: "Scatter of the yield stress about its middle, ± %", min: 0, max: 30, step: 1, value: 10 }, q: { label: "Effective stress of the trial solution at flow, over [[$yieldmin]]", min: 0.5, max: 1, step: 0.01, value: 1 } },
+    controls: { d: { label: "Scatter of the yield stress about its middle, ± %", min: 0, max: 30, step: 1, value: 10 }, q: { label: "Effective stress of the trial solution at flow, over [[$yieldmin]]", min: 0.5, max: 1, step: 0.01, value: 1 } },
     draw({ d, q }, g) {
       const lo = 1 - d / 100, hi = 1 + d / 100, s = q * lo, a = g.axes({ x: { from: 0, to: 1.15, ticks: ticks(0, 0.5, 1), label: "plastic strain / largest plastic strain" }, y: { from: -1.5, to: 1.5, ticks: ticks(-1, 0, 1), label: "effective stress / middle yield stress" } });
       for (const k of [1, -1]) { a.area([[0, k * lo], [1.15, k * lo], [1.15, k * hi], [0, k * hi]], { colour: "blue" }); a.across(k * hi, { colour: "blue" }); a.across(k * lo, { colour: "blue" }); }
@@ -556,7 +556,7 @@
   const DEPTHS = [0.2, 0.45, 0.7];
   Book.figure("band-layer", {
     alt: "Section of a wall with a growing layer at four times, and the elastic energy of a fixed stress at three depths against time", height: HIGH,
-    controls: { E: { label: "Young's modulus of the layer over that of the bulk", min: 1, max: 2, step: 0.05, value: 1.4 } },
+    controls: { E: { label: "Young's modulus of the layer over that of the bulk", min: 1.05, max: 2, step: 0.05, value: 1.4 } },
     draw({ E }, g) {
       const [l, t, r, b] = box(g, 0), a = g.axes({ x: { from: 0, to: 1, ticks: ticks(0, 0.25, 0.5, 0.75, 1), label: "time / end of the time" }, y: { from: 1, to: 0, ticks: ticks(0, 0.5, 1), label: "(a) depth / thickness of the wall" }, box: [l, t, r, b] });
       const front = range(0, 60).map(i => [i / 60, 0.8 * sqrt(i / 60)]);
@@ -594,7 +594,7 @@
     },
     legend: () => [["line", "blue", "bound of [[:steady]] for every course of the change"], ["line", "red", "bar 1, change at the selected time"], ["line", "soft", "bar 1, change at 0, 0.25, 0.5, 1, 1.5 and 2 [[$tred]]"]],
     values: ({ c, q, E }) => [[num(changed(E, q, 3, c, [2])[0], 2), "damage × ductility / elastic strain at 2 [[$tred]], selected time of the change"], [num(anyCourse(q, 3, 2), 2), "bound at 2 [[$tred]]"]],
-    caption: () => "Calculated on this page. Two equal bars in parallel carry a steady load and start with equal stresses. At one time Young's modulus and the creep rate of bar 1 change by assumed factors. The creep rate before the change is [[$norton]] [[$sigma]]^{3}, and [[$tred]] belongs to it and to the mean stress. The bound contains the creep laws before and after the change and not its time. At each time it is the lowest one of the stress fields and numbers [[$trialfactor]] that were tried. The stress field is 1 + *z* and 1 − *z* times the mean stress in the two bars. The ductility is constant. The damage of bar 1 is multiplied by it and divided by the elastic strain at the mean stress."
+    caption: () => "Calculated on this page. Two equal bars in parallel carry a steady load and start with equal stresses. At one time Young's modulus and the creep rate of bar 1 change by assumed factors. The creep rate before the change is [[$norton]] [[$sigma]]^{3}, and [[$tred]] belongs to it and to the mean stress. The bound contains the creep laws before and after the change and not its time. At each time it is the lowest one of the stress fields and numbers [[$trialfactor]] that were tried. The stress field is 1 + *z* and 1 − *z* times the mean stress in the two bars. The ductility is constant. The damage of bar 1 is multiplied by it and divided by the elastic strain at the mean stress."
   });
 
   if (typeof module !== "undefined") module.exports = { structure, creep, gap, trialBound, relaxing, energyBound, steadyExtra, power, spaced, found, bounds, widest, growing, difference, pairOf, PAIR, THREE, BARS, MATERIAL, barRun, FREE, LOAD, MODES, single, passing, secondBar, LOADED, MISFIT, BODIES, DIRECTIONS, signs, adverse, trialCourse, parts, strainRun, COURSE, COMBINATIONS, TRIED, balance, loop, changed, anyCourse, CHANGES };
