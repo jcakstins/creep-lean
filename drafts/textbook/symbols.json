@@ -277,6 +277,6 @@
   "strengthconstant": {"symbol": "m", "meaning": "factor on strength of a heat, as a logarithm", "unit": "none"},
   "energyconstant": {"symbol": "q", "meaning": "departure of the activation energy of a heat from that of the group", "unit": "kJ/mol"},
   "temperaturevariable": {"symbol": "z", "meaning": "temperature variable: $(1/T-1/T_0)/R$, with the reference temperature $T_0$ of the group", "unit": "mol/kJ"},
-  "referencelife": {"symbol": "t_0", "meaning": "life of the average heat of a group at the reference stress", "unit": "h"},
+  "averagelife": {"symbol": "t_{\\mathrm{r},0}", "meaning": "life of the average heat of a group at the reference stress", "unit": "h"},
   "pvalue": {"symbol": "p", "meaning": "p value: fraction of the observed and the drawn or simulated values that are not smaller than the observed one", "unit": "none"}
 }

@@ -117,7 +117,7 @@
     alt: "Life of the average heat and of a heat with its own strength and exponent against stress", height: 400,
     controls: { m: { label: "Factor on strength, [[$strengthconstant]]", min: -0.3, max: 0.3, step: 0.02, value: 0.16 }, d: { label: "Departure of the exponent, [[$heatexponent]]", min: -0.3, max: 0.3, step: 0.02, value: 0.2 }, y: { label: "Stress of the average heat [[$sigma]]/[[$sigma]]_{0} at the life compared", min: 0.6, max: 1.5, step: 0.02, value: 0.8 } },
     draw({ m, d, y }, g) {
-      const a = g.axes({ x: { from: 0.4, to: 2.2, log: true, ticks: ticks(0.5, 0.7, 1, 1.5, 2), label: "stress [[$sigma]]/[[$sigma]]_{0} (logarithmic)" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "life [[$tr]]/[[$referencelife]] (logarithmic)" } });
+      const a = g.axes({ x: { from: 0.4, to: 2.2, log: true, ticks: ticks(0.5, 0.7, 1, 1.5, 2), label: "stress [[$sigma]]/[[$sigma]]_{0} (logarithmic)" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "life [[$tr]]/[[$averagelife]] (logarithmic)" } });
       const A = s => Math.exp(P(Math.log(s))), B = s => Math.exp(P((1 + d) * (Math.log(s) - m))), t = A(y), s = Math.exp(m + Math.log(y) / (1 + d));
       a.curve(A, { colour: "blue" }); a.curve(B, { colour: "red" }); a.line([[y, t], [s, t]], { colour: "ink", width: 2 }); a.line([[y, t], [y, B(y)]], { colour: "ink", width: 1.5, dash: true });
       a.point(y, t, { colour: "blue" }); a.point(s, t, { colour: "red" }); a.point(y, B(y), { colour: "red", open: true });

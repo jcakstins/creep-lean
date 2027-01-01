@@ -17,8 +17,11 @@ const PIECE = /\\\\(?:\[[^\]]*\])?|\\(?:mathrm|text|operatorname\*?|begin|end|hs
 /** A quantity as the source of a formula writes it. */
 const written = (name) => (name.length === 1 ? name : `\\${name}`);
 
-/** The quantities of symbols.json. A name or an entry that no text could use is an error. */
-function quantities(list) {
+/** The quantities in the text of symbols.json. A name or an entry that no text could use is an error, and so is a name that stands twice:
+ * JSON.parse keeps the last one without a word, and the pages of the first would show its symbol. */
+function quantities(text) {
+  const list = JSON.parse(text), names = [...text.matchAll(/"(\w+)"\s*:\s*\{/g)].map(([, name]) => name), twice = names.find((name, i) => names.indexOf(name) !== i);
+  if (twice) throw new Error(`symbols.json: ${twice} stands there twice`);
   for (const [name, { symbol, meaning, unit }] of Object.entries(list)) {
     if (!/^[A-Za-z]+$/.test(name)) throw new Error(`symbols.json: a name consists of letters: ${name}`);
     if (!symbol || !meaning || !unit) throw new Error(`symbols.json: ${name} needs a symbol, a meaning and a unit`);

@@ -70,7 +70,7 @@ function open(folder) {
   const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end) && !f.endsWith(".test.js")) : []);
   // A library of Lean is a file and the files of the folder with its name.
   const libraries = () => list(".", ".lean").flatMap((file) => [file, ...list(file.slice(0, -5), ".lean").map((part) => `${file.slice(0, -5)}/${part}`)]);
-  const book = JSON.parse(read("book.json")), symbols = quantities(JSON.parse(read("symbols.json"))), works = catalogue(JSON.parse(read("data/references.json")));
+  const book = JSON.parse(read("book.json")), symbols = quantities(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
   const lean = JSON.parse(read("data/lean.json"));
   const pages = arrange(book), bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
   const source = (slug) => read(`pages/${slug}.html`), written = new Set(list("pages", ".html").map((f) => f.replace(/\.html$/, "")));

@@ -20,7 +20,7 @@ Book.figure("book-map", {
     path([at - 0.37, at + 0.4].map(t => [t, tangent(t)]), `stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"`); g.raw(`<circle cx="${X(at)}" cy="${Y(tangent(at))}" r="4.5" fill="var(--ink)"/>`);
     g.text(X(at) + 6, Y(tangent(at)) + 34, "slope: creep rate [[$rate]]"); g.text(X(end.red) + 12, Y(curve(1)) + 5, "higher [[$sigma]]", { colour: "red" }); g.text(X(end.blue) - 14, Y(curve(1)) + 5, "lower [[$sigma]]", { at: "end", colour: "blue" });
     g.text(X(end.blue), b + 24, "[[$tr]]", { at: "middle" }); g.text(X(end.red), b + 24, "[[$tr]]", { at: "middle" });
-    ["How strongly does [[$rate]] depend on [[$sigma]], and why?  [[^stress-exponent]]", "Does the strength change during creep?  [[^strength-evolution]]", "Why do heats of one steel differ?  [[^heats]]", "Do [[$rate]] and [[$tr]] vary alike with temperature?  [[^rupture-time-scale]]"].forEach((t, i) => g.text(0, 318 + 26 * i, t));
+    ["How does [[$rate]] depend on [[$sigma]], and why?  [[^stress-exponent]]", "Does the strength change during creep?  [[^strength-evolution]]", "Why do heats of one steel differ?  [[^heats]]", "Do [[$rate]] and [[$tr]] vary alike with temperature?  [[^rupture-time-scale]]"].forEach((t, i) => g.text(0, 318 + 26 * i, t));
     // right: cracked component
     g.text(R, D + 18, "Component with a crack: growth of the crack", { bold: true });
     const x0 = R + 30, x1 = R + W - 30, y0 = D + 62, y1 = D + 262, ym = (y0 + y1) / 2, tip = x0 + 0.42 * (x1 - x0);
