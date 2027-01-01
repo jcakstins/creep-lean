@@ -1,0 +1,159 @@
+<!-- known: z -->
+<p class="lead">The theorems of this chapter were also tested with numbers. Random fields test the statement with its conditions and nothing else. Finite element solutions show what the flux does in a crack that satisfies equilibrium and compatibility. Exact elastic fields without creep show what remains of the flux for $n\lt3$. This page gives the results and their errors.</p>
+
+<h2>Tests and their purpose</h2>
+<table class="stack"><thead><tr><th>Test</th><th>Conditions that hold</th><th>Question</th></tr></thead><tbody>
+<tr><td>Table 1: random fields</td><td>1 to 3 of T1, nothing else</td><td>Can a field within the conditions contradict T1?</td></tr>
+<tr><td>Strip of high stress, <a href="exponent-three-limit.html#weak">Section 2.2</a></td><td>1 and 2 of T1, finite dissipation, no envelope</td><td>Is the envelope needed?</td></tr>
+<tr><td>Table 2: crack in anti-plane shear</td><td>Creep law, equilibrium, compatibility, faces without traction</td><td>How does the flux of a crack behave, and is condition 3 satisfied?</td></tr>
+<tr><td>Table 3: crack in the opening mode</td><td>The same in plane strain</td><td>The same for T3</td></tr>
+<tr><td>Table 4: fields without creep</td><td>1 to 6 of T3 with $A=0$</td><td>Is $n\ge3$ needed in T3?</td></tr>
+</tbody></table>
+<symbols>
+n
+$A$ | constant of the creep law. $A=0$ means no creep | 1/(h MPa$^n$)
+</symbols>
+<p>The numbers of the tables have no units, because the constants of the problem are set to 1. In anti-plane shear these are $G=v=A=1$, in the opening mode $E=v=A=1$. The cracks of Tables 2 and 3 are loaded through the edge of a square of half width $R$, on which the displacement of the elastic field with $K=1$ is prescribed.</p>
+<symbols>
+G
+E
+$v$ | speed of the crack tip | m/h
+$K$ | stress intensity factor of the elastic field that loads the body | MPa$\,\sqrt{\mathrm{m}}$
+$R$ | half width of the body in Tables 2 and 3, radius of the disc in Table 1 | unit of length
+$r$ | distance from the tip. In Tables 2 and 3 half width of the square through which the flux is computed | unit of length
+$\theta$ | angle around the tip, from the line ahead of the crack | rad
+$\Phi(r)$ | energy flux towards the tip per unit area of new crack | $K^2/G$ in anti-plane shear, $K^2/E$ in the opening mode
+</symbols>
+
+<h2>Random fields</h2>
+<p>The stress is $\tau=r^{-s}f(\theta)$ with a smooth random function $|f|\lt1$ that has different values on the two crack faces. The power $s=0.97\cdot2/(n+1)$ is close to the largest that condition 3 allows. The creep strain is integrated along each line, with a random value at the entry. Eight fields were computed for each exponent, and the largest flux is given.</p>
+<symbols>
+$\tau$ | vector of the shear stresses in anti-plane shear | MPa
+$s$ | power of the stress singularity, $\lvert\tau\rvert\propto r^{-s}$ | none
+$f(\theta)$ | angular function of the random field | none
+</symbols>
+<figure data-figure="random-fields"></figure>
+<status kind="computed"></status>
+<p>For $n\ge3$ the flux falls in every computed case, in agreement with T1. The fall is slow, because the stress is close to the limit. For $n=2$ and $n=2.5$ the flux grows towards the tip over the computed distances. These fields satisfy conditions 1 to 3 and not $n\ge3$.</p>
+<details class="more"><summary>Table 1. Largest energy flux of 8 random fields</summary>
+<div class="scroll"><table><thead><tr><th class="n">$n$</th><th class="n">$s$</th><th class="n">$r=0.1$</th><th class="n">$r=10^{-4}$</th><th class="n">$r=10^{-7}$</th><th class="n">$r=10^{-10}$</th></tr></thead><tbody>
+<tr><td class="n">2</td><td class="n">0.647</td><td class="n">6.8</td><td class="n">14</td><td class="n">90</td><td class="n">680</td></tr>
+<tr><td class="n">2.5</td><td class="n">0.554</td><td class="n">3.2</td><td class="n">3.1</td><td class="n">4.5</td><td class="n">8.2</td></tr>
+<tr><td class="n">3</td><td class="n">0.485</td><td class="n">3.4</td><td class="n">2.4</td><td class="n">1.7</td><td class="n">1.2</td></tr>
+<tr><td class="n">4</td><td class="n">0.388</td><td class="n">4.9</td><td class="n">1.9</td><td class="n">1.2</td><td class="n">0.76</td></tr>
+<tr><td class="n">6</td><td class="n">0.277</td><td class="n">3.6</td><td class="n">0.91</td><td class="n">0.59</td><td class="n">0.39</td></tr>
+<tr><td class="n">9.82</td><td class="n">0.179</td><td class="n">2.5</td><td class="n">1.1</td><td class="n">0.72</td><td class="n">0.47</td></tr></tbody></table></div>
+</details>
+
+<h2>Cracks with equilibrium and compatibility</h2>
+<p>Finite elements on a mesh that is refined towards the tip, down to cells of the size $10^{-6}$, give the displacement. The points of a row of cells lie on one line of constant height, along which the material moves. The creep strain is integrated along these lines. The equations are solved until displacement, stress and creep strain fit together.</p>
+<figure data-figure="fem-flux"></figure>
+<status kind="computed"></status>
+<h3>Exponent of the flux</h3>
+<figure data-figure="slope-compare"></figure>
+<status kind="assumed">Assumed for the comparison: stress $r^{-1/(n-1)}$ at the tip of a growing crack for $n\gt3$, after Hui and Riedel, International Journal of Fracture 17 (1981) 409-425</status>
+<p>With this stress the elastic energy on the circle, $|\tau|^2r$, has the power</p>
+<eq>1-\frac{2}{n-1}=\frac{n-3}{n-1}</eq>
+<lean file="textbook/CrackTipEnergyNotes.lean" name="flux_power"></lean>
+<p>In anti-plane shear the computed exponent $g$ of the flux lies near this value for $n\gt3$. In the opening mode it lies below it. For $n=4$ it comes close to it only at smaller distances: between $10^{-8}$ and $10^{-6}$ it is $0.31$, and the predicted value is $0.33$.</p>
+<symbols>
+$g$ | exponent of the flux, $\Phi\propto r^g$, between $r=10^{-5}$ and $10^{-3}$ | none
+</symbols>
+<h3>Exponent 3</h3>
+<figure data-figure="inverse-flux"></figure>
+<p>For $n=3$ the computed flux falls like one over a logarithm. In anti-plane shear with $R=100$ the inverse of the flux grows by 1.23, 1.26, 1.27 and 1.27 in the four decades from $r=10^{-1}$ to $10^{-5}$. In the opening mode it grows by 0.11, 0.12, 0.12 and 0.11. The flux there falls by about a quarter only between $r=0.1$ and $10^{-5}$. These numbers do not show that it vanishes at the tip. T1 and T3 (c) give the limit under their conditions. The numbers do not settle whether condition 3 holds down to the tip.</p>
+
+<h3>Exponents below 3</h3>
+<p>For $n=2$ and $n=2.5$ the flux levels off at a positive value in the computed cases. The value depends on the size of the body: for $n=2$ in anti-plane shear it is 0.19 for $R=1$ and 0.021 for $R=100$. No single value belongs to an exponent.</p>
+
+<h3>Check of condition 3</h3>
+<figure data-figure="stress-compare"></figure>
+<p>For a stress that grows like a power of the distance, condition 3 holds exactly if the power $s$ is below $2/(n+1)$ (<a href="antiplane-proof.html#eq-14">Section 2.1</a>). All computed cases are below this limit. For the opening mode with $n=4$ the value between $10^{-5}$ and $10^{-3}$ is almost at the limit, $0.396$ against $0.400$. Closer to the tip it falls to $0.343$. This is a check over the computed distances and not down to the tip.</p>
+
+<h3>Errors</h3>
+<ul>
+<li><b>Energy balance.</b> The flux at $r=10^{-5}$ plus the dissipation outside should equal the supply. The difference is at most 1.2 % in Table 2 and 1.3 % in Table 3. In Table 3 the balance is taken inside the half width $R/2$. Further out it is worse, because the prescribed displacement does not fit the crept material that leaves through the edge behind the tip.</li>
+<li><b>Mesh.</b> In the opening mode the two meshes differ by at most 1.0 % at $r=0.1$, 5.5 % at $10^{-3}$ and 15.9 % at $10^{-5}$. The difference is largest for large $n$ and small $r$.</li>
+</ul>
+<details class="more"><summary>Table 2. Anti-plane shear: energy flux through a square of half width $r$</summary>
+<div class="scroll"><table><thead><tr><th class="n">$n$</th><th class="n">$R$</th><th class="n">cells</th><th class="n">$r=0.1$</th><th class="n">$r=0.01$</th><th class="n">$r=10^{-3}$</th><th class="n">$r=10^{-4}$</th><th class="n">$r=10^{-5}$</th><th class="n">$g$</th><th class="n">$\frac{n-3}{n-1}$</th><th class="n">$s$</th><th class="n">$\frac2{n+1}$</th><th class="n">balance</th></tr></thead><tbody>
+<tr><td class="n">2</td><td class="n">1</td><td class="n">5000</td><td class="n">0.259</td><td class="n">0.21</td><td class="n">0.196</td><td class="n">0.191</td><td class="n">0.19</td><td class="n">0.01</td><td class="n"></td><td class="n">0.497</td><td class="n">0.667</td><td class="n">−0.1 %</td></tr>
+<tr><td class="n">2</td><td class="n">1</td><td class="n">10368</td><td class="n">0.259</td><td class="n">0.21</td><td class="n">0.196</td><td class="n">0.191</td><td class="n">0.19</td><td class="n">0.01</td><td class="n"></td><td class="n">0.498</td><td class="n">0.667</td><td class="n">−0.0 %</td></tr>
+<tr><td class="n">2</td><td class="n">100</td><td class="n">10368</td><td class="n">0.0237</td><td class="n">0.022</td><td class="n">0.0215</td><td class="n">0.0213</td><td class="n">0.0213</td><td class="n">0.00</td><td class="n"></td><td class="n">0.500</td><td class="n">0.667</td><td class="n">+0.5 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">1</td><td class="n">5000</td><td class="n">0.297</td><td class="n">0.23</td><td class="n">0.201</td><td class="n">0.187</td><td class="n">0.18</td><td class="n">0.02</td><td class="n"></td><td class="n">0.487</td><td class="n">0.571</td><td class="n">−0.0 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">1</td><td class="n">10368</td><td class="n">0.297</td><td class="n">0.23</td><td class="n">0.201</td><td class="n">0.187</td><td class="n">0.179</td><td class="n">0.03</td><td class="n"></td><td class="n">0.487</td><td class="n">0.571</td><td class="n">+0.0 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">100</td><td class="n">10368</td><td class="n">0.09</td><td class="n">0.0798</td><td class="n">0.0747</td><td class="n">0.072</td><td class="n">0.0705</td><td class="n">0.01</td><td class="n"></td><td class="n">0.493</td><td class="n">0.571</td><td class="n">+0.2 %</td></tr>
+<tr><td class="n">3</td><td class="n">1</td><td class="n">5000</td><td class="n">0.322</td><td class="n">0.236</td><td class="n">0.184</td><td class="n">0.151</td><td class="n">0.127</td><td class="n">0.08</td><td class="n">0.00</td><td class="n">0.326</td><td class="n">0.500</td><td class="n">+0.2 %</td></tr>
+<tr><td class="n">3</td><td class="n">1</td><td class="n">10368</td><td class="n">0.323</td><td class="n">0.236</td><td class="n">0.184</td><td class="n">0.15</td><td class="n">0.126</td><td class="n">0.08</td><td class="n">0.00</td><td class="n">0.330</td><td class="n">0.500</td><td class="n">+0.2 %</td></tr>
+<tr><td class="n">3</td><td class="n">100</td><td class="n">10368</td><td class="n">0.184</td><td class="n">0.15</td><td class="n">0.126</td><td class="n">0.109</td><td class="n">0.0956</td><td class="n">0.06</td><td class="n">0.00</td><td class="n">0.354</td><td class="n">0.500</td><td class="n">+0.3 %</td></tr>
+<tr><td class="n">4</td><td class="n">1</td><td class="n">5000</td><td class="n">0.351</td><td class="n">0.216</td><td class="n">0.118</td><td class="n">0.0598</td><td class="n">0.0294</td><td class="n">0.30</td><td class="n">0.33</td><td class="n">0.276</td><td class="n">0.400</td><td class="n">+0.9 %</td></tr>
+<tr><td class="n">4</td><td class="n">1</td><td class="n">10368</td><td class="n">0.352</td><td class="n">0.216</td><td class="n">0.117</td><td class="n">0.0593</td><td class="n">0.0291</td><td class="n">0.30</td><td class="n">0.33</td><td class="n">0.276</td><td class="n">0.400</td><td class="n">+0.6 %</td></tr>
+<tr><td class="n">4</td><td class="n">100</td><td class="n">10368</td><td class="n">0.313</td><td class="n">0.202</td><td class="n">0.113</td><td class="n">0.0584</td><td class="n">0.0289</td><td class="n">0.30</td><td class="n">0.33</td><td class="n">0.275</td><td class="n">0.400</td><td class="n">+0.8 %</td></tr>
+<tr><td class="n">6</td><td class="n">1</td><td class="n">5000</td><td class="n">0.369</td><td class="n">0.155</td><td class="n">0.0479</td><td class="n">0.0134</td><td class="n">0.00361</td><td class="n">0.56</td><td class="n">0.60</td><td class="n">0.207</td><td class="n">0.286</td><td class="n">+1.2 %</td></tr>
+<tr><td class="n">6</td><td class="n">1</td><td class="n">10368</td><td class="n">0.372</td><td class="n">0.154</td><td class="n">0.0474</td><td class="n">0.0132</td><td class="n">0.00354</td><td class="n">0.56</td><td class="n">0.60</td><td class="n">0.206</td><td class="n">0.286</td><td class="n">+0.8 %</td></tr>
+<tr><td class="n">6</td><td class="n">100</td><td class="n">10368</td><td class="n">0.371</td><td class="n">0.155</td><td class="n">0.0477</td><td class="n">0.0133</td><td class="n">0.00358</td><td class="n">0.56</td><td class="n">0.60</td><td class="n">0.206</td><td class="n">0.286</td><td class="n">+1.2 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">1</td><td class="n">5000</td><td class="n">0.359</td><td class="n">0.101</td><td class="n">0.0217</td><td class="n">0.00424</td><td class="n">0.000803</td><td class="n">0.72</td><td class="n">0.77</td><td class="n">0.118</td><td class="n">0.185</td><td class="n">+0.8 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">1</td><td class="n">10368</td><td class="n">0.362</td><td class="n">0.1</td><td class="n">0.0214</td><td class="n">0.00416</td><td class="n">0.000785</td><td class="n">0.72</td><td class="n">0.77</td><td class="n">0.118</td><td class="n">0.185</td><td class="n">+0.6 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">100</td><td class="n">10368</td><td class="n">0.366</td><td class="n">0.101</td><td class="n">0.0216</td><td class="n">0.00422</td><td class="n">0.000818</td><td class="n">0.71</td><td class="n">0.77</td><td class="n">0.118</td><td class="n">0.185</td><td class="n">+0.9 %</td></tr></tbody></table></div>
+<p class="note">$g$ and $s$: exponent of the flux and of the largest stress between $r=10^{-5}$ and $10^{-3}$. Balance: relative error of the energy balance. The supply through the outermost contour is 0.40 to 0.50. The elastic field alone supplies 0.5.</p>
+</details>
+<details class="more"><summary>Table 3. Opening mode, plane strain, Poisson's ratio 0.3: energy flux through a square of half width $r$</summary>
+<div class="scroll"><table><thead><tr><th class="n">$n$</th><th class="n">$R$</th><th class="n">cells</th><th class="n">$r=0.1$</th><th class="n">$r=0.01$</th><th class="n">$r=10^{-3}$</th><th class="n">$r=10^{-4}$</th><th class="n">$r=10^{-5}$</th><th class="n">$g$</th><th class="n">$\frac{n-3}{n-1}$</th><th class="n">$s$</th><th class="n">$\frac2{n+1}$</th><th class="n">balance</th></tr></thead><tbody>
+<tr><td class="n">2</td><td class="n">1</td><td class="n">4050</td><td class="n">0.725</td><td class="n">0.685</td><td class="n">0.673</td><td class="n">0.669</td><td class="n">0.667</td><td class="n">0.00</td><td class="n"></td><td class="n">0.499</td><td class="n">0.667</td><td class="n">−0.3 %</td></tr>
+<tr><td class="n">2</td><td class="n">1</td><td class="n">16200</td><td class="n">0.726</td><td class="n">0.687</td><td class="n">0.674</td><td class="n">0.67</td><td class="n">0.669</td><td class="n">0.00</td><td class="n"></td><td class="n">0.499</td><td class="n">0.667</td><td class="n">−0.1 %</td></tr>
+<tr><td class="n">2</td><td class="n">100</td><td class="n">4050</td><td class="n">0.241</td><td class="n">0.233</td><td class="n">0.231</td><td class="n">0.23</td><td class="n">0.23</td><td class="n">0.00</td><td class="n"></td><td class="n">0.500</td><td class="n">0.667</td><td class="n">−0.6 %</td></tr>
+<tr><td class="n">2</td><td class="n">100</td><td class="n">16200</td><td class="n">0.24</td><td class="n">0.232</td><td class="n">0.229</td><td class="n">0.228</td><td class="n">0.228</td><td class="n">0.00</td><td class="n"></td><td class="n">0.499</td><td class="n">0.667</td><td class="n">−0.1 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">1</td><td class="n">4050</td><td class="n">0.769</td><td class="n">0.718</td><td class="n">0.691</td><td class="n">0.676</td><td class="n">0.667</td><td class="n">0.01</td><td class="n"></td><td class="n">0.496</td><td class="n">0.571</td><td class="n">−0.3 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">1</td><td class="n">16200</td><td class="n">0.77</td><td class="n">0.72</td><td class="n">0.692</td><td class="n">0.678</td><td class="n">0.669</td><td class="n">0.01</td><td class="n"></td><td class="n">0.496</td><td class="n">0.571</td><td class="n">−0.1 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">100</td><td class="n">4050</td><td class="n">0.482</td><td class="n">0.458</td><td class="n">0.445</td><td class="n">0.438</td><td class="n">0.434</td><td class="n">0.01</td><td class="n"></td><td class="n">0.497</td><td class="n">0.571</td><td class="n">−0.8 %</td></tr>
+<tr><td class="n">2.5</td><td class="n">100</td><td class="n">16200</td><td class="n">0.483</td><td class="n">0.46</td><td class="n">0.447</td><td class="n">0.44</td><td class="n">0.436</td><td class="n">0.01</td><td class="n"></td><td class="n">0.497</td><td class="n">0.571</td><td class="n">−0.2 %</td></tr>
+<tr><td class="n">3</td><td class="n">1</td><td class="n">4050</td><td class="n">0.795</td><td class="n">0.73</td><td class="n">0.673</td><td class="n">0.625</td><td class="n">0.583</td><td class="n">0.03</td><td class="n">0.00</td><td class="n">0.423</td><td class="n">0.500</td><td class="n">−0.4 %</td></tr>
+<tr><td class="n">3</td><td class="n">1</td><td class="n">16200</td><td class="n">0.797</td><td class="n">0.732</td><td class="n">0.676</td><td class="n">0.627</td><td class="n">0.586</td><td class="n">0.03</td><td class="n">0.00</td><td class="n">0.430</td><td class="n">0.500</td><td class="n">−0.1 %</td></tr>
+<tr><td class="n">3</td><td class="n">100</td><td class="n">4050</td><td class="n">0.671</td><td class="n">0.622</td><td class="n">0.579</td><td class="n">0.542</td><td class="n">0.51</td><td class="n">0.03</td><td class="n">0.00</td><td class="n">0.424</td><td class="n">0.500</td><td class="n">−0.9 %</td></tr>
+<tr><td class="n">3</td><td class="n">100</td><td class="n">16200</td><td class="n">0.675</td><td class="n">0.626</td><td class="n">0.584</td><td class="n">0.547</td><td class="n">0.515</td><td class="n">0.03</td><td class="n">0.00</td><td class="n">0.433</td><td class="n">0.500</td><td class="n">−0.3 %</td></tr>
+<tr><td class="n">4</td><td class="n">1</td><td class="n">4050</td><td class="n">0.811</td><td class="n">0.699</td><td class="n">0.53</td><td class="n">0.348</td><td class="n">0.204</td><td class="n">0.21</td><td class="n">0.33</td><td class="n">0.397</td><td class="n">0.400</td><td class="n">−0.9 %</td></tr>
+<tr><td class="n">4</td><td class="n">1</td><td class="n">16200</td><td class="n">0.814</td><td class="n">0.703</td><td class="n">0.533</td><td class="n">0.348</td><td class="n">0.203</td><td class="n">0.21</td><td class="n">0.33</td><td class="n">0.396</td><td class="n">0.400</td><td class="n">−0.3 %</td></tr>
+<tr><td class="n">4</td><td class="n">100</td><td class="n">4050</td><td class="n">0.808</td><td class="n">0.693</td><td class="n">0.525</td><td class="n">0.345</td><td class="n">0.204</td><td class="n">0.21</td><td class="n">0.33</td><td class="n">0.396</td><td class="n">0.400</td><td class="n">−1.3 %</td></tr>
+<tr><td class="n">4</td><td class="n">100</td><td class="n">16200</td><td class="n">0.813</td><td class="n">0.701</td><td class="n">0.531</td><td class="n">0.348</td><td class="n">0.203</td><td class="n">0.21</td><td class="n">0.33</td><td class="n">0.396</td><td class="n">0.400</td><td class="n">−0.4 %</td></tr>
+<tr><td class="n">6</td><td class="n">1</td><td class="n">4050</td><td class="n">0.805</td><td class="n">0.592</td><td class="n">0.261</td><td class="n">0.0833</td><td class="n">0.0244</td><td class="n">0.51</td><td class="n">0.60</td><td class="n">0.228</td><td class="n">0.286</td><td class="n">−0.6 %</td></tr>
+<tr><td class="n">6</td><td class="n">1</td><td class="n">16200</td><td class="n">0.808</td><td class="n">0.595</td><td class="n">0.258</td><td class="n">0.0807</td><td class="n">0.0232</td><td class="n">0.52</td><td class="n">0.60</td><td class="n">0.226</td><td class="n">0.286</td><td class="n">+0.0 %</td></tr>
+<tr><td class="n">6</td><td class="n">100</td><td class="n">4050</td><td class="n">0.827</td><td class="n">0.597</td><td class="n">0.263</td><td class="n">0.085</td><td class="n">0.0252</td><td class="n">0.51</td><td class="n">0.60</td><td class="n">0.228</td><td class="n">0.286</td><td class="n">−0.9 %</td></tr>
+<tr><td class="n">6</td><td class="n">100</td><td class="n">16200</td><td class="n">0.833</td><td class="n">0.606</td><td class="n">0.261</td><td class="n">0.0817</td><td class="n">0.0236</td><td class="n">0.52</td><td class="n">0.60</td><td class="n">0.225</td><td class="n">0.286</td><td class="n">+0.0 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">1</td><td class="n">4050</td><td class="n">0.786</td><td class="n">0.454</td><td class="n">0.119</td><td class="n">0.0258</td><td class="n">0.0053</td><td class="n">0.68</td><td class="n">0.77</td><td class="n">0.128</td><td class="n">0.185</td><td class="n">+0.6 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">1</td><td class="n">16200</td><td class="n">0.789</td><td class="n">0.452</td><td class="n">0.114</td><td class="n">0.0238</td><td class="n">0.00475</td><td class="n">0.69</td><td class="n">0.77</td><td class="n">0.125</td><td class="n">0.185</td><td class="n">+1.1 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">100</td><td class="n">4050</td><td class="n">0.814</td><td class="n">0.458</td><td class="n">0.122</td><td class="n">0.0272</td><td class="n">0.00568</td><td class="n">0.67</td><td class="n">0.77</td><td class="n">0.130</td><td class="n">0.185</td><td class="n">+0.1 %</td></tr>
+<tr><td class="n">9.82</td><td class="n">100</td><td class="n">16200</td><td class="n">0.823</td><td class="n">0.461</td><td class="n">0.116</td><td class="n">0.0244</td><td class="n">0.0049</td><td class="n">0.69</td><td class="n">0.77</td><td class="n">0.126</td><td class="n">0.185</td><td class="n">+1.2 %</td></tr></tbody></table></div>
+<p class="note">Columns as in Table 2. The flux through the square of half width $R/2$ is 0.55 to 0.90. The elastic field alone has 0.91. On a mesh that goes closer to the tip, with $R=1$, the flux at $r=10^{-6}$, $10^{-7}$ and $10^{-8}$ is 0.547, 0.514 and 0.485 for $n=3$, and 0.105, 0.052 and 0.0255 for $n=4$.</p>
+</details>
+
+<h2>Fields without creep</h2>
+<p>For $A=0$ exact elastic fields satisfy the conditions of T3. The program checks the faces, the displacement ahead of the tip and Hooke's law, and integrates the flux for $E=1$.</p>
+<div class="scroll"><table><thead><tr><th>Table 4. Field (plane strain, $\nu=0.3$)</th><th>Conditions 1 to 6 hold for</th><th class="n">$r=0.1$</th><th class="n">$0.01$</th><th class="n">$10^{-3}$</th><th class="n">$10^{-4}$</th></tr></thead><tbody>
+<tr><td>Crack in the opening mode, $K=1$, stress $r^{-0.5}$</td><td>$1\lt n\lt3$</td><td class="n">0.91</td><td class="n">0.91</td><td class="n">0.91</td><td class="n">0.91</td></tr>
+<tr><td>No normal traction on the faces, stress $r^{-0.3}$</td><td>$1\lt n\lt5.67$</td><td class="n">−3.38</td><td class="n">−1.34</td><td class="n">−0.535</td><td class="n">−0.213</td></tr></tbody></table></div>
+<symbols>
+nu
+</symbols>
+<status kind="computed"></status>
+<p>The first row agrees with the flux $(1-\nu^2)K^2/E$ that <a href="opening-mode-proof.html#exponent">Section 2.3</a> proves for every circle. The second field also has an infinite stress at the tip, and by the checks of the program it satisfies the conditions for $3\le n\lt5.67$, where T3 applies. In the computed cases its flux is negative and falls in size by a factor of 2.5 per decade.</p>
+<p>In the second field the flux increases towards the tip, from $-3.38$ to $-0.213$. The condition of T3 (c), a flux that does not increase towards the tip, is therefore a condition of its own. A field for which this is proved is in <a href="opening-mode-proof.html#monotone">Section 2.3</a>.</p>
+
+<h2>Support and limits of the numbers</h2>
+<ul>
+<li>The numbers support the theorems in the cases computed. They cannot prove a limit.</li>
+<li>They show the size of the flux at finite distances, which the theorems do not give.</li>
+<li>Mixed mode, in-plane shear and plane stress were not computed.</li>
+</ul>
+
+<h2>Reproduction</h2>
+<p>The programs are in the folder <code>drafts/crack-tip-energy</code>: <code>tip_numbers.py</code> for Tables 1 and 2 and <code>opening_mode.py</code> for Tables 3 and 4. They need Python with numpy, scipy and sympy, and run in less than three minutes on four processor cores. The curves of this chapter come from the same programs through <code>data/crack-tip-energy-extract.py</code>, which also checks that the curves agree with the tables to 1 %.</p>
+
+<div class="box"><h3>Exercises</h3>
+<p><b>1.</b> In the table of the fields without creep, compute the exponent of the flux of the second field from the first and the last radius. Compare it with the power $1-2s$ of $|\sigma|^2r$ for the stress $r^{-s}$ with $s=0.3$.</p>
+<details class="more"><summary>Solution</summary><p>$\dfrac{\lg(3.38/0.213)}{\lg(10^{-1}/10^{-4})}=\dfrac{1.2005}{3}=0.400$. The power is $1-0.6=0.4$.</p></details>
+<p><b>2.</b> In Table 2 the flux for $n=6$, $R=1$ on the finer mesh is 0.0474 at $r=10^{-3}$ and 0.00354 at $10^{-5}$. Compute the exponent of the flux and compare it with $(n-3)/(n-1)$.</p>
+<details class="more"><summary>Solution</summary><p>$g=\dfrac{\lg(0.0474/0.00354)}{\lg(10^{-3}/10^{-5})}=\dfrac{1.127}{2}=0.56$. The value from the stress of Hui and Riedel is $3/5=0.60$.</p></details></div>
+<symbols>
+$\lg$ | logarithm to the base 10 | none
+$|\sigma|$ | size of the largest stress at the distance $r$ | MPa
+</symbols>
