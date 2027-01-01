@@ -150,6 +150,28 @@ theorem stressRate {σ ε : ℝ → ℝ} {E r c t : ℝ} (hE : E ≠ 0) (hs : 0 
     HasDerivAt σ (-E * r) t ∧ HasDerivAt (fun u => log (σ u)) (-E * r / σ t) t := by
   simpa using followUp hE one_ne_zero hs (by simpa using sum) hε
 
+/-- Without a derivative of `ln σ` Theorem 3 makes no statement. The law is `ln R = x ^ 3 - X` with `x = ln σ`, and the state
+`X = t` increases at the rate 1. There is a continuous stress history with the constant creep rate 1. At `t = 0` the exponent at
+constant state is 0 and the slope of the creep curve is `-1`. No slope `a` of `ln σ` satisfies `n a = -b`, and `ln σ` has no
+derivative. -/
+theorem slopeNeeded : ∃ x : ℝ → ℝ, Continuous x ∧ (∀ t, exp (x t ^ 3 - t) = 1) ∧
+    HasDerivAt (fun y : ℝ => y ^ 3 - 0) 0 (x 0) ∧ HasDerivAt (fun u : ℝ => x 0 ^ 3 - u) (-1) 0 ∧
+    (∀ a : ℝ, 0 * a ≠ -(-1)) ∧ ¬DifferentiableAt ℝ x 0 := by
+  have onto : Function.Surjective fun y : ℝ => y ^ 3 :=
+    (by fun_prop : Continuous fun y : ℝ => y ^ 3).surjective (tendsto_pow_atTop (by norm_num))
+      ((tendsto_neg_atTop_atBot.comp ((tendsto_pow_atTop (α := ℝ) three_ne_zero).comp tendsto_neg_atBot_atTop)).congr
+        fun y => show -(-y) ^ 3 = y ^ 3 by ring)
+  let e := StrictMono.orderIsoOfSurjective (fun y : ℝ => y ^ 3) (Odd.strictMono_pow (by decide)) onto
+  have cube : ∀ t, e.symm t ^ 3 = t := fun t => e.apply_symm_apply t
+  have zero : e.symm 0 = 0 := by simpa using cube 0
+  refine ⟨e.symm, e.symm.continuous, fun t => by simp [cube], ?_, ?_, fun a => by norm_num, fun h => ?_⟩
+  · rw [zero]; simpa using (hasDerivAt_pow 3 (0 : ℝ)).sub_const 0
+  · simpa using (hasDerivAt_id (0 : ℝ)).const_sub (e.symm 0 ^ 3)
+  · have one := h.hasDerivAt.pow 3
+    have two : HasDerivAt (fun t : ℝ => e.symm t ^ 3) 1 0 := by simpa only [cube] using hasDerivAt_id' (0 : ℝ)
+    have := one.unique two
+    simp [zero] at this
+
 /-- The state `1 - cos t` rises and falls. No law `X' = h(X)` describes it. -/
 theorem clock : ¬∃ h : ℝ → ℝ, ∀ t ∈ Icc 0 (2 * π), HasDerivAt (fun t => 1 - cos t) (h (1 - cos t)) t := by
   rintro ⟨h, H⟩

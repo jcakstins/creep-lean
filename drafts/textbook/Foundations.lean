@@ -120,6 +120,49 @@ theorem highStressRate (k : ℝ) :
     inv_rpow two_pos.le, rpow_neg two_pos.le, mul_comm x k]
   field_simp
 
+lemma coth_bounds {x a b : ℝ} (hx : 0 < x) (ha1 : 1 < a) (low : a ^ 5 < exp (10 * x))
+    (high : exp (10 * x) < b ^ 5) (hb : 0 < b) :
+    (b + 1) / (b - 1) < cosh x / sinh x ∧ cosh x / sinh x < (a + 1) / (a - 1) := by
+  have h5 : exp (10 * x) = exp (2 * x) ^ 5 := by rw [← exp_natCast_mul]; congr 1; push_cast; ring
+  rw [h5] at low high
+  have l := lt_of_pow_lt_pow_left₀ 5 (exp_pos _).le low
+  have u := lt_of_pow_lt_pow_left₀ 5 hb.le high
+  have hs : 0 < sinh x := sinh_pos_iff.2 hx
+  have h2 : exp (2 * x) = exp x * exp x := by rw [← exp_add]; congr 1; ring
+  have e : cosh x / sinh x = (exp (2 * x) + 1) / (exp (2 * x) - 1) := by
+    rw [div_eq_div_iff hs.ne' (by linarith), h2, cosh_eq, sinh_eq, exp_neg]
+    field_simp
+  rw [e]
+  constructor <;> rw [div_lt_div_iff₀ (by linarith) (by linarith)] <;> nlinarith
+
+/-- **Limits of the simpler laws.** At `α σ = 0.8` the exponent of the hyperbolic-sine law is
+1.19 to 1.21 times `k`, the exponent of the power law. At `α σ = 1.2` it is 1.19 to 1.21 times
+`k α σ`, the exponent of the exponential law. -/
+theorem simplerLaws {A α k σ : ℝ} (hA : 0 < A) (hα : 0 < α) (hk : 0 < k) (hσ : 0 < σ) :
+    (α * σ = 0.8 → 1.19 * k < exponent (fun s => A * sinh (α * s) ^ k) σ ∧
+      exponent (fun s => A * sinh (α * s) ^ k) σ < 1.21 * k) ∧
+    (α * σ = 1.2 → 1.19 * (k * α * σ) < exponent (fun s => A * sinh (α * s) ^ k) σ ∧
+      exponent (fun s => A * sinh (α * s) ^ k) σ < 1.21 * (k * α * σ)) := by
+  have l := exp_one_gt_d9
+  have u := exp_one_lt_d9
+  constructor <;> intro h
+  · have e8 : exp (10 * 0.8) = exp 1 ^ 8 := by rw [← exp_natCast_mul]; congr 1; norm_num
+    obtain ⟨h1, h2⟩ := coth_bounds (x := 0.8) (a := 4.91) (b := 5.1) (by norm_num) (by norm_num)
+      (by rw [e8]; exact lt_of_lt_of_le (by norm_num) (pow_le_pow_left₀ (by norm_num) l.le 8))
+      (by rw [e8]; exact lt_of_le_of_lt (pow_le_pow_left₀ (exp_pos _).le u.le 8) (by norm_num))
+      (by norm_num)
+    rw [hyperbolicSine hA hα hσ, h]
+    norm_num at h1 h2 ⊢
+    constructor <;> nlinarith
+  · have e12 : exp (10 * 1.2) = exp 1 ^ 12 := by rw [← exp_natCast_mul]; congr 1; norm_num
+    obtain ⟨h1, h2⟩ := coth_bounds (x := 1.2) (a := 10.6) (b := 11.5) (by norm_num) (by norm_num)
+      (by rw [e12]; exact lt_of_lt_of_le (by norm_num) (pow_le_pow_left₀ (by norm_num) l.le 12))
+      (by rw [e12]; exact lt_of_le_of_lt (pow_le_pow_left₀ (exp_pos _).le u.le 12) (by norm_num))
+      (by norm_num)
+    rw [hyperbolicSine hA hα hσ, show k * α * σ = k * (α * σ) by ring, h]
+    norm_num at h1 h2 ⊢
+    constructor <;> nlinarith
+
 /-- **Threshold stress.** The stress exponent of `A (σ - σ₀) ^ n` above the threshold `σ₀` is `n
 σ / (σ - σ₀)`. -/
 theorem threshold {A n σ₀ σ : ℝ} (hA : 0 < A) (h₀ : 0 ≤ σ₀) (hσ : σ₀ < σ) :
@@ -162,19 +205,23 @@ theorem twoTests {A n s₁ s₂ r₁ r₂ : ℝ} (hA : 0 < A) (h₁ : 0 < s₁) 
   rw [eq_div_iff hl, e₁, e₂, mul_div_mul_left _ _ hA.ne', ← div_rpow h₂.le h₁.le,
     log_rpow (by positivity)]
 
-/-- **Mean exponent.** If the exponent of the creep law `f` varies continuously with stress, the
-formula for two tests gives its mean value over the logarithm of the stress between them. -/
-theorem meanExponent {f : ℝ → ℝ} {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (r₁ : 0 < f s₁)
-    (r₂ : 0 < f s₂)
+/-- **Mean exponent.** If the exponent of the creep law `f` varies continuously with stress,
+the formula for tests at two different stresses gives its mean value over the logarithm of the
+stress between them. -/
+theorem meanExponent {f : ℝ → ℝ} {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂ : 0 < s₂) (differ : s₁ ≠ s₂)
+    (r₁ : 0 < f s₁) (r₂ : 0 < f s₂)
     (diff : ∀ x ∈ uIcc (log s₁) (log s₂), DifferentiableAt ℝ (fun x => log (f (exp x))) x)
     (cont : ContinuousOn (fun x => exponent f (exp x)) (uIcc (log s₁) (log s₂))) :
-    (∫ x in log s₁..log s₂, exponent f (exp x)) / (log s₂ - log s₁) =
+    log (s₂ / s₁) ≠ 0 ∧ (∫ x in log s₁..log s₂, exponent f (exp x)) / (log s₂ - log s₁) =
       log (f s₂ / f s₁) / log (s₂ / s₁) := by
   have h : ∀ x ∈ uIcc (log s₁) (log s₂),
       HasDerivAt (fun x => log (f (exp x))) (exponent f (exp x)) x := fun x hx => by
     simpa [exponent] using (diff x hx).hasDerivAt
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h cont.intervalIntegrable, exp_log h₁,
-    exp_log h₂, log_div r₂.ne' r₁.ne', log_div h₂.ne' h₁.ne']
+  refine ⟨?_, ?_⟩
+  · rw [log_div h₂.ne' h₁.ne', sub_ne_zero]
+    exact fun e => differ (log_injOn_pos (mem_Ioi.2 h₂) (mem_Ioi.2 h₁) e).symm
+  · rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h cont.intervalIntegrable, exp_log h₁,
+      exp_log h₂, log_div r₂.ne' r₁.ne', log_div h₂.ne' h₁.ne']
 
 /-- **Error of the exponent from two tests.** `X` and `Y` are the logarithms of the two measured
 creep rates. They are independent and have the standard deviation `s`. The exponent, which is
@@ -216,8 +263,8 @@ lemma sum_sub_mean [Nonempty ι] (v : ι → ℝ) : ∑ i, (v i - mean v) = 0 :=
   rw [Finset.sum_sub_distrib]; simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mean]
   field_simp; ring
 
-/-- Sum of the squares of the distances from the line with the slope `b` and the value `c` at the
-mean of `x`. -/
+/-- Sum of the squares of the distances from the line with the slope `b` and the value `c` at
+the mean of `x`. -/
 lemma sum_line [Nonempty ι] (x y : ι → ℝ) (hx : squares x ≠ 0) (b c : ℝ) :
     ∑ i, (y i - (c + b * (x i - mean x))) ^ 2 =
       ∑ i, (y i - mean y) ^ 2 + Fintype.card ι * (mean y - c) ^ 2 +
@@ -235,8 +282,8 @@ lemma sum_line [Nonempty ι] (x y : ι → ℝ) (hx : squares x ≠ 0) (b c : �
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   rw [show ∑ i, (x i - mean x) ^ 2 = squares x from rfl]; ring
 
-/-- **Least squares.** No line has a smaller sum of the squares of the distances than the line with
-the slope `slope x y` through the point of the means. -/
+/-- **Least squares.** No line has a smaller sum of the squares of the distances than the line
+with the slope `slope x y` through the point of the means. -/
 theorem leastSquares [Nonempty ι] (x y : ι → ℝ) (hx : squares x ≠ 0) (a b : ℝ) :
     ∑ i, residual x y i ^ 2 ≤ ∑ i, (y i - (a + b * x i)) ^ 2 := by
   have h0 : 0 ≤ squares x := Finset.sum_nonneg fun i _ => sq_nonneg _
@@ -248,8 +295,9 @@ theorem leastSquares [Nonempty ι] (x y : ι → ℝ) (hx : squares x ≠ 0) (a 
   nlinarith [mul_nonneg h0 (sq_nonneg (b - slope x y)),
     mul_nonneg k0 (sq_nonneg (mean y - (a + b * mean x)))]
 
-/-- Independent errors with the mean 0 and the standard deviation `s`: the sum with the factors `c`
-has the mean 0, and its square has the mean `s²` times the sum of the squares of the factors. -/
+/-- Independent errors with the mean 0 and the standard deviation `s`: the sum with the
+factors `c` has the mean 0, and its square has the mean `s²` times the sum of the squares of
+the factors. -/
 lemma sum_errors [IsProbabilityMeasure μ] {e : ι → Ω → ℝ} {s : ℝ} (sq : ∀ i, MemLp (e i) 2 μ)
     (zero : ∀ i, ∫ ω, e i ω ∂μ = 0) (var : ∀ i, Var[e i; μ] = s ^ 2)
     (ind : ∀ i j, i ≠ j → IndepFun (e i) (e j) μ) (c : ι → ℝ) :
@@ -284,9 +332,9 @@ lemma slope_error [Nonempty ι] (x e : ι → ℝ) (hx : squares x ≠ 0) (a b :
     zero_mul, zero_add, add_div, mul_div_cancel_right₀ _ hx, Finset.sum_div]
   congr 1; exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- **Error of the slope.** The values `y i = a + b x i + e i` contain independent errors `e i` with
-the mean 0 and the standard deviation `s`. The numbers `x i` are fixed and not all equal. Then the
-slope of the line of least squares has the mean `b` and the standard deviation
+/-- **Error of the slope.** The values `y i = a + b x i + e i` contain independent errors `e
+i` with the mean 0 and the standard deviation `s`. The numbers `x i` are fixed and not all
+equal. Then the slope of the line of least squares has the mean `b` and the standard deviation
 `s / √(Σ (x i - mean x)²)`. -/
 theorem slopeError [Nonempty ι] [IsProbabilityMeasure μ] {x : ι → ℝ} {e : ι → Ω → ℝ} {a b s : ℝ}
     (hs : 0 ≤ s) (hx : squares x ≠ 0) (sq : ∀ i, MemLp (e i) 2 μ)
@@ -307,8 +355,8 @@ theorem slopeError [Nonempty ι] [IsProbabilityMeasure μ] {x : ι → ℝ} {e :
       show s ^ 2 * (squares x / squares x ^ 2) = s ^ 2 / squares x by field_simp,
       sqrt_div (sq_nonneg s), sqrt_sq hs]
 
-/-- **Standard deviation from the residuals.** Under the conditions of `slopeError`, with `k ≠ 2`
-points, the sum of the squares of the residuals divided by `k - 2` has the mean `s²`. -/
+/-- **Standard deviation from the residuals.** Under the conditions of `slopeError`, with `k ≠
+2` points, the sum of the squares of the residuals divided by `k - 2` has the mean `s²`. -/
 theorem residualVariance [Nonempty ι] [IsProbabilityMeasure μ] {x : ι → ℝ} {e : ι → Ω → ℝ}
     {a b s : ℝ} (hk : (Fintype.card ι : ℝ) ≠ 2) (hx : squares x ≠ 0)
     (sq : ∀ i, MemLp (e i) 2 μ) (zero : ∀ i, ∫ ω, e i ω ∂μ = 0) (var : ∀ i, Var[e i; μ] = s ^ 2)
@@ -505,6 +553,19 @@ theorem quartic {b G M α : ℝ} {r ρ v : ℝ → ℝ} (hb : 0 < b) (hG : 0 < G
   have vel : ∀ σ > 0, v σ = M * b * σ ^ (2 : ℝ) := by simpa using velocity
   rw [dislocationExponent hb hG hα hM density₀ orowan density vel σ hσ]; norm_num
 
+/-- **Exponent of a power law that follows from a change of scale.** If the creep rate at
+every positive stress is `R 1 σ ^ (m + 2)`, and if it is not zero at the stress 1, its stress
+exponent is `m + 2` at every positive stress. -/
+theorem scalingExponent {R : ℝ → ℝ} {m : ℝ} (law : ∀ σ > 0, R σ = R 1 * σ ^ (m + 2))
+    (h : R 1 ≠ 0) :
+    ∀ σ > 0, exponent R σ = m + 2 := by
+  intro σ _
+  have e : (fun x => log (R (exp x))) = fun x => log (R 1) + (m + 2) * x := by
+    funext x
+    rw [law _ (exp_pos x), log_mul h (by positivity), log_rpow (exp_pos x), log_exp]
+  rw [exponent, e]
+  simp
+
 /-! ## Pipe under internal pressure -/
 
 /-- **Hoop stress.** The pressure `p` acts on the inner surface of the upper half of a pipe with
@@ -582,6 +643,21 @@ theorem higherLoad {B c' n P q : ℝ} (hq : 0 < q) (hP : 0 < P) :
     (q * P) / ((n + 1) * B) * (c' * (q * P) ^ n) =
       q ^ (n + 1) * (P / ((n + 1) * B) * (c' * P ^ n)) := by
   rw [mul_rpow hq.le hP.le, rpow_add_one hq.ne']; ring
+
+/-! ## Elastic field at a crack tip -/
+
+/-- **Product of elastic stress and strain.** The strain `H s` is a linear function of the
+stress `s`. If the stress is `K / √(2 π r)` times the components `f`, the product of stress
+and strain is `K² / (2 π r)` times the product for `f`. -/
+theorem elasticProduct (H : Matrix (Fin 3) (Fin 3) ℝ →ₗ[ℝ] Matrix (Fin 3) (Fin 3) ℝ)
+    (f : Matrix (Fin 3) (Fin 3) ℝ) {K r : ℝ} (hr : 0 < r) :
+    ∑ i, ∑ j, ((K / √(2 * π * r)) • f) i j * H ((K / √(2 * π * r)) • f) i j =
+      K ^ 2 / (2 * π * r) * ∑ i, ∑ j, f i j * H f i j := by
+  have h : K ^ 2 / (2 * π * r) = (K / √(2 * π * r)) * (K / √(2 * π * r)) := by
+    rw [div_mul_div_comm, mul_self_sqrt (by positivity), sq]
+  rw [h, map_smul]
+  simp only [Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-! ## Creep law for a general state of stress -/
 
@@ -677,23 +753,169 @@ lemma mixed {f : ℝ × ℝ → ℝ} {U : Set (ℝ × ℝ)} (hU : IsOpen U) (hf 
   rw [e, e]
   exact (h.isSymmSndFDerivAt (by simp)).eq _ _
 
-/-- **Density and stress.** The density is the same function `w` of the strain rates `e₁`, `e₂` in
-the directions `x`, `y` and of the shear rate `e₃` at every position. At the strain rates of the
-point `p` its derivatives are the stresses `s₁`, `s₂` and twice the shear stress `s₃`. Then the
-derivative of the density with respect to `x` is the stress times the derivative of the strain
+/-- **Definition.** Density of the creep power that belongs to the stress `s` and its creep
 rate. -/
-theorem densityAndStress {w : ℝ × ℝ × ℝ → ℝ} {e₁ e₂ e₃ : ℝ × ℝ → ℝ} {s₁ s₂ s₃ : ℝ} {p : ℝ × ℝ}
-    (stress : HasFDerivAt w (s₁ • ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ) +
-      s₂ • (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)) +
-      (2 * s₃) • (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)))
-      (e₁ p, e₂ p, e₃ p))
-    (h₁ : DifferentiableAt ℝ e₁ p) (h₂ : DifferentiableAt ℝ e₂ p)
-    (h₃ : DifferentiableAt ℝ e₃ p) :
-    dx (fun q => w (e₁ q, e₂ q, e₃ q)) p = s₁ * dx e₁ p + s₂ * dx e₂ p + 2 * (s₃ * dx e₃ p) := by
-  have h := HasFDerivAt.comp p stress
-    (h₁.hasFDerivAt.prodMk (h₂.hasFDerivAt.prodMk h₃.hasFDerivAt))
-  rw [dx, show (fun q => w (e₁ q, e₂ q, e₃ q)) = w ∘ fun q => (e₁ q, e₂ q, e₃ q) from rfl, h.fderiv]
-  simp [dx]; ring
+noncomputable def density (A n : ℝ) (s : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
+  n / (n + 1) * ∑ i, ∑ j, s i j * creepRate A n s i j
+
+lemma deviator_trace (s : Matrix (Fin 3) (Fin 3) ℝ) :
+    deviator s 0 0 + deviator s 1 1 + deviator s 2 2 = 0 := by
+  simp [deviator, Matrix.trace_fin_three]; ring
+
+lemma mises_sq (s : Matrix (Fin 3) (Fin 3) ℝ) :
+    ∑ i, ∑ j, deviator s i j ^ 2 = 2 / 3 * mises s ^ 2 := by
+  rw [mises, sq_sqrt (by positivity)]; ring
+
+/-- The product of a stress and a deviator is that of the two deviators. -/
+lemma work_deviator (s d : Matrix (Fin 3) (Fin 3) ℝ) (hd : d 0 0 + d 1 1 + d 2 2 = 0) :
+    ∑ i, ∑ j, s i j * d i j = ∑ i, ∑ j, deviator s i j * d i j := by
+  simp [deviator, Fin.sum_univ_three, Matrix.trace_fin_three]
+  linear_combination (s 0 0 + s 1 1 + s 2 2) / 3 * hd
+
+lemma density_eq (A n : ℝ) {s : Matrix (Fin 3) (Fin 3) ℝ} (hs : 0 ≤ mises s) (hn : 0 < n) :
+    density A n s = n / (n + 1) * A * mises s ^ (n + 1) := by
+  have h : ∑ i, ∑ j, s i j * creepRate A n s i j = A * mises s ^ (n + 1) := by
+    have h1 := work_deviator s (deviator s) (deviator_trace s)
+    have h2 : ∑ i, ∑ j, s i j * creepRate A n s i j =
+        3 / 2 * A * mises s ^ (n - 1) * ∑ i, ∑ j, s i j * deviator s i j := by
+      simp only [creepRate, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    have h3 : ∑ i, ∑ j, deviator s i j * deviator s i j = 2 / 3 * mises s ^ 2 := by
+      rw [← mises_sq]; simp only [sq]
+    rw [h2, h1, h3]
+    rcases hs.eq_or_lt with h0 | h0
+    · simp [← h0, zero_rpow (show n + 1 ≠ 0 by linarith)]
+    · rw [show n + 1 = n - 1 + 2 by ring, rpow_add h0, rpow_two]; ring
+  rw [density, h]; ring
+
+section Way
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Derivative of the density in any direction. -/
+lemma density_deriv (A : ℝ) {n : ℝ} (hn : 0 < n) {S : E → Matrix (Fin 3) (Fin 3) ℝ} {p : E}
+    (smooth : ∀ i j, DifferentiableAt ℝ (fun q => S q i j) p) (hm : mises (S p) ≠ 0) :
+    DifferentiableAt ℝ (fun q => density A n (S q)) p ∧
+    (∀ i j, DifferentiableAt ℝ (fun q => creepRate A n (S q) i j) p) ∧
+    ∀ e : E, fderiv ℝ (fun q => density A n (S q)) p e =
+      ∑ i, ∑ j, S p i j * fderiv ℝ (fun q => creepRate A n (S q) i j) p e := by
+  have pos : 0 < mises (S p) := lt_of_le_of_ne (sqrt_nonneg _) (Ne.symm hm)
+  have hD : ∀ i j, DifferentiableAt ℝ (fun q => deviator (S q) i j) p := by
+    intro i j
+    simp only [deviator, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace_fin_three]
+    have := smooth i j; have := smooth 0 0; have := smooth 1 1; have := smooth 2 2
+    fun_prop
+  have hM : DifferentiableAt ℝ (fun q => mises (S q)) p := by
+    unfold mises
+    refine DifferentiableAt.sqrt ?_ ?_
+    · refine DifferentiableAt.const_mul ?_ _
+      exact DifferentiableAt.fun_sum fun i _ => DifferentiableAt.fun_sum fun j _ => (hD i j).pow 2
+    · intro h; apply hm; rw [mises, h, sqrt_zero]
+  have hP : ∀ a : ℝ, HasFDerivAt (fun q => mises (S q) ^ a)
+      ((a * mises (S p) ^ (a - 1)) • fderiv ℝ (fun q => mises (S q)) p) p :=
+    fun a => hM.hasFDerivAt.rpow_const (Or.inl hm)
+  have hW : (fun q => density A n (S q)) = fun q => n / (n + 1) * A * mises (S q) ^ (n + 1) := by
+    funext q; exact density_eq A n (sqrt_nonneg _) hn
+  have hE : ∀ i j, HasFDerivAt (fun q => creepRate A n (S q) i j)
+      ((3 / 2 * A * mises (S p) ^ (n - 1)) • fderiv ℝ (fun q => deviator (S q) i j) p +
+        deviator (S p) i j • ((3 / 2 * A) • (((n - 1) * mises (S p) ^ (n - 1 - 1)) •
+          fderiv ℝ (fun q => mises (S q)) p))) p := by
+    intro i j
+    have := ((hP (n - 1)).const_mul (3 / 2 * A)).mul (hD i j).hasFDerivAt
+    exact this
+  have hW' := (hP (n + 1)).const_mul (n / (n + 1) * A)
+  refine ⟨by rw [hW]; exact hW'.differentiableAt, fun i j => (hE i j).differentiableAt, fun e => ?_⟩
+  have sq' : ∑ i, ∑ j, deviator (S p) i j * fderiv ℝ (fun q => deviator (S q) i j) p e =
+      2 / 3 * mises (S p) * fderiv ℝ (fun q => mises (S q)) p e := by
+    have h1 : HasFDerivAt (fun q => ∑ i, ∑ j, deviator (S q) i j ^ 2)
+        (∑ i, ∑ j, (2 * deviator (S p) i j ^ 1) • fderiv ℝ (fun q => deviator (S q) i j) p) p := by
+      refine HasFDerivAt.fun_sum fun i _ => HasFDerivAt.fun_sum fun j _ => ?_
+      simpa using (hD i j).hasFDerivAt.pow 2
+    have h2 : HasFDerivAt (fun q => 2 / 3 * mises (S q) ^ 2)
+        ((2 / 3 : ℝ) • ((2 * mises (S p) ^ 1) • fderiv ℝ (fun q => mises (S q)) p)) p := by
+      simpa using (hM.hasFDerivAt.pow 2).const_mul (2 / 3)
+    rw [show (fun q => ∑ i, ∑ j, deviator (S q) i j ^ 2) = fun q => 2 / 3 * mises (S q) ^ 2 from
+      funext fun q => mises_sq (S q)] at h1
+    have h3 := congrArg (fun L => L e) (h1.unique h2)
+    simp [Fin.sum_univ_three] at h3 ⊢
+    linarith
+  have tr : ∑ i, fderiv ℝ (fun q => deviator (S q) i i) p e = 0 := by
+    have h1 : HasFDerivAt (fun q => ∑ i, deviator (S q) i i)
+        (∑ i, fderiv ℝ (fun q => deviator (S q) i i) p) p :=
+      HasFDerivAt.fun_sum fun i _ => (hD i i).hasFDerivAt
+    rw [show (fun q => ∑ i, deviator (S q) i i) = fun _ => 0 from
+      funext fun q => by rw [Fin.sum_univ_three]; exact deviator_trace (S q)] at h1
+    have h3 := congrArg (fun L => L e) (h1.unique (hasFDerivAt_const 0 p))
+    simpa using h3
+  have w1 := work_deviator (S p) (Matrix.of fun i j => fderiv ℝ (fun q => deviator (S q) i j) p e)
+    (by simpa [Fin.sum_univ_three] using tr)
+  have w2 := work_deviator (S p) (deviator (S p)) (deviator_trace (S p))
+  have w3 := mises_sq (S p)
+  simp only [Matrix.of_apply] at w1
+  rw [sq'] at w1
+  have left : fderiv ℝ (fun q => density A n (S q)) p e =
+      n * A * mises (S p) ^ n * fderiv ℝ (fun q => mises (S q)) p e := by
+    rw [hW, hW'.fderiv]
+    simp
+    field_simp
+  have right : ∑ i, ∑ j, S p i j * fderiv ℝ (fun q => creepRate A n (S q) i j) p e =
+      3 / 2 * A * mises (S p) ^ (n - 1) *
+        ∑ i, ∑ j, S p i j * fderiv ℝ (fun q => deviator (S q) i j) p e +
+      3 / 2 * A * ((n - 1) * mises (S p) ^ (n - 1 - 1)) * fderiv ℝ (fun q => mises (S q)) p e *
+        ∑ i, ∑ j, S p i j * deviator (S p) i j := by
+    simp only [fun i j => (hE i j).fderiv, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    simp; ring
+  rw [left, right, w1, w2, show ∑ i, ∑ j, deviator (S p) i j * deviator (S p) i j =
+    2 / 3 * mises (S p) ^ 2 by rw [← w3]; simp only [sq]]
+  rw [rpow_sub_one hm (n - 1), rpow_sub_one hm n]
+  field_simp; ring
+
+end Way
+
+/-- **The density does not depend on the intermediate states.** The stress `S` changes
+continuously from zero to `s` between the times `a` and `b`. Between them it has a derivative
+and its equivalent stress is not zero. Then the work of the stress on the changes of the creep
+rate is `n / (n + 1)` times the product of the final stress and its creep rate, if the
+integral exists. -/
+theorem densityOfWay (A : ℝ) {n a b : ℝ} (hn : 0 < n) (hab : a ≤ b)
+    {S : ℝ → Matrix (Fin 3) (Fin 3) ℝ} {s : Matrix (Fin 3) (Fin 3) ℝ} (start : S a = 0)
+    (final : S b = s) (cont : ∀ i j, ContinuousOn (fun τ => S τ i j) (Icc a b))
+    (smooth : ∀ τ ∈ Ioo a b, ∀ i j, DifferentiableAt ℝ (fun τ => S τ i j) τ)
+    (stress : ∀ τ ∈ Ioo a b, mises (S τ) ≠ 0)
+    (exists' : IntervalIntegrable (fun τ => ∑ i, ∑ j, S τ i j *
+      deriv (fun τ => creepRate A n (S τ) i j) τ) volume a b) :
+    ∫ τ in a..b, ∑ i, ∑ j, S τ i j * deriv (fun τ => creepRate A n (S τ) i j) τ =
+      n / (n + 1) * ∑ i, ∑ j, s i j * creepRate A n s i j := by
+  have hD : ∀ i j, ContinuousOn (fun τ => deviator (S τ) i j) (Icc a b) := by
+    intro i j
+    simp only [deviator, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace_fin_three]
+    have := cont i j; have := cont 0 0; have := cont 1 1; have := cont 2 2
+    fun_prop
+  have hW : ContinuousOn (fun τ => density A n (S τ)) (Icc a b) := by
+    have e : (fun τ => density A n (S τ)) =
+        fun τ => n / (n + 1) * A * mises (S τ) ^ (n + 1) := by
+      funext τ; exact density_eq A n (sqrt_nonneg _) hn
+    rw [e]
+    refine continuousOn_const.mul (ContinuousOn.rpow_const ?_ fun _ _ => Or.inr (by linarith))
+    exact (continuousOn_const.mul (continuousOn_finsetSum _ fun i _ =>
+      continuousOn_finsetSum _ fun j _ => (hD i j).pow 2)).sqrt
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab hW (fun τ hτ => by
+    have h1 := density_deriv A hn (smooth τ hτ) (stress τ hτ)
+    have h2 := h1.1.hasDerivAt
+    rwa [show deriv (fun q => density A n (S q)) τ = ∑ i, ∑ j, S τ i j *
+      deriv (fun τ => creepRate A n (S τ) i j) τ from h1.2.2 1] at h2) exists'
+  rw [h, start, final, density_eq A n (sqrt_nonneg _) hn (s := 0)]
+  simp [density, mises, deviator, zero_rpow (show n + 1 ≠ 0 by linarith)]
+
+/-- **Density and stress for the creep law.** At a point at which the stress components have
+derivatives and the equivalent stress is not zero, the derivative of the density with respect
+to `x` is the stress times the derivative of the creep rate, added over all components. -/
+theorem densityOfLaw (A : ℝ) {n : ℝ} (hn : 0 < n) {S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ}
+    {p : ℝ × ℝ} (smooth : ∀ i j, DifferentiableAt ℝ (fun q => S q i j) p)
+    (stress : mises (S p) ≠ 0) :
+    dx (fun q => density A n (S q)) p =
+      ∑ i, ∑ j, S p i j * dx (fun q => creepRate A n (S q) i j) p :=
+  (density_deriv A hn smooth stress).2.2 (1, 0)
 
 /-- **Integral around a rectangle.** In an open region `U` the stress components `s`, the
 velocities `u₁` in the direction `x` and `u₂` in the direction `y` and the density `W` are
@@ -775,6 +997,64 @@ theorem rectangle {U : Set (ℝ × ℝ)} (hU : IsOpen U) {s₁₁ s₁₂ s₂�
   simp only [f, g, intervalIntegral.integral_neg] at key
   linarith
 
+/-- **Integral around a rectangle for the creep law.** The stress has the components `s₁₁`,
+`s₁₂`, `s₂₂` in the plane and `s₃₃` across it. Its creep rate is the strain rate of the
+velocities `u₁` and `u₂`. Across the plane either the creep rate is zero (plane strain) or the
+stress is zero (plane stress). The stress is smooth and in equilibrium, and its equivalent
+stress is not zero. Then the integral of `C*` with the density of the creep law around every
+rectangle in `U` is zero. -/
+theorem rectangleOfLaw (A : ℝ) {n : ℝ} (hn : 0 < n) {U : Set (ℝ × ℝ)} (hU : IsOpen U)
+    {s₁₁ s₁₂ s₂₂ s₃₃ u₁ u₂ : ℝ × ℝ → ℝ} {S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ}
+    (hS : ∀ p, S p = !![s₁₁ p, s₁₂ p, 0; s₁₂ p, s₂₂ p, 0; 0, 0, s₃₃ p])
+    (h₁₁ : ContDiffOn ℝ 1 s₁₁ U) (h₁₂ : ContDiffOn ℝ 1 s₁₂ U) (h₂₂ : ContDiffOn ℝ 1 s₂₂ U)
+    (h₃₃ : ContDiffOn ℝ 1 s₃₃ U) (h₁ : ContDiffOn ℝ 2 u₁ U) (h₂ : ContDiffOn ℝ 2 u₂ U)
+    (stress : ∀ p ∈ U, mises (S p) ≠ 0)
+    (equilibrium : ∀ p ∈ U, dx s₁₁ p + dy s₁₂ p = 0 ∧ dx s₁₂ p + dy s₂₂ p = 0)
+    (rate : ∀ p ∈ U, creepRate A n (S p) 0 0 = dx u₁ p ∧ creepRate A n (S p) 1 1 = dy u₂ p ∧
+      creepRate A n (S p) 0 1 = (dy u₁ p + dx u₂ p) / 2)
+    (plane : (∀ p ∈ U, creepRate A n (S p) 2 2 = 0) ∨ ∀ p ∈ U, s₃₃ p = 0)
+    {a₁ b₁ a₂ b₂ : ℝ} (inside : uIcc a₁ b₁ ×ˢ uIcc a₂ b₂ ⊆ U) :
+    (∫ y in a₂..b₂, (density A n (S (b₁, y)) -
+        (s₁₁ (b₁, y) * dx u₁ (b₁, y) + s₁₂ (b₁, y) * dx u₂ (b₁, y)))) -
+      (∫ x in a₁..b₁, (s₁₂ (x, b₂) * dx u₁ (x, b₂) + s₂₂ (x, b₂) * dx u₂ (x, b₂))) -
+      (∫ y in a₂..b₂, (density A n (S (a₁, y)) -
+        (s₁₁ (a₁, y) * dx u₁ (a₁, y) + s₁₂ (a₁, y) * dx u₂ (a₁, y)))) +
+      (∫ x in a₁..b₁, (s₁₂ (x, a₂) * dx u₁ (x, a₂) + s₂₂ (x, a₂) * dx u₂ (x, a₂))) = 0 := by
+  have hC : ∀ i j, ContDiffOn ℝ 1 (fun q => S q i j) U := by
+    intro i j
+    simp only [hS]
+    fin_cases i <;> fin_cases j <;> simp <;> first | assumption | exact contDiffOn_const
+  have hD : ∀ i j, ContDiffOn ℝ 1 (fun q => deviator (S q) i j) U := by
+    intro i j
+    simp only [deviator, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace_fin_three]
+    exact (hC i j).sub ((((hC 0 0).add (hC 1 1)).add (hC 2 2)).div_const 3 |>.mul contDiffOn_const)
+  have hW : ContDiffOn ℝ 1 (fun q => density A n (S q)) U := by
+    have e : (fun q => density A n (S q)) =
+        fun q => n / (n + 1) * A * mises (S q) ^ (n + 1) := by
+      funext q; exact density_eq A n (sqrt_nonneg _) hn
+    rw [e]
+    refine contDiffOn_const.mul (ContDiffOn.rpow_const_of_ne ?_ stress)
+    unfold mises
+    refine ContDiffOn.sqrt (contDiffOn_const.mul (ContDiffOn.sum fun i _ => ContDiffOn.sum fun j _ =>
+      (hD i j).pow 2)) fun q hq h => stress q hq ?_
+    rw [mises, h, sqrt_zero]
+  refine rectangle hU h₁₁ h₁₂ h₂₂ h₁ h₂ hW equilibrium (fun p hp => ?_) inside
+  have near : ∀ {f g : ℝ × ℝ → ℝ}, (∀ q ∈ U, f q = g q) → dx f p = dx g p := fun {f g} h => by
+    have e : f =ᶠ[𝓝 p] g := Filter.eventually_of_mem (hU.mem_nhds hp) h
+    rw [dx, dx, e.fderiv_eq]
+  have smooth : ∀ i j, DifferentiableAt ℝ (fun q => S q i j) p := fun i j =>
+    ((hC i j).contDiffAt (hU.mem_nhds hp)).differentiableAt (by norm_num)
+  rw [densityOfLaw A hn smooth (stress p hp), ← near fun q hq => (rate q hq).1,
+    ← near fun q hq => (rate q hq).2.1, ← near fun q hq => (rate q hq).2.2]
+  have sym : ∀ q, creepRate A n (S q) 1 0 = creepRate A n (S q) 0 1 := fun q => by
+    simp [creepRate, deviator, hS q]
+  have across : S p 2 2 * dx (fun q => creepRate A n (S q) 2 2) p = 0 := by
+    rcases plane with h | h
+    · rw [near h]; simp [dx]
+    · simp [hS p, h p hp]
+  simp only [Fin.sum_univ_three, sym, across]
+  simp [hS p]; ring
+
 /-! ## Stationary crack -/
 
 /-- **Exponent of the field at a stationary tip.** `F r` is the integral over the angle of the
@@ -806,6 +1086,97 @@ theorem stationaryExponent {C I n p : ℝ} {F : ℝ → ℝ} (hn : 0 < n) (hC : 
     have h2 := h1.const_mul C
     rw [mul_zero] at h2
     exact hI (tendsto_nhds_unique key h2)
+
+/-- **Integral on a circle.** On the circle of the radius `r` the position is `(r cos θ, r sin
+θ)`. The integral of `W dy - T dℓ` with the element of length `dℓ` is `r` times the integral
+of `W cos θ - T` over the angle. -/
+theorem circle (W : ℝ × ℝ → ℝ) (T : ℝ → ℝ) {r : ℝ} (hr : 0 < r) :
+    ∫ θ in -π..π, (W (r * cos θ, r * sin θ) * deriv (fun θ => r * sin θ) θ -
+      T θ * √(deriv (fun θ => r * cos θ) θ ^ 2 + deriv (fun θ => r * sin θ) θ ^ 2)) =
+    r * ∫ θ in -π..π, (W (r * cos θ, r * sin θ) * cos θ - T θ) := by
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun θ _ => ?_
+  have h₁ : deriv (fun θ => r * sin θ) θ = r * cos θ := ((hasDerivAt_sin θ).const_mul r).deriv
+  have h₂ : deriv (fun θ => r * cos θ) θ = r * -sin θ := ((hasDerivAt_cos θ).const_mul r).deriv
+  have h₃ : √((r * -sin θ) ^ 2 + (r * cos θ) ^ 2) = r := by
+    rw [show (r * -sin θ) ^ 2 + (r * cos θ) ^ 2 = r ^ 2 by
+      linear_combination r ^ 2 * sin_sq_add_cos_sq θ, sqrt_sq hr.le]
+  simp only [h₁, h₂, h₃]; ring
+
+/-- **Definition.** Integrand of `C*` over the angle on the circle of the radius `r`, for the
+stress `S` and the velocities `u` in the directions `x`, `y` and `z`: the density times `cos
+θ` without the traction times the derivative of the velocity with respect to `x`. -/
+noncomputable def integrand (A n : ℝ) (S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ)
+    (u : Fin 3 → ℝ × ℝ → ℝ) (r θ : ℝ) : ℝ :=
+  density A n (S (r * cos θ, r * sin θ)) * cos θ -
+    ∑ i, (S (r * cos θ, r * sin θ) i 0 * cos θ + S (r * cos θ, r * sin θ) i 1 * sin θ) *
+      dx (u i) (r * cos θ, r * sin θ)
+
+/-- **Order of the integral.** If both coordinates are multiplied by `c > 0`, the stress is
+multiplied by `c ^ (-p)` and the velocities by `c ^ (1 - n p)`. Then the integral over the
+angle on the circle of the radius `r` is `r ^ (-(n + 1) p)` times that on the circle of the
+radius 1. -/
+theorem orderOfField {A n p : ℝ} {S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ}
+    {u : Fin 3 → ℝ × ℝ → ℝ}
+    (stress : ∀ c > 0, ∀ q : ℝ × ℝ, S (c * q.1, c * q.2) = c ^ (-p) • S q)
+    (velocity : ∀ i, ∀ c > 0, ∀ q : ℝ × ℝ, u i (c * q.1, c * q.2) = c ^ (1 - n * p) * u i q)
+    {r : ℝ} (hr : 0 < r) :
+    ∫ θ in -π..π, integrand A n S u r θ =
+      r ^ (-((n + 1) * p)) * ∫ θ in -π..π, integrand A n S u 1 θ := by
+  have hdx : ∀ i, ∀ q : ℝ × ℝ, dx (u i) (r * q.1, r * q.2) = r ^ (-(n * p)) * dx (u i) q := by
+    intro i q
+    have h1 : (fun q : ℝ × ℝ => u i (r • q)) = fun q => r ^ (1 - n * p) * u i q := by
+      funext q; exact velocity i r hr q
+    have h2 := fderiv_comp_smul (𝕜 := ℝ) (f := u i) (x := q) r
+    have : Invertible (r ^ (1 - n * p)) := invertibleOfNonzero (by positivity)
+    rw [h1, show (fun q => r ^ (1 - n * p) * u i q) = r ^ (1 - n * p) • u i from rfl,
+      fderiv_const_smul_of_invertible] at h2
+    have h3 : r ^ (1 - n * p) * fderiv ℝ (u i) q (1, 0) = r * fderiv ℝ (u i) (r • q) (1, 0) := by
+      simpa using congrArg (fun L => L (1, 0)) h2
+    have h4 : r ^ (1 - n * p) = r * r ^ (-(n * p)) := by
+      rw [sub_eq_add_neg, rpow_add hr, rpow_one]
+    rw [h4, mul_assoc] at h3
+    have h5 := mul_left_cancel₀ hr.ne' h3
+    rw [dx, dx, h5]; rfl
+  have hd : ∀ s : Matrix (Fin 3) (Fin 3) ℝ,
+      density A n (r ^ (-p) • s) = r ^ (-((n + 1) * p)) * density A n s := by
+    intro s
+    have e : r ^ (-((n + 1) * p)) = r ^ (-p) * (r ^ (-p)) ^ n := by
+      rw [← rpow_mul hr.le, ← rpow_add hr]; congr 1; ring
+    rw [density, density, creepRate_smul A n (by positivity), e]
+    simp only [Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun θ _ => ?_
+  have e : r ^ (-((n + 1) * p)) = r ^ (-p) * r ^ (-(n * p)) := by
+    rw [← rpow_add hr]; congr 1; ring
+  have h1 := stress r hr (cos θ, sin θ)
+  have h2 := fun i => hdx i (cos θ, sin θ)
+  simp only at h1 h2
+  simp only [integrand, one_mul, h1, h2, hd]
+  rw [mul_sub, ← mul_assoc, Finset.mul_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [e]; simp only [Matrix.smul_apply, smul_eq_mul]; ring
+
+/-- **Exponent of a field of powers at a stationary tip.** Stress and velocities are the
+powers of `orderOfField`. If `C*`, the radius times the integral over the angle, has the same
+value `C ≠ 0` on all small circles, then `p = 1 / (n + 1)`. -/
+theorem fieldExponent {A C n p : ℝ} {S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ}
+    {u : Fin 3 → ℝ × ℝ → ℝ} (hn : 0 < n) (hC : C ≠ 0)
+    (stress : ∀ c > 0, ∀ q : ℝ × ℝ, S (c * q.1, c * q.2) = c ^ (-p) • S q)
+    (velocity : ∀ i, ∀ c > 0, ∀ q : ℝ × ℝ, u i (c * q.1, c * q.2) = c ^ (1 - n * p) * u i q)
+    (path : ∀ᶠ r in 𝓝[>] (0 : ℝ), C = r * ∫ θ in -π..π, integrand A n S u r θ) :
+    p = 1 / (n + 1) := by
+  refine stationaryExponent hn hC (I := ∫ θ in -π..π, integrand A n S u 1 θ) ?_ path ?_
+  · intro h
+    obtain ⟨r, h1, hr⟩ := (path.and self_mem_nhdsWithin).exists
+    rw [orderOfField stress velocity hr, h] at h1
+    exact hC (by simpa using h1)
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
+    rw [orderOfField stress velocity hr, ← mul_assoc, ← rpow_add hr, add_neg_cancel, rpow_zero,
+      one_mul]
 
 /-- **Product of stress and creep rate.** If the stress is `h r ^ (-p)`, the creep rate `g r ^
 (-n p)` and `p = 1 / (n + 1)`, their product is `h g / r`. -/
@@ -869,10 +1240,39 @@ theorem creepZone {A E K n r s t : ℝ} (hA : 0 < A) (hE : 0 < E) (hK : 0 < K) (
     rw [elastic, div_pow, sq_sqrt (by positivity)]; field_simp
   rw [h2, ← h3]; field_simp
 
-/-- **Transition time.** The amplitude `K² / ((n + 1) E' t)` equals `C*` at the time `K² / ((n +
-1) E' C*)` and at no other. -/
-theorem transitionTime {C E K n t : ℝ} (hC : 0 < C) (hE : 0 < E) (hn : 0 < n) (ht : 0 < t) :
-    K ^ 2 / ((n + 1) * E * t) = C ↔ t = K ^ 2 / ((n + 1) * E * C) := by
+/-- **Distance of equal stress.** At the distance `r` the elastic stress `K / √(2 π r)` equals
+the stress `(C / (A I r)) ^ (1 / (n + 1))` with the amplitude `C = K² / ((n + 1) E' t)`. Then
+`r` is `((n + 1) I E' / (2 π E)) ^ (2 / (n - 1))` times the distance of equal strains. -/
+theorem creepZoneStress {A E E' I K n r t : ℝ} (hA : 0 < A) (hE : 0 < E) (hE' : 0 < E')
+    (hI : 0 < I) (hK : 0 < K) (hn : 1 < n) (hr : 0 < r) (ht : 0 < t)
+    (equal : K / √(2 * π * r) =
+      (K ^ 2 / ((n + 1) * E' * t) / (A * I * r)) ^ (1 / (n + 1))) :
+    r = ((n + 1) * I * E' / (2 * π * E)) ^ (2 / (n - 1)) *
+      (K ^ 2 / (2 * π) * (E * A * t) ^ (2 / (n - 1))) := by
+  have hpi := pi_pos
+  have h1 : 0 < n - 1 := by linarith
+  have h2 : 0 < n + 1 := by linarith
+  have l := congrArg log equal
+  rw [log_div hK.ne' (by positivity), log_sqrt (by positivity), log_mul (by positivity) hr.ne',
+    log_rpow (by positivity), log_div (by positivity) (by positivity),
+    log_div (by positivity) (by positivity), log_pow, log_mul (by positivity) ht.ne',
+    log_mul h2.ne' hE'.ne', log_mul (by positivity) hr.ne', log_mul hA.ne' hI.ne'] at l
+  refine log_injOn_pos (mem_Ioi.2 hr) (mem_Ioi.2 (by positivity)) ?_
+  rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
+    log_rpow (by positivity), log_rpow (by positivity), log_div (by positivity) (by positivity),
+    log_div (by positivity) (by positivity), log_pow, log_mul (by positivity) hE'.ne',
+    log_mul h2.ne' hI.ne', log_mul (by positivity) hE.ne', log_mul (by positivity) ht.ne',
+    log_mul hE.ne' hA.ne']
+  push_cast at l ⊢
+  field_simp at l ⊢
+  linarith
+
+/-- **Transition time.** Let `K` not be zero. The amplitude `K² / ((n + 1) E' t)` equals `C*`
+at the positive time `K² / ((n + 1) E' C*)` and at no other positive time. -/
+theorem transitionTime {C E K n : ℝ} (hC : 0 < C) (hE : 0 < E) (hK : K ≠ 0) (hn : 0 < n) :
+    0 < K ^ 2 / ((n + 1) * E * C) ∧
+    ∀ t > 0, K ^ 2 / ((n + 1) * E * t) = C ↔ t = K ^ 2 / ((n + 1) * E * C) := by
+  refine ⟨by positivity, fun t ht => ?_⟩
   rw [div_eq_iff (by positivity), eq_div_iff (by positivity)]
   constructor <;> intro h <;> linarith
 
@@ -1032,8 +1432,8 @@ example : (∫ x in log 1..log 2, exponent (fun s => 3 * s ^ (5 : ℝ)) (exp x))
   have e : (fun x => log (3 * exp x ^ (5 : ℝ))) = fun x => log 3 + 5 * x := by
     funext x
     rw [log_mul three_ne_zero (by positivity), log_rpow (exp_pos x), log_exp]
-  refine meanExponent (f := fun s => 3 * s ^ (5 : ℝ)) one_pos two_pos (by positivity) (by positivity)
-    (fun x _ => ?_) ?_
+  refine (meanExponent (f := fun s => 3 * s ^ (5 : ℝ)) one_pos two_pos (by norm_num) (by positivity)
+    (by positivity) (fun x _ => ?_) ?_).2
   · simp only [e]; fun_prop
   · simp only [norton three_pos (exp_pos _)]; exact continuousOn_const
 
@@ -1054,8 +1454,9 @@ example : √(Var[fun ω : ℝ × ℝ => (ω.2 - ω.1) / 1;
   · rw [← p₁.variance_fun_comp (f := id) aemeasurable_id] at v; simpa using v
   · rw [← p₂.variance_fun_comp (f := id) aemeasurable_id] at v; simpa using v
 
-/-- Three tests at 0, 1 and 2with independent, normally distributed errors of the standard deviation
-1 meet the conditions of `slopeError`. The slope has the mean 5 and the standard deviation `1 / √2`. -/
+/-- Three tests at 0, 1 and 2 with independent, normally distributed errors of the standard
+deviation 1 meet the conditions of `slopeError`. The slope has the mean 5 and the standard
+deviation `1 / √2`. -/
 example : √(Var[fun ω : Fin 3 → ℝ => slope ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i);
     Measure.pi fun _ => gaussianReal 0 1]) = 1 / √2 := by
   have h : squares (![0, 1, 2] : Fin 3 → ℝ) = 2 := by
@@ -1112,6 +1513,122 @@ example :
     (fun p _ => by simp [dx, dy]) (fun p _ => by
       have h₃ : dy (fun p : ℝ × ℝ => p.2) = fun _ => 1 := by funext q; simp [dy, h₂]
       rw [h₃]; simp [dx]) (subset_univ _)
+
+/-- Tension that grows from zero to 1, with the exponent `n = 3` and `A = 1`: the work of the
+stress on the creep rate is 3/4. -/
+example : ∫ τ in (0 : ℝ)..1, ∑ i, ∑ j, (τ • !![(1 : ℝ), 0, 0; 0, 0, 0; 0, 0, 0]) i j *
+    deriv (fun τ : ℝ => creepRate 1 3 (τ • !![(1 : ℝ), 0, 0; 0, 0, 0; 0, 0, 0]) i j) τ = 3 / 4 := by
+  let s : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, 0, 0; 0, 0, 0]
+  have unit : creepRate 1 3 s 0 0 = 1 := by simpa using creepRate_tension 1 3 one_pos
+  have hm : mises s ≠ 0 := by
+    intro h
+    have : creepRate 1 3 s 0 0 = 0 := by
+      rw [creepRate, h, zero_rpow (by norm_num)]; simp
+    linarith
+  have h := densityOfWay 1 (n := 3) three_pos zero_le_one (S := fun τ : ℝ => τ • s) (s := s)
+    (zero_smul ℝ s) (one_smul ℝ s)
+    (fun i j => by simp only [Matrix.smul_apply, smul_eq_mul]; fun_prop)
+    (fun τ _ i j => by simp only [Matrix.smul_apply, smul_eq_mul]; fun_prop)
+    (fun τ hτ => by rw [mises_smul hτ.1.le]; exact mul_ne_zero hτ.1.ne' hm) ?_
+  · rw [show (3 / 4 : ℝ) = 3 / (3 + 1) * ∑ i, ∑ j, s i j * creepRate 1 3 s i j by
+      simp only [Fin.sum_univ_three, unit]; simp [s]; norm_num]
+    exact h
+  · have c : Continuous fun τ : ℝ => ∑ i, ∑ j, τ * s i j * (3 * τ ^ 2 * creepRate 1 3 s i j) := by
+      fun_prop
+    refine (c.intervalIntegrable 0 1).congr fun τ hτ => ?_
+    rw [uIoc_of_le zero_le_one] at hτ
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    have e : (fun τ : ℝ => creepRate 1 3 (τ • s) i j) =ᶠ[𝓝 τ] fun τ => τ ^ 3 * creepRate 1 3 s i j := by
+      filter_upwards [lt_mem_nhds hτ.1] with q hq
+      rw [creepRate_smul 1 3 hq, show (3 : ℝ) = (3 : ℕ) by norm_num, rpow_natCast]; rfl
+    have d := ((hasDerivAt_pow 3 τ).mul_const (creepRate 1 3 s i j)).deriv
+    rw [e.deriv_eq, d]; simp
+
+/-- Uniform tension 1 in the direction `y` in plane strain, with the exponent `n = 3` and `A =
+1`: the stress across the plane is 1/2, the velocities are `-9/16 x` and `9/16 y`. All
+conditions of `rectangleOfLaw` are met. -/
+example (density' : ℝ) (h : density' = density 1 3 !![0, 0, 0; 0, 1, 0; 0, 0, 1 / 2]) :
+    (∫ y in (0 : ℝ)..1, (density' - ((0 : ℝ) * dx (fun p => -(9 / 16) * p.1) (1, y) +
+        0 * dx (fun p => 9 / 16 * p.2) (1, y)))) -
+      (∫ x in (0 : ℝ)..1, ((0 : ℝ) * dx (fun p => -(9 / 16) * p.1) (x, 1) +
+        1 * dx (fun p => 9 / 16 * p.2) (x, 1))) -
+      (∫ y in (0 : ℝ)..1, (density' - ((0 : ℝ) * dx (fun p => -(9 / 16) * p.1) (0, y) +
+        0 * dx (fun p => 9 / 16 * p.2) (0, y)))) +
+      (∫ x in (0 : ℝ)..1, ((0 : ℝ) * dx (fun p => -(9 / 16) * p.1) (x, 0) +
+        1 * dx (fun p => 9 / 16 * p.2) (x, 0))) = 0 := by
+  subst h
+  have m : mises !![(0 : ℝ), 0, 0; 0, 1, 0; 0, 0, 1 / 2] ^ (2 : ℝ) = 3 / 4 := by
+    rw [rpow_two, mises, sq_sqrt (by positivity)]
+    simp [deviator, Fin.sum_univ_three, Matrix.trace_fin_three]; norm_num
+  have e₁ : ∀ p a : ℝ × ℝ, fderiv ℝ (fun p : ℝ × ℝ => -(9 / 16 : ℝ) * p.1) p a = -(9 / 16) * a.1 := by
+    intro p a
+    have h : HasFDerivAt (fun p : ℝ × ℝ => -(9 / 16 : ℝ) * p.1)
+      ((-(9 / 16) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) p := hasFDerivAt_fst.const_mul _
+    rw [h.fderiv]; simp
+  have e₂ : ∀ p a : ℝ × ℝ, fderiv ℝ (fun p : ℝ × ℝ => (9 / 16 : ℝ) * p.2) p a = 9 / 16 * a.2 := by
+    intro p a
+    have h : HasFDerivAt (fun p : ℝ × ℝ => (9 / 16 : ℝ) * p.2)
+      ((9 / 16 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ) p := hasFDerivAt_snd.const_mul _
+    rw [h.fderiv]; simp
+  have rate : creepRate 1 3 !![(0 : ℝ), 0, 0; 0, 1, 0; 0, 0, 1 / 2] =
+      !![-(9 / 16), 0, 0; 0, 9 / 16, 0; 0, 0, 0] := by
+    rw [creepRate, show (3 : ℝ) - 1 = 2 by norm_num, m]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [deviator, Matrix.trace_fin_three] <;> norm_num
+  exact rectangleOfLaw 1 three_pos isOpen_univ (s₁₁ := fun _ => 0) (s₁₂ := fun _ => 0)
+    (s₂₂ := fun _ => 1) (s₃₃ := fun _ => 1 / 2) (u₁ := fun p => -(9 / 16) * p.1)
+    (u₂ := fun p => 9 / 16 * p.2) (S := fun _ => !![0, 0, 0; 0, 1, 0; 0, 0, 1 / 2]) (fun _ => rfl)
+    contDiffOn_const contDiffOn_const contDiffOn_const contDiffOn_const (by fun_prop) (by fun_prop)
+    (fun p _ h => by rw [h, zero_rpow two_ne_zero] at m; norm_num at m)
+    (fun p _ => by simp [dx, dy])
+    (fun p _ => by rw [rate]; simp only [dx, dy, e₁, e₂]; norm_num [Matrix.of_apply])
+    (Or.inl fun p _ => by rw [rate]; simp) (subset_univ _)
+
+/-- A stress in the direction `x` that depends on the angle, with the exponent `n = 1` and `A
+= 1`: `C* = π / 2` on every circle, and the exponent of the stress is 1/2. -/
+example : (1 / 2 : ℝ) = 1 / (1 + 1) := by
+  let S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ := fun q =>
+    (√(2 * √(q.1 ^ 2 + q.2 ^ 2) + q.1) / √(q.1 ^ 2 + q.2 ^ 2)) • !![1, 0, 0; 0, 0, 0; 0, 0, 0]
+  have unit : density 1 1 !![1, 0, 0; 0, 0, 0; 0, 0, 0] = 1 / 2 := by
+    simp [density, creepRate, deviator, Fin.sum_univ_three, Matrix.trace_fin_three]; norm_num
+  refine fieldExponent (A := 1) (C := π / 2) (S := S) (u := fun _ _ => 0) one_pos (by positivity)
+    (fun c hc q => ?_) (fun i c hc q => by simp) ?_
+  · have h1 : √((c * q.1) ^ 2 + (c * q.2) ^ 2) = c * √(q.1 ^ 2 + q.2 ^ 2) := by
+      rw [show (c * q.1) ^ 2 + (c * q.2) ^ 2 = c ^ 2 * (q.1 ^ 2 + q.2 ^ 2) by ring,
+        sqrt_mul (sq_nonneg c), sqrt_sq hc.le]
+    have h2 : c ^ (-(1 / 2) : ℝ) = √c / c := by
+      rw [rpow_neg hc.le, ← sqrt_eq_rpow, eq_div_iff hc.ne']
+      nth_rw 2 [← mul_self_sqrt hc.le]
+      field_simp
+    simp only [S, h1, smul_smul]
+    rw [show 2 * (c * √(q.1 ^ 2 + q.2 ^ 2)) + c * q.1 = c * (2 * √(q.1 ^ 2 + q.2 ^ 2) + q.1) by ring,
+      sqrt_mul hc.le, h2, mul_div_mul_comm]
+  · filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
+    have e : ∀ θ, integrand 1 1 S (fun _ _ => 0) r θ = 1 / (2 * r) * (2 * cos θ + cos θ ^ 2) := by
+      intro θ
+      have h1 : √((r * cos θ) ^ 2 + (r * sin θ) ^ 2) = r := by
+        rw [show (r * cos θ) ^ 2 + (r * sin θ) ^ 2 = r ^ 2 by
+          linear_combination r ^ 2 * sin_sq_add_cos_sq θ, sqrt_sq hr.le]
+      have h2 : 0 < √(2 * r + r * cos θ) / r := by
+        have : 0 < 2 * r + r * cos θ := by nlinarith [neg_one_le_cos θ]
+        positivity
+      have h3 : (√(2 * r + r * cos θ) / r) ^ 2 = (2 + cos θ) / r := by
+        rw [div_pow, sq_sqrt (by nlinarith [neg_one_le_cos θ])]; field_simp
+      have h4 : ∀ (c : ℝ) (s : Matrix (Fin 3) (Fin 3) ℝ), 0 < c →
+          density 1 1 (c • s) = c ^ 2 * density 1 1 s := by
+        intro c s hc
+        rw [density, density, creepRate_smul 1 1 hc, rpow_one]
+        simp only [Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+      have h5 : ∀ q : ℝ × ℝ, dx (fun _ => (0 : ℝ)) q = 0 := fun q => by simp [dx]
+      simp only [integrand, S, h1, h5, mul_zero, Finset.sum_const_zero, sub_zero]
+      rw [h4 _ _ h2, unit, h3]; field_simp
+    simp only [e]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add
+      ((by fun_prop : Continuous fun θ : ℝ => 2 * cos θ).intervalIntegrable _ _)
+      ((by fun_prop : Continuous fun θ : ℝ => cos θ ^ 2).intervalIntegrable _ _),
+      intervalIntegral.integral_const_mul, integral_cos, integral_cos_sq]
+    simp; field_simp
 
 /-- Exponent 5 of the creep law, `C* = 2`: on every circle the integral over the angle is `2 /
 r`. The exponent of the stress is 1/6. -/

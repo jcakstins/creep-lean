@@ -17,7 +17,7 @@
     },
     legend: () => [...Object.keys(TEST).map(k => ["line", TEST[k], `relaxation test ${k}`]), ["open", "ink", "lowest rate of a creep test that was interrupted"], ["dot", "ink", "minimum creep rate of a completed creep test"]],
     values: ({ s }) => { const v = Object.values(P92.relaxation).map(q => at(q, s)).filter(Boolean); return [[sci(Math.min(...v)), "lowest rate of the relaxation tests at this stress, 1/h"], [sci(Math.max(...v)), "highest rate at the same stress, 1/h"], [num(Math.max(...v) / Math.min(...v), 0), "ratio of the two"]]; },
-    caption: () => "P92 pipe at 650 °C, read from Fig. 3b and Table 3 of Khayatzadeh et al. (2017). The relaxation tests start at different stresses, and time increases from right to left along each line. EFU is the designation of the specimens in the source."
+    caption: () => "P92 pipe at 650 °C. Relaxation tests: creep rates calculated from the decrease of the stress, which was read from Fig. 3 of Khayatzadeh et al. (2017), and the stiffness of the test. Creep tests: Table 3 of the source. The relaxation tests start at different stresses, and time increases from right to left along each line. EFU is the designation of the specimens in the source."
   });
 
   // --- section 5.1 -----------------------------------------------------------------------------------
@@ -185,8 +185,8 @@
       if (c.crossing) a.point(s, c.tests[0][2], { colour: "ink", size: 7 });
     },
     legend: ({ k }) => [...CRS.pairs[k].tests.map((q, i) => ["dot", i ? "gold" : "blue", `total strain ${q[0]} %. Line: slope *n*_{r} = ${num(q[3], 1)} at ${num(CRS.pairs[k].middle, 0)} MPa`]), ...(CRS.pairs[k].crossing ? [["dot", "ink", "same stress and same rate"]] : [])],
-    values: ({ k }) => { const c = CRS.pairs[k]; return [[c.crossing ? span(c.stress, 0) : num(c.middle, 0), c.crossing ? "stress at the common point, MPa" : "stress of the comparison, MPa"], [span(c.n[0], 1), `*n*_{r}, total strain ${c.tests[0][0]} %`], [span(c.n[1], 1), `*n*_{r}, total strain ${c.tests[1][0]} %`], ...(c.crossing ? [] : [[span(c.ratio, 2), "ratio of the rates, 0.4535 % to 0.2 %"]])]; },
-    caption: ({ k }) => { const c = CRS.pairs[k], h = i => span(c.hours[i], c.hours[i][1] < 10 ? 1 : 0).replace(/\b(\d)(\d{3})\b/g, "$1,$2"); return `Grade 91 steel, 550 °C, calculated from the curves of the JAEA report of 2007. The tests reach this stress after ${h(0)} h and ${h(1)} h. The ranges are those of evaluations with points within a factor of 1.15 to 1.5 of the stress.${c.crossing ? "" : " The curves have no clear common point."}`; }
+    values: ({ k }) => { const c = CRS.pairs[k]; return [[c.crossing ? span(c.stress, 0) : num(c.middle, 0), c.crossing ? "stress at the common point, MPa" : "stress of the comparison, MPa"], [span(c.n[0], 1), `*n*_{r}, total strain ${c.tests[0][0]} %`], [span(c.n[1], 1), `*n*_{r}, total strain ${c.tests[1][0]} %`], ...(c.crossing ? [[span(c.apart, 1), "difference of the two slopes in standard errors"]] : [[span(c.ratio, 2), "ratio of the rates, 0.4535 % to 0.2 %"]])]; },
+    caption: ({ k }) => { const c = CRS.pairs[k], h = i => span(c.hours[i], c.hours[i][1] < 10 ? 1 : 0).replace(/\b(\d)(\d{3})\b/g, "$1,$2"); return `Grade 91 steel, 550 °C, calculated from the curves of the JAEA report of 2007. The tests reach this stress after ${h(0)} h and ${h(1)} h. The ranges are those of evaluations with points after ${num(c.start, c.start < 1 ? 1 : 0)} h and within a factor of 1.15 to 1.5 of the stress.${c.crossing ? "" : " The curves have a common point in some evaluations only."}`; }
   });
 
   const MARK = P92.states.map((s, i) => [String(i), `${s.test}, ${s.stress} MPa`]);

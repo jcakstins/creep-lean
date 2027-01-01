@@ -77,7 +77,7 @@ $s$ | characteristic strength of heat A in the exponential law | MPa
 <p>The exponent of the exponential law is proved in <a href="creep-curve.html">Section 1.1</a>.</p>
 <h3>Necessity of the third condition</h3>
 <p>The second law in the graph has a threshold stress $\sigma_0 = 2s$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
-<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved"></status>
+<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="thresholdReversed"></status>
 <p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $S>1$, then at every stress $\sigma>S\,\sigma_0$ the stronger heat B has the larger exponent:</p>
 <eq n="2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
 <p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/S$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $S\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
@@ -87,6 +87,7 @@ $\sigma_0$ | threshold stress of heat A | MPa
 $c$ | constant factor of the threshold law | 1/(MPa$^k$ h)
 $k$ | power of the threshold law, 3 in the graph | none
 </symbols>
+<p>The theorem <code>threshold</code> is the exponent of the law, <code>strongerExponent</code> the relation between the two heats and <code>thresholdReversed</code> equation (2).</p>
 <lean file="textbook/Foundations.lean" name="threshold"></lean>
 <lean file="textbook/Foundations.lean" name="strongerExponent"></lean>
 <lean file="textbook/Foundations.lean" name="thresholdReversed"></lean>

@@ -276,9 +276,10 @@ def intervals_table() -> str:
 # --- P3, P6 and P7: neighbouring temperatures ------------------------------------------------------
 
 
-def pairs(steel="SS316H") -> tuple[list[dict], int]:
+def pairs(steel="SS316H", every=False) -> tuple[list[dict], int]:
     """One named heat: n and Q in the middle of the stresses that two temperatures share.
-    Nothing is extrapolated. The second value is the number of pairs that are not known well enough."""
+    Nothing is extrapolated. The second value is the number of pairs that are not known well enough.
+    `every` keeps these pairs."""
     found, vague = [], 0
     for key, group in database().items():
         lines = {}
@@ -301,7 +302,8 @@ def pairs(steel="SS316H") -> tuple[list[dict], int]:
             both = scale * (up @ vb[:, 1] - down @ va[:, 1]) / 2  # covariance of q and n
             if dn >= 1 or dq >= 80:
                 vague += 1
-                continue
+                if not every:
+                    continue
             t = 2 / (1 / a + 1 / b)
             level = (up @ cb + down @ ca) / 2 - math.log(natural(math.exp(x), t))
             ends = math.exp(low), math.exp(high)
@@ -318,6 +320,8 @@ def pairs(steel="SS316H") -> tuple[list[dict], int]:
                     q=q,
                     dq=dq,
                     both=both,
+                    lower=(down, va),
+                    upper=(up, vb),
                 )
                 | dict(phi=level, theta=(q - DIFFUSION) / (n - 3), modulus=theta_modulus(t))
             )
@@ -364,6 +368,29 @@ def required() -> tuple[float, float, float]:
     return mean, float(weight.sum()) ** -0.5, float(chi2.sf(square, len(found) - 1))
 
 
+def required_shared(every: bool) -> tuple[float, float, float]:
+    """As `required`, with the covariance of two pairs that share the tests at one temperature, and
+    with or without the pairs that `pairs` leaves out because of their errors."""
+    found = pairs(every=every)[0]
+    need = np.array([r["q"] - r["modulus"] * (r["n"] - 3) for r in found])
+    parts = []  # need = one vector times the line at the lower temperature + one at the higher
+    for r in found:
+        scale, half = GAS / (1 / r["a"] - 1 / r["b"]), np.array([0, r["modulus"] / 2])
+        parts.append((-scale * r["lower"][0] - half, scale * r["upper"][0] - half))
+    size = len(found)
+    table = np.zeros((size, size))
+    for i, r in enumerate(found):
+        low, high = parts[i]
+        table[i, i] = low @ r["lower"][1] @ low + high @ r["upper"][1] @ high
+        for j, other in enumerate(found):
+            if r["key"] == other["key"] and r["b"] == other["a"]:
+                table[i, j] = table[j, i] = high @ r["upper"][1] @ parts[j][0]
+    weight = np.linalg.inv(table)
+    mean = float(np.sum(weight @ need) / weight.sum())
+    square = float((need - mean) @ weight @ (need - mean))
+    return mean, float(weight.sum()) ** -0.5, float(chi2.sf(square, size - 1))
+
+
 def prefactors_apart(heat: str) -> tuple[float, float, float]:
     """P7: the difference of log A between the two pairs of a heat, its error, and their ratio."""
     (a, da), (b, db) = (prefactor(r) for r in pairs()[0] if r["key"][3] == heat)
@@ -391,6 +418,7 @@ def activated() -> str:
 def choices() -> str:
     """The third class of mechanism, and theta for other values of k and Q_D."""
     mean, error, p = required()
+    shared, wider = (required_shared(every) for every in (False, True))
     theta = [
         (r["q"] - diffusion) / (r["n"] - k)
         for r in pairs()[0]
@@ -398,7 +426,8 @@ def choices() -> str:
         for k in (2, 3, 4.5)
     ]
     return (
-        f"With θ = θ_μ, one activation energy of {mean:.0f} ± {error:.0f} kJ/mol is compatible with all pairs of Type 316H (χ² test, p = {p:.2f}). "
+        f"With θ = θ_μ, one activation energy of {mean:.0f} ± {error:.0f} kJ/mol is compatible with the {len(pairs()[0])} pairs of Type 316H (χ² test, p = {p:.2f}). "
+        f"Two pairs of one heat share the tests at one temperature. With their covariance the value is {shared[0]:.0f} ± {shared[1]:.0f} kJ/mol (p = {shared[2]:.2f}), and with the {pairs()[1]} excluded pairs in addition {wider[0]:.0f} ± {wider[1]:.0f} kJ/mol (p = {wider[2]:.2f}). "
         f"For k between 2 and 4.5 and Q_D between 250 and 320 kJ/mol, θ lies between {min(theta):.0f} and {max(theta):.0f} kJ/mol."
     )
 

@@ -2,7 +2,7 @@
 <p class="lead">Creep laws with a threshold stress, with thermal activation, with parallel mechanisms or with distributed strengths can all give an exponent above 3. They differ in the way in which the exponent changes with stress. This page derives the exponent of each form as a function of the stress at constant temperature. It also shows what a mean exponent between two stresses does not prove.</p>
 
 <h2>Forms and their trends</h2>
-<p>The exponent is $n=\dd\ln\rate/\dd\ln\sigma$ at constant temperature. In the forms with a strength, $k$ is the exponent without its influence. Under the conditions of <a href="scaling-law.html">Section 4.1</a> and for a velocity proportional to the force $k=3$.</p>
+<p>The exponent is $n=\dd\ln\rate/\dd\ln\sigma$ at constant temperature. In the forms with a strength, $k$ is the exponent without its influence. Under the conditions of <a href="scaling-law.html">Section 4.1</a> and without a length on the list, the creep rate is $\sigma^{m+2}$ times a function of the ratios of strengths and stress, so that $k=m+2$. A velocity proportional to the force has $m=1$ and $k=3$. The thermally activated glide of Section 4.1 has $m=0$ and $k=2$. In the graph and the examples $k=3$ is an example value for all forms.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Form</th><th>Creep rate, apart from a constant</th><th>Exponent $n$</th><th>Trend with increasing stress</th></tr></thead><tbody>
 <tr><td>Threshold stress $s$, $\sigma>s$</td><td>$(\sigma-s)^k$</td><td>$\dfrac{k\,\sigma}{\sigma-s}$</td><td>decreases, towards $k$</td></tr>
 <tr><td>Thermal activation</td><td>$\sigma^k\sinh(\sigma/s)$</td><td>${k+\dfrac{\sigma}{s}\coth\dfrac{\sigma}{s}}$</td><td>increases without bound, from the limit $k+1$ at low stress</td></tr>
@@ -14,6 +14,7 @@ rate
 sigma
 n
 $k$ | exponent without an influence of a strength | none
+$m$ | power of the force in the law of the velocity, see condition 1 of Section 4.1 | none
 $s$ | strength of the form: threshold stress, or stress parameter of thermal activation | MPa
 $n_a,\ n_b$ | exponents of two parallel mechanisms | none
 $a$ | ratio of the constants of the two mechanisms | MPa$^{n_a-n_b}$
@@ -26,6 +27,7 @@ $S$ | factor by which a region creeps slower below its strength | none
 <p><status kind="assumed">Assumption: threshold law after Sandström 2024, eq. 7.1, hyperbolic sine after Frost and Ashby 1982, eq. 2.25</status></p>
 <p>Frost and Ashby use a power of the hyperbolic sine, and here it stands with the factor $\sigma^k$ and the power 1. The two distributions of strengths are models of this chapter. They have not been measured in a steel.</p>
 <figure data-figure="form-curves"></figure>
+<lean file="textbook/StressExponentNotes.lean" name="strengthForm"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdLimit"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="cothBounds"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="sinhLimits"></lean>
@@ -33,7 +35,7 @@ $S$ | factor by which a region creeps slower below its strength | none
 
 <h2>Mean exponent between two stresses</h2>
 <p>Tests often give the creep rate at two stresses only. Let $P=\rate/\sigma^k$ be the creep rate divided by the power of stress that is expected without a strength.</p>
-<div class="statement"><h3>Statement 1. Mean exponent</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 1. Mean exponent</h3><status kind="proved" by="passage"></status>
 <p>Let $0\lt\sigma_1\lt\sigma_2$, let $P$ have the positive values $P_1$ at $\sigma_1$ and $P_2$ at $\sigma_2$, and let $\ln\rate$ be differentiable in $\ln\sigma$ from $\sigma_1$ to $\sigma_2$, the ends included. Then at a stress between them</p>
 <eq n="1">n = k+\frac{\ln(P_2/P_1)}{\ln(\sigma_2/\sigma_1)}</eq></div>
 <ol class="proof">
@@ -56,13 +58,13 @@ $k$ | exponent without an influence of a strength | none
 <symbols>
 $S$ | factor between the values of $P$ below and above the transition in the example | none
 </symbols>
-<p><b>What the mean exponent does not show.</b> A single power law with $n=10$ from 69 to 241 MPa lets $P$ increase by the factor $(241/69)^7$, which is above 6,000, although its exponent is the same everywhere. A large increase of $P$ is therefore no evidence of a transition between two regimes. Evidence of a transition requires a change of $n$ with stress.</p>
+<p><b>What the mean exponent does not show.</b> Let $k=3$. A single power law with $n=10$ from 69 to 241 MPa lets $P$ increase by the factor $(241/69)^{10-3}$, which is above 6,000, although its exponent is the same everywhere. A large increase of $P$ is therefore no evidence of a transition between two regimes. Evidence of a transition requires a change of $n$ with stress.</p>
 <lean file="textbook/StressExponentNotes.lean" name="growthCase"></lean>
 <lean file="stress-exponent/StressExponent.lean" name="passage"></lean>
 
 <h2>Unbounded distribution of strengths</h2>
 <p>A steel is not equally strong everywhere. Suppose that a region of the strength $s$ creeps at the rate $\sigma^k\varphi(s/\sigma)$ with any function $\varphi$, and that the creep rates of all regions add up at uniform stress.</p>
-<div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved" by="spread"></status>
 <p>Let the density of the regions be proportional to $s^{\beta-1}$ for all $s>0$, and let $\int_0^\infty y^{\beta-1}\varphi(y)\,\dd y$ be finite and positive. Then the sum of the rates is proportional to $\sigma^{k+\beta}$:</p>
 <eq n="2">\begin{aligned}&\int_0^\infty s^{\beta-1}\,\sigma^k\,\varphi\!\left(\frac s\sigma\right)\dd s\\ &\quad= \sigma^{k+\beta}\int_0^\infty y^{\beta-1}\,\varphi(y)\,\dd y\end{aligned}</eq></div>
 <ol class="proof">
@@ -78,15 +80,16 @@ $s$ | strength of a region | MPa
 $y$ | ratio $s/\sigma$, variable of the integral | none
 $\beta$ | the density of the regions is proportional to $s^{\beta-1}$ | none
 </symbols>
-<p>The exponent $k+\beta$ is constant over all stresses, although no single region has it. Example: $\varphi(y)=e^{-y}$, $k=3$ and $\beta=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$.</p>
+<p>The exponent $k+\beta$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $k=3$ and $\beta=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$.</p>
 <lean file="textbook/StressExponentNotes.lean" name="factorial"></lean>
+<lean file="textbook/StressExponentNotes.lean" name="regionExponent"></lean>
 <p><b>Role of the condition.</b> If weaker regions creep as $\sigma^k$ and stronger ones slower by a constant factor $S$, then $\varphi(y)$ has the constant value of $1/S$ times that of the weak regions for $y>1$, and the integral does not exist for $\beta>0$. The statement does not apply to this case. In Lean both sides are then zero by definition, and the equation has no content. A real distribution also has a highest strength. Statement 4 treats this case.</p>
 <lean file="stress-exponent/StressExponent.lean" name="spread"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="notIntegrable"></lean>
 
 <h2>Parallel mechanisms</h2>
 <p>If several mechanisms contribute strain independently of each other, their rates add up.</p>
-<div class="statement"><h3>Statement 3. Mean and variance of the exponents</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 3. Mean and variance of the exponents</h3><status kind="proved" by="parallel"></status>
 <p>Let $\rate=\sum_i\rate_i$ with finitely many positive rates whose logarithms are twice differentiable in $\ln\sigma$. Let $n_i$ be the exponent of mechanism $i$ and $w_i=\rate_i/\rate$ its share. Then</p>
 <eq n="3">n = \sum_i w_i\,n_i</eq>
 <eq n="4">\begin{aligned}\frac{\dd n}{\dd\ln\sigma} ={}& \sum_i w_i\,\frac{\dd n_i}{\dd\ln\sigma}\\ &+\sum_i w_i\,(n_i-n)^2\end{aligned}</eq></div>
@@ -195,7 +198,7 @@ $B$ | constant of the creep rate (5) | 1/(h MPa$^k$)
 <lean file="stress-exponent/StressExponent.lean" name="spreadPassage"></lean>
 
 <h2>Threshold stress and thermal activation</h2>
-<div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="threshold"></status>
 <p><b>Threshold.</b> Let $\rate=B(\sigma-s)^k$ with $k>0$ and $0\lt s\lt\sigma$. Then</p>
 <eq n="7">\begin{aligned} n &= \frac{k\,\sigma}{\sigma-s},\\ \frac{\dd n}{\dd\ln\sigma} &= -\,\frac{n\,(n-k)}{k}\lt 0\end{aligned}</eq>
 <p><b>Thermal activation.</b> Let $\rate=B\,\sigma^k\sinh y$ with $y=\sigma/s$ and $s>0$. Then</p>
@@ -236,7 +239,7 @@ T
 <lean file="stress-exponent/StressExponent.lean" name="heat"></lean>
 
 <h2>Comparison with tests</h2>
-<p>The sign of $\dd n/\dd\ln\sigma$ at constant temperature would separate a single threshold from the forms of the table whose exponent increases. In the austenitic steels of the draft the sign is not determined: it is positive in 12 of 23 groups of tests at one temperature. In Type 304 steel at 593 °C the exponent is $3.9\pm2.1$ from 69 to 117 MPa and $12.0\pm0.9$ from 207 to 241 MPa. In the same four casts alone the difference is not significant ($p=0.13$), so that an increase is indicated and not established. These data do not discriminate between a single strength and a distribution. <status kind="data"></status> <a href="exponent-data.html">Section 4.5</a> gives the evaluation.</p>
+<p>The sign of $\dd n/\dd\ln\sigma$ at constant temperature would separate a single threshold from the forms of the table whose exponent increases. In the austenitic steels of the draft the sign is not determined: it is positive in 12 of 23 groups of tests at one temperature. In Type 304 steel at 593 °C the exponent is $3.9\pm2.1$ from 69 to 117 MPa (four casts) and $12.0\pm0.9$ from 207 to 241 MPa (33 combinations of cast and condition). In the four casts of the low range alone, the difference between the two ranges is not significant ($p=0.13$), so that an increase is indicated and not established. These data do not discriminate between a single strength and a distribution. <status kind="data"></status> <a href="exponent-data.html">Section 4.5</a> gives the evaluation.</p>
 <symbols>
 $p$ | probability of a difference at least as large if there is none | none
 n

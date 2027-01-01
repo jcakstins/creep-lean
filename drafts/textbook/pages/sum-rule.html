@@ -16,7 +16,7 @@ $q_j$ | sensitivity to the strength $s_j$. It is negative if a higher strength r
 <p>The exponent $n$ of this page is thus taken at constant lengths and strengths. If the particles or the subgrains differ between two tests, the exponent from these tests is another quantity.</p>
 
 <h2>Statement</h2>
-<div class="statement"><h3>Sum rule</h3><status kind="proved"></status>
+<div class="statement"><h3>Sum rule</h3><status kind="proved" by="sum_rule"></status>
 <p>Let condition 1 of Section 4.1 hold with the power $m$, so that the list of lengths and strengths is complete and no process has a fixed rate. Let the steady creep rate exist and be positive for all values near the point considered, and let $\ln\rate$ be totally differentiable there as a function of the logarithms of all quantities. Then</p>
 <eq n="2">n + \sum_j q_j - \sum_i p_i = m+2</eq>
 <p>or, solved for the stress exponent,</p>
@@ -75,13 +75,14 @@ $c$ | scale factor | none
 <lean file="textbook/StressExponentNotes.lean" name="solved"></lean>
 
 <h3>Role of the total derivative</h3>
-<p>The existence of the partial derivatives alone is not sufficient if there are two or more strengths. The example has two strengths and an exponent that does not satisfy the rule. <status kind="proved"></status></p>
+<p>If the list has a single entry and the scaling law (4) holds for all stresses and all values of this entry, the existence of $n$ is sufficient for (2). If it has two or more entries, lengths or strengths, the existence of the partial derivatives is not sufficient. The example has two entries and an exponent that does not satisfy the rule. <status kind="proved"></status></p>
+<lean file="textbook/StressExponentNotes.lean" name="singleEntry"></lean>
 <details class="more"><summary>Example in which only the partial derivatives exist</summary>
-<p>Let there be two strengths, $m=1$, and</p>
-<eq>\begin{aligned}\ln\rate &= 3\,x + h(x-\zeta_1,\ x-\zeta_2),\\ h(y,z) &= \frac{y\,z\,(y+z)}{y^2+z^2},\quad h(0,0)=0\end{aligned}</eq>
-<p>The scaling law holds, since $x-\zeta_1$ and $x-\zeta_2$ do not change along the line of the proof. Consider the point $x=\zeta_1=\zeta_2=0$. If only $\zeta_1$ changes, one argument of $h$ is zero and $h=0$, so that $q_1=0$, and in the same way $q_2=0$. If only $x$ changes, both arguments are equal to $x$ and</p>
+<p>Let there be two entries with the logarithms $\xi_1$ and $\xi_2$, and let $a_i=1$ for a length and $a_i=-1$ for a strength. Let $m=1$ and</p>
+<eq>\begin{aligned}\ln\rate &= 3\,x + h(x+a_1\xi_1,\ x+a_2\xi_2),\\ h(y,z) &= \frac{y\,z\,(y+z)}{y^2+z^2},\quad h(0,0)=0\end{aligned}</eq>
+<p>The scaling law holds, since $x+a_1\xi_1$ and $x+a_2\xi_2$ do not change along the line of the proof. Consider the point $x=\xi_1=\xi_2=0$. If only $\xi_1$ changes, one argument of $h$ is zero and $h=0$, so that the sensitivity to this entry is 0. The same holds for $\xi_2$. If only $x$ changes, both arguments are equal to $x$ and</p>
 <eq>\begin{aligned} h(x,x) &= \frac{x\cdot x\cdot 2x}{2x^2} = x\\ \Rightarrow\quad n &= 3+1 = 4\end{aligned}</eq>
-<p>The sum is $n+q_1+q_2=4$ and not 3. The function $\ln\rate$ is not totally differentiable at this point, so that the condition of the sum rule is not met. In Lean the arguments of <code>kinkRate</code> are $x$, $\zeta_1$ and $\zeta_2$.</p>
+<p>The left side of (2) is 4 and not 3. The function $\ln\rate$ is not totally differentiable at this point, so that the condition of the sum rule is not met. In Lean the arguments of <code>kinkRate</code> are $a_1$ and $a_2$, and then $x$, $\xi_1$ and $\xi_2$.</p>
 <lean file="textbook/StressExponentNotes.lean" name="kink"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="kinkRate"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="partialOnly"></lean>
@@ -89,8 +90,8 @@ $c$ | scale factor | none
 <symbols>
 $h$ | function of the example | none
 $y,\ z$ | its two arguments | none
-$\zeta_1,\ \zeta_2$ | logarithms of the two strengths | none
-$q_1,\ q_2$ | sensitivities to the two strengths | none
+$\xi_1,\ \xi_2$ | logarithms of the two entries | none
+$a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 </symbols>
 
 <h2>Examples</h2>
@@ -144,7 +145,9 @@ sigma
 </symbols>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdRatio"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdTable"></lean>
-<p>The factor $2^{\,n-3}$ assumes that $n$ is the exponent between $\sigma$ and $2\sigma$, see <a href="scaling-law.html#eq-8">equation (8) of Section 4.1</a>. Two measured cases show how far the spacing and the size of particles go. In a 2.25Cr-1Mo steel at 650 °C and 108 MPa the minimum creep rate depends on the spacing of the carbides with the power 1.8 (Tetsu-to-Hagané 82, 1996, p. 92, abstract). The stress exponent is not given there, so that the remaining part is not known. In an Al-Mg-Sc alloy at 300 °C and high stress the exponent is about 5, and the creep rate does not depend on the radius of the particles (Marquis et al. 2003). No measurement was found in which all lengths and strengths were varied, so that none tests the sum rule. <status kind="data"></status></p>
+<p>The factor $2^{\,n-3}$ assumes that $n$ is the exponent between $\sigma$ and $2\sigma$, see <a href="scaling-law.html#eq-8">equation (8) of Section 4.1</a>. A threshold law does not meet this assumption with the $n$ of the first column, because its exponent decreases with stress. For $s/\sigma=0.70$ the exponent is 10 at $\sigma$, but 6.3 on average between $\sigma$ and $2\sigma$. Half the threshold then makes creep 10.2 times as fast, and not 128 times.</p>
+<lean file="textbook/StressExponentNotes.lean" name="thresholdHalved"></lean>
+<p>Two measured cases show how far the spacing and the size of particles go. In a 2.25Cr-1Mo steel at 650 °C and 108 MPa the minimum creep rate depends on the spacing of the carbides with the power 1.8 (Tetsu-to-Hagané 82, 1996, p. 92, abstract). The stress exponent is not given there, so that the remaining part is not known. In an Al-Mg-Sc alloy at 300 °C and high stress the exponent is about 5, and the creep rate does not depend on the radius of the particles (Marquis et al. 2003). No measurement was found in which all lengths and strengths were varied, so that none tests the sum rule. <status kind="data"></status></p>
 
 <h2>Length and strength as equivalent entries</h2>
 <p>A length $l$ and the strength $Gb/l$ describe the same obstacle. If the creep rate depends on $s=Gb/l$, then at constant modulus $\ln s = \ln(Gb)-\ln l$, and therefore $q=-p$. Both contribute $p$ to (3). The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">Section 4.3</a> the creep rate is written with the ratios $\sigma/s_j$. The sensitivity to this ratio is $\beta_j=-q_j$, and (3) becomes $n = m+2+\sum_j\beta_j$ if every length is written as a strength. <status kind="proved"></status></p>

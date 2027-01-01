@@ -121,6 +121,10 @@ def worked():
     modulus = 150e3
     for t in (1, 10):
         print(f"creep zone after {t} h, E = 150 GPa: {k**2 / (2 * math.pi) * (modulus * a * t) ** (2 / (n - 1)) * 1000:.3f} mm")
+    for power in (5, n):
+        number = 10.3 * math.sqrt(0.13 + 1 / power) - 4.6 / power
+        print(f"n = {power:.2f}: distance of equal stresses / of equal strains, E' = E, plane strain: "
+              f"{((power + 1) * number / (2 * math.pi)) ** (2 / (power - 1)):.2f}")
     print(f"transition time K2/((n+1) E C*) = {k**2 / ((n + 1) * modulus * cstar):.0f} h")
     print(f"exponent from 83 and 138 MPa at 649 C: {math.log(0.087 / 0.00324) / math.log(138 / 83):.2f} "
           f"+- {math.sqrt(2) * norton[649]['sd'] / math.log(138 / 83):.2f}")

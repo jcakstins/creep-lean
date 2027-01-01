@@ -7,6 +7,13 @@ const read = f => fs.readFileSync(path.join(HERE, f), "utf8"), book = JSON.parse
 const macros = { "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}", "\\minrate": "\\dot{\\varepsilon}^{\\mathrm{c}}_{\\min}", "\\strain": "\\varepsilon^{\\mathrm{c}}", "\\tr": "t_{\\mathrm{r}}", "\\Cstar": "C^{*}", "\\dd": "\\mathrm{d}", "\\pd": "\\partial" };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), plain = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const order = book.chapters.flatMap(c => [{ ...c, chapter: c }, ...(c.pages || []).map(p => ({ ...p, chapter: c }))]);
+const number = {};                                                                       // numbers of chapters and sections follow from their place in book.json
+book.chapters.filter(c => c.slug !== "index").forEach((c, i) => { number[c.slug] = `${i + 1}`; (c.pages || []).forEach((p, j) => number[p.slug] = `${i + 1}.${j + 1}`); });
+const REFERENCE = /\[\[([#^]?)([a-z][a-z0-9-]*)\]\]/g;                                    // [[slug]] section 4.1, [[^slug]] Section 4.1, [[#slug]] 4.1
+function reference(how, slug, where) {
+  const n = number[slug]; if (!n) throw new Error(`${where}: no page ${slug}`); if (how === "#") return n;
+  const word = n.includes(".") ? "section" : "chapter"; return `${how ? word[0].toUpperCase() + word.slice(1) : word}\u00a0${n}`;
+}
 const KINDS = { proved: "Proved in Lean 4", computed: "Computed", data: "Supported by data", assumed: "Assumption, with source", open: "Open question" };
 
 function math(tex, block, where) {
@@ -47,10 +54,11 @@ function body(slug) {
   let s = read(`pages/${slug}.html`); const where = `pages/${slug}.html`, kept = [];
   const keep = x => `\u0001${kept.push(x) - 1}\u0002`;
   s = s.replace(/<!--[\s\S]*?-->/g, "");
+  s = s.replace(/<(a|status|h\d|eq|title)\b[^>]*>[\s\S]*?<\/\1>|\[\[[#^]?[a-z][a-z0-9-]*\]\]/g, (t, tag) => tag ? t.replace(REFERENCE, (_, h, x) => reference(h, x, where)) : t.replace(REFERENCE, (_, h, x) => `<a href="${x}.html">${reference(h, x, where)}</a>`));
   const shown = [...s.matchAll(/<lean file="[^"]+" name="([^"]+)"/g)].map(m => m[1]);
   s = s.split(/(?=<div class="statement">)/).map((part, i) => {                          // the label of a proved statement leads to its theorem
     if (!part.startsWith('<div class="statement">')) return part;
-    return part.replace(/<status kind="proved"(?: by="([^"]+)")?\s*>([\s\S]*?)<\/status>/, (_, by, t) => { const n = by || part.match(/<lean file="[^"]+" name="([^"]+)"/)?.[1]; if (!n || !shown.includes(n)) throw new Error(`${where}: no theorem for the statement ${part.match(/<h3>(.*?)<\/h3>/)?.[1]}`); return `<a class="status proved" href="#lean-${n}">${t.trim() || KINDS.proved}</a>`; });
+    return part.replace(/^(<div class="statement">\s*<h3>[\s\S]*?<\/h3>\s*)<status kind="proved"(?: by="([^"]+)")?\s*>([\s\S]*?)<\/status>/, (_, head, by, t) => { const n = by || part.match(/<lean file="[^"]+" name="([^"]+)"/)?.[1]; if (!n || !shown.includes(n)) throw new Error(`${where}: no theorem for the statement ${head.match(/<h3>([\s\S]*?)<\/h3>/)[1]}`); return `${head}<a class="status proved" href="#lean-${n}">${t.trim() || KINDS.proved}</a>`; });
   }).join("");
   s = s.replace(/<lean file="([^"]+)" name="([^"]+)"\s*>\s*<\/lean>/g, (_, f, n) => keep(lean(f, n, where)));
   s = s.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, keep);
@@ -64,7 +72,7 @@ function body(slug) {
   return s;
 }
 function contents(slug) {
-  const item = (p, sub = "") => `<li><a href="${p.slug}.html"${p.slug === slug ? ' aria-current="page"' : ""}>${p.short || p.title}</a>${sub}</li>`;
+  const item = (p, sub = "") => `<li><a href="${p.slug}.html"${p.slug === slug ? ' aria-current="page"' : ""}>${number[p.slug] ? number[p.slug] + " " : ""}${p.short || p.title}</a>${sub}</li>`;
   return `<ol>${book.chapters.map(c => item(c, c.pages && (slug === "index" || c.slug === slug || c.pages.some(p => p.slug === slug)) ? `<ol>${c.pages.map(p => item(p)).join("")}</ol>` : "")).join("")}</ol>`;
 }
 function page(p) {
@@ -114,7 +122,7 @@ async function drawn(names) { // the finished graphs become part of the page, so
   fs.writeFileSync(path.join(SITE, "katex/katex.min.css"), fs.readFileSync(dist + "/katex.min.css", "utf8").replace(/,url\(fonts\/[^)]*\.(woff|ttf)\) format\("[a-z]+"\)/g, ""));
   for (const f of fs.readdirSync(dist + "/fonts")) if (f.endsWith(".woff2")) fs.copyFileSync(`${dist}/fonts/${f}`, path.join(SITE, "katex/fonts", f));
   fs.copyFileSync(path.join(HERE, "lib/style.css"), path.join(SITE, "style.css")); fs.copyFileSync(path.join(HERE, "lib/book.js"), path.join(SITE, "book.js"));
-  for (const f of fs.readdirSync(path.join(HERE, "graphs"))) fs.copyFileSync(path.join(HERE, "graphs", f), path.join(SITE, "graphs", f));
+  for (const f of fs.readdirSync(path.join(HERE, "graphs"))) fs.writeFileSync(path.join(SITE, "graphs", f), read("graphs/" + f).replace(REFERENCE, (t, h, x) => number[x] ? reference(h, x, f) : t));
   for (const p of order) {
     if (asked.length && !asked.includes(p.slug)) continue;
     if (!fs.existsSync(path.join(HERE, "pages", p.slug + ".html"))) { faults.push(`missing page ${p.slug}`); continue; }

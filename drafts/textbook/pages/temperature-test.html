@@ -17,7 +17,7 @@ $Q_0$ | on this page, before class (e): constant activation energy in the exampl
 s
 $\theta$ | temperature dependence of a strength, expressed as an energy. Positive if the strength decreases with temperature | kJ/mol
 </symbols>
-<p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus of the steels and temperatures considered here, $\theta_G$ is 4 to 7 kJ/mol (<a href="exponent-data.html#eq-5">equation (5) of Section 4.5</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
+<p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus of the steels and temperatures considered here, $\theta_G$ is 3.7 to 7 kJ/mol (<a href="exponent-data.html#eq-5">equation (5) of Section 4.5</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
 <p><status kind="assumed">Assumption: modulus after Frost and Ashby 1982, Table 8.1</status></p>
 <symbols>
 $\theta_G$ | temperature dependence of the shear modulus, equation (2) with $G$ in place of $s$ | kJ/mol
@@ -61,7 +61,7 @@ b
 <lean file="textbook/StressExponentNotes.lean" name="formPositive"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="formConstant"></lean>
 <h3>Common factor of the applied stress, the modulus and the strengths</h3>
-<div class="statement"><h3>Condition (b) for a motion without events</h3><status kind="proved"></status>
+<div class="statement"><h3>Condition (b) for a motion without events</h3><status kind="proved" by="commonFactor"></status>
 <p>Let $\boldsymbol r(t)$ be the positions of all dislocations, and let $\boldsymbol v(\sigma,G,s_j;\boldsymbol r)$ be their velocities at constant lengths, with $\dd\boldsymbol r/\dd t=\boldsymbol v$ for $t>0$. Let $c>0$, and let the velocities for the stress $c\sigma$, the modulus $cG$ and the strengths $c\,s_j$ be $c^m$ times those for $\sigma$, $G$ and $s_j$ in every arrangement. Then $\boldsymbol r(c^mt)$ is a motion for $c\sigma$, $cG$ and the strengths $c\,s_j$. If a strain $\strain$ that depends on the positions has the limit $\rate$ of $\strain/t$ for $t\to\infty$ in the first motion, then it has the limit $c^m\,\rate$ in the second.</p></div>
 <ol class="proof">
 <li><h4>Force</h4>
@@ -121,7 +121,7 @@ $\Phi$ | logarithm of $F$ as a function of the $z_j$ | none
 <lean file="stress-exponent/StressExponent.lean" name="energy"></lean>
 
 <h2>One strength</h2>
-<div class="statement"><h3>Statement 3. Relation for one strength</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 3. Relation for one strength</h3><status kind="proved" by="line"></status>
 <p>Under the conditions of statement 2 with a single strength, for every function $F$,</p>
 <eq n="6">Q-Q_D = \theta\,(n-k)</eq></div>
 <p><b>Proof.</b> With one strength (5) reads $n-k=\beta$ and $Q-Q_D=\beta\,\theta$. Insert the first in the second. The sensitivity $\beta$, and with it the form of the law, cancels.</p>
@@ -136,7 +136,8 @@ $F$ | form of the creep law, function of $\sigma/s$ | none
 </symbols>
 <div class="box"><h3>Example with numbers</h3>
 <p>Let $k=3$, $F=(\sigma/s)^7$, $\theta=30$ kJ/mol and $Q_D=280$ kJ/mol. Then $n=3+7=10$ and $Q=280+30\cdot7=490$ kJ/mol. A strength that follows the modulus with $\theta_G=6$ kJ/mol would give $Q=322$ kJ/mol at the same exponent.</p>
-<p>In the reverse direction, heat HEDL2990 of Type 316H steel has $n=10.1\pm0.5$ and $Q=502\pm23$ kJ/mol between 538 and 593 °C. With $Q_D=280$ kJ/mol and $k=3$, (6) gives $\theta=31$ kJ/mol. With $\theta=\theta_G=3.7$ kJ/mol it requires $Q_D=476$ kJ/mol. The relation alone does not decide between the two, because $Q_D$ is not measured in the same test.</p>
+<p>In the reverse direction, heat HEDL2990 of Type 316H steel has $n=10.1\pm0.5$ and $Q=502\pm23$ kJ/mol between 538 and 593 °C at 239 to 372 MPa (<a href="exponent-data.html">Section 4.5</a>). <status kind="data"></status></p>
+<p>With $Q_D=280$ kJ/mol and $k=3$, (6) gives $\theta=31$ kJ/mol. With $\theta=\theta_G=3.7$ kJ/mol it requires $Q_D=476$ kJ/mol. The relation alone does not decide between the two, because $Q_D$ is not measured in the same test.</p>
 <lean file="textbook/StressExponentNotes.lean" name="lineCases"></lean>
 </div>
 <lean file="stress-exponent/StressExponent.lean" name="line"></lean>
@@ -243,7 +244,7 @@ $\rate_a,\ \rate_b$ | their creep rates | 1/h
 
 <h2>Test with two stresses at one temperature</h2>
 <p>The relations above contain $Q_D$ and $k$, which are often not known with the necessary accuracy. Both cancel if $n$ and $Q$ are measured at two stresses $\sigma_1$ and $\sigma_2$ and the same temperature, and the differences are taken. In the following $\Delta Q=Q_2-Q_1$ and $\Delta n=n_2-n_1$.</p>
-<div class="statement"><h3>Statement 7. Differences between two stresses</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 7. Differences between two stresses</h3><status kind="proved" by="twoStressesLine"></status>
 <p>Let $n_1,Q_1$ belong to $\sigma_1$ and $n_2,Q_2$ to $\sigma_2$, at the same temperature $T$.</p>
 <ul>
 <li><b>(a) One strength.</b> Under the conditions of statement 3 at both stresses, with the same $F$: $\Delta Q=\theta\,\Delta n$.</li>
@@ -266,6 +267,18 @@ $\beta_j$ | sensitivity to the ratio $\sigma/s_j$ at the stress considered | non
 <p>Step 5 of statement 5 at both stresses gives</p>
 <eq>\begin{aligned}\Delta Q ={}& \theta\,\Delta n+\left(1+\frac{\theta}{R\,T}\right)\\ &\times\big[\Delta G(\sigma_2)-\Delta G(\sigma_1)\big]\end{aligned}</eq>
 <p>The round bracket is positive, since $RT+\theta>0$, and the square bracket is not positive by assumption. The equation itself is the second part of the theorem <code>bypassDifference</code> above. For obstacles proportional to the modulus $Q$ increases by $\theta_G\,\Delta n$ at most.</p>
+<p>For $\Delta n>0$ division gives $\Delta Q/\Delta n\le\theta$. For $\Delta n\lt 0$ the same inequality gives $\Delta Q/\Delta n\ge\theta$, and the ratio is then no lower bound of $\theta$. Example: $g(y)=1/y$. The activation free energy $\Delta G=\hat s\,V_0\,\hat s/\sigma$ decreases with stress, and statement 5 with $n-k=\Delta G/(RT)$ gives</p>
+<eq>\begin{aligned} Q-Q_D &= (n-k)\,(R\,T+2\,\theta)\\ \Rightarrow\quad \frac{\Delta Q}{\Delta n} &= R\,T+2\,\theta > \theta\end{aligned}</eq>
+<p>for $\theta>0$. At 850 K with $\theta=5$ kJ/mol, $k=3$ and $\Delta G/(RT)=2$ at $\sigma_1$, twice the stress reduces the exponent from 5 to 4, and the ratio is 17 kJ/mol. The test with two stresses therefore uses (b) only if $n$ increases with stress.</p>
+<symbols>
+$g(y)$ | function of the activation free energy in (8), with $y=\sigma/\hat s$ | none
+$\hat s$ | obstacle strength, with the temperature dependence $\theta$ | MPa
+$V_0$ | constant of the activation free energy in (8) | kJ/(mol MPa)
+$k$ | exponent without an influence of a strength | none
+</symbols>
+<lean file="textbook/StressExponentNotes.lean" name="bypassInverse"></lean>
+<lean file="textbook/StressExponentNotes.lean" name="bypassRatio"></lean>
+<lean file="textbook/StressExponentNotes.lean" name="bypassRatioCase"></lean>
 <h3>Proof of (c)</h3>
 <ol class="proof">
 <li><h4>Exponent of a sum</h4>
@@ -365,5 +378,6 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <h2>Sources</h2>
 <ul>
 <li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, Chapter 2 and Table 8.1. <a href="https://defmech.engineering.dartmouth.edu">Online edition</a>.</li>
+<li>Data set for Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi:10.24435/materialscloud:99-xr</a>.</li>
 <li>Y. Kondo, T. Matsuo, R. Tanaka, Tetsu-to-Hagané 71 (1985) 1002, <a href="https://doi.org/10.2355/tetsutohagane1955.71.8_1002">doi:10.2355/tetsutohagane1955.71.8_1002</a>.</li>
 </ul>

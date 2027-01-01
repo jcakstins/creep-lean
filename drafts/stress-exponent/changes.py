@@ -74,10 +74,10 @@ def specimens() -> dict[tuple, dict]:
     groups = defaultdict(list)
     for r in read(DATA / "increments.csv"):
         key = float(r["celsius"]), float(r["stress"])
-        groups[key].append([float(r[k]) for k in ("internal", "density", "mobility")])
+        groups[key].append([float(r[k]) for k in ("strain", "internal", "density", "mobility")])
     found = {}
     for (t, s), rows in groups.items():
-        internal, density, mobility = np.array(rows).T
+        strain, internal, density, mobility = np.array(rows).T
         n = np.log(1 / (1 - internal))
         rate = 2 / 2.9**2 * density * 2.49e-10 * mobility.mean() * s * 1e6 * (1 - internal) * 3600
         found[t, s] = {
@@ -88,6 +88,8 @@ def specimens() -> dict[tuple, dict]:
             "mobile": density[rate.argmin()],
             "internal": internal.mean(),
             "rates": rate,
+            "strains": strain,
+            "values": n,
         }
     return found
 
@@ -124,6 +126,52 @@ def changes(scatter: float) -> tuple[str, list]:
                 f"| {t:.0f} | {s:.0f} | {r['count']} strains | {r['n']:.1f} ({100 * r['error']:.0f} %) | {r['rate']:.1e} | {last if i == 0 else '- | - | -'} |"
             )
     return "\n".join(lines), found
+
+
+CHOICES = {  # increments of a specimen that enter n_i; `at` is the number of the one at the lowest creep rate
+    "all strains (Table 11)": lambda strain, at: strain > 0,
+    "lowest creep rate only": lambda strain, at: np.arange(len(strain)) == at,
+    "lowest creep rate and the strains next to it": lambda strain, at: (
+        np.abs(np.arange(len(strain)) - at) < 2
+    ),
+    "from the lowest creep rate on": lambda strain, at: np.arange(len(strain)) >= at,
+    "strains of 2 % and more": lambda strain, at: strain >= 0.02,
+}
+
+
+def choices(scatter: float) -> tuple[str, list]:
+    """n_i against n_m, if other strains of the specimens are used for n_i. The standard error of one value of
+    ln n_i is the standard deviation within the specimens, from all seven."""
+    found = specimens()
+    rest = [r["values"] - r["values"].mean() for r in found.values()]
+    single = math.sqrt(sum(np.sum(v**2) for v in rest) / sum(len(v) - 1 for v in rest))
+    temperatures = [t for t, *_ in changes(scatter)[1]]
+    lines = [
+        f"| Strains used for n_i | {' | '.join(f'n_i, {t:.0f} °C | Difference' for t in temperatures)} | Both temperatures |",
+        "|---|---|---|---|---|---|",
+    ]
+    rows = []
+    for name, choose in CHOICES.items():
+        cells = []
+        for t in temperatures:
+            group = [(s, r) for (v, s), r in found.items() if v == t]
+            x = np.log([s for s, _ in group])
+            used = [r["values"][choose(r["strains"], r["rates"].argmin())] for _, r in group]
+            held = math.exp(np.mean([v.mean() for v in used]))
+            held_error = held * single * math.hypot(*(len(v) ** -0.5 for v in used)) / len(used)
+            creep = slope(x, np.log([r["rate"] for _, r in group]))
+            creep_error = scatter / math.sqrt(np.sum((x - x.mean()) ** 2))
+            cells.append((held, held_error, (held - creep) / math.hypot(held_error, creep_error)))
+        both = sum(c[2] for c in cells) / math.sqrt(len(cells))
+        rows.append((name, *cells, both))
+        words = " | ".join(f"{c[0]:.1f} ± {c[1]:.1f} | {c[2]:.1f}" for c in cells)
+        lines.append(f"| {name} | {words} | {both:.1f} |")
+    apart = [c[2] for r in rows for c in r[1:3]]
+    text = (
+        f"The differences are given in standard errors. One value of ln n_i has the standard deviation {single:.2f} within the specimens. "
+        f"Over the {len(rows)} choices the difference lies between {min(apart):.1f} and {max(apart):.1f} standard errors at one temperature, and is at least {min(r[3] for r in rows):.1f} for both temperatures together (sum of the two values divided by √2, independent specimens)."
+    )
+    return "\n".join(lines) + "\n\n" + text, rows
 
 
 def series() -> dict[tuple, list]:
@@ -242,7 +290,7 @@ def consistent(fits: dict, found: list) -> str:
     )
 
 
-def flexible() -> str:
+def flexible() -> tuple[str, list]:
     """Class (e) with an exponent at constant microstructure that depends on the stress: fit to heat 30394 alone."""
     rows = [r for r in read(DATA / "aged.csv") if r["heat"] == "30394"]
     s, y, hours = (np.array([float(r[k]) for r in rows]) for k in ("stress", "rate", "aged_hours"))
@@ -288,10 +336,11 @@ def flexible() -> str:
         )
         found.append((math.sqrt(2 * best.cost / (len(y) - size)), best.x))
     n = found[1][1]
-    return (
+    text = (
         f"The {len(y)} tests of heat 30394 with and without exposure were also fitted alone by class (e) of Theorem 7, with a strength proportional to the modulus that depends on temperature and duration only. "
         f"With a constant exponent at constant microstructure the standard deviation of ln R is {found[0][0]:.2f} (6 constants). If this exponent increases with the ratio of stress and strength, from {n[2]:.0f} to {n[2] + n[6]:.0f}, it is {found[1][0]:.2f} (9 constants), compared with 0.29 for single tests of the tubes."
     )
+    return text, [f[0] for f in found]
 
 
 def exposed(scatter: float) -> str:
@@ -395,11 +444,12 @@ def prediction(tube: Softening) -> tuple[str, float, float]:
     )
 
 
-def criteria(fits: dict, pairs: list, cases: list) -> str:
+def criteria(fits: dict, pairs: list, cases: list, rows: list, own: float) -> str:
     tube = fits["tube"]
     _, mean, error = prediction(tube)
     apart = " and ".join(f"{p[3]:.1f} standard errors at {p[0]:.0f} °C" for p in pairs)
     groups = {p[0]: p[2] for p in pairs}
+    other_choices = [c[2] for r in rows for c in r[1:3]]
     factors = [r["n"] / groups[t] for (t, _), r in specimens().items() if t in groups]
 
     def ratio(heat, aged, hours, stress, reference=0):
@@ -415,11 +465,11 @@ def criteria(fits: dict, pairs: list, cases: list) -> str:
         [
             "| Rule | Criterion | Result | Verdict |",
             "|---|---|---|---|",
-            f"| **P10a** | n_i = n_m within two standard errors; without errors in the source, factor above 1.5 at every stress | n_i is larger, by {apart}; by factors of {min(factors):.1f} to {max(factors):.1f} at the single stresses | not equal. This excludes a constant microstructure for the T91 tube of [9], and not the classes (a) to (d), contrary to the wording of the plan |",
+            f"| **P10a** | n_i = n_m within two standard errors; without errors in the source, factor above 1.5 at every stress | n_i is larger, by {apart}; by factors of {min(factors):.1f} to {max(factors):.1f} at the single stresses. With other strains for n_i (Table 11a) the difference is {min(other_choices):.1f} to {max(other_choices):.1f} standard errors | larger in every choice of the strains, but not by two standard errors at each temperature in every choice. The verdict on the criterion depends on a choice that was made after the values had been read. The criterion concerns a constant microstructure, and not the classes (a) to (d), contrary to the wording of the plan |",
             f"| **P10a**, class (e) | n_i = n₀ | {mean:.1f} ± {error:.1f} measured; {tube.c[2]:.1f} ± {tube.error:.1f} from the minimum creep rates of other tubes if the factor σ^k responds without delay, and {tube.c[2] - 2:.1f} if only the velocity of the dislocations does | no decision between the two |",
             "| **P10b** | ΔQ_i/Δn_i = θ_μ | No test with a rapid change of temperature was found | not evaluated |",
             f"| **P10c** | Higher rate after a longer exposure at the same stress and temperature | At 593 °C and 159 MPa after 5,000 h: {brief[5]:.1f}; after 25,000 h: {long[5]:.1f}, relative to no exposure | satisfied against no exposure, not between 5,000 and 25,000 h |",
-            f"| **P11**, classes (a) to (d) | Excluded if the factor exceeds 1.5 at every stress from 120 MPa | At 124 MPa at most {low[5]:.2f} (heat 30394) and {other[5]:.2f} (heat 30176) | not excluded by the criterion. At 159 MPa the factors {brief[5]:.1f} and {hot[5]:.1f} exceed 1 by {math.log(brief[5]) / tube.scatter / 2**0.5:.1f} and {math.log(hot[5]) / tube.scatter / 2**0.5:.1f} standard errors, so that the minimum creep rate of heat 30394 depends on the exposure |",
+            f"| **P11**, classes (a) to (d) | Excluded if the factor exceeds 1.5 at every stress from 120 MPa | At 124 MPa at most {low[5]:.2f} (heat 30394) and {other[5]:.2f} (heat 30176) | not excluded by the criterion. At 159 MPa the factors {brief[5]:.1f} and {hot[5]:.1f} exceed 1 by {math.log(brief[5]) / tube.scatter / 2**0.5:.1f} and {math.log(hot[5]) / tube.scatter / 2**0.5:.1f} standard errors with the scatter of the tubes, and by {math.log(brief[5]) / own / 2**0.5:.1f} and {math.log(hot[5]) / own / 2**0.5:.1f} with that of the fit to this heat, so that the minimum creep rate of heat 30394 depends on the exposure there |",
             f"| **P11**, description (v) | Excluded for a product if the factor from 120 MPa is below the value for C = 2.3 % | At 124 MPa at most {low[5]:.2f} and {other[5]:.2f}, against {low[6][0][1]:.2f} (pipe), {low[6][1][1]:.2f} (tubes) and {low[6][2][1]:.2f} (plates) | excluded for the constants of pipe and tubes; for those of the plates only by heat 30176 and by less than one standard error |",
         ]
     )
@@ -429,18 +479,21 @@ def main() -> None:
     fits = {p: Softening(*v) for p, v in grade91().items()}
     table, pairs = changes(fits["tube"].scatter)
     factors, cases = exposures(fits)
+    other, rows = choices(fits["tube"].scatter)
+    alone, own = flexible()
     found = {
         "changes": table,
+        "strains": other,
         "check": check(),
         "prediction": prediction(fits["tube"])[0],
         "followed": followed(pairs),
         "exposures": factors,
         "consistent": consistent(fits, cases),
-        "flexible": flexible(),
+        "flexible": alone,
         "exposed": exposed(fits["tube"].scatter),
         "bounded": bounded(fits["tube"].scatter),
         "interrupted": interrupted(fits),
-        "criteria": criteria(fits, pairs, cases),
+        "criteria": criteria(fits, pairs, cases, rows, own[1]),
     }
     print("\n\n".join(f"{k}\n{v}" for k, v in found.items()))
     if "--write" in sys.argv:

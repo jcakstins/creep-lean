@@ -119,16 +119,16 @@ theorem timeFactor {c m a v : ℝ} (hc : 0 < c) (hv : v ≠ 0) : 1 / c * a * v =
   · intro h; rw [← h]; field_simp
   · rintro rfl; field_simp
 
-/-- The factor `2^(10.18 - 3)` of the example for Type 316H steel. -/
-theorem factorCase : 144.9 < (2 : ℝ) ^ (7.18 : ℝ) ∧ (2 : ℝ) ^ (7.18 : ℝ) < 145.1 := by
-  have e : ((2 : ℝ) ^ (7.18 : ℝ)) ^ 50 = 2 ^ 359 := by
-    rw [← rpow_natCast, ← rpow_mul (by norm_num), show (7.18 : ℝ) * ((50 : ℕ) : ℝ) = ((359 : ℕ) : ℝ) by norm_num, rpow_natCast]
-  have p : (0 : ℝ) ≤ 2 ^ (7.18 : ℝ) := by positivity
+/-- The factor `2^(10.7 - 3)` of the example for heat C of Type 316H steel. -/
+theorem factorCase : 207.5 < (2 : ℝ) ^ (7.7 : ℝ) ∧ (2 : ℝ) ^ (7.7 : ℝ) < 208.5 := by
+  have e : ((2 : ℝ) ^ (7.7 : ℝ)) ^ 10 = 2 ^ 77 := by
+    rw [← rpow_natCast, ← rpow_mul (by norm_num), show (7.7 : ℝ) * ((10 : ℕ) : ℝ) = ((77 : ℕ) : ℝ) by norm_num, rpow_natCast]
+  have p : (0 : ℝ) ≤ 2 ^ (7.7 : ℝ) := by positivity
   constructor
-  · refine lt_of_pow_lt_pow_left₀ 50 p ?_
-    rw [e, show (359 : ℕ) = 180 + 179 from rfl, pow_add]; norm_num
-  · refine lt_of_pow_lt_pow_left₀ 50 (by norm_num) ?_
-    rw [e, show (359 : ℕ) = 180 + 179 from rfl, pow_add]; norm_num
+  · refine lt_of_pow_lt_pow_left₀ 10 p ?_
+    rw [e]; norm_num
+  · refine lt_of_pow_lt_pow_left₀ 10 (by norm_num) ?_
+    rw [e]; norm_num
 
 /-- **Process with a fixed rate** `a` beside a cubic law. The sum does not scale with `c^3`, and its exponent is below 3. -/
 theorem fixedRate {B a : ℝ} (hB : 0 < B) (ha : 0 < a) :
@@ -157,6 +157,60 @@ theorem fixedScale {c l t m : ℝ} (hc : 0 < c) (hl : 0 < l) (ht : 0 < t) (hm : 
   · rw [div_eq_iff (rpow_pos_of_pos hc _).ne', eq_comm, mul_eq_left₀ ht.ne']
     have h := rpow_left_inj hc.le zero_le_one hm
     rwa [one_rpow] at h
+
+/-! ### Velocity law with a reduced mobility
+
+The definitions `Setting`, `State`, `shrink`, `Speed` and `Speed.Power` are those of the draft `creep-exponent`, repeated here because
+a file of a draft cannot be imported. `Speed.Power` is the hypothesis `hV` of its theorem `edges_covariant`. -/
+
+/-- The stress, the side of the periodic cell, and the lengths and strengths of the list. -/
+structure Setting (ι κ : Type*) where
+  stress : ℝ
+  cell : ℝ
+  length : ι → ℝ
+  strength : κ → ℝ
+
+/-- All stresses `c` times as high and all lengths `c` times as short. -/
+def Setting.zoom {ι κ : Type*} (S : Setting ι κ) (c : ℝ) : Setting ι κ :=
+  ⟨c * S.stress, S.cell / c, fun i => S.length i / c, fun k => c * S.strength k⟩
+
+/-- The dislocations that exist, their coordinates, and further numbers without a unit. -/
+abbrev State (E Ω : Type*) := Finset ℕ × (ℕ → E) × Ω
+
+/-- The same arrangement, `c` times as small. -/
+def shrink {E Ω : Type*} [AddCommGroup E] [Module ℝ E] (c : ℝ) (s : State E Ω) : State E Ω := (s.1, fun i => c⁻¹ • s.2.1 i, s.2.2)
+
+/-- A velocity law. The velocity may depend on the setting, on the whole state and on the force. -/
+abbrev Speed (F Ω ι κ : Type*) := Setting ι κ → State ((ℝ × ℝ) × F) Ω → ℕ → ℝ × ℝ → (ℝ × ℝ) × F
+
+/-- The velocity is multiplied by `c^m` if the force and the strengths are multiplied by `c` and the lengths divided by `c`. -/
+def Speed.Power {F Ω ι κ : Type*} [AddCommGroup F] [Module ℝ F] (V : Speed F Ω ι κ) (m : ℝ) : Prop :=
+  ∀ c > 0, ∀ S s i f, V (S.zoom c) (shrink c s) i (c • f) = c ^ m • V S s i f
+
+/-- The velocity law of the simulation with one strength. The mobilities `M` of glide and `C` of climb are divided by `slow` as long as the
+magnitude of the force does not exceed `b` times the strength. The further coordinate is the distance of glide. -/
+def reduced {Ω ι : Type*} (b M C slow : ℝ) : Speed ℝ Ω ι Unit := fun S _ _ f =>
+  let r := if √(f.1 ^ 2 + f.2 ^ 2) ≤ b * S.strength () then 1 / slow else 1
+  ((r * (M * f.1), r * (C * f.2)), |r * (M * f.1)|)
+
+/-- **Reduced mobility.** With the strength on the list this velocity law has `m = 1`. -/
+theorem reduced_power {Ω ι : Type*} (b M C slow : ℝ) : (reduced b M C slow : Speed ℝ Ω ι Unit).Power 1 := by
+  intro c hc S s i f
+  have r : √((c * f.1) ^ 2 + (c * f.2) ^ 2) = c * √(f.1 ^ 2 + f.2 ^ 2) := by
+    rw [show (c * f.1) ^ 2 + (c * f.2) ^ 2 = c ^ 2 * (f.1 ^ 2 + f.2 ^ 2) by ring, sqrt_mul (sq_nonneg c), sqrt_sq hc.le]
+  have t : √((c * f.1) ^ 2 + (c * f.2) ^ 2) ≤ b * (c * S.strength ()) ↔ √(f.1 ^ 2 + f.2 ^ 2) ≤ b * S.strength () := by
+    rw [r, mul_left_comm]; exact mul_le_mul_iff_right₀ hc
+  have a : ∀ x y : ℝ, x * (y * (c * f.1)) = c * (x * (y * f.1)) := fun x y => by ring
+  have d : ∀ x y : ℝ, x * (y * (c * f.2)) = c * (x * (y * f.2)) := fun x y => by ring
+  simp only [reduced, Setting.zoom, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, t, rpow_one, Prod.smul_mk, a, d, abs_mul c, abs_of_pos hc]
+
+/-- **Form of a creep rate without lengths.** If `c` times the stress and all strengths make the rate `c^(m+2)` times as high, the rate is
+`σ^(m+2)` times a function of the ratios of the strengths and the stress. For `m = 0` the power is 2. -/
+theorem strengthForm {K : Type*} {R : ℝ → (K → ℝ) → ℝ} {m σ : ℝ} {s : K → ℝ}
+    (h : ∀ c > 0, ∀ σ > 0, ∀ s : K → ℝ, (∀ j, 0 < s j) → R (c * σ) (fun j => c * s j) = c ^ (m + 2) * R σ s) (hσ : 0 < σ)
+    (hs : ∀ j, 0 < s j) : R σ s = σ ^ (m + 2) * R 1 (fun j => s j / σ) := by
+  have := h σ hσ 1 one_pos (fun j => s j / σ) fun j => div_pos (hs j) hσ
+  simpa only [mul_one, mul_div_cancel₀ _ hσ.ne'] using this
 
 /-- Elastic field between two parallel screw dislocations, without the factor `G b/(2π)`: `1/r` along the connecting line. -/
 def screw (r : ℝ × ℝ) : ℝ × ℝ := (r.1 / (r.1 ^ 2 + r.2 ^ 2), r.2 / (r.1 ^ 2 + r.2 ^ 2))
@@ -229,46 +283,84 @@ example : (fun σ s : ℝ => 1 * σ ^ (3 : ℝ) * (σ / s) ^ (7 : ℝ)) (1.5 * 1
 /-- The function of the next theorem: `y z (y + z)/(y² + z²)`, and 0 at the origin. -/
 def kink (y z : ℝ) : ℝ := y * z * (y + z) / (y ^ 2 + z ^ 2)
 
-/-- The logarithm of a rate with two strengths. The arguments are the logarithms of the stress and the strengths. -/
-def kinkRate (p : ℝ × ℝ × ℝ) : ℝ := 3 * p.1 + kink (p.1 - p.2.1) (p.1 - p.2.2)
+/-- The logarithm of a rate with two entries of the list. The arguments are the logarithms of the stress and of the entries. The sign `a` or
+`b` is 1 for a length and -1 for a strength. -/
+def kinkRate (a b : ℝ) (p : ℝ × ℝ × ℝ) : ℝ := 3 * p.1 + kink (p.1 + a * p.2.1) (p.1 + b * p.2.2)
 
-/-- **Partial derivatives alone are not sufficient.** The rate obeys the scaling law with `m + 2 = 3`. At the origin its three
-partial derivatives are 4, 0 and 0, with the sum 4. It is not totally differentiable there. -/
-theorem partialOnly : (∀ x y z u, kinkRate (x + u, y + u, z + u) = kinkRate (x, y, z) + 3 * u) ∧
-    HasDerivAt (fun x => kinkRate (x, 0, 0)) 4 0 ∧ HasDerivAt (fun y => kinkRate (0, y, 0)) 0 0 ∧
-    HasDerivAt (fun z => kinkRate (0, 0, z)) 0 0 ∧ ¬DifferentiableAt ℝ kinkRate (0, 0, 0) := by
-  have a : ∀ x y z u, kinkRate (x + u, y + u, z + u) = kinkRate (x, y, z) + 3 * u := fun x y z u => by
-    simp only [kinkRate, add_sub_add_right_eq_sub]; ring
-  have h₁ : HasDerivAt (fun x => kinkRate (x, 0, 0)) 4 0 := by
-    have e : (fun x : ℝ => kinkRate (x, 0, 0)) = fun x => 4 * x := by
+/-- **Partial derivatives alone are not sufficient**, for two lengths, two strengths, or one of each. The rate obeys the scaling law with
+`m + 2 = 3`. At the origin its exponent is 4 and the two sensitivities are 0. It is not totally differentiable there. -/
+theorem partialOnly {a b : ℝ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
+    (∀ x y z u, kinkRate a b (x + u, y - a * u, z - b * u) = kinkRate a b (x, y, z) + 3 * u) ∧
+    HasDerivAt (fun x => kinkRate a b (x, 0, 0)) 4 0 ∧ HasDerivAt (fun y => kinkRate a b (0, y, 0)) 0 0 ∧
+    HasDerivAt (fun z => kinkRate a b (0, 0, z)) 0 0 ∧ ¬DifferentiableAt ℝ (kinkRate a b) (0, 0, 0) := by
+  have ha' : a * a = 1 := by rcases ha with rfl | rfl <;> norm_num
+  have hb' : b * b = 1 := by rcases hb with rfl | rfl <;> norm_num
+  have h₀ : ∀ x y z u, kinkRate a b (x + u, y - a * u, z - b * u) = kinkRate a b (x, y, z) + 3 * u := fun x y z u => by
+    have e₁ : x + u + a * (y - a * u) = x + a * y := by linear_combination -u * ha'
+    have e₂ : x + u + b * (z - b * u) = x + b * z := by linear_combination -u * hb'
+    simp only [kinkRate, e₁, e₂]; ring
+  have h₁ : HasDerivAt (fun x => kinkRate a b (x, 0, 0)) 4 0 := by
+    have e : (fun x : ℝ => kinkRate a b (x, 0, 0)) = fun x => 4 * x := by
       funext x
       rcases eq_or_ne x 0 with rfl | h
       · simp [kinkRate, kink]
-      · simp only [kinkRate, kink, sub_zero]; field_simp; ring
+      · simp only [kinkRate, kink, mul_zero, add_zero]; field_simp; ring
     rw [e]; simpa using (hasDerivAt_id (0 : ℝ)).const_mul 4
-  have h₂ : HasDerivAt (fun y => kinkRate (0, y, 0)) 0 0 := by
-    have e : (fun y : ℝ => kinkRate (0, y, 0)) = fun _ => 0 := by funext y; simp [kinkRate, kink]
+  have h₂ : HasDerivAt (fun y => kinkRate a b (0, y, 0)) 0 0 := by
+    have e : (fun y : ℝ => kinkRate a b (0, y, 0)) = fun _ => 0 := by funext y; simp [kinkRate, kink]
     rw [e]; exact hasDerivAt_const _ _
-  have h₃ : HasDerivAt (fun z => kinkRate (0, 0, z)) 0 0 := by
-    have e : (fun z : ℝ => kinkRate (0, 0, z)) = fun _ => 0 := by funext z; simp [kinkRate, kink]
+  have h₃ : HasDerivAt (fun z => kinkRate a b (0, 0, z)) 0 0 := by
+    have e : (fun z : ℝ => kinkRate a b (0, 0, z)) = fun _ => 0 := by funext z; simp [kinkRate, kink]
     rw [e]; exact hasDerivAt_const _ _
-  refine ⟨a, h₁, h₂, h₃, fun h => ?_⟩
+  refine ⟨h₀, h₁, h₂, h₃, fun h => ?_⟩
   obtain ⟨D, hD⟩ := h
   have along {p : ℝ → ℝ × ℝ × ℝ} {v : ℝ × ℝ × ℝ} (h0 : p 0 = (0, 0, 0)) (hp : HasDerivAt p v 0) :
-      HasDerivAt (fun t => kinkRate (p t)) (D v) 0 :=
-    (show HasFDerivAt kinkRate D (p 0) by rw [h0]; exact hD).comp_hasDerivAt 0 hp
+      HasDerivAt (fun t => kinkRate a b (p t)) (D v) 0 :=
+    (show HasFDerivAt (kinkRate a b) D (p 0) by rw [h0]; exact hD).comp_hasDerivAt 0 hp
   have i := hasDerivAt_id' (0 : ℝ)
   have c := hasDerivAt_const (0 : ℝ) (0 : ℝ)
+  have m (q : ℝ) : HasDerivAt (fun t : ℝ => -q * t) (-q) 0 := by simpa using i.const_mul (-q)
   have d₁ := (along rfl (i.prodMk (c.prodMk c))).unique h₁
   have d₂ := (along rfl (c.prodMk (i.prodMk c))).unique h₂
   have d₃ := (along rfl (c.prodMk (c.prodMk i))).unique h₃
-  have d₄ : D (1, 1, 1) = 3 := by
-    refine (along rfl (i.prodMk (i.prodMk i))).unique ?_
-    have e : (fun t : ℝ => kinkRate (t, t, t)) = fun t => 3 * t := by funext t; simp [kinkRate, kink]
+  have d₄ : D (1, -a, -b) = 3 := by
+    refine (along (by simp) (i.prodMk ((m a).prodMk (m b)))).unique ?_
+    have e : (fun t : ℝ => kinkRate a b (t, -a * t, -b * t)) = fun t => 3 * t := by
+      funext t
+      have := h₀ 0 0 0 t
+      simpa [kinkRate, kink] using this
     rw [e]; simpa using i.const_mul 3
-  have s : ((1, 1, 1) : ℝ × ℝ × ℝ) = (1, 0, 0) + (0, 1, 0) + (0, 0, 1) := by simp
-  rw [s, map_add, map_add, d₁, d₂, d₃] at d₄
+  have s : ((1, -a, -b) : ℝ × ℝ × ℝ) = (1, 0, 0) + (-a) • (0, 1, 0) + (-b) • (0, 0, 1) := by simp
+  rw [s, map_add, map_add, map_smul, map_smul, d₁, d₂, d₃] at d₄
   norm_num at d₄
+
+/-- One length and one strength: the sum `n + q - p` is 4 and not 3. -/
+example : HasDerivAt (fun x => kinkRate 1 (-1) (x, 0, 0)) 4 0 ∧ (4 : ℝ) + 0 - 0 ≠ 3 :=
+  ⟨(partialOnly (Or.inl rfl) (Or.inr rfl)).2.1, by norm_num⟩
+
+/-- **A list with a single entry.** `a` is 1 for a length and -1 for a strength, and `f x y` is the logarithm of the rate. If the scaling law
+holds and the exponent `n` exists, the sensitivity to the entry exists too, and it is `a (n - m - 2)`. Total differentiability is not needed. -/
+theorem singleEntry {f : ℝ → ℝ → ℝ} {a m n x y : ℝ} (ha : a = 1 ∨ a = -1)
+    (h : ∀ x y u, f (x + u) (y - a * u) = f x y + (m + 2) * u) (hn : HasDerivAt (fun x => f x y) n x) :
+    HasDerivAt (fun y => f x y) (a * (n - (m + 2))) y := by
+  have ha' : a * a = 1 := by rcases ha with rfl | rfl <;> norm_num
+  have e : (fun z => f x z) = fun z => f (x + a * (z - y)) y + (m + 2) * (-a * (z - y)) := by
+    funext z
+    have := h (x + a * (z - y)) y (-a * (z - y))
+    rw [show x + a * (z - y) + -a * (z - y) = x by ring, show y - a * (-a * (z - y)) = z by linear_combination (z - y) * ha'] at this
+    exact this
+  have l : HasDerivAt (fun z : ℝ => x + a * (z - y)) a y := by
+    simpa using (((hasDerivAt_id' y).sub_const y).const_mul a).const_add x
+  have c : HasDerivAt (fun z => f (x + a * (z - y)) y) (n * a) y := by
+    have hn' : HasDerivAt (fun x => f x y) n (x + a * (y - y)) := by simpa using hn
+    exact hn'.comp y l
+  rw [e]
+  exact (c.fun_add ((((hasDerivAt_id' y).sub_const y).const_mul (-a)).const_mul (m + 2))).congr_deriv (by ring)
+
+/-- The law `3 x + 7 (x - y)` of one strength with the exponent 10: its sensitivity to the strength is -7. -/
+example : HasDerivAt (fun y => (fun x y : ℝ => 3 * x + 7 * (x - y)) 5 y) (-1 * (10 - (1 + 2))) 4 :=
+  singleEntry (f := fun x y => 3 * x + 7 * (x - y)) (m := 1) (n := 10) (Or.inr rfl) (fun x y u => by ring)
+    ((((hasDerivAt_id' (5 : ℝ)).const_mul 3).fun_add (((hasDerivAt_id' (5 : ℝ)).sub_const 4).const_mul 7)).congr_deriv (by norm_num))
 
 /-- **Spacing of particles**, `B σ^k (σ l/(G b))^p`: the sensitivity is `k + p` for the stress and `p` for the length. -/
 theorem particles {B k p M x y : ℝ} (hB : 0 < B) (hM : 0 < M) :
@@ -326,6 +418,24 @@ theorem thresholdTable : (1 - 3 / 5 : ℝ) = 0.4 ∧ |(1 - 3 / 7 : ℝ) - 0.57| 
   refine ⟨by norm_num, ?_, ?_⟩
   · rw [abs_lt]; constructor <;> norm_num
   · norm_num
+
+/-- **Half the threshold.** In the law `(σ - s)^3` half the threshold multiplies the rate by `1/2³` of the factor that twice the stress gives. For
+`s/σ = 0.7` this is 10.2, and the mean exponent from `σ` to `2σ` is 6.3. -/
+theorem thresholdHalved : (∀ σ s : ℝ, ((σ - s / 2) / (σ - s)) ^ 3 = ((2 * σ - s) / (σ - s)) ^ 3 / 2 ^ 3) ∧
+    |((1 - 0.7 / 2) / (1 - 0.7) : ℝ) ^ 3 - 10.2| < 0.05 ∧ |log (((2 * 1 - 0.7) / (1 - 0.7) : ℝ) ^ 3) / log 2 - 6.3| < 0.05 := by
+  have l : 0 < log 2 := log_pos (by norm_num)
+  refine ⟨fun σ s => by rw [← div_pow, div_div, mul_comm (σ - s) 2, ← div_div]; congr 2; ring, ?_, ?_⟩
+  · rw [abs_lt]; constructor <;> norm_num
+  · have e : log (((2 * 1 - 0.7) / (1 - 0.7) : ℝ) ^ 3) = 3 * log (13 / 3) := by
+      rw [show ((2 * 1 - 0.7) / (1 - 0.7) : ℝ) = 13 / 3 by norm_num, log_pow]; norm_num
+    have key : ∀ (x y : ℝ) (i j : ℕ), 0 < x → x ^ i < y ^ j → i * log x < j * log y := fun x y i j hx h => by
+      rw [← log_pow, ← log_pow]; exact log_lt_log (pow_pos hx i) h
+    have a := key 2 (13 / 3) 25 12 two_pos (by norm_num)
+    have b := key (13 / 3) 2 43 91 (by norm_num) (by rw [div_pow, div_lt_iff₀ (by positivity)]; norm_num)
+    push_cast at a b
+    have a' : 6.25 < 3 * log (13 / 3) / log 2 := by rw [lt_div_iff₀ l]; linarith
+    have b' : 3 * log (13 / 3) / log 2 < 6.35 := by rw [div_lt_iff₀ l]; linarith
+    rw [e, abs_lt]; constructor <;> linarith
 
 /-- **One obstacle, two descriptions.** `M = G b`. The strength `M/l` has the logarithm `ln M - ln l`. If the logarithm `f` of the rate has
 the sensitivity `q` to this strength, it has the sensitivity `-q` to the length. -/
@@ -605,6 +715,43 @@ theorem linearBypassCase :
   · simp only [Q, n, y]; rw [abs_lt]; constructor <;> norm_num
   · simp only [Q]; linarith
 
+/-- **Bypass with a decreasing exponent.** The activation free energy `G = S v · (S/σ)` has the form of the draft's Theorem 5 with `g(y) = 1/y`.
+It decreases with stress. Here `n - k = G/(Rg T)` and `Q - QD = (n - k)(Rg T + 2 θ)`. -/
+theorem bypassInverse {d S : ℝ → ℝ} {k v Rg QD θ x T : ℝ} (hR : 0 < Rg) (hT : 0 < T)
+    (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T) (hs : HasDerivAt S (-θ * S T / (Rg * T ^ 2)) T) :
+    let G := fun x T => S T * v * (S T / exp x)
+    HasDerivAt (fun x => d T + k * x - G x T / (Rg * T)) (k + G x T / (Rg * T)) x ∧
+      HasDerivAt (fun T => d T + k * x - G x T / (Rg * T)) ((QD + G x T / (Rg * T) * (Rg * T + 2 * θ)) / (Rg * T ^ 2)) T := by
+  intro G
+  have e : ∀ x T, G x T = S T ^ 2 * v * exp (-x) := fun x T => by simp only [G]; rw [exp_neg]; ring
+  constructor
+  · simp only [e]
+    have h := (((hasDerivAt_id' x).const_mul k).const_add (d T)).fun_sub
+      ((((hasDerivAt_neg x).exp).const_mul (S T ^ 2 * v)).div_const (Rg * T))
+    exact h.congr_deriv (by ring)
+  · simp only [e]
+    have h := (hd.add_const (k * x)).fun_sub
+      ((((hs.fun_pow 2).mul_const v).mul_const (exp (-x))).fun_div ((hasDerivAt_id' T).const_mul Rg) (by positivity))
+    refine h.congr_deriv ?_
+    field_simp; ring
+
+/-- **The bound of class (b) needs `Δn > 0`.** For the law of `bypassInverse`, with positive `S`, `v` and `θ`, a higher stress gives a lower
+activation free energy and a lower exponent, and the ratio of the differences is `Rg T + 2 θ`, which is above `θ`. -/
+theorem bypassRatio {S v k Rg T QD θ σ₁ σ₂ : ℝ} (hS : 0 < S) (hv : 0 < v) (hR : 0 < Rg * T) (hθ : 0 < θ) (h₁ : 0 < σ₁) (h : σ₁ < σ₂) :
+    let G := fun σ : ℝ => S * v * (S / σ)
+    let n := fun σ => k + G σ / (Rg * T)
+    let Q := fun σ => QD + G σ / (Rg * T) * (Rg * T + 2 * θ)
+    G σ₂ < G σ₁ ∧ n σ₂ < n σ₁ ∧ (Q σ₂ - Q σ₁) / (n σ₂ - n σ₁) = Rg * T + 2 * θ ∧ θ < Rg * T + 2 * θ := by
+  intro G n Q
+  have g : G σ₂ < G σ₁ := mul_lt_mul_of_pos_left (div_lt_div_of_pos_left hS h₁ h) (by positivity)
+  have l : n σ₂ < n σ₁ := by simpa only [n, add_lt_add_iff_left] using div_lt_div_of_pos_right g hR
+  refine ⟨g, l, ?_, by linarith⟩
+  rw [div_eq_iff (sub_neg.2 l).ne]; simp only [n, Q]; ring
+
+/-- At 850 K with `θ = 5` kJ/mol, `G/(Rg T) = 2` and 1 at `σ` and `2σ`, and `k = 3`: the exponent falls from 5 to 4, and the ratio is 17 kJ/mol. -/
+theorem bypassRatioCase : (3 : ℝ) + 2 = 5 ∧ (3 : ℝ) + 1 = 4 ∧ |0.008314 * (850 : ℝ) + 2 * 5 - 17| < 0.1 := by
+  refine ⟨by norm_num, by norm_num, ?_⟩; rw [abs_lt]; constructor <;> norm_num
+
 /-- **Strength that decreases with the duration, other form.** From the two equations of the draft's Theorem 7 (e), with
 `Q₀ = QD + β θ`. -/
 theorem durationForm {β η Q Qc Q₀ : ℝ} (h : (1 + β * η) * Q = Q₀ + β * η * Qc) : (1 + β * η) * (Q - Qc) = Q₀ - Qc := by
@@ -773,6 +920,21 @@ theorem factorial : ∫ y in Ioi (0 : ℝ), y ^ ((7 : ℝ) - 1) * exp (-y) = 720
     rw [this]; norm_num [Nat.factorial]
   rw [← g, h]
   exact setIntegral_congr_fun measurableSet_Ioi fun y _ => mul_comm _ _
+
+/-- **Exponent of a single region.** In the example with `φ(y) = e^(-y)` and `k = 3` a region of the strength `s` has the exponent `3 + s/σ`. It
+is 10 only at `σ = s/7`. -/
+theorem regionExponent (s x : ℝ) :
+    HasDerivAt (fun x => log (exp x ^ (3 : ℝ) * exp (-(s / exp x)))) (3 + s / exp x) x ∧ (3 + s / exp x = 10 ↔ exp x = s / 7) := by
+  constructor
+  · have e : (fun x => log (exp x ^ (3 : ℝ) * exp (-(s / exp x)))) = fun x => 3 * x - s * exp (-x) := by
+      funext x
+      rw [log_mul (by positivity) (by positivity), log_exp, log_rpow (exp_pos x), log_exp, exp_neg]; ring
+    rw [e]
+    refine (((hasDerivAt_id' x).const_mul 3).fun_sub (((hasDerivAt_neg x).exp).const_mul s)).congr_deriv ?_
+    rw [exp_neg]; ring
+  · have p := exp_pos x
+    rw [← eq_sub_iff_add_eq', div_eq_iff p.ne', eq_div_iff (by norm_num)]
+    constructor <;> intro h <;> linarith
 
 /-- **Unbounded distribution, failure of the condition.** If the rate function `φ` is `q > 0` for all ratios above `y₀`, the integral does
 not exist for `β > 0`. -/
@@ -1028,5 +1190,12 @@ example : HasDerivAt (fun x => (fun _ => 0) 900 + 3 * x - 155 * ((fun _ : ℝ =>
     (3 + 155 * exp 5 / (850 * (0.008314 * 900))) 5 :=
   (linearBypass (d := fun _ => 0) (S := fun _ => 850) (QD := 0) (θ := 0) (by norm_num) (by norm_num)
     (by simpa using hasDerivAt_const _ _) (by simpa using hasDerivAt_const _ _)).1
+
+/-- `strengthForm` for the law `σ² sinh(σ/s)` of thermally activated glide with `m = 0`, at 140 and 20 MPa. -/
+example : (fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) 140 (fun _ => 20)
+    = 140 ^ (0 + 2 : ℝ) * (fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) 1 (fun _ => 20 / 140) :=
+  strengthForm (R := fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) (m := 0) (σ := 140) (s := fun _ => 20)
+    (fun c hc σ hσ s _ => by
+      simp only [mul_div_mul_left _ _ hc.ne', mul_rpow hc.le hσ.le, zero_add, mul_assoc]) (by norm_num) fun _ => by norm_num
 
 end StressExponentNotes

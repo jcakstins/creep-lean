@@ -41,7 +41,7 @@ sigma
 rate
 sigma
 </symbols>
-<p><status kind="data">Data: P92 pipe, 650 °C</status> At 60 MPa the creep rates of four relaxation tests lie between $7.6\cdot10^{-7}$ and $5.6\cdot10^{-4}$ 1/h. Norton's law allows one value only. In this pipe the creep rate during relaxation depends on the history.</p>
+<p><status kind="data">Data: P92 pipe, 650 °C</status> At 60 MPa the creep rates of four relaxation tests lie between $7.6\cdot10^{-7}$ and $5.5\cdot10^{-4}$ 1/h. Norton's law allows one value only. In this pipe the creep rate during relaxation depends on the history.</p>
 
 <h2>Means to detect a change of the state</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Comparison</th><th>What it shows</th><th>Conditions</th></tr></thead><tbody>
@@ -57,7 +57,7 @@ E
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Main conditions</th><th>Status</th></tr></thead><tbody>
 <tr><td><a href="state-equation.html">Theorem 1</a>. The creep rate in any test changes with the stress, the temperature, and as in a creep test from the same state</td><td>equations (2), $f$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><a href="state-equation.html">Theorems 2 and 3</a>. The slopes of relaxation curves and of tests at constant creep rate, expressed by the exponent at constant state and the slope of the creep curve</td><td>equations (2), constant temperature</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="state-equation.html">Theorems 2 and 3</a>. The slopes of relaxation curves and of tests at constant creep rate, expressed by the exponent at constant state and the slope of the creep curve</td><td>equations (2), $f$ differentiable, constant temperature. Theorem 2: constant stiffness. Theorem 3: $\ln\sigma$ differentiable in time</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 4</a>. A state of one variable changes in one direction only</td><td>constant true stress and temperature, the rate of change depends on this variable only</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 5</a>. Upper bound of the creep rate after an increase of the stress without a loss of strength</td><td>one strength, constant temperature, exponent bounded at the strength before the increase</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 6</a>. One factor on all rates only rescales the time</td><td>same stress and initial state, rate of change Lipschitz continuous</td><td><status kind="proved">Proved</status></td></tr>
@@ -66,7 +66,7 @@ E
 <tr><td><a href="equal-state.html">Theorem 10</a>. Activation energy from two relaxation tests in the same state</td><td>common state at one stress, same change of the state per creep strain at both temperatures, Lipschitz continuity</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="relaxation-data.html">Creep strain or time as the only state</a> gives creep rates 1.9 to 6 times the measured ones</td><td>P92 pipe, 650 °C, 40 to 80 MPa, five cases</td><td><status kind="data">Data</status></td></tr>
 <tr><td><a href="relaxation-data.html">Exponent at constant state</a> of about 10</td><td>P92 pipe, 650 °C, 60 and 80 MPa, if the state has one variable and different states have different creep rates</td><td><status kind="data">Data</status></td></tr>
-<tr><td><a href="relaxation-data.html">Two relaxation curves cross with different slopes</a>, which contradicts one state variable</td><td>Grade 91, 550 °C, if different states have different creep rates, both specimens had the same material functions, temperature and stiffness, and the recorded stresses did not drift</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
+<tr><td><a href="relaxation-data.html">Two relaxation curves cross with different slopes</a>, which contradicts one state variable</td><td>Grade 91, 550 °C, at 71 MPa in every evaluation made. Theorem 9 was applied after the curves had been seen. Holds if different states have different creep rates, both specimens had the same material functions, temperature and stiffness, and the recorded stresses did not drift</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
 <symbols>
 $D$ | rate factor at the given temperature | depends on $k$
 $k$ | exponent of the law without the strength | none
@@ -80,7 +80,7 @@ $s_0$ | characteristic strength of the initial state | MPa
 <ul>
 <li><b>Slope of a relaxation curve.</b> It is in general neither the exponent of the minimum creep rate nor that at constant state. By Theorem 2, it is larger than the latter if the creep test in the same state hardens.</li>
 <li><b>Relaxed stress.</b> For the P92 pipe, strain hardening gave a stress after 100 h that was 2 to 18 % too low in three tests and about twice the measured stress in the fourth. An agreement in one test does not verify the law for another initial stress.</li>
-<li><b>Equations for the minimum creep rate.</b> They are fitted to a microstructure that has adapted to a constant stress. For the P92 pipe they do not give the creep rate after a decrease of the stress within the duration of these tests.</li>
+<li><b>Equations for the minimum creep rate.</b> They are fitted to a microstructure that has adapted to a constant stress. They give one creep rate at one stress and temperature. <status kind="data">Data: P92 pipe, 650 °C</status> At 60 MPa the rates of the four relaxation tests are 0.63, 2.6, 5.3 and 462 times the lowest rate of the creep test at this stress, after 153, 16, 12 and 0.1 h. That creep test was interrupted. Its minimum creep rate is not known and is at most the lowest rate reached.</li>
 </ul>
 
 <h2>What remains unknown</h2>

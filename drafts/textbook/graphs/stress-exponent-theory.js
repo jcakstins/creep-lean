@@ -3,6 +3,7 @@
   const num = Book.num, RG = 8.314462618e-3, { log, exp, sqrt, sinh, cosh, PI } = Math;
   const slope = (f, x, h = 1e-4) => (f(x + h) - f(x - h)) / (2 * h);
   const many = v => v < 10 ? num(v, 1) : v < 1e4 ? num(v, 0).replace(/\B(?=(\d{3})+$)/g, ",") : (e => `${num(v / 10 ** e, 1)} · 10^{${e}}`)(Math.floor(Math.log10(v)));
+  const small = v => v >= 0.001 ? num(v, 3) : (e => `${num(v / 10 ** e, 1)} · 10^{−${-e}}`)(Math.floor(Math.log10(v) + 1e-9));
   const tee = (x, y, sign, c = "var(--blue)") => `<path d="M${(x - 7).toFixed(1)} ${(y + 5).toFixed(1)}h14M${x.toFixed(1)} ${(y + 5).toFixed(1)}v-13"${sign < 0 ? ` transform="rotate(180 ${x.toFixed(1)} ${y.toFixed(1)})"` : ""} stroke="${c}" stroke-width="2.5" fill="none"/>`;
 
   // ---------------------------------------------------------------- chapter page
@@ -13,9 +14,9 @@
       const rows = [
         ["blue", "No strength and no length: *n* = *m* + 2", wide ? "*m*: power of the force in the velocity law. *m* = 1 gives *n* = 3" : "*m* = 1 for a velocity ∝ force: *n* = 3"],
         ["red", "Type 316H, heat C: *n* = 10.7 ± 0.9", wide ? "minimum creep rates at 550 and 600 °C, 216 to 300 MPa" : "550 and 600 °C, 216 to 300 MPa"],
-        ["blue", "A strength *s* or a length *l* is necessary", wide ? "sum of its sensitivities = *n* − 3 (scaling law, sum rule)" : "sum of sensitivities = *n* − 3"],
+        ["blue", "A strength *s* or a length *l* is necessary", wide ? "sum rule for *m* = 1: Σ *p*_{i} − Σ *q*_{j} = *n* − 3" : "Σ *p*_{i} − Σ *q*_{j} = *n* − 3 for *m* = 1"],
         ["blue", "One strength *s*(*T*): *Q* − *Q*_{D} = *θ* (*n* − *k*)", wide ? "test of a strength by temperature, but *Q*_{D} and *k* have to be known" : "*Q*_{D} and *k* have to be known"],
-        ["blue", "Two stresses: Δ*Q*/Δ*n* = *θ*, or ≤ *θ*", wide ? "*Q*_{D}, *k* and the form of the law cancel. Exception: a strength that decreases with time" : "*Q*_{D} and *k* cancel"],
+        ["blue", "Two stresses: Δ*Q*/Δ*n* = *θ*, or ≤ *θ* if Δ*n* > 0", wide ? "*Q*_{D}, *k* and the form of the law cancel. Exception: a strength that decreases with time" : "*Q*_{D} and *k* cancel"],
         ["red", "Grade 91 tubes: Δ*Q*/Δ*n* = 47 kJ/mol", wide ? "575 to 675 °C, 95 % range 40 to 55 kJ/mol. The modulus has *θ*_{G} = 6.0 kJ/mol" : "modulus: *θ*_{G} = 6.0 kJ/mol"],
         ["violet", "Open: which strength or process", wide ? "not identified, and the value of *n* is not derived" : "the value of *n* is not derived"]];
       rows.forEach(([c, a, b], i) => {
@@ -26,7 +27,7 @@
       });
     },
     legend: () => [["thick", "blue", "statement proved in Lean under the conditions on the subpages"], ["thick", "red", "result of tests"], ["thick", "violet", "open question"]],
-    caption: () => "Line of argument of the chapter. *n*: stress exponent, *Q*: apparent activation energy, *Q*_{D}: activation energy of the rate-controlling process, *k*: exponent without obstacles, *θ*: temperature dependence of a strength. Every step holds under conditions, which are given in the table of results and on the subpages. Whether a steel meets the conditions of the scaling law is not known."
+    caption: () => "Line of argument of the chapter. *n*: stress exponent, *Q*: apparent activation energy, *Q*_{D}: activation energy of the rate-controlling process, *k*: exponent without obstacles, *θ*: temperature dependence of a strength, *p*_{i} and *q*_{j}: sensitivities of the creep rate to the lengths and strengths, Δ: difference between two stresses. Every step holds under conditions, which are given in the table of results and on the subpages. Whether a steel meets the conditions of the scaling law is not known."
   });
 
   const SIM = () => Book.data("stress-exponent-theory-simulation");
@@ -94,7 +95,7 @@
 
   Book.figure("scaling-price", {
     alt: "Factor on the creep rate if all lengths are c times as long and all strengths c times as low", height: 380,
-    controls: { n: { label: "Stress exponent *n* between *σ* and *c σ*", min: 3, max: 18, step: 0.1, value: 10.2 } },
+    controls: { n: { label: "Stress exponent *n* between *σ* and *c σ*", min: 3, max: 18, step: 0.1, value: 10.7 } },
     choices: { m: { label: "Velocity law", options: [["1", "velocity ∝ force, *m* = 1"], ["0", "thermally activated glide, *m* = 0"]], value: "1" } },
     draw({ n, m }, g) {
       const a = g.axes({ x: { from: 1, to: 2, ticks: Book.ticks(1, 1.2, 1.4, 1.6, 1.8, 2), label: "scale factor *c*" }, y: { from: 0.5, to: 1e5, log: true, ticks: Book.decades(0, 5), label: "factor on the creep rate @^{c}, *c*^{n−m−2}" } });
@@ -249,7 +250,7 @@
       a.curve(d, { colour: "blue", from: 0, to: 1, points: 300 }); a.line([[1, 0], [1, b]], { colour: "blue" }); a.up(x, { colour: "red", dash: false, width: 2 }); a.label(x, 9.6, "*σ*", { dx: x > 0.9 ? -8 : 7, at: x > 0.9 ? "end" : "start" });
     },
     legend: () => [["line", "blue", "density *β* *s*^{β−1}/*s*_{m}^{β} of the volume over the strength *s*"], ["area", "blue", "volume fraction *f* = (*σ*/*s*_{m})^{β} with a strength below *σ*: creeps at the rate *σ*^{k}"], ["line", "red", "applied stress *σ*. The remainder creeps slower by the factor *S*"]],
-    values: ({ x, b, q }) => { const S = 10 ** q, f = x ** b, w = f * (1 - 1 / S) / (f * (1 - 1 / S) + 1 / S); return [[f < 0.001 ? many(1e6 * f) + " · 10^{−6}" : num(f, 3), "volume fraction *f*"], [num(w, 2), "weight *w*"], [num(3 + b * w, 1), "exponent *n* = 3 + *β w*"]]; },
+    values: ({ x, b, q }) => { const S = 10 ** q, f = x ** b, w = f * (1 - 1 / S) / (f * (1 - 1 / S) + 1 / S); return [[small(f), "volume fraction *f*"], [num(w, 2), "weight *w*"], [num(3 + b * w, 1), "exponent *n* = 3 + *β w*"]]; },
     caption: () => "Calculation with statement 4 for *k* = 3 and uniform stress. The distribution is an assumption and has not been measured in steel."
   });
 

@@ -147,11 +147,11 @@ $n_{\mathrm{i}},\ n_{\mathrm{r}}$ | exponents at constant state and along the re
 <h2>Constant creep rate</h2>
 <p>In a tensile test at constant creep rate, the stress rises while the material hardens.</p>
 <div class="statement"><h3>Theorem 3. Constant creep rate</h3><status kind="proved"></status>
-<p>Let equations (1) hold, let $f$ be differentiable at the state considered, and let the temperature be constant. Let the creep rate be constant in an interval of time around the moment considered. Then</p>
+<p>Let equations (1) hold, let $f$ be differentiable at the state considered, and let the temperature be constant. Let the creep rate be constant in an interval of time around the moment considered, and let $\ln\sigma$ have a derivative with respect to time at this moment. Then</p>
 <eq n="7">n_{\mathrm{i}}\,\frac{\dd\ln\sigma}{\dd\strain} = -\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq></div>
 <ol class="proof">
 <li><h4>Theorem 1 with a constant creep rate</h4>
-<p>The left side of (3) is zero. With strain instead of time on the right, as in step 2 of Theorem 2,</p>
+<p>$\ln\sigma$ has a derivative, so that (3) applies. Its left side is zero. With strain instead of time on the right, as in step 2 of Theorem 2,</p>
 <eq>0 = n_{\mathrm{i}}\,\frac{\dd\ln\sigma}{\dd\strain}\,\rate+\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}\rate</eq></li>
 <li><h4>Divide by the creep rate</h4>
 <p>$\rate=\mathrm{e}^f$ is positive. Equation (7) follows.</p></li>
@@ -164,7 +164,17 @@ strain
 sigma
 </symbols>
 <lean file="strength-evolution/StrengthEvolution.lean" name="constantRate"></lean>
-<p>Example: with $n_{\mathrm{i}}=10$ and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-600$, the stress rises by 60 per unit of strain, or by 6 % for 0.1 % of strain.</p>
+<p>Example: with $n_{\mathrm{i}}=10$ and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-600$, $\ln\sigma$ rises by 60 per unit of strain, or the stress by 6 % for 0.1 % of strain.</p>
+<div class="statement"><h3>Need for the derivative of the stress</h3><status kind="proved"></status>
+<p>Let $\ln(\rate/\rate_0)=x^3-X$ with $x=\ln(\sigma/\sigma_0)$, and let the state be $X=t/t_0$. A continuous stress exists for which the creep rate is constant, $\rate=\rate_0$ at all times. At $t=0$ it has $n_{\mathrm{i}}=0$ and $(\dd\ln\rate/\dd t)_{\mathrm{c}}=-1/t_0$. $\ln\sigma$ has no derivative there, and equation (7) holds for no value of the slope.</p></div>
+<symbols>
+$x$ | logarithm of the stress in units of $\sigma_0$ | none
+$X$ | state, a single number that increases in proportion to the time | none
+$\sigma_0,\ \rate_0,\ t_0$ | units of the stress, the creep rate and the time in this example | MPa, 1/h, h
+$n_{\mathrm{i}}$ | exponent at constant state, here $3\,x^2$ | none
+</symbols>
+<p>The stress follows from $x^3=t/t_0$. The cube root is continuous, and its slope at $t=0$ is infinite. At this moment $n_{\mathrm{i}}=3\,x^2=0$, and the left side of (7) would be zero for every finite slope of $\ln\sigma$, whereas the right side is not zero. In Lean, $\sigma_0$, $\rate_0$ and $t_0$ are 1.</p>
+<lean file="textbook/StrengthNotes.lean" name="slopeNeeded"></lean>
 
 <h2>One state variable</h2>
 <p>Many equations describe the microstructure by one number, for example one dislocation density or one damage variable. At constant stress and temperature, equation (1) then becomes</p>

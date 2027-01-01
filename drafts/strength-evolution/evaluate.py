@@ -2,6 +2,8 @@
 """Exponent and activation energy of stress relaxation in 9 to 12 % Cr steels, criteria P12 to P15.
 
 `python3 evaluate.py` prints the tables, `--write` puts them into README.md between their marks.
+`--page` puts the data of the figures into theory.html. The present theory.html has the text before the
+corrections and needs the former keys `local`, `energies` and `limit`, so that it has to be rewritten first.
 """
 
 import csv
@@ -10,6 +12,7 @@ import math
 import re
 import sys
 from collections import defaultdict
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -196,12 +199,16 @@ def published() -> str:
     for row in read("p92-minimum.csv"):
         groups[row["reference"]].append([float(row["stress"]), float(row["rate"])])
     words = []
-    for k in ("23", "35"):
-        x, y = np.log(np.array(groups[k])).T
+    for k in sorted(groups, key=int):
+        x, y = np.log(np.array(sorted(groups[k]))).T
+        n, c = np.polyfit(x, y, 1)
+        error = math.sqrt(np.sum((y - n * x - c) ** 2) / (len(x) - 2) / np.sum((x - x.mean()) ** 2))
         words.append(
-            f"{np.polyfit(x, y, 1)[0]:.1f} from {min(groups[k])[0]:.0f} to {max(groups[k])[0]:.0f} MPa (Ref. {k} of [1])"
+            f"{n:.1f} ± {error:.1f} (Ref. {k} of [1], {len(x)} tests, {min(groups[k])[0]:.0f} to {max(groups[k])[0]:.0f} MPa)".replace(
+                "-", "−"
+            )
         )
-    return f"Tests of other authors on other P92 products at 650 °C, plotted in Fig. 7 of [1], give exponents of {' and '.join(words)}. The fits of [1] to all sources have exponents of 3.3 from 40 to 85 MPa, 5.8 from 85 to 140 MPa and 22 above."
+    return f"Minimum creep rates of other authors on other P92 products at 650 °C, plotted in Fig. 7 of [1], give the exponents {', '.join(words)}. The errors contain the scatter of these few tests. The fits of [1] to all sources have exponents of 3.3 from 40 to 85 MPa, 5.8 from 85 to 140 MPa and 22 above."
 
 
 def states(pipe: Pipe) -> tuple[str, list]:
@@ -359,6 +366,108 @@ def crossing() -> tuple[str, list]:
     return "\n".join(lines), found
 
 
+STARTS = (0.3, 1, 10)  # h: points of a relaxation test before this time are not used
+
+
+def span(values, digits: int = 1) -> str:
+    """Lowest and highest value, or one of them if both are printed alike."""
+    low, high = (f"{f(values):.{digits}f}".replace("-", "−") for f in (min, max))
+    return low if low == high else f"{low} to {high}"
+
+
+def scan(first: str, second: str, start: float, width: float, whole: dict, fits: dict):
+    """Rates of two relaxation tests over their common range of stress, and the stress at which they are equal.
+    `whole` holds the curves, and `fits` keeps the local values, which several pairs need."""
+    data = [whole[k][whole[k][:, 0] > start] for k in (first, second)]
+    if min(map(len, data)) < ENOUGH:
+        return None
+
+    def both(s):
+        found = []
+        for name, curve in zip((first, second), data, strict=True):
+            key = name, start, width, s
+            if key not in fits:
+                here = local(curve, s, width)
+                fits[key] = here if here and here["rate error"] < 0.3 else None
+            found.append(fits[key])
+        return found if all(found) else None
+
+    def ratio(pair):
+        return math.log(pair[1]["rate"] / pair[0]["rate"])
+
+    pairs = [(s, both(s)) for s in np.geomspace(66, 250, 68)]  # steps of 2 %
+    pairs = [(s, pair) for s, pair in pairs if pair]
+    steps = [(s, ratio(pair)) for s, pair in pairs]
+    if not steps:
+        return None
+    change = [(a[0], b[0]) for a, b in pairwise(steps) if a[1] * b[1] <= 0]
+    found = {"ratio": [math.exp(f(v for _, v in steps)) for f in (min, max)], "count": len(change)}
+    for a, b in change[:1]:
+        sign = ratio(both(a))
+        for _ in range(20):
+            m = (a * b) ** 0.5
+            a, b = (m, b) if ratio(both(m)) * sign > 0 else (a, m)
+        found["stress"], found["tests"] = a, both(a)
+        near = [a * 1.005**i for i in range(-8, 9)]  # the ranges can end within one step of 2 %
+        pairs += [(s, pair) for s, pair in ((s, both(s)) for s in near) if pair]
+        clear = [(s, abs(ratio(p)) / math.hypot(*(t["rate error"] for t in p))) for s, p in pairs]
+        found["sides"] = [max(v for s, v in clear if (s < a) == below) for below in (True, False)]
+    return found
+
+
+def apart(found: dict) -> float:
+    """Difference of the two exponents at the common point in standard errors."""
+    one, other = found["tests"]
+    return (one["n"] - other["n"]) / math.hypot(one["error"], other["error"])
+
+
+def meetings() -> tuple[str, dict]:
+    """All pairs of relaxation tests of [2] at one temperature, with other first times and widths of the fit."""
+    about = {r["test"]: r for r in read("relaxation.csv") if r["source"] == "[2]"}
+    lines = [
+        "| T, °C | Total strain, % | Points after, h | Common point found | Stress, MPa | n_r, first test | n_r, second test | Difference in standard errors |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    names, found, never, sides, whole, fits = list(about), {}, [], [], others(), {}
+    for i, first in enumerate(names):
+        for second in names[i + 1 :]:
+            if about[first]["celsius"] != about[second]["celsius"]:
+                continue
+            for start in STARTS:
+                found[first, second, start] = [
+                    scan(first, second, start, w, whole, fits) for w in WIDTHS[1:]
+                ]
+            sets = [[r for r in found[first, second, t] if r] for t in STARTS]
+            strain = " and ".join(about[k]["strain_percent"] for k in (first, second))
+            celsius = about[first]["celsius"]
+            if not any(r["count"] for rows in sets for r in rows):
+                values = [v for rows in sets for r in rows for v in r["ratio"]]
+                never.append((celsius, strain, values))
+                continue
+            for start, rows in zip(STARTS, sets, strict=True):
+                met = [r for r in rows if r["count"]]
+                one, other = ([r["tests"][j]["n"] for r in met] for j in (0, 1))
+                cells = (
+                    f"{span([r['stress'] for r in met], 0)} | {span(one)} | {span(other)} | {span([apart(r) for r in met])}"
+                    if met
+                    else "- | - | - | -"
+                )
+                if len(met) == len(rows):
+                    low, high = (min(r["sides"][j] for r in met) for j in (0, 1))
+                    sides.append(f"{low:.1f} and {high:.1f} ({strain} %, points after {start} h)")
+                twice = ", twice in one evaluation" if any(r["count"] > 1 for r in met) else ""
+                lines.append(
+                    f"| {celsius} | {strain} | {start} | {len(met)} of {len(rows)} widths{twice} | {cells} |"
+                )
+    words = "; ".join(
+        f"{strain} % at {celsius} °C ({span(values, 2) if values else 'no common range of stress'})"
+        for celsius, strain, values in never
+    )
+    reach = f"Where a common point is found with every width, the ratio of the rates differs from 1 on both sides of it. Below and above the common point, the logarithm of the ratio reaches at least these numbers of standard errors: {'; '.join(sides)}."
+    text = f"No common point was found for the other pairs. In brackets, the ratio of the rates, second to first test: {words}."
+    return "\n".join(lines) + "\n\n" + reach + "\n\n" + text, found
+
+
 def drift() -> tuple[float, float]:
     """Opposite linear drift of the two recorded stresses in MPa per 1,000 h for which n_r is equal.
 
@@ -472,7 +581,7 @@ def criteria(pipe: Pipe, found: list, pairs: list, spread: dict) -> str:
             "|---|---|---|---|",
             f"| **P12a** | Where the exponent of the minimum creep rate is below 8: n_r ≥ 10, unless the creep rate at constant stress increases with strain | Satisfied at {len([f for f in found if f[0] < 120]) - len(short)} of {len([f for f in found if f[0] < 120])} points in P92. Below 10: {under}. An increasing creep rate is not shown there | not satisfied |",
             "| **P12b** | No trend of n_r with stress | n_r decreases with the stress in P92 | not satisfied |",
-            f"| **P13** | Description (v) of the draft on the exponent is excluded by an activation energy at constant state more than two standard errors below 669 kJ/mol | Q_r of {values} kJ/mol, but the specimens of a pair are not in the same state (see Table 6) | not evaluable. The second part, ΔQ_i/Δn_i = θ_μ, is not evaluable either |",
+            f"| **P13** | Description (v) of the draft on the exponent is excluded by an activation energy at constant state more than two standard errors below 669 kJ/mol | Q_r of {values} kJ/mol, but the specimens of a pair are not in the same state (see Table 7) | not evaluable. The second part, ΔQ_i/Δn_i = θ_μ, is not evaluable either |",
             f"| **P14** | One factor D(T) is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | [2]: {len(out)} of {len(each)} heats ({', '.join(out)}). [3]: not exceeded | excluded for {len(out)} of {len(each)} heats |",
             f"| **P15a** | n_i from 8 to 16 at every intersection | {', '.join(f'{f[5]:.1f}' for f in used)} at three intersections. At the fourth, EFU-4 at 40 MPa, n_i is not determined. If the evaluation is varied, {min(everything):.1f} to {max(everything):.1f} | satisfied at three of four intersections by the central values |",
             f"| **P15b** | Same n_i at the same stress from different relaxation tests | {sixty[0][5]:.1f} and {sixty[1][5]:.1f} at 60 MPa | satisfied, but the two states differ, so that the theory does not require equal values, and the error is about 2 |",
@@ -497,7 +606,6 @@ def prediction() -> str:
 def tables() -> dict[str, str]:
     pipe = Pipe()
     state, found = states(pipe)
-    cross, _ = crossing()
     energy, pairs = energies()
     words, spread = ranges(pipe, found)
     return {
@@ -508,7 +616,7 @@ def tables() -> dict[str, str]:
         "laws": laws(pipe)[0],
         "prediction": prediction(),
         "grade 91": grade91(),
-        "crossing": cross,
+        "meetings": meetings()[0],
         "steady": steady(),
         "energies": energy,
         "heats": timescales.heat_table()[0],
@@ -605,7 +713,7 @@ def brief(x):
 
 def main() -> None:
     parts = tables()
-    if "--write" not in sys.argv:
+    if not {"--write", "--page"} & set(sys.argv):
         for name, text in parts.items():
             print(f"{name}\n{text}\n")
         return
@@ -620,7 +728,7 @@ def main() -> None:
             raise SystemExit(f"README.md: {count} places for {name}")
     page.write_text(text, encoding="utf-8")
     page = HERE / "theory.html"
-    if page.exists():
+    if "--page" in sys.argv:
         block = f"/* data */\n{json.dumps(brief(figures()), ensure_ascii=False)}\n/* end of data */"
         text = page.read_text(encoding="utf-8")
         text, count = re.subn(

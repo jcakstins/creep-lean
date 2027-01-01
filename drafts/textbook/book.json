@@ -10,258 +10,258 @@
   {
    "slug": "foundations",
    "title": "Foundations",
-   "short": "1 Foundations",
+   "short": "Foundations",
    "pages": [
     {
      "slug": "creep-curve",
      "title": "Creep curve, Norton law and stress exponent",
-     "short": "1.1 Creep curve and Norton law"
+     "short": "Creep curve and Norton law"
     },
     {
      "slug": "dislocation-creep",
      "title": "Dislocation creep and the exponent of 3",
-     "short": "1.2 Dislocation creep, n = 3"
+     "short": "Dislocation creep, n = 3"
     },
     {
      "slug": "crack-tip-fields",
      "title": "Fields at a crack tip: K, HRR and C*",
-     "short": "1.3 Crack tip fields"
+     "short": "Crack tip fields"
     },
     {
      "slug": "proof-and-evidence",
      "title": "Proof, calculation and evidence",
-     "short": "1.4 Proof and evidence"
+     "short": "Proof and evidence"
     }
    ]
   },
   {
    "slug": "crack-tip-energy",
    "title": "Energy at the tip of a growing crack",
-   "short": "2 Energy at a growing crack tip",
+   "short": "Energy at a growing crack tip",
    "pages": [
     {
      "slug": "antiplane-proof",
      "title": "Anti-plane shear: proof that the energy flux vanishes",
-     "short": "2.1 Proof in anti-plane shear"
+     "short": "Proof in anti-plane shear"
     },
     {
      "slug": "exponent-three-limit",
      "title": "The limit n = 3 and the elastic field",
-     "short": "2.2 The limit n = 3"
+     "short": "The limit n = 3"
     },
     {
      "slug": "opening-mode-proof",
      "title": "Opening mode: proof for the mean flux",
-     "short": "2.3 Proof in the opening mode"
+     "short": "Proof in the opening mode"
     },
     {
      "slug": "flux-numbers",
      "title": "Attempts to break the theorems with numbers",
-     "short": "2.4 Numerical tests"
+     "short": "Numerical tests"
     }
    ]
   },
   {
    "slug": "crack-life",
    "title": "Guaranteed life of a body with cracks",
-   "short": "3 Guaranteed life with cracks",
+   "short": "Guaranteed life with cracks",
    "pages": [
     {
      "slug": "one-step-bound",
      "title": "Crack growth in one step: an inequality for the time",
-     "short": "3.1 One step"
+     "short": "One step"
     },
     {
      "slug": "stepwise-bound",
      "title": "Crack growth in many steps",
-     "short": "3.2 Many steps"
+     "short": "Many steps"
     },
     {
      "slug": "creep-power-bound",
      "title": "Upper bound of the creep power",
-     "short": "3.3 Creep power"
+     "short": "Creep power"
     },
     {
      "slug": "early-creep",
      "title": "Early creep and the redistribution time",
-     "short": "3.4 Early creep"
+     "short": "Early creep"
     },
     {
      "slug": "life-tests",
      "title": "Numerical tests and the tool for CalculiX",
-     "short": "3.5 Tests and tool"
+     "short": "Tests and tool"
     }
    ]
   },
   {
    "slug": "stress-exponent",
    "title": "Origin of the high stress exponent",
-   "short": "4 Origin of the high exponent",
+   "short": "Origin of the high exponent",
    "pages": [
     {
      "slug": "scaling-law",
      "title": "Scaling of stress, length and strength",
-     "short": "4.1 Scaling"
+     "short": "Scaling"
     },
     {
      "slug": "sum-rule",
      "title": "Sum rule for the exponent",
-     "short": "4.2 Sum rule"
+     "short": "Sum rule"
     },
     {
      "slug": "temperature-test",
      "title": "Temperature as a test: Q and n are linked",
-     "short": "4.3 Q and n"
+     "short": "Q and n"
     },
     {
      "slug": "forms-of-law",
      "title": "Threshold stress, parallel mechanisms and distributed strengths",
-     "short": "4.4 Forms of the creep law"
+     "short": "Forms of the creep law"
     },
     {
      "slug": "exponent-data",
      "title": "Evaluation for Grade 91, Type 316H and Type 304 steel",
-     "short": "4.5 Evaluation with data"
+     "short": "Evaluation with data"
     },
     {
      "slug": "rapid-changes",
      "title": "Rapid stress changes and previous exposure",
-     "short": "4.6 Rapid changes"
+     "short": "Rapid changes"
     }
    ]
   },
   {
    "slug": "strength-evolution",
    "title": "Change of strength during creep",
-   "short": "5 Change of strength",
+   "short": "Change of strength",
    "pages": [
     {
      "slug": "state-equation",
      "title": "Equation of state, creep and relaxation",
-     "short": "5.1 Equation of state"
+     "short": "Equation of state"
     },
     {
      "slug": "equal-state",
      "title": "Comparison of tests in the same state",
-     "short": "5.2 Same state"
+     "short": "Same state"
     },
     {
      "slug": "relaxation-data",
      "title": "Relaxation data of 9 % Cr steels",
-     "short": "5.3 Relaxation data"
+     "short": "Relaxation data"
     }
    ]
   },
   {
    "slug": "heats",
    "title": "Differences between heats and the role of composition",
-   "short": "6 Heats and composition",
+   "short": "Heats and composition",
    "pages": [
     {
      "slug": "two-heats",
      "title": "Factor on strength and factor on time",
-     "short": "6.1 Two factors"
+     "short": "Two factors"
     },
     {
      "slug": "equal-life",
      "title": "Meaning of the exponent at equal life",
-     "short": "6.2 Equal life"
+     "short": "Equal life"
     },
     {
      "slug": "regression",
      "title": "Regression model and statistical tests",
-     "short": "6.3 Regression"
+     "short": "Regression"
     },
     {
      "slug": "composition-results",
      "title": "Effects of composition and heat treatment",
-     "short": "6.4 Results"
+     "short": "Results"
     }
    ]
   },
   {
    "slug": "work-in-progress",
    "title": "Work in progress",
-   "short": "7 Work in progress",
+   "short": "Work in progress",
    "pages": [
     {
      "slug": "crack-tip-exponent",
      "title": "Stress exponent in the fracture zone of a crack",
-     "short": "7.1 Exponent at a crack tip"
+     "short": "Exponent at a crack tip"
     },
     {
      "slug": "rupture-time-scale",
      "title": "Temperature dependence of creep rate and rupture",
-     "short": "7.2 Creep rate and rupture"
+     "short": "Creep rate and rupture"
     }
    ]
   },
   {
    "slug": "open-questions",
    "title": "Open questions and next investigations",
-   "short": "8 Open questions",
+   "short": "Open questions",
    "pages": [
     {
      "slug": "open-rates",
      "title": "One or two thermally activated rates",
-     "short": "8.1 Creep and rupture"
+     "short": "Creep and rupture"
     },
     {
      "slug": "open-exponent",
      "title": "Origin of the exponent of about 10 at constant microstructure",
-     "short": "8.2 Exponent about 10"
+     "short": "Exponent about 10"
     },
     {
      "slug": "open-fracture-zone",
      "title": "Energy and length of the fracture zone of a growing crack",
-     "short": "8.3 Fracture zone"
+     "short": "Fracture zone"
     },
     {
      "slug": "open-tip-exponent",
      "title": "Exponent that applies at a crack tip",
-     "short": "8.4 Exponent at a tip"
+     "short": "Exponent at a tip"
     },
     {
      "slug": "open-heats",
      "title": "Second quantity that differs between heats",
-     "short": "8.5 Heats"
+     "short": "Heats"
     },
     {
      "slug": "open-states",
      "title": "Number and nature of the state variables",
-     "short": "8.6 State variables"
+     "short": "State variables"
     },
     {
      "slug": "open-particles",
      "title": "Strength from particles and solutes without fitting",
-     "short": "8.7 Particles, solutes"
+     "short": "Particles, solutes"
     },
     {
      "slug": "open-low-stress",
      "title": "Creep at low stress",
-     "short": "8.8 Low stress"
+     "short": "Low stress"
     },
     {
      "slug": "open-flux",
      "title": "Energy flux without the envelope condition and its limit",
-     "short": "8.9 Flux, envelope"
+     "short": "Flux, envelope"
     },
     {
      "slug": "open-life",
      "title": "Least life beyond plane stress, steady creep and constant load",
-     "short": "8.10 Least life"
+     "short": "Least life"
     },
     {
      "slug": "open-dislocations",
      "title": "Steady state and sum rule for dislocations in three dimensions",
-     "short": "8.11 Three dimensions"
+     "short": "Three dimensions"
     }
    ]
   },
   {
    "slug": "sources",
    "title": "Data, programs and references",
-   "short": "9 Sources"
+   "short": "Sources"
   }
  ]
 }

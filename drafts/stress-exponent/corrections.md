@@ -59,3 +59,17 @@ The corrections 20 to 26 have not been reviewed again. The simulation with sever
 34. the conclusion from electron microscopy, which combined two heats that do not behave alike. It is deleted;
 35. the description of the increments of stress. The rates were measured after a transient of about 100 s, and not immediately;
 36. the error of the mean n_i, the composition and the Burgers vector given in the source, and the conditions of temperature and duration in the abstract.
+
+**Sixth review** (one further reviewer, the evaluation of the data of Type 316H, of Table 11 and of Table 12). No reading was refuted, and all numbers were reproduced. Corrected were:
+
+37. the exclusion of a microstructure that is the same at all stresses, and with it the verdict on P10a. It rested on the mean of n_i over all strains, which was chosen after the values had been read. Table 11a contains four other choices. n_i exceeds n_m in each, by 1.7 to 5.1 standard errors at one temperature. At the lowest creep rate alone, to which the theorem refers, the difference is 2.0 and 1.9 standard errors. The data speak against a constant microstructure, and do not exclude it by the criterion for every choice;
+38. the number of specimens. Six are used for the comparison, and not seven;
+39. the range of stress in the advice on exposed steel, given as 159 to 193 MPa. At 193 MPa no test without exposure exists. The advice holds for 593 °C and 159 MPa;
+40. the outcome of P11, which was missing in the abstract. The criterion is not satisfied. The dependence on the exposure rests on one stress, chosen after the rates had been read;
+41. the standard error of the factors in Table 12, which contains the scatter of other tubes only. With the scatter of the fit to heat 30394 the factors exceed 1 by 2.4 and 4.2 standard errors instead of 3.0 and 5.3;
+42. the comparison of the descriptions of Type 316H. The text named bypass only as unfavourable for heat HEDL2990 between 538 and 760 °C. In the same range the athermal strength has an AICc of 11 above the best description. Both results depend on the tests at 538 °C;
+43. the χ² test of the activation energy of Type 316H, which treated pairs with common tests as independent and did not show the effect of the two excluded pairs. With the covariance the value is 464 ± 10 kJ/mol, and with the excluded pairs 460 ± 10 kJ/mol;
+44. the statement on the activation energy of Grade 91, given without the condition k = 3;
+45. the order of descriptions (iv) and (v), which were formulated after the data had been seen, and the reason for the open markers that were not read.
+
+The page `theory.html` still contains the wording before the corrections 37 and 39.

@@ -1,8 +1,9 @@
 <!-- known: d e i j -->
-<p class="lead">The classical model of dislocation creep gives a creep rate in proportion to the third power of the stress. The minimum creep rates of Type 316H and Grade 91 steel at the temperatures of steam service depend on the stress with higher exponents, of about 10 for Type 316H. This chapter examines which properties of a material can raise the exponent, and how the possible causes can be told apart with tests. The theorems hold under stated conditions. The cause in a given steel is not identified.</p>
+<p class="lead">The classical model of dislocation creep gives a creep rate in proportion to the third power of the stress. Measured minimum creep rates depend on the stress with higher exponents: about 10 in two heats of Type 316H steel between 538 and 650 °C, and 5.5 to 15 in fits for Grade 91 steel at 600 °C. This chapter examines which properties of a material can raise the exponent, and how the possible causes can be told apart with tests. The theorems hold under stated conditions. The cause in a given steel is not identified.</p>
 
 <h2>Question</h2>
-<p>Pressure parts of Grade 91 and Type 316H steel in high-temperature steam service are assessed with creep equations of the form $\minrate=A\sigma^n$. At the same $A$ and $n=3$ twice the stress makes creep $2^3=8$ times as fast, and with $n=10$ it makes it $2^{10}=1{,}024$ times as fast. Type 316H steel has exponents of 10.1 to 10.7 between 538 and 650 °C. Published fits for Grade 91 steel at 600 °C have 5.5 to 7.2 at low stress and 11.5 to 15.1 at high stress (<a href="exponent-data.html">Section 4.5</a>). Tests of an affordable duration are made at a higher stress than that of service. Whether the exponent remains the same at the lower stress depends on its cause: a threshold stress, a second mechanism and a strength that decreases during the test lead to different creep rates outside the range of the tests.</p>
+<p>Pressure parts of Grade 91 and Type 316H steel in high-temperature steam service are assessed with creep equations of the form $\minrate=A\sigma^n$. At the same $A$ and $n=3$ twice the stress makes creep $2^3=8$ times as fast, and with $n=10$ it makes it $2^{10}=1{,}024$ times as fast. In the heats HEDL2990 and C of Type 316H steel the minimum creep rate has exponents of 10.1 to 10.7 between 538 and 650 °C at 157 to 372 MPa. Published fits for tubes, plates and pipe of Grade 91 steel at 600 °C have exponents of 5.5 to 7.2 at 70 MPa and 11.5 to 15.1 at 160 MPa (<a href="exponent-data.html">Section 4.5</a>). <status kind="data"></status></p>
+<p>Tests of an affordable duration are made at a higher stress than that of service. Whether the exponent remains the same at the lower stress depends on its cause: a threshold stress, a second mechanism and a strength that decreases during the test lead to different creep rates outside the range of the tests.</p>
 <symbols>
 minrate
 A.norton
@@ -74,7 +75,7 @@ $\Delta Q,\ \Delta n$ | differences of $Q$ and $n$ between two stresses at the s
 <tr><td><a href="scaling-law.html">Natural exponent</a>: $n=m+2$ if no length and no strength has an influence</td><td>the same, for all positive stresses, lengths and strengths</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="sum-rule.html">Sum rule</a>: $n=m+2+\sum_ip_i-\sum_jq_j$</td><td>the same near the point considered, creep rate positive, $\ln\rate$ totally differentiable</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="temperature-test.html">One strength</a>: $Q-Q_D=\theta\,(n-k)$ for every form of the law</td><td>creep rate $D(T)\,\sigma^k\,F(\sigma/s(T))$, $F$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><a href="temperature-test.html">Two stresses</a>: $\Delta Q/\Delta n$ is the $\theta$ of one strength or of the stress of equal rates, or a lower bound of a $\theta$. $Q_D$ and $k$ are not needed</td><td>four classes of laws, each with its own conditions. Not for a strength that decreases with the duration of the test</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="temperature-test.html">Two stresses</a>: $\Delta Q/\Delta n$ is the $\theta$ of one strength or of the stress of equal rates, or, for $\Delta n>0$, a lower bound of a $\theta$. $Q_D$ and $k$ are not needed</td><td>four classes of laws, each with its own conditions. Not for a strength that decreases with the duration of the test</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="forms-of-law.html">Forms</a>: the exponent decreases with stress for a threshold, and increases for thermal activation, for parallel power laws with different exponents and for a bounded distribution of strengths</td><td>constant temperature, given form of the law</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="exponent-data.html">Grade 91 tubes and plates</a>: $\Delta Q/\Delta n$ is far above $\theta_G$</td><td>minimum creep rates, tubes 575 to 675 °C, plates 575 and 625 °C, forms examined in the draft</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
 <symbols>
@@ -91,7 +92,7 @@ $F$ | function of the ratio $\sigma/s$, form of the creep law | none
 <lean file="textbook/StressExponentNotes.lean" name="necessary"></lean>
 
 <h2>One strength in a simulation</h2>
-<p>In a simulation of edge dislocations a single strength gives a high exponent in the cases computed. The mobility of the dislocations is smaller by a factor $S$ as long as the force on them does not exceed $b\,s$. Without the strength the quotient $\rate/\sigma^3$ is constant. With it the quotient increases steeply where the stress approaches the strength. The exponent is 3 plus the slope of $\ln(\rate/\sigma^3)$ against $\ln\sigma$. <status kind="computed"></status></p>
+<p>In a simulation of edge dislocations a single strength gives a high exponent in the cases computed. The mobility of the dislocations is smaller by a factor $S$ as long as the magnitude of the force on them does not exceed $b\,s$. Without the strength the quotient $\rate/\sigma^3$ is constant. With it the quotient increases steeply where the stress approaches the strength. The exponent is 3 plus the slope of $\ln(\rate/\sigma^3)$ against $\ln\sigma$. <status kind="computed"></status></p>
 <figure data-figure="exponent-simulation"></figure>
 <symbols>
 $S$ | reduction factor of the mobility below the strength | none
@@ -108,14 +109,14 @@ rate
 <ul>
 <li><b>Grade 91, tubes (575 to 675 °C) and plates (575 and 625 °C).</b> $\Delta Q/\Delta n$ is 47 and 42 kJ/mol, with 95 % ranges of 40 to 55 and 27 to 57 kJ/mol. The modulus has 6 kJ/mol. Within the forms examined, a single obstacle strength that is proportional to the modulus and constant during the test does not describe the minimum creep rates. This holds for an athermal strength and for thermally activated bypass whose activation free energy does not increase with stress. A strength that decreases with the duration of the test describes the tubes equally well. For one pipe the result depends on the tests at 600 °C.</li>
 <li><b>Type 316H, 538 to 650 °C.</b> The data do not separate the temperature dependence of a strength from the activation energy of the rate-controlling process.</li>
-<li><b>Type 304, 593 °C.</b> The exponent is $3.9\pm2.1$ from 69 to 117 MPa and $12.0\pm0.9$ from 207 to 241 MPa. In the same four casts alone the difference is not significant.</li>
-<li><b>Changes of stress.</b> In one T91 tube the exponent after small increments of stress is $12.4\pm1.2$ at 665 °C and $10.8\pm0.8$ at 700 °C, and that of the lowest creep rates is $7.5\pm0.8$ and $5.6\pm0.7$. The microstructure that governs the creep rate of this tube is therefore not the same at all stresses.</li>
+<li><b>Type 304, 593 °C.</b> The exponent is $3.9\pm2.1$ from 69 to 117 MPa (four casts) and $12.0\pm0.9$ from 207 to 241 MPa (33 combinations of cast and condition). In the four casts of the low range alone, the difference between the two ranges is not significant.</li>
+<li><b>Changes of stress.</b> In one T91 tube the exponent after small increments of stress is $12.4\pm1.2$ at 665 °C (58 to 98 MPa) and $10.8\pm0.8$ at 700 °C (39 to 72 MPa), and that of the lowest creep rates is $7.5\pm0.8$ and $5.6\pm0.7$. A higher exponent after a rapid change would mean that the microstructure is not the same at all stresses. The difference is 1.7 to 5.1 standard errors, depending on the strains over which the exponent is averaged. It is therefore not established.</li>
 <li><b>Previous exposure.</b> In one heat of Grade 91 steel, 5,000 h without stress at 593 or 649 °C increased the minimum creep rate at 593 °C and 159 MPa by factors of 3.5 and 8.9. Exposure at 482 or 538 °C did not increase it.</li></ul>
 
 <h2>Open questions</h2>
 <ul>
 <li>Which strength or process causes the high ratio $\Delta Q/\Delta n$ in Grade 91 steel. <status kind="open"></status></li>
-<li>Why the exponent has a value of about 10. No part of the chapter derives this value.</li>
+<li>Why the exponent is about 10 in the two heats of Type 316H steel. No part of the chapter derives this value.</li>
 <li>Whether a steel in service satisfies the condition of steady creep. Many steels have only a minimum creep rate, and their particles coarsen.</li>
 <li>Whether the scaling holds for curved dislocations in three dimensions. Their line tension contains the logarithm of the core radius, which would have to be on the list.</li>
 <li>Whether $n$ increases with stress at constant temperature in austenitic steels. The sign of the change is positive in 12 of 23 groups of tests, so that it is undecided.</li></ul>
@@ -132,6 +133,8 @@ rate
 <h2>Sources</h2>
 <ul>
 <li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, Chapter 2. <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">Online edition</a>.</li>
+<li>K. Kimura et al., Sci. Technol. Adv. Mater. Meth. 5 (2025), Table 9. <a href="https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download">Full text</a>.</li>
+<li>Data set for Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi:10.24435/materialscloud:99-xr</a>.</li>
 <li>R. Sandström, Basic Modeling and Theory of Creep of Metallic Materials, Springer, 2024, <a href="https://doi.org/10.1007/978-3-031-49507-6">doi:10.1007/978-3-031-49507-6</a>.</li>
 <li>M. Zaiser, S. Sandfeld, Scaling properties of dislocation simulations in the similitude regime, 2014, <a href="https://arxiv.org/abs/1404.0230">arXiv:1404.0230</a>.</li>
 </ul>

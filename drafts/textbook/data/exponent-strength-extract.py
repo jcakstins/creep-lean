@@ -1,8 +1,9 @@
 """Data of the graphs in graphs/exponent-data.js and graphs/strength-evolution.js.
 
 Run from any folder: python3 -B exponent-strength-extract.py
-Reads the data files of drafts/stress-exponent and drafts/strength-evolution with the programs of these drafts
-(compare.py, changes.py, evaluate.py) and writes exponent-data-*.json and strength-*.json next to this file.
+Reads the data files of drafts/stress-exponent and drafts/strength-evolution with the programs of
+these drafts (compare.py, changes.py, evaluate.py) and writes exponent-data-*.json and
+strength-*.json next to this file.
 Creep rates are written in 1/h. Lines are given only within the range of the tests."""
 
 import json
@@ -34,12 +35,13 @@ def brief(x, digits=4):
 
 def write(name, value, digits=4):
     (HERE / f"{name}.json").write_text(
-        json.dumps(brief(value, digits), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+        json.dumps(brief(value, digits), ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
     )
 
 
 def grade91():
-    """Measured minimum creep rates and the least-squares lines of the descriptions (i), (ii), (iii) and (v)."""
+    """Measured minimum creep rates and the fitted lines of descriptions (i) to (iii) and (v)."""
     found = {}
     for product, (t, s, y) in compare.grade91().items():
         r = compare.describe(t, s, y, "ferrite")
@@ -54,7 +56,14 @@ def grade91():
 
         theta = r["theta"]
         ci = solve([one, x, inverse])
-        degree = min((2, 3), key=lambda p: compare.score(compare.squares(y, [inverse, *[(x - fall) ** k for k in range(p + 1)]]), len(y), p + 2))
+        degree = min(
+            (2, 3),
+            key=lambda p: compare.score(
+                compare.squares(y, [inverse, *[(x - fall) ** k for k in range(p + 1)]]),
+                len(y),
+                p + 2,
+            ),
+        )
         cii = solve([inverse, *[(x - fall) ** k for k in range(degree + 1)]])
         u = x - theta / GAS * inverse
         ciii = solve([inverse, *[u**k for k in range(r["degree"] + 1)]])
@@ -63,7 +72,9 @@ def grade91():
         points = {}
         for kelvin in sorted(set(t)):
             here = t == kelvin
-            points[f"{kelvin - KELVIN:.0f}"] = sorted(zip(s[here], np.exp(y[here]) / 100, strict=True))
+            points[f"{kelvin - KELVIN:.0f}"] = sorted(
+                zip(s[here], np.exp(y[here]) / 100, strict=True)
+            )
             g = np.geomspace(s[here].min(), s[here].max(), 14)
             a, b = np.log(g) - mean, 1 / kelvin - 1 / middle
             m = math.log(compare.modulus(kelvin, "ferrite") / compare.modulus(middle, "ferrite"))
@@ -77,14 +88,22 @@ def grade91():
             for k, v in curves.items():
                 lines[k][f"{kelvin - KELVIN:.0f}"] = list(zip(g, np.exp(v) / 100, strict=True))
         found[product] = {
-            "theta": theta, "range": r["range"], "modulus": r["modulus"], "degree": r["degree"], "scores": r["scores"],
-            "n": ci[1], "Q": -GAS * ci[2], "points": points, "lines": lines,
+            "theta": theta,
+            "range": r["range"],
+            "modulus": r["modulus"],
+            "degree": r["degree"],
+            "scores": r["scores"],
+            "n": ci[1],
+            "Q": -GAS * ci[2],
+            "points": points,
+            "lines": lines,
         }
     write("exponent-data-grade91", found)
 
 
 def austenitic():
-    """Type 316H: two heats with the power law at each temperature, and n and Q of Table 5. Type 304: four casts."""
+    """Type 316H: two heats with the power law at each temperature, and n and Q of Table 5.
+    Type 304: four casts."""
     heats = {}
     for key, group in compare.database().items():
         if key[3] not in ("HEDL2990", "C") or key[2] != "SS316H":
@@ -92,41 +111,82 @@ def austenitic():
         points, lines = {}, {}
         for t, tests in group.items():
             x, y = tests.T
-            points[f"{t - KELVIN:.0f}"] = sorted((math.exp(a), 3600 * math.exp(b)) for a, b in tests)
+            points[f"{t - KELVIN:.0f}"] = sorted(
+                (math.exp(a), 3600 * math.exp(b)) for a, b in tests
+            )
             if len(set(x)) >= 3 and np.ptp(x) >= math.log(1.25):
                 c, v, _ = compare.fit([np.ones_like(x), x - x.mean()], y)
                 lines[f"{t - KELVIN:.0f}"] = [
-                    *[[math.exp(a), 3600 * math.exp(c[0] + c[1] * (a - x.mean()))] for a in (x.min(), x.max())],
+                    *[
+                        [math.exp(a), 3600 * math.exp(c[0] + c[1] * (a - x.mean()))]
+                        for a in (x.min(), x.max())
+                    ],
                     [c[1], v[1, 1] ** 0.5],
                 ]
         heats[key[3]] = {"points": points, "lines": lines}
     pairs = [
-        [f"{'316H' if r['key'][2] == 'SS316H' else 'A709'}, heat {r['key'][3]}", r["a"] - KELVIN, r["b"] - KELVIN, *r["ends"], r["n"], r["dn"], r["q"], r["dq"], r["modulus"]]
+        [
+            f"{'316H' if r['key'][2] == 'SS316H' else 'A709'}, heat {r['key'][3]}",
+            r["a"] - KELVIN,
+            r["b"] - KELVIN,
+            *r["ends"],
+            r["n"],
+            r["dn"],
+            r["q"],
+            r["dq"],
+            r["modulus"],
+        ]
         for r in compare.pairs()[0] + compare.pairs("A709")[0]
     ]
     casts = {k: [[s, math.exp(r) / 100] for s, r in v] for k, v in compare.low_points().items()}
-    write("exponent-data-austenitic", {"heats": heats, "pairs": pairs, "casts": casts, "need": compare.required()})
+    write(
+        "exponent-data-austenitic",
+        {"heats": heats, "pairs": pairs, "casts": casts, "need": compare.required()},
+    )
 
 
 def summary():
-    """Temperature dependence of one strength (Table 1), and n and Q in two ranges of stress (Table 4)."""
+    """Temperature dependence of a strength (Table 1), n and Q in two ranges of stress (Table 4)."""
     theta = [
-        [label, t.min() - KELVIN, t.max() - KELVIN, count, r["theta"], *(r["range"] or (None, None)), r["modulus"]]
+        [
+            label,
+            t.min() - KELVIN,
+            t.max() - KELVIN,
+            count,
+            r["theta"],
+            *(r["range"] or (None, None)),
+            r["modulus"],
+        ]
         for label, t, count, r in compare.steels()
     ]
-    ranges = [[r["material"], r["n1"], r["q1"], r["n2"], r["q2"], None if math.isnan(r["modulus"]) else r["modulus"]] for r in compare.ranges()]
+    ranges = [
+        [
+            r["material"],
+            r["n1"],
+            r["q1"],
+            r["n2"],
+            r["q2"],
+            None if math.isnan(r["modulus"]) else r["modulus"],
+        ]
+        for r in compare.ranges()
+    ]
     write("exponent-data-summary", {"theta": theta, "ranges": ranges}, 3)
 
 
 def increments():
-    """Exponents after increments of stress (Table 11), and creep rates with and without exposure (Table 12)."""
+    """Exponents after increments of stress (Table 11), and creep rates with and without exposure
+    (Table 12)."""
     fits = {p: changes.Softening(*v) for p, v in compare.grade91().items()}
     groups, strains = {}, {}
     for r in compare.read(compare.DATA / "increments.csv"):
         key = f"{float(r['celsius']):.0f}", float(r["stress"])
-        strains.setdefault(key, []).append([100 * float(r["strain"]), 1 / (1 - float(r["internal"]))])
+        strains.setdefault(key, []).append(
+            [100 * float(r["strain"]), 1 / (1 - float(r["internal"]))]
+        )
     for (t, s), r in changes.specimens().items():
-        groups.setdefault(f"{t:.0f}", []).append([s, r["rate"], r["n"], r["error"], strains[f"{t:.0f}", s]])
+        groups.setdefault(f"{t:.0f}", []).append(
+            [s, r["rate"], r["n"], r["error"], strains[f"{t:.0f}", s]]
+        )
     lowest = {}
     _, pairs = changes.changes(fits["tube"].scatter)
     for t, held, creep, apart in pairs:
@@ -135,16 +195,34 @@ def increments():
         error = fits["tube"].scatter / math.sqrt(np.sum((x - x.mean()) ** 2))
         held_error = held * math.hypot(*(v[3] for v in rows)) / len(rows)
         lowest[f"{t:.0f}"] = {
-            "ni": [held, held_error], "nm": [creep, error], "apart": apart,
-            "line": [[math.exp(v), math.exp(y.mean() + creep * (v - x.mean()))] for v in (x.min(), x.max())],
+            "ni": [held, held_error],
+            "nm": [creep, error],
+            "apart": apart,
+            "line": [
+                [math.exp(v), math.exp(y.mean() + creep * (v - x.mean()))]
+                for v in (x.min(), x.max())
+            ],
         }
     _, cases = changes.exposures(fits)
-    ratios = [[c[0], c[1], c[2], c[3], c[4], c[5], c[7], c[8], c[9], *[v for v in c[6]]] for c in cases]
+    ratios = [
+        [c[0], c[1], c[2], c[3], c[4], c[5], c[7], c[8], c[9], *[v for v in c[6]]] for c in cases
+    ]
     aged = [
-        [r["heat"], int(r["aged_celsius"]), int(r["aged_hours"]), int(r["celsius"]), float(r["stress"]), float(r["rate"]) / 100, "upper bound" in r["note"]]
+        [
+            r["heat"],
+            int(r["aged_celsius"]),
+            int(r["aged_hours"]),
+            int(r["celsius"]),
+            float(r["stress"]),
+            float(r["rate"]) / 100,
+            "upper bound" in r["note"],
+        ]
         for r in compare.read(compare.DATA / "aged.csv")
     ]
-    write("exponent-data-changes", {"specimens": groups, "lowest": lowest, "ratios": ratios, "aged": aged})
+    write(
+        "exponent-data-changes",
+        {"specimens": groups, "lowest": lowest, "ratios": ratios, "aged": aged},
+    )
 
 
 def thin(curve, size=40):
@@ -152,7 +230,9 @@ def thin(curve, size=40):
     if len(curve) <= size:
         return curve.tolist()
     want = np.geomspace(max(curve[0, 0], 1e-3), curve[-1, 0], size)
-    return curve[sorted({int(np.abs(np.log(np.maximum(curve[:, 0], 1e-3) / w)).argmin()) for w in want})].tolist()
+    return curve[
+        sorted({int(np.abs(np.log(np.maximum(curve[:, 0], 1e-3) / w)).argmin()) for w in want})
+    ].tolist()
 
 
 def relaxation():
@@ -160,70 +240,77 @@ def relaxation():
     curves = evaluate.series("relaxation.csv", "hours", "stress")
     about = {r["test"]: r for r in evaluate.read("relaxation.csv")}
     chosen = {
-        k: [about[k]["source"], int(about[k]["celsius"]), about[k]["strain_percent"], float(about[k]["follow_up"]), thin(v)]
-        for k, v in curves.items() if k.startswith(("EFU", "JAEA"))
+        k: [
+            about[k]["source"],
+            int(about[k]["celsius"]),
+            about[k]["strain_percent"],
+            float(about[k]["follow_up"]),
+            thin(v),
+        ]
+        for k, v in curves.items()
+        if k.startswith(("EFU", "JAEA"))
     }
     write("strength-relaxation", chosen)
     write("strength-crossings", crossings(curves, about))
 
 
 def crossings(curves, about):
-    """Stress at which two relaxation tests at 550 °C have the same rate, and n_r of both tests there.
+    """Stress at which two relaxation tests at 550 °C have the same rate, and n_r of both there.
 
-    Every value is the lowest and the highest one of the evaluations with points within a factor of 1.15 to 1.5 of the
-    stress. Without a crossing, the values are those at 120 MPa."""
-    found = []
-    for first, second, low, high in (
-        ("JAEA 550 0.1", "JAEA 550 0.2", 69, 76),
-        ("JAEA 550 0.3", "JAEA 550 0.4535", 150, 182),
-        ("JAEA 550 0.2", "JAEA 550 0.4535", 108, 175),
+    Every value is the lowest and the highest one of the evaluations with points within a factor of
+    1.15 to 1.5 of the stress. The third pair has a common point in some evaluations only, and its
+    values are those at 120 MPa."""
+    found, fits = [], {}
+    for first, second, start, apart in (
+        ("JAEA 550 0.1", "JAEA 550 0.2", 10, None),
+        ("JAEA 550 0.3", "JAEA 550 0.4535", 0.3, None),
+        ("JAEA 550 0.2", "JAEA 550 0.4535", 0.3, 120),
     ):
-        data = [curves[k][curves[k][:, 0] > (10 if low == 69 else 0.3)] for k in (first, second)]
-
-        def both(s, width, data=data):
-            return [evaluate.local(v, s, width) for v in data]
-
-        def ratio(s, width):
-            a, b = both(s, width)
-            return math.log(b["rate"] / a["rate"]) if a and b else math.nan
-
-        rows, signs = [], []
+        data = [curves[k][curves[k][:, 0] > start] for k in (first, second)]
+        rows = []
         for width in evaluate.WIDTHS[1:]:
-            grid = np.geomspace(low, high, 41)
-            values = [ratio(s, width) for s in grid]
-            signs.append([min(v for v in values if v == v), max(v for v in values if v == v)])
-            change = [i for i in range(40) if values[i] * values[i + 1] <= 0]
-            if change and low != 108:
-                a, b = grid[change[len(change) // 2]], grid[change[len(change) // 2] + 1]
-                for _ in range(30):
-                    m = (a * b) ** 0.5
-                    a, b = (m, b) if ratio(a, width) * ratio(m, width) > 0 else (a, m)
-                rows.append([a, *both(a, width)])
-            elif low == 108:
-                rows.append([120, *both(120, width)])
-        rows = [r for r in rows if r[1] and r[2]]
+            if apart:
+                rows.append([apart, *(evaluate.local(v, apart, width) for v in data)])
+            else:
+                met = evaluate.scan(first, second, start, width, curves, fits)
+                rows.append([met["stress"], *met["tests"]])
         middle = rows[len(rows) // 2]
-        ends = lambda v: [min(v), max(v)]  # noqa: E731
-        found.append({
-            "stress": ends([r[0] for r in rows]), "crossing": low != 108, "ratio": ends([r[2]["rate"] / r[1]["rate"] for r in rows]),
-            "n": [ends([r[i]["n"] for r in rows]) for i in (1, 2)], "error": [max(r[i]["error"] for r in rows) for i in (1, 2)],
-            "hours": [ends([r[i]["hours"] for r in rows]) for i in (1, 2)], "logs": signs, "middle": middle[0],
-            "tests": [
-                [about[k]["strain_percent"], evaluate.rates(v, 1, 1.2), m["rate"], m["n"]]
-                for k, v, m in zip((first, second), data, middle[1:], strict=True)
-            ],
-        })
+
+        def ends(digits, values):
+            return [round(min(values), digits), round(max(values), digits)]
+
+        found.append(
+            {
+                "stress": ends(1, [r[0] for r in rows]),
+                "crossing": not apart,
+                "ratio": ends(2, [r[2]["rate"] / r[1]["rate"] for r in rows]),
+                "n": [ends(1, [r[i]["n"] for r in rows]) for i in (1, 2)],
+                "apart": ends(1, [evaluate.apart({"tests": r[1:]}) for r in rows]),
+                "hours": [ends(1, [r[i]["hours"] for r in rows]) for i in (1, 2)],
+                "start": start,
+                "middle": middle[0],
+                "tests": [
+                    [about[k]["strain_percent"], evaluate.rates(v, 1, 1.2), m["rate"], m["n"]]
+                    for k, v, m in zip((first, second), data, middle[1:], strict=True)
+                ],
+            }
+        )
     drift, same = evaluate.drift()
     return {"pairs": found, "drift": [drift, same, drift / 170e3]}
 
 
 def pipe():
-    """P92 pipe at 650 °C: creep tests, relaxation tests, intersections; tests of other authors; predicted stresses."""
+    """P92 pipe at 650 °C: creep tests, relaxation tests, intersections, predicted stresses, and the
+    tests of other authors."""
     f = evaluate.figures()
     others = {}
     for r in evaluate.read("p92-minimum.csv"):
         others.setdefault(r["reference"], []).append([float(r["stress"]), float(r["rate"])])
-    write("strength-p92", {k: f[k] for k in ("minimum", "creep", "relaxation", "states", "spread", "predicted")} | {"others": others})
+    write(
+        "strength-p92",
+        {k: f[k] for k in ("minimum", "creep", "relaxation", "states", "spread", "predicted")}
+        | {"others": others},
+    )
 
 
 if __name__ == "__main__":

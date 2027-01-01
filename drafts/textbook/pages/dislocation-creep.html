@@ -1,5 +1,5 @@
 <!-- known: d -->
-<p class="lead">Steel creeps because dislocations, which are line defects of the crystal, move through it. The simplest model of this motion gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
+<p class="lead">Creep of a steel results from the motion of dislocations, which are line defects of the crystal, from sliding of the grain boundaries and from diffusion (Webster and Ainsworth 1994, p. 10). The simplest model of the motion of dislocations gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
 
 <figure data-figure="dislocation-box"></figure>
 
@@ -33,8 +33,8 @@ $L$ | mean distance between dislocations | nm
 <h3>Velocity from stress</h3>
 <p>The stress exerts the force $\sigma b$ on each unit of length of the line. The velocity is the mobility times this force:</p>
 <eq n="3">v = M\, b\,\sigma</eq>
-<p><status kind="assumed">Assumption: Frost and Ashby 1982, eq. 2.4, with a mobility that does not depend on stress</status></p>
-<p>The velocity of climb that is controlled by lattice diffusion is also proportional to the stress (Frost and Ashby 1982, eq. 2.17).</p>
+<p><status kind="assumed">Assumption: Frost and Ashby 1982, eq. 2.4, and for climb eqs 2.17 and 2.18. The constant mobility is an assumption of the model</status></p>
+<p>Equation (2.4) of Frost and Ashby alone does not say how the mobility depends on the stress. Here $M$ is assumed to be a constant. Frost and Ashby make this assumption for climb that is controlled by lattice diffusion. Its velocity is proportional to the local normal stress (eq. 2.17), and they suppose that this stress is proportional to the applied stress. For glide that is limited by obstacles the assumption does not hold. There the velocity is an exponential function of the stress (Frost and Ashby 1982, Section 2.2).</p>
 <symbols>
 v.disl
 M.mob
@@ -72,13 +72,17 @@ n
 </symbols>
 <lean file="textbook/Foundations.lean" name="cubic"></lean>
 <h3>More general statement</h3>
-<p><status kind="proved"></status></p>
-<p>The exponent also follows without the relations (1) and (2). Straight dislocations move, appear and vanish by rules. If all stresses are multiplied by $c$ and all lengths are divided by $c$, every velocity is multiplied by $c^m$, and the same events happen in the smaller picture. If a steady creep rate exists in large volumes at every stress, and if it does not depend on a further length or strength, the exponent is $m+2$. The velocity (3) has $m=1$. <a href="scaling-law.html">Section 4.1</a> gives the full conditions and the proof.</p>
+<div class="statement"><h3>Creep rate from a change of scale</h3><status kind="proved" by="natural"></status>
+<p>Straight dislocations move, appear and vanish by rules. Let the following hold for every $c>0$: if all stresses are multiplied by $c$ and all lengths are divided by $c$, every velocity is multiplied by $c^m$, and the same events happen in the smaller picture. Let a steady creep rate exist in large volumes at every stress $\sigma>0$, and let it not depend on a further length or strength. Then it is proportional to $\sigma^{m+2}$.</p></div>
+<div class="statement"><h3>Exponent of this creep rate</h3><status kind="proved" by="scalingExponent"></status>
+<p>If the creep rate at every stress $\sigma>0$ is proportional to $\sigma^{m+2}$ and is not zero, its stress exponent is $m+2$ at every stress.</p></div>
+<p>The relations (1) and (2) are not needed here. The velocity (3) has $m=1$. <a href="scaling-law.html">Section 4.1</a> gives the full conditions and the proof.</p>
 <symbols>
 $m$ | power by which the velocity increases with the stress under this change of scale | none
 $c$ | factor of the change of scale, positive | none
 </symbols>
 <lean file="creep-exponent/CreepExponent.lean" name="natural"></lean>
+<lean file="textbook/Foundations.lean" name="scalingExponent"></lean>
 
 <h2>Measured exponents</h2>
 <figure data-figure="norton-slopes"></figure>

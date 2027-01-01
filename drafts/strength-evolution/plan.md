@@ -79,3 +79,14 @@ ln R = a_h − Q_D/(R_g T) + 3 ln σ + φ(ln σ − ln s(T)), ln(R t_r) = b_h �
 a_h and b_h are constants of the heat h. φ and ψ are polynomials. s(T) is proportional to the elastic modulus, or has a free constant θ. By Theorem 6, one factor D(T) for creep and for every change of the microstructure requires ΔQ = 0.
 
 **P17 (independent data), fixed before the search.** Used is a data set of another laboratory with the minimum creep rate and the time to rupture of at least 15 tests on one heat or product of a steel, at three temperatures or more. One factor D(T) with a strength proportional to the modulus is excluded if ΔQ differs from zero by more than two standard errors in the regression of ln(R t_r) on ln(σ/E) and 1/T. The prediction from [2] is ΔQ > 0. ΔQ < 0 by more than two standard errors, or ΔQ = 0 within two standard errors with an error below 30 kJ/mol, contradicts it. For austenitic steels no prediction is made.
+
+## Fourth amendment: evaluation after two reviews
+
+No criterion is changed. The list contains what differs from the text above or was chosen after the data had been seen.
+
+- P12a and P12b are evaluated as written for P92. Both are not satisfied.
+- P13 is not evaluated. It requires an activation energy at constant state, and no pair of relaxation tests at two temperatures is known to be in the same state.
+- P14 is evaluated for each heat of [2] with at least ten tests at two temperatures or more. It is excluded for four of six.
+- P15b does not follow from the theory if the two relaxation tests are in different states. Its outcome is reported without a conclusion on the number of variables.
+- The crossing of relaxation curves is evaluated for all nine pairs of tests of [2] at one temperature. Equal rates are determined by interpolation, with points after 0.3, 1 and 10 h and with five widths of the fit. These choices were made after the curves had been read. The criterion for a result is that it holds for every choice.
+- The condition of P12 on the first 5 % of the decrease of stress is not applied to the crossings. The first time replaces it.

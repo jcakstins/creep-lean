@@ -48,13 +48,16 @@ T
 <eq>\begin{aligned}\theta_G &= \frac{0.008314\cdot 873^2\cdot 6.02\cdot10^{-4}}{1-0.345}\\ &= 5.8\ \mathrm{kJ/mol}\end{aligned}</eq></div>
 
 <h3>Predictions and the time at which they were written</h3>
-<p>The criteria were written down before the evaluation, together with what was known at that time. Few of them are blind tests.</p>
+<p>The criteria were written down before the evaluation, together with what was known at that time. Few of them are blind tests. Descriptions (iv) and (v) of the section on the method were formulated after the data had been seen. The comparison of the descriptions is therefore an evaluation of data and not the test of a prediction. Only P9 is a criterion for it.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Criterion</th><th>Knowledge when it was written</th><th>Outcome</th></tr></thead><tbody>
 <tr><td>P1. Sign of $\dd n/\dd\ln\sigma$ in groups of tests at one temperature</td><td>Written before the low-stress tests were evaluated</td><td>Undecided. Positive in 12 of 23 groups</td></tr>
+<tr><td>P2. The creep rate of Type 304 at 69 to 117 MPa follows from two tests at 207 and 241 MPa within a factor of 3 in the median</td><td>As P1</td><td>Fails for all three laws examined. The prediction extrapolates the stress, and no conclusion of this page uses it</td></tr>
+<tr><td>P3a. $Q$ at $n=3$ equals the activation energy of self-diffusion</td><td>As P1</td><td>Not evaluated. The measured exponents are 7.5 to 10.7, so that $n=3$ is outside the data</td></tr>
 <tr><td>P3b. $\theta$ from creep agrees with $\theta$ of the tensile strength within a factor of 2</td><td>As P1</td><td>Fails. The ratios are 4.2, 2.1, 4.4 and 2.5</td></tr>
 <tr><td>P4. The range of stress with the higher $n$ has the higher $Q$</td><td>Two pairs from a summary of the literature were known and do not count</td><td>Satisfied in 7 of 7 materials. Not significant if each of the 4 sources is counted once ($p=0.06$)</td></tr>
 <tr><td>P5. Relation (2) predicts $Q$ of the lower range within 60 kJ/mol</td><td>As P4</td><td>Fails. The median error is 109 kJ/mol</td></tr>
 <tr><td>P6, P7. Size of $\theta$ in Type 316H, and thermally activated obstacles</td><td>At least one result was known</td><td>Descriptions and not tests</td></tr>
+<tr><td>P8. A line in $\ln\minrate$ against $\ln\sigma$ from the slowest test to the creep rate of γ-iron at the tensile strength predicts the fast tests within a factor of 3 in the median</td><td>One case was calculated before, Type 304 at 593 °C</td><td>Fails. It uses the creep law of γ-iron outside the temperatures and stresses of its measurement, and no conclusion uses it</td></tr>
 <tr><td>P9. The 95 % range of $\theta$ of Grade 91 tubes and plates lies above $\theta_G$</td><td>Values of 43 and 39 kJ/mol from the fits of the source to the same tests were known</td><td>Satisfied, but not a blind test</td></tr>
 </tbody></table></div>
 <symbols>
@@ -74,7 +77,15 @@ $\theta_G$ | the same for the shear modulus | kJ/mol
 <tr><td>Type 316H</td><td>39 tests of heat HEDL2990 at 538 to 760 °C and 32 tests of heat C at 550 to 650 °C. Two further heats in the comparison of the descriptions</td><td>Published data set (CC BY 4.0), references 16 and 39 in it</td></tr>
 <tr><td>Type 304</td><td>20 casts at 593 °C, four of them with tests at 69 to 117 MPa</td><td>Data files of the repository for the paper on probabilistic creep</td></tr>
 </tbody></table></div>
-<p>The reading error of the figure is about 3 % of the creep rate. This is small compared with the scatter of the tests. Heats and products were included if they have at least 13 tests between 500 and 850 °C whose temperatures share a range of stress with a neighbouring one.</p>
+<p>The reading error of the figure is about 3 % of the creep rate. This is small compared with the scatter of the tests.</p>
+<h3>Selection</h3>
+<ul>
+<li><b>Included:</b> heats and products with at least 13 tests between 500 and 850 °C whose temperatures share a range of stress with a neighbouring one.</li>
+<li><b>Grade 91 at 500 °C:</b> not used. The stresses of these tests lie above those at the next temperature evaluated.</li>
+<li><b>Open markers of tubes and plates:</b> not read, because they are not separated from the grid lines reliably. They belong to the temperatures that are missing in the table.</li>
+<li><b>Single tests</b> of the pipe at 700 °C and of the tubes at 725 °C: not in the main evaluation. With them, the difference between (ii) and (iii) is 5 for the pipe and 43 for the tubes, and $\theta$ is 17 and 41 kJ/mol.</li>
+<li><b>Type 316H:</b> only tests with the designation of the heat.</li>
+</ul>
 
 <h2>Method</h2>
 <p>All tests of one heat or product are described together by one function of stress and temperature. Five forms are compared. The first four need no value from diffusion data, because one activation energy is free in each.</p>
@@ -180,8 +191,17 @@ $Q'$ | activation energy at constant ratio of stress and strength | kJ/mol
 $\Phi$ | common curve of equation (6) | none
 </symbols>
 <div class="statement"><h3>Result for tubes and plates</h3><status kind="data">Supported by data, within the forms compared</status>
-<p>For tubes from 575 to 675 °C and plates at 575 and 625 °C, a single strength that is proportional to the modulus and constant during the test does not describe the minimum creep rates. This holds for an athermal strength (ii), and for thermally activated bypass whose activation free energy does not increase with stress (iv). Each has an AICc at least 12 above that of (iii). Constant $n$ and $Q$ (i) are excluded as well.</p></div>
-<p>The conclusion has the following conditions. $\Phi$ is a polynomial of the second or third degree. $\theta$ and $Q'$ are constant over 50 to 100 K. The tests are treated as independent, although several belong to one heat. Without the tests at 575 or 625 °C the difference for the tubes is only 5 to 7.</p>
+<p>For tubes from 575 to 675 °C and plates at 575 and 625 °C, a single strength that is proportional to the modulus and constant during the test does not describe the minimum creep rates. This holds for an athermal strength (ii), and for thermally activated bypass whose activation free energy does not increase with stress (iv). Each has an AICc at least 12 above that of (iii). Constant $n$ and $Q$ (i) are excluded as well, with 82 and 23.</p></div>
+<p>The conclusion has the following conditions. $\Phi$ is a polynomial of the second or third degree. $\theta$ and $Q'$ are constant over 50 to 100 K. The tests are treated as independent, although several belong to one heat.</p>
+<p>The result for the tubes depends on the selection of the temperatures:</p>
+<div class="scroll"><table><thead><tr><th>Tubes</th><th class="n">Tests</th><th class="n">(ii) minus (iii)</th><th class="n">$\theta$, kJ/mol</th><th class="n">95 % range</th></tr></thead><tbody>
+<tr><td>all three temperatures</td><td class="n">77</td><td class="n">59</td><td class="n">47</td><td class="n">40 to 55</td></tr>
+<tr><td>without 575 °C</td><td class="n">47</td><td class="n">7</td><td class="n">49</td><td class="n">30 to 66</td></tr>
+<tr><td>without 625 °C</td><td class="n">35</td><td class="n">5</td><td class="n">44</td><td class="n">25 to 52</td></tr>
+<tr><td>without 675 °C</td><td class="n">72</td><td class="n">43</td><td class="n">51</td><td class="n">43 to 59</td></tr>
+</tbody></table></div>
+<p class="note">Column 3: difference in AICc between the athermal strength proportional to the modulus and the strength with a free $\theta$.</p>
+<p>Without 575 or 625 °C the difference is 7 and 5. This is below 10 and not clear. In each selection the 95 % range of $\theta$ lies above $\theta_G$. The plates have two temperatures only, so that no such check is possible.</p>
 <ul>
 <li><b>Pipe.</b> The evidence is weaker. The difference between (ii) and (iii) is 9. Without the 7 tests at 600 °C, $\theta_G$ lies within the 95 % range and (ii) is the better description.</li>
 <li><b>Heats.</b> If the heats tested at 575 °C were stronger than those tested at 625 °C by 10 %, $\theta$ would be overestimated by 12 kJ/mol. For $\theta_G$ to explain the lower limits, the difference would have to be 31 % for the tubes and 18 % for the plates.</li>
@@ -202,7 +222,19 @@ $Q_1,\ Q_2,\ n_1,\ n_2$ | activation energies and exponents of the minimum creep
 <p>In Lean, $n_0$ is $k+\beta$ and $Q_0$ is $Q_D+\beta\theta$, with the sensitivity $\beta$ of <a href="rapid-changes.html">section 4.6</a>. The fits give 22, 47 and 41 kJ/mol for pipe, tubes and plates. These are the values of $\theta$ of description (iii). The minimum creep rates of tubes and plates therefore do not separate the two descriptions. <a href="rapid-changes.html">Section 4.6</a> uses other tests for this purpose.</p>
 
 <h3>Activation energy</h3>
-<p>For $k=3$, description (iii) requires a rate-controlling process with $Q_D$ of 490 (pipe), 375 (tubes) and 340 kJ/mol (plates). <status kind="assumed">Assumption: Frost and Ashby (1982), Table 8.1</status> Self-diffusion in ferrite has 251 kJ/mol. A strength that decreases rapidly with temperature therefore does not explain the whole activation energy of Grade 91.</p>
+<p>By equation (8), $Q_D=Q'+k\,\theta$. The value depends on the exponent $k$, which these tests do not determine. For $k=3$, description (iii) requires a rate-controlling process with these activation energies:</p>
+<div class="scroll"><table><thead><tr><th>Product</th><th class="n">$Q_D$ for $k=3$, kJ/mol</th><th class="n">95 % range</th></tr></thead><tbody>
+<tr><td>Pipe</td><td class="n">490</td><td class="n">440 to 560</td></tr>
+<tr><td>Tubes</td><td class="n">375</td><td class="n">335 to 410</td></tr>
+<tr><td>Plates</td><td class="n">340</td><td class="n">275 to 415</td></tr>
+</tbody></table></div>
+<symbols>
+QD
+$Q'$ | activation energy at constant ratio of stress and strength | kJ/mol
+$k$ | exponent of the law without the strength | none
+$\theta$ | temperature dependence of the strength | kJ/mol
+</symbols>
+<p><status kind="assumed">Assumption: Frost and Ashby (1982), Table 8.1</status> Self-diffusion in ferrite has 251 kJ/mol. For $k=3$ a strength that decreases rapidly with temperature therefore does not explain the whole activation energy of Grade 91. For a smaller $k$ the conclusion can differ: for the tubes, $Q'=375-3\cdot47=234$ kJ/mol, and $k\approx0.4$ gives 251 kJ/mol.</p>
 
 <h2>Two ranges of stress in published results</h2>
 <figure data-figure="two-ranges"></figure>
@@ -245,14 +277,27 @@ $k$ | exponent without the strength, here 3 | none
 <p>The data do not separate the temperature dependence of a strength from the activation energy of the rate-controlling process. Three explanations are compatible with the pairs of temperatures:</p>
 <ol>
 <li>a strength with $\theta$ of about 30 kJ/mol, if the rate is controlled by self-diffusion with 280 kJ/mol, the value of Frost and Ashby (1982) for austenite;</li>
-<li>an athermal strength proportional to the modulus, if the rate-controlling process has about 460 kJ/mol. One value of $464\pm12$ kJ/mol is compatible with all four pairs ($\chi^2$ test, $p=0.20$);</li>
+<li>an athermal strength proportional to the modulus, if the rate-controlling process has about 460 kJ/mol. One value of $464\pm12$ kJ/mol is compatible with the four pairs evaluated ($\chi^2$ test, $p=0.20$);</li>
 <li>thermally activated bypass of obstacles proportional to the modulus.</li>
 </ol></div>
 <symbols>
 $\chi^2$ | weighted sum of the squared deviations | none
 $p$ | probability of a larger $\chi^2$ if one value holds for all pairs | none
 </symbols>
-<p>The list is not complete. Two mechanisms with different diffusion coefficients, and strengths that depend on stress or time, are further possibilities. When all tests of a heat are described together, as for Grade 91, $\theta$ is not bounded for heats 55320, USS 373 and C. For heat HEDL2990 the range lies above $\theta_G$, but not if the tests at 538 °C are omitted.</p>
+<p>Two pairs of temperatures of heat USS 373 between 593 and 816 °C are left out because of their errors, which exceed 1 in $n$. The two pairs of one heat share the tests at one temperature, and the value above treats them as independent. With their covariance it is $464\pm10$ kJ/mol ($p=0.21$), and with the two other pairs in addition $460\pm10$ kJ/mol ($p=0.14$). The result does not depend on these choices.</p>
+<p>The list is not complete. Two mechanisms with different diffusion coefficients, and strengths that depend on stress or time, are further possibilities. </p>
+<h3>Comparison of the descriptions</h3>
+<p>All tests of a heat are described together, as for Grade 91. $\theta$ has no bounded range for heats 55320, USS 373 and C. For heat HEDL2990 the result depends on the range of temperature:</p>
+<div class="scroll"><table><thead><tr><th>Heat</th><th class="n">Temperature, °C</th><th class="n">Tests</th><th class="n">(i)</th><th class="n">(ii)</th><th class="n">(iii)</th><th class="n">(iv)</th></tr></thead><tbody>
+<tr><td>HEDL2990</td><td class="n">538 to 760</td><td class="n">39</td><td class="n">27</td><td class="n">11</td><td class="n">0</td><td class="n">18</td></tr>
+<tr><td>HEDL2990</td><td class="n">593 to 760</td><td class="n">30</td><td class="n">35</td><td class="n">0</td><td class="n">2</td><td class="n">5</td></tr>
+<tr><td>HEDL2990</td><td class="n">538 to 649</td><td class="n">32</td><td class="n">1</td><td class="n">3</td><td class="n">0</td><td class="n">6</td></tr>
+<tr><td>C</td><td class="n">550 to 650</td><td class="n">32</td><td class="n">0</td><td class="n">3</td><td class="n">5</td><td class="n">6</td></tr>
+<tr><td>55320</td><td class="n">566 to 760</td><td class="n">13</td><td class="n">0</td><td class="n">3</td><td class="n">8</td><td class="n">11</td></tr>
+<tr><td>USS 373</td><td class="n">593 to 816</td><td class="n">16</td><td class="n">0</td><td class="n">4</td><td class="n">9</td><td class="n">9</td></tr>
+</tbody></table></div>
+<p class="note">Columns (i) to (iv): AICc above that of the best of the four descriptions. With 13 and 16 tests, the penalty for each free constant is large, and the values of the last two heats contain little information on the mechanism.</p>
+<p>With all tests of heat HEDL2990 up to 760 °C, the athermal strength (ii) and bypass (iv) lie 11 and 18 above (iii), beyond the limit of 10 that is applied to Grade 91. Without the tests at 538 °C, (ii) is the best description. An exclusion therefore rests on the 9 tests at 538 °C of one heat and is not established.</p>
 <figure data-figure="theta-ranges"></figure>
 <symbols>
 $\theta$ | temperature dependence of one strength, description (iii) | kJ/mol
@@ -269,12 +314,13 @@ n
 <p>With one exponent for all casts and a separate level for each cast and condition, the exponent is $3.9\pm2.1$ at 69 to 117 MPa (4 casts, 9 tests) and $12.0\pm0.9$ at 207 to 241 MPa (33 combinations of cast and condition, 77 tests). The difference is $8.1\pm2.2$ ($p=0.01$). In the same four casts alone it is $7.1\pm4.1$ and not significant ($p=0.13$). The comparison was made after the data had been seen. A variation of the exponent with stress is therefore indicated but not established.</p>
 
 <h2>Explanations excluded and explanations that remain</h2>
+<p>"Excluded" means: within the forms compared, for the tests used, with an AICc more than 10 above that of the best description.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Explanation</th><th>Grade 91, tubes and plates</th><th>Type 316H</th></tr></thead><tbody>
-<tr><td>Constant $n$ and $Q$</td><td>Excluded</td><td>Not excluded in 3 of 4 heats</td></tr>
-<tr><td>Athermal strength proportional to the modulus, constant during the test</td><td>Excluded</td><td>Possible with a process of about 460 kJ/mol</td></tr>
-<tr><td>Bypass of obstacles proportional to the modulus</td><td>Excluded if the activation free energy does not increase with stress</td><td>Possible</td></tr>
-<tr><td>Strength with a larger $\theta$</td><td>Possible. $Q_D$ then still exceeds that of self-diffusion</td><td>Possible</td></tr>
-<tr><td>Two parallel power laws</td><td>Possible for the minimum creep rates. The tests of <a href="rapid-changes.html">section 4.6</a> exclude them for a microstructure that is the same at all stresses</td><td>Possible</td></tr>
+<tr><td>Constant $n$ and $Q$</td><td>Excluded</td><td>Not excluded in 3 of 4 heats. In heat HEDL2990 excluded with the tests at 760 °C, not without them</td></tr>
+<tr><td>Athermal strength proportional to the modulus, constant during the test</td><td>Excluded</td><td>Possible at 538 to 650 °C with a process of about 460 kJ/mol. With all tests of heat HEDL2990 to 760 °C, AICc is 11 above (iii). Without 538 °C it is the best description</td></tr>
+<tr><td>Bypass of obstacles proportional to the modulus</td><td>Excluded if the activation free energy does not increase with stress</td><td>Possible at 538 to 650 °C. With all tests of heat HEDL2990 to 760 °C, AICc is 18 above (iii). Without 538 °C it is 5 above the best</td></tr>
+<tr><td>Strength with a larger $\theta$</td><td>Possible. For $k=3$, $Q_D$ then exceeds that of self-diffusion</td><td>Possible</td></tr>
+<tr><td>Two parallel power laws</td><td>Possible for the minimum creep rates. In one other tube, tests with changes of stress at 665 and 700 °C speak against them if the microstructure is the same at all stresses (<a href="rapid-changes.html">section 4.6</a>)</td><td>Possible</td></tr>
 <tr><td>Strength that decreases with the duration of the test</td><td>Possible</td><td>Not evaluated</td></tr>
 </tbody></table></div>
 <p>The strength or process that causes the large ratio is not identified. The value $n\approx10$ is measured and not derived.</p>
