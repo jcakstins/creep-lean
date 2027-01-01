@@ -73,7 +73,6 @@ leanOptions = {weak.linter.style.longLine = false}
 [[lean_lib]]
 name = "CreepExponent"
 srcDir = "../drafts/creep-exponent"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "ExponentStatistics"
