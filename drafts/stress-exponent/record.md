@@ -45,7 +45,7 @@ A value of θ = 30 kJ/mol corresponds to a decrease of s by 0.47 % per kelvin at
 
 ## Theoretical results
 
-**Theorem 1 (general form of the creep rate).** Let R be a function of σ > 0, μ > 0, strengths τ₁, τ₂, … and lengths l₁, l₂, …, and let m be a real number. Suppose that for every c > 0
+**Theorem 1 (general form of the creep rate).** *[Lean: `form`, `noScale`]* Let R be a function of σ > 0, μ > 0, strengths τ₁, τ₂, … and lengths l₁, l₂, …, and let m be a real number. Suppose that for every c > 0
 
 - (a) multiplication of σ and all strengths by c and of all lengths by 1/c, at constant μ, multiplies R by c^(m+2);
 - (b) multiplication of σ, μ and all strengths by c, at constant lengths, multiplies R by c^m.
@@ -61,17 +61,17 @@ R = \frac{\sigma^{m+2}}{\mu^2}\;F\!\left(\frac{\sigma\,l_1}{\mu},\ \frac{\sigma\
 A velocity proportional to the driving force corresponds to m = 1 and n = 3. Condition (a) is Theorem 1 of the draft [`creep-exponent`](../creep-exponent/record.md), under the conditions given there. Condition (b) is an assumption. Both exclude processes with a fixed rate, such as nucleation at a constant frequency.
 The Burgers vector b is constant and is not written, so that a length l is equivalent to a strength μb/l. A single mobility is a constant factor. With separate mobilities for glide and climb, F also depends on their ratio. A thermal stress k_BT/V with an activation volume V counts as a strength.
 
-**Theorem 2 (sensitivities).** Let R = D(T) σ^k F(σ/s₁(T), σ/s₂(T), …), where ln F is differentiable as a function of the logarithms of its arguments, and D and all s_j are differentiable and positive. Let β_j = ∂ ln F/∂ ln(σ/s_j), let θ_j belong to s_j, and let Q_D be the activation energy of D(T). Then
+**Theorem 2 (sensitivities).** *[Lean: `exponent`, `energy`]* Let R = D(T) σ^k F(σ/s₁(T), σ/s₂(T), …), where ln F is differentiable as a function of the logarithms of its arguments, and D and all s_j are differentiable and positive. Let β_j = ∂ ln F/∂ ln(σ/s_j), let θ_j belong to s_j, and let Q_D be the activation energy of D(T). Then
 
 ```math
 n = k + \sum_j \beta_j,\qquad Q = Q_D + \sum_j \beta_j\,\theta_j
 ```
 
-**Theorem 3 (one strength).** Under the conditions of Theorem 2 with a single strength, for every F, Q − Q_D = θ (n − k).
+**Theorem 3 (one strength).** *[Lean: `line`]* Under the conditions of Theorem 2 with a single strength, for every F, Q − Q_D = θ (n − k).
 
-**Theorem 4 (several strengths).** Under the conditions of Theorem 2, let n > k and β_j ≥ 0 for all j, so that an increase of a strength never increases the creep rate. Then (Q − Q_D)/(n − k) lies between the smallest and the largest θ_j of the strengths with β_j > 0.
+**Theorem 4 (several strengths).** *[Lean: `between`]* Under the conditions of Theorem 2, let n > k and β_j ≥ 0 for all j, so that an increase of a strength never increases the creep rate. Then (Q − Q_D)/(n − k) lies between the smallest and the largest θ_j of the strengths with β_j > 0.
 
-**Theorem 5 (bypass).** Let R = A D(T) σ^k exp(−ΔG/(R_g T)) with ΔG = ŝ(T) v g(σ/ŝ(T)), where A and v are constants, g is differentiable, and θ belongs to the strength ŝ > 0 with R_g T + θ > 0. Then, for every g,
+**Theorem 5 (bypass).** *[Lean: `barrier`]* Let R = A D(T) σ^k exp(−ΔG/(R_g T)) with ΔG = ŝ(T) v g(σ/ŝ(T)), where A and v are constants, g is differentiable, and θ belongs to the strength ŝ > 0 with R_g T + θ > 0. Then, for every g,
 
 ```math
 \frac{\Delta G}{R_g T} = \frac{Q - Q_D - \theta\,(n-k)}{R_g T + \theta}
@@ -79,9 +79,9 @@ n = k + \sum_j \beta_j,\qquad Q = Q_D + \sum_j \beta_j\,\theta_j
 
 Bypass violates the condition of Theorem 4: the creep rate increases with the thermal stress k_BT/V, so that the β_j of this strength is negative.
 
-**Theorem 6 (stress of equal rates).** Let two creep laws have the exponents n_a ≠ n_b and the activation energies Q_a and Q_b at a stress and temperature where their rates are equal. Let both ln R be differentiable in (ln σ, T), and let the stress of equal rates be differentiable in T. This stress has θ = (Q_b − Q_a)/(n_b − n_a).
+**Theorem 6 (stress of equal rates).** *[Lean: `crossing`]* Let two creep laws have the exponents n_a ≠ n_b and the activation energies Q_a and Q_b at a stress and temperature where their rates are equal. Let both ln R be differentiable in (ln σ, T), and let the stress of equal rates be differentiable in T. This stress has θ = (Q_b − Q_a)/(n_b − n_a).
 
-**Theorem 7 (two stresses at one temperature).** Let n₁, Q₁ belong to the stress σ₁ and n₂, Q₂ to σ₂, at the same temperature.
+**Theorem 7 (two stresses at one temperature).** *[Lean: `twoStressesLine`, `twoStressesBarrier`, `twoStressesParallel`, `twoStressesSeveral`, `softening`, `twoStressesSoftening`]* Let n₁, Q₁ belong to the stress σ₁ and n₂, Q₂ to σ₂, at the same temperature.
 
 - (a) *One strength.* Under the conditions of Theorem 3 at both stresses, Q₂ − Q₁ = θ (n₂ − n₁).
 - (b) *Bypass.* Under the conditions of Theorem 5 at both stresses, with ΔG(σ₂) ≤ ΔG(σ₁), Q₂ − Q₁ ≤ θ (n₂ − n₁).
@@ -96,7 +96,7 @@ n₀ and Q₀ are the exponent and the activation energy at constant microstruct
 **Consequence.** Let n₂ > n₁. In the classes (a) to (d), under the conditions stated for each, the measured ratio (Q₂ − Q₁)/(n₂ − n₁) is equal to θ or a lower bound of θ of a strength or, in (c), of the stress of equal rates. It contains neither Q_D nor k, A, F or g.
 For bypass of obstacles with θ = θ_μ and ΔG(σ₂) ≤ ΔG(σ₁), Q increases by θ_μ (n₂ − n₁) at most. In class (e) the ratio is not bounded by θ. The example in Lean has θ = 6 kJ/mol and a ratio of 30 kJ/mol.
 
-**Theorem 13 (rapid change and previous exposure).**
+**Theorem 13 (rapid change and previous exposure).** *[Lean: `rapidChange`, `exposure`, `bound`]*
 
 - (a) *Rapid change.* Under the conditions of Theorem 7 (e), let H keep its value during a small change of the stress or the temperature, and let the factors D(T) and σ^k respond without delay. In the limit of a small change, the exponent and the activation energy from the rates before and after the change are n_i = (1 + βη) n = n₀ and Q_i = (1 + βη) Q − βη Q_c = Q₀.
 - (b) *Previous exposure.* At one stress and temperature, let the minimum creep rate not decrease with the exposure. Let the exposure be the sum of a previous exposure and the duration of the test, and let this duration be positive and not increase with the creep rate. Then a previous exposure does not decrease the minimum creep rate.
@@ -104,7 +104,7 @@ For bypass of obstacles with θ = θ_μ and ΔG(σ₂) ≤ ΔG(σ₁), Q increas
 
 The classes (a) to (d) of Theorem 7 are laws of the minimum creep rate. They make no statement on the rate after a change. Only if the microstructure is the same at all stresses and temperatures is the rate after a change that of a test at the new stress and temperature, so that n_i = n and Q_i = Q.
 
-**Theorem 14 (strength that follows the stress).** Let ln R = ln D(T) + k ln σ + Φ(u − g(u)) with u = ln σ − ln s(T). The strength s(T) exp g(u) then depends on the stress, for example through the dislocation substructure. Let Φ, g, ln D and ln s be differentiable, let θ belong to s(T), and let β = Φ′ and γ = g′ at the stress considered. Then
+**Theorem 14 (strength that follows the stress).** *[Lean: `substructure`]* Let ln R = ln D(T) + k ln σ + Φ(u − g(u)) with u = ln σ − ln s(T). The strength s(T) exp g(u) then depends on the stress, for example through the dislocation substructure. Let Φ, g, ln D and ln s be differentiable, let θ belong to s(T), and let β = Φ′ and γ = g′ at the stress considered. Then
 
 ```math
 n = k+\beta\,(1-\gamma),\qquad n_i = k+\beta,\qquad Q-Q_D = \theta\,(n-k)
@@ -116,11 +116,11 @@ The factor σ^k with k = 3 contains the dislocation density, which is proportion
 
 **Auxiliary results.** Theorems 8 to 11 are elementary calculus or of limited use for the data. They are included because they delimit the forms that can produce a high exponent.
 
-- **Theorem 8 (mean exponent).** Let R/σ^k take the positive values p₁ at σ₁ and p₂ at σ₂ > σ₁ > 0, and let n exist from σ₁ to σ₂. Then n = k + ln(p₂/p₁)/ln(σ₂/σ₁) at a stress between them. This is the mean of n over ln σ. It holds for a constant exponent as well and is no evidence of a transition.
-- **Theorem 9 (unbounded distribution of strengths).** Let a region of strength s creep at the rate σ^k φ(s/σ), with a density of regions proportional to s^(β−1) for all s > 0. If ∫ u^(β−1) φ(u) du over u > 0 is finite and positive, the sum of the rates is proportional to σ^(k+β).
-- **Theorem 10 (parallel mechanisms).** For a sum of finitely many rates with twice differentiable logarithms, n is the mean of the individual exponents weighted by the rates, and dn/d ln σ is the weighted mean of their derivatives plus the weighted variance of the exponents.
-- **Theorem 11 (two known forms).** For R ∝ (σ − s)^k with k > 0 and 0 < s < σ, n = kσ/(σ − s) decreases with stress. For R ∝ σ^k sinh(σ/s) with s > 0, n = k + (σ/s) coth(σ/s) increases with stress.
-- **Theorem 12 (bounded distribution of strengths).** Let s_m be the highest strength. At 0 < σ < s_m let the volume fraction p = (σ/s_m)^β, β > 0, creep at the rate σ^k and the remainder slower by a factor S > 1, at uniform stress. Then n = k + βw with w = p(1 − 1/S)/[p(1 − 1/S) + 1/S], so that k < n < k + β. For S > 2, n ≥ k + β/2 for s_m (S − 1)^(−1/β) ≤ σ < s_m.
+- **Theorem 8 (mean exponent).** *[Lean: `passage`]* Let R/σ^k take the positive values p₁ at σ₁ and p₂ at σ₂ > σ₁ > 0, and let n exist from σ₁ to σ₂. Then n = k + ln(p₂/p₁)/ln(σ₂/σ₁) at a stress between them. This is the mean of n over ln σ. It holds for a constant exponent as well and is no evidence of a transition.
+- **Theorem 9 (unbounded distribution of strengths).** *[Lean: `spread`]* Let a region of strength s creep at the rate σ^k φ(s/σ), with a density of regions proportional to s^(β−1) for all s > 0. If ∫ u^(β−1) φ(u) du over u > 0 is finite and positive, the sum of the rates is proportional to σ^(k+β).
+- **Theorem 10 (parallel mechanisms).** *[Lean: `parallel`]* For a sum of finitely many rates with twice differentiable logarithms, n is the mean of the individual exponents weighted by the rates, and dn/d ln σ is the weighted mean of their derivatives plus the weighted variance of the exponents.
+- **Theorem 11 (two known forms).** *[Lean: `threshold`, `heat`]* For R ∝ (σ − s)^k with k > 0 and 0 < s < σ, n = kσ/(σ − s) decreases with stress. For R ∝ σ^k sinh(σ/s) with s > 0, n = k + (σ/s) coth(σ/s) increases with stress.
+- **Theorem 12 (bounded distribution of strengths).** *[Lean: `spreadPassage`]* Let s_m be the highest strength. At 0 < σ < s_m let the volume fraction p = (σ/s_m)^β, β > 0, creep at the rate σ^k and the remainder slower by a factor S > 1, at uniform stress. Then n = k + βw with w = p(1 − 1/S)/[p(1 − 1/S) + 1/S], so that k < n < k + β. For S > 2, n ≥ k + β/2 for s_m (S − 1)^(−1/β) ≤ σ < s_m.
 
 ## Method of evaluation
 
