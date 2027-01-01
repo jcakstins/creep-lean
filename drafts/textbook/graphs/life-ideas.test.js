@@ -129,6 +129,12 @@ test("increase of the load with K = 0: the higher values last at least to 0.5 t_
   for (const t of time) assert.ok(t <= 0.5 ? life.HIGHER(t) > 1.03 : life.HIGHER(t) < 1.01, `${t}: ${life.HIGHER(t)}`);
 });
 
+test("increase of the load with K > 0: lower values up to 0.5 t_0, and then a difference below 0.02 %", () => {
+  const { time, values: [, [first, later]] } = DATA.increase, at = (t) => time.indexOf(t);
+  time.forEach((t, i) => { const ratio = later[i] / first[i]; assert.ok(t <= 0.5 ? ratio < 0.999 : Math.abs(ratio - 1) < 2e-4, `${t}: ${ratio}`); });
+  for (const change of [later[at(1)] / first[at(1)], first[at(3)] / first[at(1)]]) assert.equal((100 * (change - 1)).toFixed(2), "0.01");
+});
+
 test("loads of the half disc: the first one has K = 0", () => {
   const share = (k) => integral((t) => life.TRACTIONS[k](t) * Math.sin(t / 2), 0, Math.PI); // the parts of the series are orthogonal
   assert.ok(Math.abs(share(0)) < 1e-9 && share(1) > 1);

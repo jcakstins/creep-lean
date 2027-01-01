@@ -324,6 +324,12 @@ def cavity_growth(h):
     return found
 
 
+def below_diffusion(h):
+    """By how much the energy of a rate of diffusion, which goes as D stress/T, lies below that of
+    the coefficient D at a constant stress/G and the mean temperature of the tests, in kJ/mol."""
+    return round(float(GAS * h.centre + theta_modulus(h.centre, h.kind)), 2)
+
+
 def tube_slope():
     """d ln n_i / d ln stress in the T91 tube, with its standard error."""
     path = HERE / "exponent-data-changes.json"
@@ -541,7 +547,13 @@ def main():
     data = {
         "heats": [{k: f[k] for k in keys} for f in found],
         "cavities": [
-            {"name": h.name, "q": f["q"], "qt": f["qt"], "growth": cavity_growth(h)}
+            {
+                "name": h.name,
+                "q": f["q"],
+                "qt": f["qt"],
+                "growth": cavity_growth(h),
+                "below diffusion": below_diffusion(h),
+            }
             for h, f in zip(heats, found, strict=True)
             if h.kind == "austenite"
         ],

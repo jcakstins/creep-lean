@@ -110,7 +110,7 @@ def increase():
     program = importlib.import_module("open-load-increase")
     program.TIMES = MOMENTS
     values = program.calculate(program.FINE)[:, :, 1].reshape(len(program.LOADS), -1, len(MOMENTS))
-    return {"time": MOMENTS, "values": [[short(v) for v in body] for body in values]}
+    return {"time": MOMENTS, "values": [[short(v, ".6g") for v in body] for body in values]}
 
 
 PARTS = {

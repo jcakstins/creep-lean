@@ -73,10 +73,14 @@ test("the energy of growth follows from those of creep and of rupture", () => {
 });
 
 test("the page on two rates says how far the energies of growth lie from the values for diffusion", () => {
-  const { DIFFUSION, MEASURED: { Ni, Cr, Fe } } = load("open-rates.js"), far = (i, x) => { const [q, e] = data("open-energies").cavities[i].growth[0]; return (q - x) / e; }; // p = 2/3, heats 796, 697, 813 and HEDL-2990
-  assert.ok(Math.abs(far(1, DIFFUSION)) < 1 && Math.abs(far(3, DIFFUSION)) < 1 && far(2, DIFFUSION) > 2 && far(0, DIFFUSION) < -2);
-  assert.ok(Math.abs(far(0, Ni[0])) < 2 && Math.abs(far(2, Fe[0])) < 2 && Math.abs(far(0, Cr[0])) > 2 && Math.abs(far(2, Cr[0])) > 2);
-  for (let x = 0; x < 400; x += 0.5) assert.ok(Math.max(Math.abs(far(0, x)), Math.abs(far(2, x))) > 2, `${x} is within two standard errors of both heats`);
+  const { DIFFUSION, MEASURED: { Ni, Cr, Fe } } = load("open-rates.js"), { cavities } = data("open-energies"); // p = 2/3, heats 796, 697, 813 and HEDL-2990
+  for (const h of cavities) assert.ok(h["below diffusion"] >= 11 && h["below diffusion"] <= 12 && h["below diffusion"] < h.growth[0][1], "the energy of the rate is 11 to 12 kJ/mol below that of the coefficient, less than one standard error");
+  for (const part of [0, 1]) { // without and with this difference
+    const far = (i, x) => { const { growth: [[q, e]], "below diffusion": below } = cavities[i]; return (q + part * below - x) / e; };
+    assert.ok(Math.abs(far(1, DIFFUSION)) < 1 && Math.abs(far(3, DIFFUSION)) < 1 && far(2, DIFFUSION) > 2 && far(0, DIFFUSION) < -2);
+    assert.ok(Math.abs(far(0, Ni[0])) < 2 && [Ni, Cr, Fe].every(([x]) => far(2, x) > 0));
+    for (let x = 0; x < 400; x += 0.5) assert.ok(Math.max(Math.abs(far(0, x)), Math.abs(far(2, x))) > 2, `${x} is within two standard errors of both heats`);
+  }
 });
 
 test("the flux through the inner circle and the energy consumed between the circles give the flux through the outer one", () => {

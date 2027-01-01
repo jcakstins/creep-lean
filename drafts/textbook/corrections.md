@@ -113,6 +113,22 @@ The same kind of fault was then looked for on the other pages of the chapter. In
 | `path-theorems`, equal-stress-steps | The creep strain of a step is the area between two lines, which a reader took for the two curves | It is the whole area below one curve, between two dashed lines |
 | `crack-tip-fields`, creep-zone-growth | The estimate for the creep zone describes the line ahead of the tip | The equation inserts the stress across the crack plane in the laws of uniaxial tension. On this line the estimate with the equivalent stress is the same in plane stress and 0.16 of it in plane strain |
 
+**Pictures of the chapters on the energy at a crack tip and on the time of crack growth.** Two referees calculated the 39 pictures again. The drawn formulas and numbers were right. Six pictures had seven substantial faults.
+
+| Picture or page | It said or showed | It says or shows now |
+|---|---|---|
+| `stepwise-bound`, arrangements | Steps of a lower estimate that do not meet the conditions of Theorem 2, and 678 arrangements of two cracks as all of them | Steps that meet the conditions. All 1,067 arrangements are calculated, and all lie below the bound of Theorem 3 |
+| `stepwise-bound`, step-balance | One cause for the difference between the bound and the calculated time | This cause is less than half of the difference. The others are named |
+| `creep-power-bound`, three-bars | The triangle is the set of all stress fields in equilibrium | It contains those with a uniform tension or no stress in each bar. The caption names the others |
+| `opening-mode-proof`, proof-map | The uses of each result in the proof, without three of them | The uses are compared with the proof in Lean by a test |
+| `exponent-three-limit`, strains-at-tip | The strains at the tip of a crack for *n* = 4 | The strains in the elastic field of a crack, which condition 3 excludes for this exponent |
+| `exponent-three-limit`, two-exponents | The red area contains the stresses that condition 3 excludes | It contains the powers of the distance that the condition excludes. The condition limits an integral and not the stress at one distance |
+
+**Later readings.** They found faults in older sentences too.
+
+- `open-life`: after an increase of the load the crack tip parameter was said not to be above that of the first loading, for the body with a stress intensity factor. At *t*₀ it is higher by 0.01 %. Four printed figures had hidden this. The body does not exactly fulfil the condition of the conjecture, so that the value does not refute it.
+- `open-rates`: an energy of the growth rate of cavities was compared with the energy of a diffusion coefficient. At equal σ/*G* they differ by 11 to 12 kJ/mol, because the rate contains the stress and the temperature. Heat 813 was said to agree with one of three measured values. With this difference it does not. 167 kJ/mol is none of the three values, and was said to be chosen among them.
+
 **Labels that were cut off.** A program measured every text of every picture at three widths of the window. Of 76 pages 16 places had a text that left its drawing or lay on another one. The function that draws all graphs now moves such a text inwards, and two figures place their sketches below each other when the window is narrow.
 
 **First reviews of the chapter on the relaxation dwell** (two referees, 23 statements in `dwell-damage`, `elastic-follow-up`, `damage-maximum`, `conservative-law` and `follow-up-factor`). No theorem, proof or formula was refuted. The faults are sentences that repeat a result without one of its conditions. Substantial were:
@@ -182,4 +198,9 @@ One proposal of a referee was not taken over. The critical depth calculated with
 
 The first and the third row have a cause in common: a sentence that explains a theorem was written without its conditions. The fault of the first row had been recorded for Part IX before. The five pages were therefore compared with all recorded faults of Parts VII to IX.
 
-**Second readings.** In `unknown-dependence`, `untested-casts` and the overview `casts` three minor faults were left. Two sentences on the correlation did not say that the distributions are continuous, and the table of the overview did not name steady prescribed displacements.
+**Second readings.** Seven minor faults were left, most of them in words that a referee had proposed.
+
+- `unknown-dependence`: two sentences on the correlation did not say that the distributions are continuous.
+- `casts`: the model and the table did not name steady prescribed displacements.
+- `damage-of-a-cast`: with a ductility that depends on the stress the life was said to keep a weight. It can keep one. With an exponent of the life between *n* − 1 and *n* its weight tends to zero.
+- `single-strength`: the conditions of the theorem that the hold tests are compared with were named in part. Two upper ends in the table depended on 20,000 drawn numbers: 490 and 93 in place of 1,240 and 104. Part IX calculates all ends by integration now.

@@ -153,6 +153,8 @@ test("the numbers that the pages state beside the tables hold", () => {
   assert.deepEqual([holds.length, holds.filter((h) => h["damage ratio"] > 1).length, place.filter(([a, x, b]) => a <= x && x <= b).length, place.filter(([, x, b]) => x > b).length, holds.filter((h) => h.agrees).length], [9, 9, 5, 4, 9]);
   for (const h of holds) assert.equal(h["ratio of lives"] > 1 && h["ratio of ductilities"] < 1, h.cast !== "807", h.cast); // a governing life gives cast 796 the higher damage except against cast 807
   near(1 / holds.find((h) => h.cast === "807")["ratio of lives"], 3.1, 0.01);
+  for (const h of holds) assert.equal(h.to === null, h["share without damage"] >= 0.025, `upper end, ${h.cast}`);
+  near(holds.find((h) => h.cast === "807" && h.hold === 60)["share without damage"], 0.024, 0.02);
   near(R["drawn casts"]["excluded as too fast"], 3e-5, 0.1);
   const correlation = (p) => 1 - 6 * p * (1 - p); // of the dependence constructed in the proof of Theorem 1
   for (let p = 0; p <= 0.21; p += 0.01) assert.ok(correlation(p) > 0); assert.ok(correlation(0.285) < 0);
