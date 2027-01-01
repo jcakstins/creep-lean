@@ -1351,5 +1351,44 @@
   "volume": "149",
   "pages": "19–28",
   "doi": "10.1016/j.actamat.2018.02.001"
+ },
+ {
+  "key": "boyle-1983",
+  "authors": [
+   "J. T. Boyle",
+   "J. Spence"
+  ],
+  "year": 1983,
+  "title": "Stress Analysis for Creep",
+  "publisher": "Butterworths"
+ },
+ {
+  "key": "hyde-1996",
+  "authors": [
+   "T. H. Hyde",
+   "K. Yehia",
+   "W. Sun"
+  ],
+  "year": 1996,
+  "title": "Observations on the creep of two-material structures",
+  "journal": "The Journal of Strain Analysis for Engineering Design",
+  "volume": "31",
+  "pages": "441–461",
+  "doi": "10.1243/03093247V316441"
+ },
+ {
+  "key": "eaton-mckay-2022",
+  "authors": [
+   "J. Eaton-Mckay",
+   "K. Yan",
+   "M. D. Callaghan",
+   "E. Jimenez-Melero"
+  ],
+  "year": 2022,
+  "title": "Creep performance of carburized 316H stainless steel at 550 °C",
+  "journal": "Journal of Nuclear Materials",
+  "volume": "558",
+  "pages": "153329",
+  "doi": "10.1016/j.jnucmat.2021.153329"
  }
 ]

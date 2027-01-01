@@ -165,5 +165,17 @@
   "hardening": {"symbol": "H", "meaning": "largest decrease of $\\ln\\rate$ per unit of creep strain in creep at constant stress", "unit": "none"},
   "exponentgap": {"symbol": "d", "meaning": "upper limit of the difference between the exponent at constant state and that of the adapted rate", "unit": "none"},
   "creepchange": {"symbol": "c", "meaning": "rate of change of the logarithm of the creep rate by creep at constant stress", "unit": "1/h"},
-  "rateratio": {"symbol": "\\omega", "meaning": "ratio of the creep rate to the elastic strain rate", "unit": "none"}
+  "rateratio": {"symbol": "\\omega", "meaning": "ratio of the creep rate to the elastic strain rate", "unit": "none"},
+  "meanstress": {"symbol": "S", "meaning": "mean stress on a section: axial force divided by the area of the section", "unit": "MPa"},
+  "share": {"symbol": "\\phi", "meaning": "area fraction: area of a part of a section divided by the area of the whole section", "unit": "none"},
+  "creeplaw": {"symbol": "f", "meaning": "creep law: creep rate of a steel as a function of its stress", "unit": "1/h"},
+  "steadystress": {"symbol": "\\sigma^{*}", "meaning": "stress in steady creep under the same load", "unit": "MPa"},
+  "steadyrate": {"symbol": "\\dot{\\varepsilon}^{*}", "meaning": "creep rate in steady creep, equal in all parts of a section that stretches as a whole", "unit": "1/h"},
+  "overstrain": {"symbol": "q", "meaning": "elastic over-strain: stress at the start minus stress in steady creep, divided by Young's modulus", "unit": "none"},
+  "allowance": {"symbol": "a", "meaning": "redistribution allowance: largest minus smallest elastic over-strain of the parts of a section", "unit": "none"},
+  "creepstrength": {"symbol": "\\kappa", "meaning": "creep strength $\\norton^{-1/n}$, so that the Norton law is $\\rate=(\\sigma/\\creepstrength)^n$", "unit": "MPa h$^{1/n}$"},
+  "strengthratio": {"symbol": "\\rho", "meaning": "strength ratio: creep strength of the layer divided by that of the bulk, at one stress exponent. It is the ratio of the two stresses at equal creep rate", "unit": "none"},
+  "modulusratio": {"symbol": "\\mu", "meaning": "Young's modulus of the layer divided by that of the bulk", "unit": "none"},
+  "creepdamage": {"symbol": "D", "meaning": "creep damage: integral over the time of the creep rate divided by the ductility", "unit": "none"},
+  "triaxiality": {"symbol": "h", "meaning": "triaxiality: mean normal stress divided by the equivalent stress", "unit": "none"}
 }
