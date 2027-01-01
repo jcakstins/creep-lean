@@ -751,3 +751,11 @@ why = "Two upper ends of the intervals depended on the drawn numbers. For cast 8
 verdict = "repaired"
 severity = "minor"
 now = "The distribution of the ratio of two damages follows by numerical integration."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, chapter on casts"
+was = "each cast and condition has a normal distribution with the scatter of repeated fatigue tests."
+why = "The program divides this scatter by the square root of the number of tests, which is 1 to 12. With the calculation as printed, the lower end for cast 807 and a hold of 1 minute would be 0.78 and not 1.3."
+verdict = "repaired"
+severity = "minor"
+now = "Its standard deviation is the scatter of repeated fatigue tests divided by the square root of the number of tests."
