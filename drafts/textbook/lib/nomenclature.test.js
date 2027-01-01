@@ -46,10 +46,15 @@ test("the end of a section explains what its lists leave out", () => {
   assert.deepEqual(read("$x$").missing, ["x"], "a formula outside every block counts too");
 });
 
-test("words on a page hold from their list on, in every list", () => {
+test("words on a quantity hold in the lists of their section", () => {
   const meanings = (source) => read(source).lists.flatMap((l) => l.groups.flatMap((g) => g.lines.map((x) => x.meaning)));
   const source = `<eq>T</eq>${PLACE}<h2>B</h2><eq>T</eq><symbols>\nT | Constant\n</symbols><h2>C</h2><eq>T</eq>${PLACE}`;
-  assert.deepEqual(meanings(source), ["temperature", "temperature. Constant", "temperature. Constant"]);
+  assert.deepEqual(meanings(source), ["temperature", "temperature. Constant", "temperature"]);
+});
+
+test("the words for a review have the meanings of their own section", () => {
+  const text = "<eq>T</eq>", source = `${text}<symbols>\nT | Constant\n</symbols><h2>B</h2>${text}<symbols>\nT | At the start\n</symbols>`;
+  assert.match(withMeanings(text, source.indexOf("<h2>"), read(source)), /temperature\. Constant/);
 });
 
 test("a symbol without a line and a line without a use are found", () => {

@@ -1,7 +1,7 @@
 // The lists of symbols below equations, graphs and proofs. Their content follows from what stands above them, so that no list has a symbol
 // too many or too few. A page says only where a list stands, and what symbols.json does not say of a quantity:
 //   <symbols></symbols>      the quantities of the equations, the graphs and the text since the list before, or since the heading of the section
-//   name | further words     in a list: words that hold for a quantity from here on, and the unit if it is another one (lib/symbols.js)
+//   name | further words     in a list: words that hold for a quantity from here to the end of the section, and the unit if it is another one
 //   $x$ | meaning | unit     in a list: a quantity of this page only, from here on. If it is used above, the line holds there as well
 // A graph has a list of its own, and the end of a section has one for what no list of the section contains.
 const { LIST, PIECE, GREEK, rows, written, markupOf } = require("./symbols"), { formulas, spelling } = require("./formulas");
@@ -40,11 +40,12 @@ function reader(source, symbols, graph) {
   const long = [...new Set(typed.flatMap((l) => l.keys).filter((key) => !isLetter(key)))].sort((a, b) => b.length - a.length);
   const nameOf = (key) => [key.replace("\\", "")].find((name) => Object.hasOwn(symbols, name) && written(name) === key);
 
-  const ends = [...source.matchAll(/<h2\b/g)].map((m) => m.index);
-  /** The last line above a place, otherwise the first one below it in the section, otherwise that of symbols.json or the first of the page. */
+  const sections = [0, ...[...source.matchAll(/<h2\b/g)].map((m) => m.index)], sectionOf = (at) => sections.findLast((i) => i <= at);
+  /** The last line above a place, otherwise the first one below it. Further words of a quantity of symbols.json hold in their section only. */
   function line(key, at) {
-    const own = lines.filter((l) => l.keys.includes(key)), name = nameOf(key), end = ends.find((i) => i > at) ?? Infinity;
-    return own.findLast((l) => l.at <= at) ?? (name ? (own.find((l) => l.at < end) ?? { ...symbols[name], name, symbol: key }) : own[0]);
+    const own = lines.filter((l) => l.keys.includes(key)), near = own.filter((l) => sectionOf(l.at) === sectionOf(at)), name = nameOf(key);
+    const last = (all) => all.findLast((l) => l.at <= at) ?? all[0];
+    return name ? (last(near) ?? { ...symbols[name], name, symbol: key }) : (own.findLast((l) => l.at <= at) ?? last(near) ?? own[0]);
   }
   /** The line for a letter that has none of its own: that of S_i for S_1, or that of a longer symbol with the letter. */
   function relative(letter, at) {
@@ -173,8 +174,8 @@ function nomenclature(source, symbols, graph) {
 /** The words of a label, and below them the meaning and the unit of every quantity in them. A review is of both: a new meaning in
  * symbols.json ends it, and a new symbol or another place of a list does not. */
 function withMeanings(text, end, { used, needed }) {
-  const words = text.replace(LIST, ""), lines = used(words, end);
-  const meanings = [...lines, ...needed(lines, end)].map(({ symbol, meaning, unit }) => [`$${symbol}$`, meaning, unit].filter(Boolean).join(" | "));
+  const words = text.replace(LIST, ""), last = end - 1, lines = used(words, last); // a text often ends where the next section starts
+  const meanings = [...lines, ...needed(lines, last)].map(({ symbol, meaning, unit }) => [`$${symbol}$`, meaning, unit].filter(Boolean).join(" | "));
   return [words.replace(/\s+/g, " ").trim(), ...meanings.sort()].join("\n");
 }
 
