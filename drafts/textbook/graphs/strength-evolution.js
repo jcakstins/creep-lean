@@ -1,7 +1,7 @@
 // Graphs of [[strength-evolution]]. Data: data/exponent-strength-extract.py
 {
   const P92 = Book.data("strength-p92"), RLX = Book.data("strength-relaxation"), CRS = Book.data("strength-crossings");
-  const GAS = 8.314462618e-3, { num, decades, ticks, range } = Book, TEST = { "EFU-1": "blue", "EFU-2": "gold", "EFU-3": "violet", "EFU-4": "red" };
+  const { GAS } = Book.data("constants"), { num, decades, ticks, range } = Book, TEST = { "EFU-1": "blue", "EFU-2": "gold", "EFU-3": "violet", "EFU-4": "red" };
   const sci = v => { const [a, b] = (+v).toExponential(1).split("e"); return `${a}·10^{${b.replace("-", "−").replace("+", "")}}`; };
   const small = g => g.width < 560;
   const at = (q, s) => { for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]]; if ((a[0] - s) * (b[0] - s) <= 0 && a[0] !== b[0]) { const f = Math.log(s / a[0]) / Math.log(b[0] / a[0]); return a[1] * (b[1] / a[1]) ** f; } } return null; }; // value of a curve at the stress s

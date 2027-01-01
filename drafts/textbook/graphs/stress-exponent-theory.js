@@ -1,6 +1,6 @@
 // Graphs of [[stress-exponent]], theory: stress-exponent, scaling-law, sum-rule, temperature-test, forms-of-law
 {
-  const num = Book.num, RG = 8.314462618e-3, { log, exp, sqrt, sinh, cosh, PI } = Math;
+  const num = Book.num, { GAS: RG } = Book.data("constants"), { log, exp, sqrt, sinh, cosh, PI } = Math;
   const slope = (f, x, h = 1e-4) => (f(x + h) - f(x - h)) / (2 * h);
   const many = v => v < 10 ? num(v, 1) : v < 1e4 ? num(v, 0).replace(/\B(?=(\d{3})+$)/g, ",") : (e => `${num(v / 10 ** e, 1)} · 10^{${e}}`)(Math.floor(Math.log10(v)));
   const small = v => v >= 0.001 ? num(v, 3) : (e => `${num(v / 10 ** e, 1)} · 10^{−${-e}}`)(Math.floor(Math.log10(v) + 1e-9));

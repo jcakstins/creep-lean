@@ -1,5 +1,6 @@
 // Graphs of [[foundations]]
 {
+  const { GAS, KELVIN } = Book.data("constants");
   const places = Book.range(0, 80).map(i => [(i * 0.754878 + 0.5) % 1, (i * 0.56984 + 0.5) % 1]);
   Book.figure("dislocation-box", {
     alt: "Crystal with moving dislocations whose number and velocity increase with stress", height: 300,
@@ -127,13 +128,13 @@
     alt: "Measured minimum creep rate at 172 MPa against the reciprocal temperature", height: 400,
     controls: { q: { label: "Apparent activation energy *Q* of the line in kJ/mol", min: 200, max: 700, step: 10, value: 480 } },
     draw({ q }, g) {
-      const d = Book.data("foundations"), p = d.tests.filter(t => t[1] === d.stress).map(t => [1000 / (t[0] + 273.15), t[2], t[0]]), a = g.axes({ x: { from: 1, to: 1.26, ticks: [[1, "1.00"], [1.05, "1.05"], [1.1, "1.10"], [1.15, "1.15"], [1.2, "1.20"], [1.25, "1.25"]], label: "reciprocal temperature 1000/*T* in 1/K" }, y: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate @^{c}_{min} in 1/h" } });
+      const d = Book.data("foundations"), p = d.tests.filter(t => t[1] === d.stress).map(t => [1000 / (t[0] + KELVIN), t[2], t[0]]), a = g.axes({ x: { from: 1, to: 1.26, ticks: [[1, "1.00"], [1.05, "1.05"], [1.1, "1.10"], [1.15, "1.15"], [1.2, "1.20"], [1.25, "1.25"]], label: "reciprocal temperature 1000/*T* in 1/K" }, y: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate @^{c}_{min} in 1/h" } });
       const mx = p.reduce((s, t) => s + t[0], 0) / p.length, my = p.reduce((s, t) => s + Math.log(t[1]), 0) / p.length;
-      a.curve(x => Math.exp(my - q / 8.314462618 * (x - mx)), { colour: "red" }); for (const [x, e, c] of p) a.point(x, e, { colour: colours[c] });
-      for (const [c, [e]] of Object.entries(d.means)) a.label(1000 / (+c + 273.15), e, `${c} °C`, { dx: 12, dy: -10 });
+      a.curve(x => Math.exp(my - q / 1000 / GAS * (x - mx)), { colour: "red" }); for (const [x, e, c] of p) a.point(x, e, { colour: colours[c] });
+      for (const [c, [e]] of Object.entries(d.means)) a.label(1000 / (+c + KELVIN), e, `${c} °C`, { dx: 12, dy: -10 });
     },
     legend: () => [["dot", "gold", "538 °C, 1 test"], ["dot", "blue", "593 °C, 15 tests"], ["dot", "red", "649 °C, 5 tests"], ["dot", "violet", "704 °C, 1 test"], ["line", "red", "line with the slope −*Q*/*R* through the mean of the points"]],
-    values: ({ q }) => { const d = Book.data("foundations"), p = d.tests.filter(t => t[1] === d.stress).map(t => [1000 / (t[0] + 273.15), Math.log(t[2])]), mx = p.reduce((s, t) => s + t[0], 0) / p.length, my = p.reduce((s, t) => s + t[1], 0) / p.length, r = Math.sqrt(p.reduce((s, t) => s + (t[1] - my + q / 8.314462618 * (t[0] - mx)) ** 2, 0) / p.length); return [[`factor ${Book.num(Math.exp(r), 2)}`, "typical distance of the points from the line"], [`${Book.num(d.arrhenius.Q, 0)} ± ${Book.num(d.arrhenius.Q_error, 0)}`, "*Q* in kJ/mol with the smallest distance (least squares, ± one standard error)"]]; },
+    values: ({ q }) => { const d = Book.data("foundations"), p = d.tests.filter(t => t[1] === d.stress).map(t => [1000 / (t[0] + KELVIN), Math.log(t[2])]), mx = p.reduce((s, t) => s + t[0], 0) / p.length, my = p.reduce((s, t) => s + t[1], 0) / p.length, r = Math.sqrt(p.reduce((s, t) => s + (t[1] - my + q / 8.314462618 * (t[0] - mx)) ** 2, 0) / p.length); return [[`factor ${Book.num(Math.exp(r), 2)}`, "typical distance of the points from the line"], [`${Book.num(d.arrhenius.Q, 0)} ± ${Book.num(d.arrhenius.Q_error, 0)}`, "*Q* in kJ/mol with the smallest distance (least squares, ± one standard error)"]]; },
     caption: () => `${heat} All 22 tests at the stress *σ* = 172 MPa that report a creep rate. *T*: absolute temperature. *R*: gas constant.`
   });
   Book.figure("monkman-grant", {

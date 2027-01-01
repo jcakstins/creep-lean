@@ -1,6 +1,6 @@
 // Graphs of the chapter on creep rate and rupture at different temperatures
 {
-  const GAS = 8.314462618e-3, STEEL = { "Type 304": "blue", "Type 316": "violet", "Grade 91": "red", "2.25Cr-1Mo": "gold" };
+  const { GAS, KELVIN } = Book.data("constants"), STEEL = { "Type 304": "blue", "Type 316": "violet", "Grade 91": "red", "2.25Cr-1Mo": "gold" };
   const DATA = () => Book.data("open-energies"), SOURCE = "own regression with the tests of [[sources]]";
   const short = name => name.replace("Type ", "").replace("Grade 91", "91").replace("2.25Cr-1Mo", "2.25Cr");
   const colour = h => STEEL[h.steel] || "blue", pm = ([v, e]) => `${Math.round(v)} ± ${Math.round(e)} kJ/mol`;
@@ -40,7 +40,7 @@
     draw({ h }, g) {
       const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b), a = g.axes({ x: { from: 0.8, to: 10, log: true, ticks: Book.ticks(1, 2, 5, 10), label: "stress over modulus *σ*/*G* in 10^{−3}" }, y: { from: 0.001, to: 1, log: true, ticks: [[0.001, "0.001"], [0.01, "0.01"], [0.1, "0.1"], [1, "1"]], label: "product @^{c}_{min} *t*_{r}" } });
       const [c, n, q] = d.slopes;
-      ts.forEach((t, i) => { const own = d.tests.filter(u => u[0] === t), x = own.map(u => u[1]), f = s => Math.exp(c + n * Math.log(s / 1000) - q / GAS * (1 / (t + 273.15) - 1 / d.mean)); if (Math.max(...x) > Math.min(...x)) a.curve(f, { from: Math.min(...x), to: Math.max(...x), colour: warm[i], width: 2 }); for (const u of own) a.point(u[1], u[2] * u[3], { colour: warm[i], size: 5 }); });
+      ts.forEach((t, i) => { const own = d.tests.filter(u => u[0] === t), x = own.map(u => u[1]), f = s => Math.exp(c + n * Math.log(s / 1000) - q / GAS * (1 / (t + KELVIN) - 1 / d.mean)); if (Math.max(...x) > Math.min(...x)) a.curve(f, { from: Math.min(...x), to: Math.max(...x), colour: warm[i], width: 2 }); for (const u of own) a.point(u[1], u[2] * u[3], { colour: warm[i], size: 5 }); });
     },
     legend: ({ h }) => { const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b); return [...ts.map((t, i) => ["dot", warm[i], `${t} °C, ${d.tests.filter(u => u[0] === t).length} tests`]), ["line", "ink", "regression, equation [[:e1]] of [[rupture-data]], one line for each temperature in its colour"]]; },
     values: ({ h }) => [[pm(DATA().heats.find(x => x.name === h).difference), "*Q* − *Q*_{t} at equal *σ*/*G*"], [Book.num(DATA().points[h].slopes[1], 2), "*n* − *n*_{t}, slope of the lines"]],
@@ -50,7 +50,7 @@
     alt: "Time to rupture against minimum creep rate at three temperatures for one factor and for two factors", height: 450,
     controls: { q: { label: "Activation energy *Q*_{2} of the changes up to rupture in kJ/mol", min: 250, max: 450, step: 10, value: 300 }, m: { label: "Ratio of the exponents *n*_{t}/*n*", min: 0.7, max: 1, step: 0.05, value: 0.9 } },
     draw({ q, m }, g) {
-      const e = t => -1 / GAS * (1 / (t + 273.15) - 1 / 873.15), a = g.axes({ x: { from: 1e-4, to: 1e3, log: true, ticks: Book.decades(-4, 3), label: "minimum creep rate @^{c}_{min} / @^{c}_{0}" }, y: { from: 1e-3, to: 1e4, log: true, ticks: Book.decades(-3, 4), label: "time to rupture *t*_{r} / *t*_{0}" } });
+      const e = t => -1 / GAS * (1 / (t + KELVIN) - 1 / 873.15), a = g.axes({ x: { from: 1e-4, to: 1e3, log: true, ticks: Book.decades(-4, 3), label: "minimum creep rate @^{c}_{min} / @^{c}_{0}" }, y: { from: 1e-3, to: 1e4, log: true, ticks: Book.decades(-3, 4), label: "time to rupture *t*_{r} / *t*_{0}" } });
       const at = (t, u) => [Math.exp(400 * e(t) + 8 * Math.log(u)), Math.exp(-q * e(t) - 8 * m * Math.log(u))];
       for (const u of [0.7, 1, 1.4]) a.line([550, 600, 650].map(t => at(t, u)), { colour: "soft", dash: true, width: 1.5 });
       [[550, "gold"], [600, "blue"], [650, "red"]].forEach(([t, c]) => { a.line(Book.range(0, 20).map(i => at(t, 0.6 * (1.5 / 0.6) ** (i / 20))), { colour: c, width: 3 }); for (const u of [0.7, 1, 1.4]) a.point(...at(t, u), { colour: c, size: 5 }); });

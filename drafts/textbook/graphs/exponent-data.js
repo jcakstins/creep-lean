@@ -1,7 +1,7 @@
 // Graphs of sections [[#exponent-data]] and [[#rapid-changes]]. Data: data/exponent-strength-extract.py
 {
   const G91 = Book.data("exponent-data-grade91"), AUS = Book.data("exponent-data-austenitic"), SUM = Book.data("exponent-data-summary"), CHG = Book.data("exponent-data-changes");
-  const GAS = 8.314462618e-3, K = 273.15, { num, decades, ticks, range } = Book;
+  const { GAS, KELVIN: K } = Book.data("constants"), { num, decades, ticks, range } = Book;
   const tone = { 538: "violet", 550: "violet", 575: "blue", 593: "blue", 600: "ink", 625: "gold", 649: "gold", 650: "red", 675: "red", 760: "red" };
   const round = (v, d = 2) => num(+v, d);
   const sci = v => { const [a, b] = (+v).toExponential(1).split("e"); return `${a}·10^{${b.replace("-", "−").replace("+", "")}}`; };
