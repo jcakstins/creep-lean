@@ -80,6 +80,27 @@ jobs:
       - name: Symbols, labels, references, links, graphs and layout of every page
         run: npm run check
 
+  data:
+    name: Programs and data of the drafts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: drafts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - name: The table of creep tests follows from its sources
+        run: uv run --locked python creep-data/check.py
+      - name: The programs write the data that the textbook shows
+        run: |
+          for program in textbook/data/*.py; do
+            case $program in *crack-tip-energy-extract.py) continue ;; esac # ten minutes
+            uv run --locked python "$program"
+          done
+          git diff --exit-code
+
   list:
     name: List the papers
     runs-on: ubuntu-latest
