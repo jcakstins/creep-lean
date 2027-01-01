@@ -1,5 +1,5 @@
 // The models of tip-energy-proofs.js and open-rates.js against closed forms, limits and the stored values
-const test = require("node:test"), assert = require("node:assert"), path = require("path");
+const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
 const { load, settings, near } = require("../lib/testing");
 const m = load("tip-energy-proofs.js"), pi = Math.PI, data = name => require(path.join(__dirname, "../data", `${name}.json`));
 const sum = (f, from, to, k) => { let s = 0; for (let i = 0; i < k; i++) s += f(from + (to - from) * (i + 0.5) / k); return s * (to - from) / k; }; // midpoint rule
@@ -77,3 +77,52 @@ test("the flux through the inner circle and the energy consumed between the circ
 });
 
 test("the energy of the opening mode through a circle does not depend on the radius", () => near(sum(a => Math.sin(a) ** 2 / pi, -pi, pi, 1000), 1, 1e-9, "flux"));
+
+// The map of the proof of T3 (a) against the proof in Lean. Lemmas of each step as the page names them, and the words in a proof that stand for a result of the step:
+// the fields of RingData that the force function has, and conditions of a lemma in which the result of a step is filled in.
+const LEAN = path.join(__dirname, "../../crack-tip-energy/CrackTipEnergy"), lean = fs.readdirSync(LEAN).filter(f => f.endsWith(".lean")).map(f => fs.readFileSync(path.join(LEAN, f), "utf8")).join("\n").replace(/\/-[\s\S]*?-\//g, "").replace(/--.*/g, "");
+const PROOF = {
+  stress: { lemmas: ["small_of_finite", "IsEnvelope.small", "mises_bounds"], words: ["h.scalar.small", "line_bound"] }, // line_bound calls IsEnvelope.small
+  strain: { lemmas: ["plane_creep_bound"], words: ["hM"] }, // hM: the bound of the creep strain in exists_ringData
+  force: { lemmas: ["exists_force"], words: ["d.deriv", "d.face", "d.ahead", "hψx"] }, // hψx: the derivative of ψ in hasFDerivAt_jacobian
+  mean: { lemmas: ["polar_link", "cutoff_zero", "cutoff_deriv"], words: ["w₁"] },
+  split: { lemmas: ["rotPart", "strainPart", "flux_split", "hasFDerivAt_jacobian"], words: [] },
+  zero: { lemmas: ["integral_rotPart", "potential_face", "potential_ahead"], words: [] },
+  rest: { lemmas: ["exists_ringData", "cutoff_bound", "hooke_bounds", "force_terms", "strainPart_bound"], words: [] },
+  limit: { lemmas: ["mean_flux_le", "mean_flux_small"], words: [] },
+  result: { lemmas: ["meanFlux_tendsto_zero"], words: [] },
+};
+const proof = name => { const found = lean.match(new RegExp(`^(?:theorem|noncomputable def) ${name.replaceAll(".", "\\.")}(?![\\w.])[\\s\\S]*?(?=^(?:theorem|noncomputable def|def|structure|end) )`, "m")); assert.ok(found, `${name} is in the Lean files`); return found[0].slice(found[0].indexOf(name) + name.length); };
+const uses = (name, word) => new RegExp(`(?<![\\w.])${word.replaceAll(".", "\\.")}(?![\\w₀-₉])`).test(proof(name));
+const pair = ([from, to]) => `${from} → ${to}`;
+
+test("the arrows of the map are the uses in the Lean proof", () => {
+  // Not drawn, and named in the caption: the weight and the two parts in the later steps, and in step 5 the bound of the weight and the existence of the integral from step 6
+  // mean_flux_small calls plane_creep_bound only to hand its bound hM on to step 6
+  const silent = [["mean", "zero"], ["mean", "rest"], ["mean", "limit"], ["mean", "result"], ["split", "limit"], ["rest", "zero"], ["strain", "limit"]], found = new Set(); assert.deepEqual(proof("mean_flux_small").match(/.*\bhM\b.*/g).map(l => /:= (\w+)/.exec(l)[1]), ["plane_creep_bound", "exists_ringData"]);
+  for (const [from, { lemmas, words }] of Object.entries(PROOF)) for (const [to, step] of Object.entries(PROOF)) if (from !== to && step.lemmas.some(name => [...lemmas, ...words].some(word => uses(name, word)))) found.add(pair([from, to]));
+  assert.deepEqual([...found].sort(), [...m.ARROWS, ...silent].map(pair).sort());
+  assert.match(proof("line_bound"), /h\.small/); assert.match(proof("integral_rotPart"), /\(hi : IntegrableOn \(rotPart/); assert.match(proof("polar_link"), /\(hi : Integrable/);
+});
+
+test("the map draws every arrow between its boxes and through no other box, at each width", () => {
+  for (const w of [308, 358, 700, 836]) {
+    const { boxes, arrows } = m.layout(w); assert.equal(arrows.length, m.ARROWS.length);
+    for (const { from, to, path: [x1, y1, x2, y2] } of arrows) {
+      const a = boxes[from], b = boxes[to], on = (q, x) => x > q.x + 2 && x < q.x + q.w - 2, what = `${from} → ${to} at ${w}`;
+      if (y1 === y2) assert.ok(a.row === b.row && x1 === a.x + a.w && x2 === b.x - 1 && x2 - x1 > 12, what); else assert.ok(on(a, x1) && on(b, x2) && x1 === x2 && y1 === a.y + a.h && y2 === b.y - 1, what);
+      for (const [name, q] of Object.entries(boxes)) if (name !== from && name !== to) assert.ok(Math.max(x1, x2) < q.x - 3 || Math.min(x1, x2) > q.x + q.w + 3 || Math.max(y1, y2) < q.y || Math.min(y1, y2) > q.y + q.h, `${what} crosses ${name}`);
+    }
+  }
+});
+
+test("the numbers in the captions of the strip and of the parallel tension", () => {
+  for (const [N, top, far] of [[9, 2, 0.1], [7.5, 4, 0.316]]) { const q = N / 6; near(m.opening(q, 1e60), top, 1e-4, `limit for ${N}`); near(1 - m.opening(q, 100) / m.opening(q, 1e60), far, 2e-3, `part from beyond 100 X for ${N}`); }
+  const weight = s => ((s - 0.25) * (1 - s)) ** 3, mean = f => sum(s => weight(s) * f(s), 0.25, 1, 1e4) / sum(weight, 0.25, 1, 1e4); near(mean(s => s), 5 / 8, 1e-6, "weighted mean of r²");
+});
+
+test("condition 3 is no limit of the stress at a single distance", () => {
+  // the envelope of the assumed stress has a finite integral (r^{−1/4} times a bounded function, n = 4) and passes the line r^{−0.4} from its value at r = 1; half of this line is excluded
+  const above = m.least.filter(([r, y]) => y / m.least[0][1] > r ** -0.4 * 1.001); assert.ok(above.length > 10 && above[0][0] < 0.2 && above.at(-1)[0] > 0.01);
+  const part = (f, from) => sum(u => f(Math.exp(u)) ** 5 * Math.exp(2 * u), Math.log(from), 0, 1e4); assert.ok(part(r => r ** -0.4 / 2, 1e-12) > 1.9 * part(r => r ** -0.4 / 2, 1e-6)); assert.ok(part(r => r ** -0.25, 1e-12) < 1.001 * part(r => r ** -0.25, 1e-6));
+});

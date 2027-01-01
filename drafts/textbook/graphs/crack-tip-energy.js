@@ -46,7 +46,7 @@
       });
     },
     legend: () => [["arrow", "blue", "energy flux *[[$flux]]*([[$r]]) through a circle towards the tip, and its value as a bar. The width of the arrows is proportional to it"], ["area", "gold", "ring in which creep consumes energy, and the energy consumed there per new crack area, *[[$flux]]*([[$r]]_{2}) − *[[$flux]]*([[$r]]_{1})"]],
-    caption: () => { const c = curves["anti-1-4"], i = r => c.inside[c.r.indexOf(r)]; return `Sketch with calculated values in [[$K]]^{2}/[[$G]], anti-plane shear. The circles are not to scale: [[$r]]_{1} = 0.001 and [[$r]]_{2} = 0.1. Without creep: elastic field of a crack, equation [[exponent-three-limit:e7]] of [[^exponent-three-limit]]. With creep: finite element solution of Table 2 in [[^flux-numbers]] with [[$G]] = [[$speed]] = [[$norton]] = [[$K]] = 1 and a body of half width [[$disc]] = 1. There the flux belongs to squares of half width [[$r]]. The dissipation between the two squares, calculated separately from the same solution, is ${Book.num(i(1e-1) - i(1e-3), 3)}.`; }
+    caption: () => { const c = curves["anti-1-4"], mesh = tables.cracks.filter(x => x.mode === "anti" && x.n === 4 && x.R === 1), i = r => c.inside[c.r.indexOf(r)]; return `Sketch with calculated values in [[$K]]^{2}/[[$G]], anti-plane shear. The circles are not to scale: [[$r]]_{1} = 0.001 and [[$r]]_{2} = 0.1. Without creep: elastic field of a crack, equation [[exponent-three-limit:e7]] of [[^exponent-three-limit]]. With creep: finite element solution of Table 2 in [[^flux-numbers]] with [[$G]] = [[$speed]] = [[$norton]] = [[$K]] = 1 and a body of half width [[$disc]] = 1. There the flux belongs to squares of half width [[$r]]. The dissipation between the two squares, calculated separately from the same solution, is ${Book.num(i(1e-1) - i(1e-3), 3)}. By the energy balance the difference of the fluxes should have the same value. It is ${mesh.map(x => `${Book.num(x.flux[0] - x.flux[2], 3)} with ${x.cells} cells`).join(" and ")}, the mesh of the picture. The numerical error becomes smaller with the finer mesh.`; }
   });
 
   Book.figure("tip-balance", {
@@ -248,19 +248,19 @@
     caption: ({ k }) => `Calculation with the weight of the previous graph. ${{ fast: "The mean tends to zero and the function has no limit. It is an example of the first kind in the statement above.", log: "The mean repeats itself with the same factor as the function, an example of the second kind. In this calculation it is not zero and does not tend to zero.", fall: "The function does not increase towards the tip, and the mean lies between its values on the ring, as in T3 (c)." }[k]} The functions are examples of analysis and not fluxes of computed cracks.`
   });
 
-  const OUTCOMES = [["Steady fall to zero", "as in (c)", t => Math.sqrt(t), 1], ["Limit above zero", "excluded by (b)", t => 0.4 + 0.6 * Math.sqrt(t), 0], ["Growth without bound", "excluded by (b)", t => 0.25 / Math.sqrt(Math.sqrt(t)), 0], ["Swing without limit", "not excluded by T3", t => 0.9 * Math.sin(0.05 / t), 1]];
+  const OUTCOMES = [["Steady fall to zero", "as in (c)", t => Math.sqrt(t), 1], ["Limit above zero", "excluded by (b)", t => 0.4 + 0.6 * Math.sqrt(t), 0], ["Growth to infinity", "excluded by (b)", t => 0.25 / Math.sqrt(Math.sqrt(t)), 0], ["Swing without limit", "not excluded by T3", t => 0.9 * Math.sin(0.05 / t), 1]];
   Book.figure("flux-outcomes", {
     alt: "Four courses of the energy flux towards the crack tip, and which of them the theorem excludes", height: w => w < 600 ? 560 : 290,
     draw(v, g) {
       const narrow = g.width < 600, gap = narrow ? 10 : 16, W = narrow ? (g.width - gap) / 2 : (g.width - 3 * gap) / 4;
       OUTCOMES.forEach(([title, said, f, open], i) => {
-        const x0 = (narrow ? i % 2 : i) * (W + gap), y0 = narrow ? 280 * Math.floor(i / 2) : 0, a = g.axes({ x: { from: 1e-3, to: 1, log: true, ticks: Book.decades(-3, 0), label: "distance [[$r]] / [[$disc]]" }, y: { from: -1.1, to: 1.5, ticks: Book.ticks(-1, 0, 1), label: "flux *[[$flux]]*([[$r]])" }, box: [x0 + 30, y0 + 84, x0 + W - 8, y0 + 224] });
+        const x0 = (narrow ? i % 2 : i) * (W + gap), y0 = narrow ? 280 * Math.floor(i / 2) : 0, a = g.axes({ x: { from: 1e-3, to: 1, log: true, ticks: Book.decades(-3, 0), label: "distance [[$r]] / [[$disc]]" }, y: { from: -1.1, to: 1.5, ticks: Book.ticks(-1, 0, 1), label: "flux, arbitrary unit" }, box: [x0 + 30, y0 + 84, x0 + W - 8, y0 + 224] });
         g.text(x0 + 2, y0 + 16, title, { bold: true }); g.text(x0 + 2, y0 + 36, said);
         a.across(0, { colour: "soft", width: 1 }); a.curve(f, { colour: open ? "blue" : "red", width: 2.5, dash: !open && "8 4", points: 1500 }); if (i === 3) a.curve(ringMean(f, 2000), { colour: "ink", width: 3.5, points: 200 });
       });
     },
     legend: () => [["line", "blue", "course that T3 does not exclude"], ["dash", "red", "course that T3 excludes"], ["line", "ink", "weighted mean of the swing over the circles between [[$r]]/2 and [[$r]]. It tends to zero, as (a) requires"]],
-    caption: () => "Calculation for four simple functions. They are examples of analysis and not fluxes of computed cracks. The tip is at the left. T3 excludes a limit other than zero. It does not exclude a flux without a limit whose means tend to zero, as in the last graph. Whether conditions 1 to 6 exclude such a flux is not known. The energy balance [[:e1]] excludes it: the flux then does not increase towards the tip, as in the first graph. The weight of the mean is the one of [[^opening-mode-proof]]."
+    caption: () => "Calculation for four simple functions. They are examples of analysis and not fluxes of computed cracks. The tip is at the left. For [[$n]] ≥ 3 and under conditions 1 to 6, T3 excludes a limit other than zero, also an infinite one. It does not exclude a flux without a limit whose means tend to zero, as in the last graph. Whether conditions 1 to 6 exclude such a flux is not known. Where the energy balance [[:e1]] holds, it is excluded: the flux then does not increase towards the tip, as in the first graph. The weight of the mean is the one of [[^opening-mode-proof]]."
   });
 
   // --- 2.4 numbers
