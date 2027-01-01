@@ -87,3 +87,13 @@ The case of Theorem 8 for stationary creep had the statement 10 = 10. `lake test
 Minor were conditions that a lead, a row, a caption or a symbol left out (elastic loading, steady state, constant ductility, zero creep rate at zero stress, the law in compression), "more" and "less" where "at least" and "at most" are proved, numbers that did not follow from the rounded values printed beside them (`parallel-bars`, `layer-under-load`), a compliance in m/N beside a modulus in MPa (`layer-dwell`), a table that did not say that it uses the factor of the free surface at every depth (`layer-tube`), and two graphs that drew a cut value as a horizontal line.
 
 The same kind of fault was then looked for on the other pages of the chapter. In `layer-dwell` ratios of creep strains were compared with an expectation on the conservatism of an assessment. At a strain range of three yield strains of the bulk the surface has 0.60 times the creep strain of the bulk but, with ductilities of 2.6 and 0.75 %, 2.1 times its creep damage.
+
+**Pictures of the chapters on the change of strength and on creep and rupture.** A referee calculated the 17 new pictures again. The calculations were right. Three captions said more than the picture shows, or something else. Sixteen smaller faults were words, entries of a legend and marks that were hidden.
+
+| Picture | It said | It says now |
+|---|---|---|
+| `rupture-data`, curved-plane | One shift of the stresses between the temperatures, which gives a false Q − Q_t of 33 kJ/mol | The stresses at the three temperatures were not moved in equal steps, and no word said so. Equal steps give −16 kJ/mol. The reader now sets the stresses at the middle temperature, and the picture shows that the sign depends on them |
+| `rupture-data`, rupture-plane and two-products | The effect of the temperature alone is left in the points | The residual is left too, and the effect of the stress comes from the same tests. Stress and temperature have correlations of −0.77 to −0.95. The pictures are named partial residual plots, and they show the correlation and lines at two standard errors of the regression |
+| `open-states`, equal-rate-test | Both state variables increase with the creep strain | In the specimen from the relaxation the fast one decreases after the time zero. This is why its creep rate increases at constant stress |
+
+**What the checks did not see.** `lib/book.js` leaves out a point outside of the axes without a word. `graphs/strength-ideas.test.js` now looks in these 17 pictures for such points, for heads of arrows under a point and for marks without an entry in the legend.

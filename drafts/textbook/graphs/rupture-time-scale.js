@@ -1,6 +1,6 @@
 // Graphs of the chapter on creep rate and rupture at different temperatures
 {
-  const { GAS, KELVIN } = Book.data("constants"), STEEL = { "Type 304": "blue", "Type 316": "violet", "Grade 91": "red", "2.25Cr-1Mo": "gold" };
+  const { num } = Book, { GAS, KELVIN } = Book.data("constants"), STEEL = { "Type 304": "blue", "Type 316": "violet", "Grade 91": "red", "2.25Cr-1Mo": "gold" };
   const DATA = () => Book.data("open-energies"), SOURCE = "own regression with the tests of [[sources]]";
   const short = name => name.replace("Type ", "").replace("Grade 91", "91").replace("2.25Cr-1Mo", "2.25Cr");
   const colour = h => STEEL[h.steel] || "blue", pm = ([v, e]) => `${Math.round(v)} ± ${Math.round(e)} kJ/mol`;
@@ -35,34 +35,50 @@
   });
   /** Tests and regression of one set without the effect of the stress: each product divided by the regression at the stress of the test and at 649 °C. */
   const REFERENCE = 649, warmth = (celsius) => (1 / (REFERENCE + KELVIN) - 1 / (celsius + KELVIN)) / GAS;
+  /** A partial residual: the product without the effect of the stress in the regression, divided by the value of the regression at 649 °C. */
   const withoutStress = ({ slopes: [c, n, q], mean, tests }) => ({ q, tests: tests.map(([t, s, r, tr]) => [t, r * tr / Math.exp(c + n * Math.log(s / 1000) - q / GAS * (1 / (REFERENCE + KELVIN) - 1 / mean))]) });
-  const warmAxes = (g, from, to, shown, low, high) => g.axes({ x: { from: warmth(from), to: warmth(to), ticks: shown.map(t => [warmth(t), String(t)]), label: "temperature in °C, on the scale of −1/[[$T]]" }, y: { from: low, to: high, log: true, ticks: [[0.01, "0.01"], [0.1, "0.1"], [1, "1"], [10, "10"]].filter(([y]) => y >= low), label: "[[$minrate]] [[$tr]] divided by its value at 649 °C" } });
+  const sum = v => v.reduce((a, b) => a + b, 0), mean = v => sum(v) / v.length, about = v => v.map(x => x - mean(v)), times = (a, b) => sum(a.map((x, i) => x * b[i]));
+  /** What the drawn points do not show: the correlation of stress and temperature in the tests, and the standard deviation of ln(product)
+      about the regression and about one without an effect of the temperature. */
+  function scatter(set) {
+    const { q, tests } = withoutStress(set), x = about(set.tests.map(t => Math.log(t[1]))), z = about(set.tests.map(t => warmth(t[0]))), y = about(set.tests.map(t => Math.log(t[2] * t[3]))), n = y.length;
+    const left = tests.map(([t, p]) => Math.log(p) - q * warmth(t)), flat = y.map((v, i) => v - times(x, y) / times(x, x) * x[i]);
+    return { r: times(x, z) / Math.sqrt(times(x, x) * times(z, z)), regression: Math.sqrt(times(left, left) / (n - 3)), flat: Math.sqrt(times(flat, flat) / (n - 2)), centre: mean(set.tests.map(t => warmth(t[0]))) };
+  }
+  /** The line of the regression over the tests, and two lines whose slopes differ by two standard errors. They cross at the mean of the tests. */
+  function slopes(a, set, error, colour) {
+    const { q, tests } = withoutStress(set), { centre } = scatter(set), ends = [Math.min(...tests.map(t => t[0])), Math.max(...tests.map(t => t[0]))].map(warmth);
+    for (const k of [-2, 2]) a.line(ends.map(z => [z, Math.exp(q * z + k * error * (z - centre))]), { colour, width: 1.6, dash: true });
+    a.line(ends.map(z => [z, Math.exp(q * z)]), { colour, width: 3 });
+  }
+  const heat = name => DATA().heats.find(h => h.name === name), product = name => DATA().products.find(p => p.name === name);
+  const SOURCES = { "Type 304, 796": "[[@sikka-1977()]]", "Type 316, HEDL-2990": "[[@sikka-1980()]]", "Grade 91, F6": "[[@asayama-2007()]]", "2.25Cr-1Mo, 0.135 % C": "[[@klueh-1974()]]" };
+  const warmAxes = (g, from, to, shown, low, high) => g.axes({ x: { from: warmth(from), to: warmth(to), ticks: shown.map(t => [warmth(t), String(t)]), label: "temperature in °C, on the scale of −1/([[$R]][[$T]])" }, y: { from: low, to: high, log: true, ticks: [[0.01, "0.01"], [0.1, "0.1"], [1, "1"], [10, "10"]].filter(([y]) => y >= low), label: "[[$minrate]] [[$tr]] divided by its value at 649 °C" } });
   Book.figure("rupture-plane", {
-    alt: "Product of minimum creep rate and time to rupture without the effect of the stress against the temperature", height: 430,
+    alt: "Partial residual plot: product of minimum creep rate and time to rupture without the effect of the stress against the temperature", height: 430,
     choices: { h: { label: "Heat", options: [["Type 304, 796", "Type 304, heat 796"], ["Type 316, HEDL-2990", "Type 316, heat HEDL-2990"], ["Grade 91, F6", "Grade 91, plate F6"], ["2.25Cr-1Mo, 0.135 % C", "2.25Cr-1Mo, 0.135 % C"]], value: "Type 304, 796" } },
     draw({ h }, g) {
-      const a = warmAxes(g, 440, 780, [450, 500, 550, 600, 650, 700, 750], 0.004, 20), { q, tests } = withoutStress(DATA().points[h]), all = tests.map(t => t[0]);
-      a.across(1, { colour: "ink" }); tests.forEach(([t, y]) => a.point(warmth(t), y, { colour: "blue", open: true, size: 4 }));
-      a.line([Math.min(...all), Math.max(...all)].map(t => [warmth(t), Math.exp(q * warmth(t))]), { colour: "red", width: 3 });
+      const a = warmAxes(g, 440, 780, [450, 500, 550, 600, 650, 700, 750], 0.004, 20), set = DATA().points[h];
+      a.across(1, { colour: "ink" }); withoutStress(set).tests.forEach(([t, y]) => a.point(warmth(t), y, { colour: "blue", open: true, size: 4 })); slopes(a, set, heat(h).difference[1], "red");
     },
-    legend: () => [["open", "blue", "test. Its distance from the red line is the residual of the regression"], ["line", "red", "regression. Its slope is the coefficient [[$Q]] − [[$ruptureenergy]]"], ["dash", "ink", "slope zero: one factor, and a strength in proportion to [[$G]]"]],
-    values: ({ h }) => [[pm(DATA().heats.find(x => x.name === h).difference), "[[$Q]] − [[$ruptureenergy]], slope of the red line"], [String(DATA().points[h].tests.length), "tests"]],
-    caption: () => "Measured points, tests of [[sources]]. Each product [[$minrate]] [[$tr]] is divided by the value of equation [[:e1]] at the [[$sigma]]/[[$G]] of the test and at 649 °C, so that the effect of the temperature alone is left. Equation [[:e1]] is then a straight line on the scale of the inverse temperature."
+    legend: ({ h }) => [["open", "blue", `test, ${DATA().points[h].tests.length} in all. Its distance from the red line is the residual of the regression`], ["line", "red", "regression. Its slope is the coefficient [[$Q]] − [[$ruptureenergy]]"], ["dash", "red", "slopes that differ from it by two standard errors of the regression"], ["dash", "ink", "slope zero, as for one factor and a strength in proportion to [[$G]]"]],
+    values: ({ h }) => { const { r, regression, flat } = scatter(DATA().points[h]); return [[pm(heat(h).difference), "[[$Q]] − [[$ruptureenergy]] with the standard error of the regression"], [num(r, 2), "correlation of ln([[$sigma]]/[[$G]]) and −1/([[$R]][[$T]]) in the tests"], [`${num(regression, 2)} and ${num(flat, 2)}`, "standard deviation of ln([[$minrate]] [[$tr]]) about the regression, and about a regression with slope zero"]]; },
+    caption: ({ h }) => `Partial residual plot of measured points, creep tests of ${SOURCES[h]}. Each product [[$minrate]] [[$tr]] is divided by the value of equation [[:e1]] at the [[$sigma]]/[[$G]] of the test and at 649 °C. The effect of the temperature in this equation and the residual are left. The effect of the stress is estimated from the same tests, in which the stress is on average lower at the higher temperature. The standard error of the slope is therefore larger than the scatter of the points about the line suggests. The distances of the points from the line of slope zero are on average larger than the residuals of a regression with slope zero.${Math.max(...DATA().points[h].tests.map(t => t[0])) < REFERENCE ? " All tests of this heat lie below 649 °C, so that the slope has a meaning and the level has none." : ""}`
   });
   const PRODUCTS = [["Product 796P", "blue", false], ["Product K796", "red", true]];
   Book.figure("two-products", {
-    alt: "Product of minimum creep rate and time to rupture against the temperature for two products of heat 796", height: 430,
+    alt: "Partial residual plot: product of minimum creep rate and time to rupture against the temperature for two products of heat 796", height: 430,
     draw(v, g) {
       const a = warmAxes(g, 470, 775, [482, 538, 593, 649, 704, 760], 0.01, 20), { pair } = DATA();
       a.across(1, { colour: "ink" });
       PRODUCTS.forEach(([name, c, open], i) => {
-        const { q, tests } = withoutStress(pair[name]), all = tests.map(t => t[0]), aside = i ? 0.0004 : -0.0004;
-        tests.forEach(([t, y]) => a.point(warmth(t) + aside, y, { colour: c, open, size: 4 })); a.line([Math.min(...all), Math.max(...all)].map(t => [warmth(t), Math.exp(q * warmth(t))]), { colour: c, width: 3 });
+        const other = new Set(pair[PRODUCTS[1 - i][0]].tests.map(t => t[0])), aside = t => other.has(t) ? (i ? 0.0004 : -0.0004) : 0;
+        withoutStress(pair[name]).tests.forEach(([t, y]) => a.point(warmth(t) + aside(t), y, { colour: c, open, size: 4 })); slopes(a, pair[name], product(name).difference[1], c);
       });
     },
-    legend: () => PRODUCTS.flatMap(([name, c, open]) => [[open ? "open" : "dot", c, `${name.replace("Product", "product")}, ${DATA().pair[name].tests.length} tests`], ["line", c, "its regression"]]).concat([["dash", "ink", "slope zero: one factor, and a strength in proportion to [[$G]]"]]),
-    values: () => PRODUCTS.map(([name]) => [pm(DATA().products.find(p => p.name === name).difference), `[[$Q]] − [[$ruptureenergy]] of ${name.replace("Product", "product")}`]),
-    caption: () => "Measured points of Type 304 steel, heat 796, tests of [[sources]]. Each product [[$minrate]] [[$tr]] is divided by the value of the regression [[:e1]] of its own set at the [[$sigma]]/[[$G]] of the test and at 649 °C. The two sets are drawn slightly beside each other at the temperatures that both have. The scatter about each line is the one from which the standard errors are calculated. It does not contain the difference between the slopes of the two lines."
+    legend: () => PRODUCTS.flatMap(([name, c, open]) => [[open ? "open" : "dot", c, `${name.replace("Product", "product")}, ${DATA().pair[name].tests.length} tests`], ["line", c, "its regression"], ["dash", c, "slopes that differ from it by two standard errors"]]).concat([["dash", "ink", "slope zero, as for one factor and a strength in proportion to [[$G]]"]]),
+    values: () => PRODUCTS.map(([name]) => [pm(product(name).difference), `[[$Q]] − [[$ruptureenergy]] of ${name.replace("Product", "product")}. Correlation of ln([[$sigma]]/[[$G]]) and −1/([[$R]][[$T]]): ${num(scatter(DATA().pair[name]).r, 2)}`]),
+    caption: () => "Partial residual plot of measured points of Type 304 steel, heat 796, creep tests of [[@sikka-1977()]]. Each product [[$minrate]] [[$tr]] is divided by the value of the regression [[:e1]] of its own set at the [[$sigma]]/[[$G]] of the test and at 649 °C. The effect of the temperature in the regression and the residual are left. At the temperatures that both sets have, the points are moved slightly to the left and to the right. The standard errors are calculated from the scatter about each line and from the correlation of stress and temperature in the tests of each set. They do not contain the difference between the slopes of the two lines."
   });
   const warm = ["soft", "gold", "blue", "red", "violet", "ink"];
   Book.figure("rupture-product", {
@@ -90,5 +106,5 @@
     values: ({ q, m }) => [[Book.num(m, 2), "[[$ruptureexponent]]/[[$n]], slope along the stress with the opposite sign"], [Book.num(q / 400, 2), "[[$Q]]_{2}/[[$Q]]_{1}, slope along the temperature with the opposite sign"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
     caption: () => "Calculation with invented values: [[$Q]]_{1} = 400 kJ/mol for creep, [[$n]] = 8, equations [[:e7]] and [[:e8]] of [[common-factor]]. [[$strength]]: characteristic strength. [[$rate]]_{0} and [[$t]]_{0}: values at 600 °C and the reference value of [[$sigma]]/[[$strength]]. For [[$Q]]_{2} = [[$Q]]_{1} both rates have one factor."
   });
-  if (typeof module !== "undefined") module.exports = { warmth, withoutStress, PRODUCTS };
+  if (typeof module !== "undefined") module.exports = { warmth, withoutStress, scatter, SOURCES, PRODUCTS };
 }
