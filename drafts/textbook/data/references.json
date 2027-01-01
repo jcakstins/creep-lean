@@ -1519,5 +1519,48 @@
   "title": "Effects of stress level and stress state on creep ductility: evaluation of different models",
   "journal": "Journal of Materials Science & Technology",
   "doi": "10.1016/j.jmst.2016.02.014"
+ },
+ {
+  "key": "eaton-mckay-2021",
+  "authors": [
+   "J. Eaton-Mckay",
+   "K. Yan",
+   "X. Zhong",
+   "M. D. Callaghan",
+   "E. Jimenez-Melero"
+  ],
+  "year": 2021,
+  "title": "Oxidation and carburization behaviour of two type 316H stainless steel casts in simulated AGR gas environment at 550 and 600 °C",
+  "journal": "Journal of Nuclear Materials",
+  "volume": "552",
+  "pages": "152999",
+  "doi": "10.1016/j.jnucmat.2021.152999"
+ },
+ {
+  "key": "rafferty-2023",
+  "authors": [
+   "J. P. Rafferty",
+   "S. Palko",
+   "M. Chevalier",
+   "E. Jimenez-Melero",
+   "F. Scenini"
+  ],
+  "year": 2023,
+  "title": "Understanding the effect of stress on carburisation of Type 316H stainless steel in a simulated AGR gas coolant",
+  "journal": "Canadian Nuclear Society Proceedings",
+  "volume": "21",
+  "doi": "10.83144/pcns.v21i1.7556"
+ },
+ {
+  "key": "nasser-2016",
+  "authors": [
+   "M. Nasser",
+   "C. M. Davies",
+   "K. Nikbin"
+  ],
+  "year": 2016,
+  "title": "The Influence of AGR Gas Carburisation on the Creep and Fracture Properties of Type 316H Stainless Steel",
+  "journal": "Proceedings of the ASME 2016 Pressure Vessels and Piping Conference, Volume 5",
+  "doi": "10.1115/PVP2016-63076"
  }
 ]

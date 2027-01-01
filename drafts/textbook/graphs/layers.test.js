@@ -166,3 +166,62 @@ test("tube: the published factors at the free surface, and their order against t
   });
   for (const n of [1, 5, 12]) for (const [name, , , f] of models.factors(n)) for (let x = 0.34; x < 0.7; x += 0.02) assert.ok(f(x) > f(x + 0.02), name);
 });
+
+test("chapter: the history of the stress repeats the starts of the dwells, and the damage keeps the allowance of the bars", () => {
+  const stresses = models.history(2.73, models.steel, 3), starts = models.starts(2.73, 3, models.steel, 3);
+  [0, 1, 2].forEach((k) => near(stresses.find(([t]) => t >= k + 0.06 - 1e-9)[1], starts[k], 1e-9, `start ${k}`));
+  for (const v of settings(models.figures["layer-summary"])) {
+    const list = models.surfaceDamage(v, [0, 0.01, 0.1, 1, 3]), unit = (100 * v.load) / 157000, slower = (1 - v.phi + v.phi * v.rho) ** 10;
+    const start = models.steel.mu / (1 - v.phi + v.phi * models.steel.mu), steady = v.rho / (1 - v.phi + v.phi * v.rho), Z = 1 + (v.phi * models.steel.mu) / (1 - v.phi);
+    const allowance = ((Z * (start - steady)) / models.steel.mu) * unit; // negative if the layer gains stress
+    for (const p of list) assert.ok(p.creep - p.x / slower <= Math.max(0, allowance) + 1e-6 && p.creep - p.x / slower >= Math.min(0, allowance) - 1e-6, JSON.stringify(v));
+  }
+});
+
+test("pictures of the ideas: equal strains, order of cracking, and the curves against their bounds", () => {
+  const e = 1e-6;
+  for (const { t } of settings(models.figures["strain-parts"])) {
+    const p = models.parts(t), sum = (list) => list.reduce((s, [v]) => s + v, 0);
+    near(sum(p.columns[0]), p.total, 1e-6, "strain of the bulk");
+    near(sum(p.columns[1]), p.total, 1e-6, "strain of the layer");
+    near(0.8 * p.sigma[0] + 0.2 * p.sigma[1], 1, 1e-6, "load");
+  }
+  for (const v of settings(models.figures["crack-order"])) {
+    const { latest, earliest } = models.order(v);
+    assert.equal(latest <= earliest + e, v.di + 2 * v.a <= 1 + e);
+  }
+  for (const { rho, phi } of settings(models.figures["stress-drift"])) {
+    const s = rho / (1 - phi + phi * rho), { bulk, layer } = models.drift;
+    near(bulk(s, phi), layer(s, rho), 1e-9, "steady creep");
+    for (let x = 0.5; x < 2.75; x += 0.05) {
+      if (x < 1) assert.ok(bulk(x, phi) >= layer(x, 1), "below the mean stress");
+      if (x > s + e) assert.ok(bulk(x, phi) <= layer(x, rho), "above the limit");
+    }
+  }
+  for (const v of settings(models.figures["layer-lag"])) for (const p of models.lagging(v, models.early(1))) {
+    const lag = p.gained - p.layer;
+    assert.ok(lag >= p.low - 1e-5 && lag <= p.high + 1e-5 && p.layer <= p.gained + 1e-5 && p.gained <= p.t + 1e-5, JSON.stringify({ ...v, ...p }));
+  }
+  for (const w of settings(models.figures["rates-in-dwell"])) {
+    const v = { ...w, mu: 1, n: 6 }, f = models.straight(v), meet = models.equalRates(v), d = 1e-4;
+    near(f.bulk(meet), f.slice(meet), 1e-9, "equal rates");
+    for (const t of [0.01, 0.5, 20]) {
+      const [a, b] = [models.crept(t * (1 - d), v), models.crept(t * (1 + d), v)], rate = (k) => (b[k] - a[k]) / (2 * d * t);
+      for (const k of ["bulk", "slice"]) near(f[k](t) ** (-v.n / (v.n - 1)), rate(k), 1e-4, `creep rate of the ${k}`);
+    }
+  }
+  for (const { rho, n } of settings(models.figures["layer-ratio"])) {
+    const v = { b: 1.25, depth: 0.5, rho, n, shape: "graded" }, on = models.tube(v);
+    for (let x = 0; x < 1; x += 0.1) {
+      const r = on.m + x * (v.b - on.m), s = on.at(r), gap = s.radial / s.mises - models.uniformRatio(r, v);
+      assert.ok(rho >= 1 ? gap <= e : gap >= -e, JSON.stringify({ rho, n, x, gap }));
+    }
+  }
+});
+
+test("three bars: the largest stress of the middle bar lies within the time shown, or is that of steady creep", () => {
+  for (let k = 1; k <= 3; k += 0.1) {
+    const long = Array.from({ length: 200 }, (_, i) => 1e-6 * 1e9 ** (i / 199)), r = models.three(k, [0, ...long]), y = r.states.map((s) => s[1]), top = y.indexOf(Math.max(...y));
+    assert.ok([0, 1].includes(top) || long[top - 1] < 4 || y[top] - r.steady[1] < 1e-3, `${k}: ${long[top - 1]}`);
+  }
+});

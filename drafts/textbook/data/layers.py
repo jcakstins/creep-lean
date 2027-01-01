@@ -146,7 +146,7 @@ def walls(eight):
                 f"{wall['tension']:.0f}",
                 wall["support"],
                 sig(wall["plain"]["over the elastic strain"]),
-                sig(wall["plain"]["damage with the least ductility"], 2, math.floor),
+                sig(wall["plain"]["damage with the least ductility"]),
                 sig(formed[0.0]),
                 sig(formed[20000.0]),
                 sig(formed[0.0] / formed[20000.0]),
@@ -210,6 +210,28 @@ FACTORS = {  # name in the results: name and form in the table
 SPINDLER = "$\\exp[p(1-\\sigma_1/\\mises)+q(1/2-3\\triaxiality/2)]$"
 
 
+# Type 316H steel at 550 °C before and after carburisation, from the thesis cakstins-2020
+STEEL = [  # property, bulk, layer, places of the ratio
+    ("Young's modulus in GPa", 157, 205, 2),
+    ("Yield stress in MPa", 131, 400, 1),
+    ("Creep rate at equal stress, relative", 1, 1 / 22, 3),
+    ("Creep ductility in %", 2.6, 0.75, 2),
+]
+
+
+def steel():
+    rows = [
+        [
+            name,
+            f"{bulk:g}",
+            "1/22" if 22 * layer == 1 else f"{layer:g}",
+            f"{layer / bulk:.{digits}f}",
+        ]
+        for name, bulk, layer, digits in STEEL
+    ]
+    return {"steel": table(["Property", "Bulk", "Layer", "Layer over bulk"], rows)}
+
+
 STEEL_RATIO, STEEL_EXPONENT = 1.37, 9.8  # of the example on the page
 
 
@@ -256,7 +278,7 @@ def tube(four):
 
 def main():
     two, three, four, five, eight = (results(part) for part in (2, 3, 4, 5, 8))
-    tables = bars(two) | graded(two, three) | walls(eight) | dwell(five) | tube(four)
+    tables = bars(two) | graded(two, three) | walls(eight) | dwell(five) | tube(four) | steel()
     cracks = [
         {
             "name": row["condition"],
@@ -323,6 +345,9 @@ def main():
             if at["strain_range"] == 6
         ]
         == ["4.5"],
+        "22 as a strength ratio, 1.35 to 1.37": span([22 ** (1 / n) for n in (10.18, 9.8)], 3)
+        == "1.35 to 1.37",
+        "ductility 3.5 times lower": f"{2.6 / 0.75:.1f}" == "3.5",
         "tensile strains 1.36 to 1.44 %": span(
             [r["uniaxial_strain"] for r in four["cracking_in_a_tube"]["rows"]], 3
         )
