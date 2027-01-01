@@ -271,3 +271,11 @@ why = "For an edge crack under an elastic stress that decreases linearly and is 
 verdict = "repaired"
 severity = "substantial"
 now = "It is not sufficient that the stress of the uncracked wall is zero at the depth of the tip, because the stress nearer to the surface still opens the crack."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, who compared the limit load with the Lean statement"
+was = "with the tip in the bulk. Let the proof stress be nowhere in the ligament below that of the bulk."
+why = "Lean takes the proof stress integrated over the ligament as the limit load. This is the limit load of a wall that cannot rotate at the crack. In a plate that is free to rotate, with a crack through half of it and pin loading, the limit load is 0.207 and not 0.5 times the proof stress times the thickness. The advice and the conclusion on the same result did not name the condition either."
+verdict = "repaired"
+severity = "substantial"
+now = "with the tip in the bulk, in a wall that is restrained against rotation at the crack."

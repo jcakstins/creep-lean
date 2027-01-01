@@ -111,15 +111,21 @@ def section(paper: Context) -> list:
         n.statement(
             "bulk",
             f"""Let the crack and the layer be as in {n.name("extra")}, with the tip in the
-            bulk. Let the proof stress be nowhere in the ligament below that of the bulk. Let
-            @eq:diagram be met under a load $P >= 0$ with the right-hand side of @eq:extra for
-            $K$, the toughness of the bulk and the bulk limit load. Then it is met with the
-            layer, for every assessment curve that does not increase.""",
+            bulk, in a wall that is restrained against rotation at the crack. Let the proof stress
+            be nowhere in the ligament below that of the bulk. Let @eq:diagram be met under a load
+            $P >= 0$ with the right-hand side of @eq:extra for $K$, the toughness of the bulk and
+            the bulk limit load. Then it is met with the layer, for every assessment curve that
+            does not increase.""",
         ),
         proof(
-            f"By {n.name('extra')} the actual $K_r$ is no larger. The limit load is the proof",
-            "stress integrated over the ligament, so it is no smaller than that of the bulk, and",
-            "the actual $L_r$ is no larger. There the curve is no lower.",
+            f"By {n.name('extra')} the actual $K_r$ is no larger. In a wall that is restrained",
+            "against rotation the limit load is the proof stress integrated over the ligament, so",
+            "it is no smaller than that of the bulk, and the actual $L_r$ is no larger. There the",
+            "curve is no lower.",
+        ),
+        text(
+            "A wall that can rotate at the crack has a lower limit load than the proof stress",
+            "integrated over the ligament, and the theorem does not cover it.",
         ),
         text(
             "**Toughness of the layer.** The layer is brittle, and no measured toughness was",
