@@ -196,7 +196,7 @@
   Book.figure("wake-flux", {
     alt: "Elastic and creep part of the energy flux for the field without an envelope of finite dissipation", height: 380,
     draw(v, g) {
-      const strip = Book.data("crack-tip-energy-strip"), a = g.axes({ x: { from: 1e-16, to: 1e-1, log: true, ticks: Book.decades(-16, -1, 3), label: "distance from the tip [[$r]] / [[$disc]]" }, y: { from: 1e-4, to: 1e2, log: true, ticks: Book.decades(-4, 2), label: "parts of the energy flux *[[$flux]]*([[$r]])" } });
+      const strip = Book.data("crack-tip-energy-strip"), a = g.axes({ x: { from: 1e-16, to: 1e-1, log: true, ticks: Book.decades(-16, -1, 3), label: "distance from the tip [[$r]] / [[$disc]]" }, y: { from: 5e-5, to: 1e2, log: true, ticks: Book.decades(-4, 2), label: "parts of the energy flux *[[$flux]]*([[$r]])" } });
       a.curve(r => pi / 20 * r ** -0.1, { colour: "ink", dash: true, width: 2 }); a.curve(r => 2 / 3 * r ** 0.24, { colour: "blue", dash: true, width: 2 });
       for (const [r, e, c] of strip) { a.point(r, c, { colour: "red" }); a.point(r, e, { colour: "blue" }); }
       a.label(1e-7, 3.8, "creep part", { dy: -20, at: "middle" }); a.label(1e-5, 0.042, "elastic part", { dy: 30, dx: 10 }); a.label(1e-11, 1.98, "lower bound", { dy: 28, at: "middle" });
