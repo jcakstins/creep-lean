@@ -40,7 +40,7 @@ window.Book = (() => {
 
   // the drawing surface that draw(v, g) receives
   function surface(w, h, name) {
-    const out = [], g = { width: w, height: h };
+    const out = [], g = { width: w, height: h, points: { all: 0, outside: 0 } };
     g.raw = s => { out.push(s); return g; };
     g.text = (x, y, s, o) => g.raw(text(x, y, s, o));                                      // pixel coordinates
     g.axes = o => {                                                                        // {x: {from, to, log, ticks, label}, y: {...}, box: [left, top, right, bottom]}
@@ -61,7 +61,11 @@ window.Book = (() => {
       };
       a.area = (p, s = {}) => { g.raw(`<path d="M${p.map(q => a.X(q[0]).toFixed(1) + " " + a.Y(q[1]).toFixed(1)).join("L")}Z" fill="${C(s.colour)}" fill-opacity="${s.fade || 0.18}"/>`); return a; };
       a.curve = (f, s = {}) => { const k = s.points || 160, [u, v] = [s.from ?? o.x.from, s.to ?? o.x.to]; return a.line(range(0, k).map(i => o.x.log ? u * (v / u) ** (i / k) : u + (v - u) * i / k).map(x => [x, f(x)]), s); };
-      a.point = (x, y, s = {}) => { if (ix(x) && iy(y)) g.raw(dot(a.X(x), a.Y(y), C(s.colour || "blue"), s.size || 6, s.open, s.title)); return a; };
+      a.point = (x, y, s = {}) => {
+        if (ix(x) && iy(y)) { g.raw(dot(a.X(x), a.Y(y), C(s.colour || "blue"), s.size || 6, s.open, s.title)); g.points.all++; }
+        else if (Number.isFinite(x) && Number.isFinite(y)) { g.points.outside++; g.points.all++; }
+        return a;
+      };
       a.error = (x, y, e, s = {}) => { const lo = Math.max(y - e, Math.min(o.y.from, o.y.to)), hi = Math.min(y + e, Math.max(o.y.from, o.y.to)); if (ix(x) && hi > lo) g.raw(`<path d="M${a.X(x)} ${a.Y(lo)}V${a.Y(hi)}" stroke="${C(s.colour || "blue")}" stroke-width="2"/>`); return a; };
       a.across = (y, s = {}) => a.line([[o.x.from, y], [o.x.to, y]], { dash: true, width: 1.5, ...s });
       a.up = (x, s = {}) => a.line([[x, o.y.from], [x, o.y.to]], { dash: true, width: 1.5, ...s });
@@ -83,6 +87,9 @@ window.Book = (() => {
   };
   const legend = items => (items || []).map(([k, c, t]) => { if (!swatch[k]) throw new Error("legend kind " + k); return `<span><svg viewBox="0 0 34 14" aria-hidden="true">${swatch[k](C(c))}</svg><span>${html(t)}</span></span>`; }).join("");
 
+  // what the caption adds if the axes leave points out, so that no measured point is missing without a word
+  const outside = ({ all, outside: n }) => n ? ` ${n} of ${all} ${all === 1 ? "point" : "points"} ${n === 1 ? "lies" : "lie"} outside the axes and ${n === 1 ? "is" : "are"} not drawn.` : "";
+
   function build(box, name) {
     const f = figures[name], id = box.id || (box.id = "fig-" + name);
     state[id] = {}; let s = "";
@@ -99,7 +106,7 @@ window.Book = (() => {
       for (const k in f.choices || {}) for (const b of $(`${id}-${k}`).children) b.setAttribute("aria-pressed", b.dataset.v === String(v[k]));
       const w = svg.clientWidth >= 260 ? svg.clientWidth : 620, h = typeof f.height === "function" ? f.height(w) : f.height || 360, g = surface(w, h, name);
       f.draw(v, g); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = g.html();
-      $(`${id}-key`).innerHTML = legend(f.legend && f.legend(v)); $(`${id}-cap`).innerHTML = f.caption ? html(f.caption(v)) : "";
+      $(`${id}-key`).innerHTML = legend(f.legend && f.legend(v)); $(`${id}-cap`).innerHTML = (f.caption ? html(f.caption(v)) : "") + outside(g.points);
       $(`${id}-values`).innerHTML = (f.values ? f.values(v) : []).map(([n, t]) => `<div><b>${html(n)}</b>${html(t)}</div>`).join("");
     } catch (e) { console.error(name, e); }
   }
@@ -112,5 +119,5 @@ window.Book = (() => {
     addEventListener("pageshow", all); addEventListener("load", all); document.addEventListener("visibilitychange", () => document.hidden || all());
   }
   const data = name => JSON.parse($("data-" + name).textContent);
-  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html, text };
+  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html, text, surface, outside };
 })();
