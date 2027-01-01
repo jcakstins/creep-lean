@@ -41,4 +41,12 @@ random cases. Corrected were:
 51. the two values of the tool, called proved "for bodies of revolution". The theorem (`Mesh.two_sides_ring`) needs a radius above zero in every triangle, so the
     body must not reach the axis. This text and `theory.html` left that out. The tool refuses a body that reaches the axis.
 
-No reviewer has read corrections 39 to 51.
+**Second review** (the same reviewer). Corrections 39 to 51 were confirmed. New were four points of the textbook page on the bar with hindered contraction
+and on the computed bounds:
+
+52. the sentence that both estimates of the creep power of the bundle of wires are its creep power. At the start the estimate is 0.141 and the creep
+    power 0.193;
+53. the least time 0.223 of this example, which holds for D = 1. Lean applies the theorem with D = 1.631, and the least time is 0.137;
+54. the multiple of a velocity that the tool takes, called the best. The theorem gave its value only. That no other multiple gives more is now proved
+    (`best_multiple_greatest`);
+55. the label of the statement on blocks of load, which led to a lemma and not to the theorem (`loadBlocks`).

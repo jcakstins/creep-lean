@@ -13,3 +13,12 @@
 9. statements D4 and D5, which assumed activation energies at constant stress that neither the text nor the proof needs. Lean now assumes the exponents only;
 10. the sentence that the life has the factor $D_1$ for every $D_2$ if rupture occurs at a given creep strain. Lean had two values of $D_2$, and now has every value (`givenStrain`);
 11. the sentence that a continuously differentiable law is regular, which had no theorem (`regular`).
+
+**Second review of the textbook pages** (the same reviewer, after the corrections). The earlier corrections were confirmed, and the main numbers were
+calculated again. Corrected were:
+
+12. the product F4 of Grade 91, called a plate. The source gives a forging;
+13. the sentence that the error from the curvature vanishes only for a plane. It also vanishes if all temperatures have the same reduced stresses;
+14. the sentence that the coefficient of ordinary least squares is a sum with the weights of the theorem, which had no proof. It is now proved
+    (`leastSquares`), for tests that do not all lie on one line;
+15. the comparison of ten positive results with chance, which left out that the errors of the heats have to be independent.
