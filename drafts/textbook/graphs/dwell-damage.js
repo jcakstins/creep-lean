@@ -116,7 +116,7 @@
       a.label(1e-10, STEEL.low, "lower shelf [[$lowershelf]]", { dx: 8, dy: 20 }); a.label(1e-10, STEEL.high, "upper shelf [[$uppershelf]]", { dx: 8, dy: -8 });
     },
     legend: ({ s0 }) => [["line", "blue", `ductility [[$ductility]] at the constant stress ${s0} MPa`], ["thick", "red", "states that the dwell passes"], ["dot", "red", "start of the dwell"], ["open", "red", "end of the dwell"]],
-    caption: ({ n1, m1 }) => `Calculation with [[$ductility]] = [[$ductilityfactor]] ([[$rate]])^{${num(n1)}}${m1 ? ` [[$sigma]]^{−${num(m1, 1)}}` : ""} between the shelves 0.023 and 0.40. The factor [[$ductilityfactor]] is chosen for the value 0.023 at 1.08 × 10^{−5} per hour and 300 MPa. The shelves and the exponent 0.28 were read from a published plot for Type 316H steel at 525 to 575 °C ([[@bradford-2014]]) and are not assessment data. Dwell: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, 1500 h.`
+    caption: ({ n1, m1 }) => `Calculation with [[$ductility]] = [[$ductilityfactor]] ([[$rate]])^{${num(n1)}}${m1 ? ` [[$sigma]]^{−${num(m1, 1)}}` : ""} between the shelves 0.023 and 0.40. The factor [[$ductilityfactor]] is chosen for the value 0.023 at 1.08 × 10^{−5} per hour and 300 MPa. The shelves and the exponent 0.28 were read from a published plot for Type 316H steel at 525 to 575 °C ([[@bradford-2014]]) and are not assessment data. Dwell: Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, [[$followup]] = 3, 1500 h, no primary load, modulus 184.6 GPa.`
   });
 
   Book.figure("damage-against-rate", {
@@ -167,7 +167,7 @@
       for (const [s0, c] of [[375, "red"], [300, "blue"], [225, "violet"]]) a.line(t.map(v => [v, s0 * relaxed({ ...STEEL, Z, s0 }, v)]), { colour: c, width: 3 });
     },
     legend: () => [["line", "red", "dwell from 375 MPa"], ["line", "blue", "dwell from 300 MPa"], ["line", "violet", "dwell from 225 MPa"], ["line", "soft", "slope −([[$E]]/[[$followup]]) [[$creeplaw]]([[$sigma]]) that the equation gives at each stress"]],
-    caption: () => "The slope depends on the stress only. It is steeper at a higher stress and zero at zero stress. A higher curve therefore falls at least as fast as a lower one, so that the curves approach each other, do not cross and stay above zero. Calculation for Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, modulus 184.6 GPa."
+    caption: () => "The slope depends on the stress only. It is steeper at a higher stress and zero at zero stress. A higher curve therefore falls at least as fast as a lower one, so that the curves approach each other, do not cross and stay above zero. Calculation for Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, constant follow-up factor, no primary load, modulus 184.6 GPa."
   });
 
   Book.figure("variable-factor", {
@@ -238,7 +238,7 @@
     },
     legend: () => [["line", "blue", "1/[[$ductility]] as a function of the stress in the dwell"], ["area", "blue", "area. Multiplied by [[$followup]]/[[$E]] it is the damage [[$dwelldamage]]"], ["dash", "soft", "the same for the mean creep coefficient, with the stress at its end"]],
     values({ k, s0, Z }) { const mean = { ...STEEL, s0, Z }, d = { ...mean, A: mean.A * 10 ** k }; return [[num(smooth(d, 1500), 3), "damage [[$dwelldamage]] of the dwell"], [num(smooth(mean, 1500), 3), "with the mean creep coefficient"], [num(relaxed(d, 1500), 2), `relaxation ratio [[$relaxationratio]]. The damage is greatest at [[$worstratio]] = ${num(worst(d.n, d.n1, 0), 2)}`]]; },
-    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, 1500 h, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves, modulus 184.6 GPa. A higher creep coefficient widens the area to the left and lowers its upper edge. The graph is cut at 150. The damage below it is calculated from the whole area."
+    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, 1500 h, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves, ductility 0.023 at 1.08 × 10^{−5} per hour, modulus 184.6 GPa. A higher creep coefficient widens the area to the left and lowers its upper edge. The graph is cut at 150. The damage below it is calculated from the whole area."
   });
 
   Book.figure("one-curve", {
@@ -249,8 +249,8 @@
       b.line([...logGrid(1e-3, 0.03, 30), ...grid(0.035, 0.9995, 150)].map(x => [x, master(x, STEEL.n, STEEL.n1, STEEL.m1)]), { colour: "ink", width: 2 }); a.up(T, { colour: "soft" });
       for (const [c, d] of DWELLS) { a.curve(v => smooth(d, v), { colour: c, width: 3 }); a.point(T, smooth(d, T), { colour: c }); b.point(relaxed(d, T), smooth(d, T) / reference(d, T), { colour: c }); }
     },
-    legend: () => [["line", "blue", "300 MPa, [[$followup]] = 3, mean creep coefficient"], ["line", "red", "200 MPa, [[$followup]] = 1, ten times the mean"], ["line", "violet", "350 MPa, [[$followup]] = 5, 0.3 times the mean"], ["line", "ink", "right: master curve [[$mastercurve]]"], ["dot", "blue", "values at the chosen length of the dwell"]],
-    caption: () => "Left: damage by integration over the stress. Right: the same three values, divided by the reference damage of each dwell, at the relaxation ratio of each dwell. They lie on one curve, which contains only the exponents. [[$n]] = 8.2, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, ductility without shelves."
+    legend: () => [["line", "blue", "300 MPa, [[$followup]] = 3, mean creep coefficient"], ["line", "red", "200 MPa, [[$followup]] = 1, ten times the mean"], ["line", "violet", "350 MPa, [[$followup]] = 5, 0.3 times the mean"], ["line", "ink", "right: master curve [[$mastercurve]]"], ["dot", "soft", "in the colour of each dwell: values at the chosen length of the dwell"], ["dash", "soft", "left: chosen length of the dwell"]],
+    caption: () => "Left: damage by integration over the stress. Right: the same three values, divided by the reference damage of each dwell, at the relaxation ratio of each dwell. They lie on one curve, which contains only the exponents. Calculation for Norton creep with [[$n]] = 8.2 and a constant follow-up factor, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, ductility without shelves, 0.023 at 1.08 × 10^{−5} per hour, modulus 184.6 GPa. The mean creep coefficient is that of Type 316H steel at 550 °C."
   });
 
   Book.figure("master-curve", {
@@ -278,7 +278,7 @@
     },
     legend: () => [["line", "gold", "lower-shelf estimate [[$followup]] [[$startstress]]/([[$E]] [[$lowershelf]])"], ["line", "red", "[[$mastermaximum]] [[$refdamage]] + [[$followup]] [[$startstress]]/([[$E]] [[$uppershelf]])"], ["line", "blue", "greatest damage of 121 creep coefficients from 10^{−4} to 10^{8} times the mean"], ["dash", "blue", "damage with the mean creep coefficient"]],
     values({ s0, Z, low }) { const d = { ...STEEL, s0, Z, low: low / 100 }, most = master(worst(d.n, d.n1, 0), d.n, d.n1, 0), need = most / (1 - d.low / d.high) * d.low, t = Z * s0 / d.E / (need / d.B) ** (1 / d.n1); return [[t > 1e6 ? "over 10^{6} h" : `${+t.toPrecision(2)} h`, "length of the dwell up to which the red bound is the smaller one"]]; },
-    caption: () => "Calculation in the page for the ductility with constant shelves: Norton creep with [[$n]] = 8.2, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, [[$uppershelf]] = 0.40, modulus 184.6 GPa. The bound of the theorem is the smaller one of the red and the gold line. The power law does not change with the selected shelf."
+    caption: () => "Calculation in the page for the ductility with constant shelves: Norton creep with [[$n]] = 8.2, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, [[$uppershelf]] = 0.40, modulus 184.6 GPa, mean creep coefficient of Type 316H steel at 550 °C. The power law of the ductility gives 0.023 at 1.08 × 10^{−5} per hour and does not change with the selected shelf. The bound of the theorem is the smaller one of the red and the gold line."
   });
 
   // ---------- conservative creep law ----------
@@ -295,7 +295,7 @@
     },
     legend: () => [["line", "blue", "damage [[$dwelldamage]]"], ["line", "red", "gain: [[$dwelltime]] times the damage rate at the end of the dwell"], ["line", "gold", "loss: [[$ductilityrate]] [[$dwelldamage]]"], ["dot", "violet", "equal terms: greatest damage. Exists for 0 < [[$ductilityrate]] < 1"]],
     values({ n1, s0, t }) { return [[n1 > 0 && n1 < 1 ? peak({ ...STEEL, s0, Z: 3, n1 }, length(t)) : "none", "creep coefficient of the greatest damage, relative to the mean"]]; },
-    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, power law of the ductility without shelves with [[$ductilitystress]] = 0. For [[$ductilityrate]] = 1 the gain is equal to the loss and the damage, and the three lines coincide. The factor [[$ductilityfactor]] is chosen for each [[$ductilityrate]] so that the ductility is 0.023 at 1.08 × 10^{−5} per hour."
+    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, power law of the ductility without shelves with [[$ductilitystress]] = 0. For [[$ductilityrate]] = 1 the gain is equal to the loss and to the damage, which does not depend on the creep coefficient. In the right graph the line of the loss then covers that of the gain. The factor [[$ductilityfactor]] is chosen for each [[$ductilityrate]] so that the ductility is 0.023 at 1.08 × 10^{−5} per hour. Modulus 184.6 GPa, mean creep coefficient of Type 316H steel at 550 °C."
   });
 
   Book.figure("three-ductilities", {
@@ -309,7 +309,7 @@
       a.point(1, at(all[1][1], 1), { colour: "ink", size: 5 });
     },
     legend: () => [["line", "blue", "ductility as a function of the stress, [[$ductilityrate]] = 0"], ["line", "violet", "ductility as a function of the creep rate, [[$ductilityrate]] = 0.28"], ["line", "red", "damage rate as a function of the stress, [[$ductilityrate]] = 1"], ["dot", "soft", "in the colour of each model: greatest damage within the scatter"], ["area", "gold", "scatter of the creep coefficient"], ["dot", "ink", "tested cast, [[$norton]] = [[$meannorton]]"]],
-    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, no shelves. The three models have the same [[$damagepower]] = −1.296 and, for the tested cast, the same ductility at each stress, so that they give the same damage for every dwell of the tested cast. Their stress exponents [[$ductilitystress]] are −2.296, 0 and 5.904."
+    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, no shelves, modulus 184.6 GPa. The ductility of the tested cast is 0.023 at 1.08 × 10^{−5} per hour. The three models have the same [[$damagepower]] = −1.296 and, for the tested cast, the same ductility at each stress, so that they give the same damage for every dwell of the tested cast. Their stress exponents [[$ductilitystress]] are −2.296, 0 and 5.904."
   });
 
   Book.figure("one-cast", {
@@ -320,7 +320,7 @@
       const all = models({ s0: 300 }); a.curve(s => ductility(all[0][1], STEEL.A, s), { colour: "gold", width: 9 }); all.forEach(([c, m], i) => a.curve(s => ductility(m, 10 ** k * STEEL.A, s), { colour: c, width: 2.5, dash: i === 1 && Math.abs(k) < 0.01 }));
     },
     legend: () => [["thick", "gold", "first cast: the three models give one line"], ["line", "blue", "second cast, ductility that depends on the stress only"], ["line", "violet", "second cast, ductility that depends on the creep rate only, [[$ductilityrate]] = 0.28"], ["line", "red", "second cast, damage rate that depends on the stress only, [[$ductilityrate]] = 1"]],
-    caption: () => "Calculation for Norton creep with [[$n]] = 8.2. The constants of the three models are chosen so that they agree for the mean creep coefficient of Type 316H steel at 550 °C. Tests on this cast alone cannot separate them. For a cast with another creep coefficient each model moves the line by another distance."
+    caption: () => "Calculation for Norton creep with [[$n]] = 8.2. The constants of the three models are chosen so that they agree for the mean creep coefficient of Type 316H steel at 550 °C. Tests on this cast alone cannot separate them. For a cast with another creep coefficient each model moves the line by another distance. The ductility is a power law without shelves, 0.023 at 1.08 × 10^{−5} per hour for the first cast. Below this value the lines do not describe the steel."
   });
 
   Book.figure("held-stress", {
@@ -332,7 +332,7 @@
     },
     legend: () => [["line", "blue", "with the held ratio [[$heldratio]]. A higher creep coefficient moves the state to the left"], ["dash", "soft", "without a held mean stress, [[$heldratio]] = 0"], ["dash", "red", "maximum [[$mastermaximum]] for [[$heldratio]] = 0"]],
     values: ({ chi }) => [[chi > 0 ? "no" : "yes", "the damage has a bound for every creep coefficient"], [chi >= 0.72 ? "no, proved" : chi >= 0.2 ? "no, computed" : "yes", "a higher creep coefficient can reduce the damage"]],
-    caption: () => "Integral over the stress by Simpson's rule in the page: Norton creep with [[$n]] = 8.2, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves. The reference damage contains the multiaxial factor at the start of the dwell. From [[$heldratio]] = 0.72 on, a theorem excludes a reduction. The critical value 0.198 for these exponents is computed."
+    caption: () => "Integral over the stress by Simpson's rule in the page: Norton creep with [[$n]] = 8.2, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves, constant follow-up factor. The multiaxial factor of the ductility is exponential, and the reference damage contains its value at the start of the dwell. From [[$heldratio]] = 0.72 on, a theorem excludes a reduction. The critical value 0.198 for these exponents is computed."
   });
 
   // ---------- effect of the follow-up factor ----------
@@ -359,7 +359,7 @@
     },
     legend: ({ n1 }) => { const p = STEEL.n * (1 - n1); return [["line", p > 1e-9 ? "blue" : p < -1e-9 ? "red" : "ink", p > 1e-9 ? "damage rate that rises with the stress" : p < -1e-9 ? "damage rate that falls with the stress" : "damage rate that does not depend on the stress"], ["open", "violet", "dwell with [[$followup]] = 1 after 1000 h"], ["dot", "violet", "dwell with [[$followup]] = 5 after 1000 h, at a higher stress"]]; },
     values({ n1 }) { const d = { ...STEEL, s0: 300, n1 }; return [[num(STEEL.n * (1 - n1), 1), "exponent [[$damagerateexponent]]"], [num(smooth({ ...d, Z: 5 }, 1000) / smooth({ ...d, Z: 1 }, 1000), 2), "damage for [[$followup]] = 5 over that for [[$followup]] = 1, dwells of 1000 h"]]; },
-    caption: () => "The slope of the line is the exponent [[$damagerateexponent]] = [[$n]] (1 − [[$ductilityrate]]) + [[$ductilitystress]]. If it is positive, the dwell at the higher stress has the higher damage rate. If it is negative, it has the lower one. [[$n]] = 8.2, [[$ductilitystress]] = 0, no shelves, [[$startstress]] = 300 MPa, mean creep coefficient of Type 316H steel at 550 °C."
+    caption: () => "The slope of the line is the exponent [[$damagerateexponent]] = [[$n]] (1 − [[$ductilityrate]]) + [[$ductilitystress]]. If it is positive, the dwell at the higher stress has the higher damage rate. If it is negative, it has the lower one. Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, no primary load, [[$ductilitystress]] = 0, no shelves, [[$startstress]] = 300 MPa, modulus 184.6 GPa."
   });
 
   Book.figure("damage-wedge", {
