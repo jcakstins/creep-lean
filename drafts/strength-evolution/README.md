@@ -212,7 +212,9 @@ At equal stress and equal total strain, the inelastic strain is equal apart from
 
 <!-- limit -->
 For comparison, let the strength be proportional to the modulus, with θ of at most 6.3 kJ/mol, and let the creep rate be proportional to the coefficient of self-diffusion of ferrite with 251 kJ/mol and to σ³ F(σ/s). Then Q = Q_D + θ(n − 3). With the largest n_r of Table 6, this is 367 kJ/mol. The lowest value of Table 6, 498 ± 43 kJ/mol, is higher by 3.0 standard errors.
-<!-- end of limit --> If Q_r is equal to Q_i, either the strength at constant microstructure decreases more rapidly with temperature than the modulus, or the process that controls the creep rate has a higher activation energy than self-diffusion. The data do not separate the two. The values of the pairs at 600 and 625 °C and at 550 and 600 °C of [3] differ by more than their errors, so that the scatter between tests exceeds the error given.
+<!-- end of limit -->
+
+If Q_r is equal to Q_i, either the strength at constant microstructure decreases more rapidly with temperature than the modulus, or the process that controls the creep rate has a higher activation energy than self-diffusion. The data do not separate the two. The values of the pairs at 600 and 625 °C and at 550 and 600 °C of [3] differ by more than their errors, so that the scatter between tests exceeds the error given.
 
 **Minimum creep rate and time to rupture.** <!-- common -->
 For the 11 creep tests of [3], the exponent and the activation energy at equal stress are 9.9 ± 1.6 and 597 ± 95 kJ/mol for the minimum creep rate, and 9.5 ± 2.0 and 537 ± 121 kJ/mol for the reciprocal of the time to rupture. The difference of the activation energies, from the product of the two quantities, is 60 ± 51 kJ/mol.

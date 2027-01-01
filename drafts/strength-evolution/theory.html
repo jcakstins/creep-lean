@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relaxation and microstructure of steels</title>
+<meta name="claude:search" content="A technical summary, with interactive figures, of a study that separates the effect of stress on the creep rate of martensitic 9 to 12 % Cr steels from its effect on the microstructure. Relations proved in Lean 4 are applied to published stress relaxation and creep tests on P92 and Grade 91 steel. Definitions of state, characteristic strength and characteristic length, the method of equal state, a test of one state variable, activation energies and limitations are given.">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ebef);--soft:light-dark(#5a6070,#a3a9b7);--line:light-dark(#c9cdd6,#3a404d);--blue:light-dark(#0b4f8a,#7db8ee);--red:light-dark(#c1121f,#ff7b7f);--wash:light-dark(#eaf1f8,#17222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+section,header,footer{padding:clamp(26px,4vw,54px) max(5vw,16px)}
+section>div,header>div,footer>div{max-width:1120px;margin:auto}
+section+section,footer{border-top:1px solid var(--line)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.06;font-weight:600;margin:0 0 14px;max-width:19em;text-wrap:balance}
+h2{font-size:clamp(23px,2.8vw,31px);line-height:1.15;font-weight:600;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 13px;max-width:66ch}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.45}
+.note{color:var(--soft);font-size:15px;max-width:75ch}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:start}
+figure{margin:0}svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink);font:14px Literata,Georgia,serif}
+svg .s{fill:var(--soft)}sub,sup{line-height:0}svg .b{fill:var(--blue)}svg .r{fill:var(--red)}
+figcaption{color:var(--soft);font-size:15px;line-height:1.45;margin-top:8px;max-width:75ch}
+.ctl{display:grid;gap:2px;margin:6px 0 10px}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;font-size:16px}
+input[type=range]{accent-color:var(--blue);grid-column:1/-1;width:100%;height:40px;margin:0}
+input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+output{font-weight:600;font-variant-numeric:tabular-nums}
+math{font-size:1.12em}.f{overflow-x:auto;padding:10px 14px;margin:0 0 14px;background:var(--wash)}
+.f math{margin:0;text-align:left}
+.fall{display:grid;gap:7px;font-size:15px}
+.fall>div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.2em;gap:10px;align-items:center}
+.fall i{position:relative;display:block;height:14px;border-bottom:1px solid var(--line)}
+.fall i b,.fall i u{position:absolute;bottom:-1px}
+.fall i b{left:0;height:9px;background:var(--blue);border-radius:0 4px 4px 0}
+.fall i u{width:3px;height:17px;background:var(--red)}
+.fall span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.sub{font-weight:600;margin:16px 0 6px}.sub:first-child{margin-top:0}
+.wide>div{grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.2em}
+.pick{display:flex;gap:8px;margin-bottom:10px}
+.pick button{font:16px Literata,Georgia,serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:9px 18px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.pick button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+summary{font-size:clamp(20px,2.3vw,25px);font-weight:600;cursor:pointer;padding:6px 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-bottom:12px}
+.key i{display:inline-block;vertical-align:-2px;margin-right:8px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:6px 0 16px}
+th,td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}td:first-child{font-weight:600}
+ul{margin:0 0 14px;padding-left:1.2em;max-width:66ch}li{margin-bottom:8px}
+a{color:var(--blue)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}.fall>div{grid-template-columns:minmax(0,8.6em) minmax(0,1fr) 1.8em}}
+</style>
+</head>
+<body>
+<header><div class="two">
+<div>
+<h1>Stress relaxation and the change of microstructure during creep of 9 to 12 % Cr steels</h1>
+<p class="lead">Martensitic steels in high-temperature steam service are assessed with creep equations that are fitted to minimum creep rates. The stress exponent of the minimum creep rate contains two effects: that of the stress at constant microstructure, and that of the stress on the microstructure.</p>
+<p>A stress relaxation test and a creep test together separate the two. If one variable describes the microstructure, both tests are in the same state where they have the same temperature, stress and creep rate. The exponent at constant microstructure, n<sub>i</sub>, then follows from the two measured curves.</p>
+<p>For a P92 pipe at 650 °C and 60 to 80 MPa, n<sub>i</sub> is about 10. The exponent of the minimum creep rate, n<sub>m</sub>, is 3.1 to 5.8 at these stresses. The microstructure at the minimum creep rate therefore depends on the stress, and its effect opposes that of the stress.</p>
+<p class="note">Draft. The theorems are proved in Lean 4. No conclusion uses a stress or temperature outside the measured range. n<sub>i</sub> is measured, not derived, and has the condition of one state variable.</p>
+</div>
+<figure>
+<div class="pick" id="choice" role="group" aria-label="Intersection of a relaxation test and a creep test"></div>
+<svg id="hero" role="img" aria-label="Creep rate against stress for P92 at 650 °C. Relaxation tests cross the creep tests at 60 and 80 MPa with a slope of about 10, which is steeper than the line of minimum creep rates."></svg>
+<div class="key"><span><i style="width:22px;border-top:3px solid var(--blue)"></i>relaxation tests</span><span><i style="width:3px;height:16px;background:var(--soft)"></i>creep tests, rate decreases with time</span><span><i style="width:10px;height:10px;border-radius:5px;background:var(--ink)"></i>minimum creep rate</span><span><i style="width:22px;border-top:3px dashed var(--red)"></i>exponent n<sub>i</sub> at constant state</span></div>
+<figcaption id="herotext"></figcaption>
+</figure>
+</div></header>
+
+<section><div class="two">
+<div>
+<h2>Definitions</h2>
+<p><b>State.</b> All quantities of the microstructure on which the creep rate depends besides stress and temperature: dislocation densities, the subgrain size, the sizes and spacings of particles. Their number is not assumed.</p>
+<p><b>Characteristic strength.</b> A property of the state with the dimension of stress that enters the equation of the creep rate only through the ratio of the applied stress to it. An increase does not increase the creep rate. An example is the stress at which a dislocation passes a row of particles without thermal activation, of the order of μb/λ with the spacing λ, the shear modulus μ and the Burgers vector b. The elastic modulus, the yield strength and the tensile strength are not meant.</p>
+<p><b>Characteristic length.</b> A dimension of the microstructure that enters the equation of the creep rate and is not determined by the applied stress, such as the spacing of particles. A length l is equivalent to the strength μb/l. The spacing of free dislocations that interact only elastically is of the order of μb/σ. It is determined by the stress and is not a characteristic length in this sense.</p>
+</div>
+<div>
+<h2>Three stress exponents</h2>
+<table class="stack"><thead><tr><th>Exponent</th><th>Slope of ln R against ln σ</th><th>Microstructure</th></tr></thead><tbody>
+<tr><td>n<sub>i</sub></td><td>for a change of stress at constant state</td><td>unchanged</td></tr>
+<tr><td>n<sub>m</sub></td><td>of the minimum creep rates of several tests</td><td>different at each stress</td></tr>
+<tr><td>n<sub>r</sub></td><td>along one relaxation curve</td><td>changes during the test</td></tr>
+</tbody></table>
+<p>R is the creep rate; in relaxation it is the rate of inelastic strain. An assessment that uses n<sub>m</sub> for a change of stress assumes that the microstructure adapts to the new stress at once.</p>
+</div>
+</div></section>
+
+<section><div class="two">
+<div>
+<h2>Relation between relaxation and creep</h2>
+<p>Let the creep rate depend on stress, temperature and the state, and let the rate of change of the state depend on the same quantities. No form of these laws and no number of variables is assumed. Along a relaxation curve at constant temperature,</p>
+<div class="f"><math display="block"><msub><mi>n</mi><mi>r</mi></msub><mo>=</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mfrac><mrow><mi>Z</mi><mi>σ</mi></mrow><mi>E</mi></mfrac><mspace width="0.2em"/><msub><mrow><mo>(</mo><mfrac><mrow><mi>d</mi><mi>ln</mi><mi>R</mi></mrow><mrow><mi>d</mi><mi>ε</mi></mrow></mfrac><mo>)</mo></mrow><mi>c</mi></msub></math></div>
+<p>E is Young's modulus and Z the elastic follow-up factor, which is 1 at constant total strain. The last term is the slope of ln R against creep strain in a creep test at constant stress, at the moment at which it has the same state (Theorem 2).</p>
+<p>While creep at constant stress hardens the steel, this slope is negative and n<sub>r</sub> exceeds n<sub>i</sub>. Where creep softens it, n<sub>r</sub> is smaller than n<sub>i</sub>.</p>
+<p>The term contains σ/E, which is less than 0.1 % here. The correction is therefore small unless ln R changes strongly with strain.</p>
+</div>
+<figure>
+<div class="ctl"><label for="slope"><span>(d ln R/dε)<sub>c</sub> at constant stress</span><output id="slopev"></output><input id="slope" type="range" min="-4000" max="4000" step="100" value="-3000"></label>
+<label for="follow">Elastic follow-up factor Z<output id="followv"></output><input id="follow" type="range" min="1" max="3" step="0.05" value="1.7"></label></div>
+<svg id="path" role="img" aria-label="Relaxation as a decrease of stress at constant state followed by a change of the state at constant stress."></svg>
+<figcaption>A decrease of stress from 60 MPa, divided into a change at constant state (n<sub>i</sub> = 10, red) and a change of the state at constant stress (black). The relaxation curve (blue) is their sum. Calculated from Theorem 2 with E = 125 GPa, not measured.</figcaption>
+</figure>
+</div></section>
+
+<section><div class="two">
+<div>
+<h2>Test of the assumption of one state variable</h2>
+<p>If one variable describes the microstructure, two relaxation tests with the same temperature, stress and creep rate are in the same state. They must then continue with the same exponent n<sub>r</sub>, for every law of the change (Theorem 9).</p>
+<p>Two tests on Grade 91 steel at 550 °C, with total strains of 0.1 and 0.2 %, do not fulfil this. At 72 MPa their rates are nearly equal and their exponents differ by a factor of about three.</p>
+<p>One state variable is therefore not sufficient for these tests, if both specimens had the same initial microstructure. This excludes models in which a single dislocation density hardens and recovers. The result refers to times above 400 h. The values of n<sub>i</sub> for P92 refer to times below 130 h, and it is not shown that one variable is sufficient there.</p>
+</div>
+<figure>
+<div class="ctl"><label for="stress">Stress at which the two tests are compared<output id="stressv"></output><input id="stress" type="range" min="0" max="4" step="1" value="3"></label></div>
+<svg id="cross" role="img" aria-label="Rate of decrease of stress against stress for two relaxation tests at 550 °C. The curves cross near 71 MPa with different slopes."></svg>
+<div class="key"><span><i style="width:22px;border-top:3px solid var(--blue)"></i>total strain 0.1 %</span><span><i style="width:22px;border-top:3px solid var(--red)"></i>total strain 0.2 %</span></div>
+<figcaption id="crosstext"></figcaption>
+</figure>
+</div></section>
+
+<section><div class="two">
+<div>
+<h2>Activation energy at equal stress and total strain</h2>
+<p>At equal stress and equal total strain, two relaxation tests have nearly the same inelastic strain. If the state depends on this strain and not on the temperature, the ratio of the two rates gives the activation energy at constant state, Q<sub>i</sub> (Theorem 10).</p>
+<p>The values for three Grade 91 products exceed the activation energy of self-diffusion in ferrite, and the value expected for a strength proportional to the elastic modulus. Either the strength at constant microstructure decreases more rapidly with temperature than the modulus, or the process that controls the creep rate has a higher activation energy than self-diffusion. The data do not separate the two.</p>
+<p>Differences between the values exceed their errors. The scatter between specimens is therefore larger than the error given.</p>
+</div>
+<figure>
+<svg id="energy" role="img" aria-label="Activation energies from pairs of relaxation tests with error bars, compared with self-diffusion and with a strength proportional to the modulus."></svg>
+<figcaption>Activation energy of the rate of inelastic strain from pairs of relaxation tests on Grade 91 steel. Bars: one standard error, including 3 K for the temperature of each test. Dashed: self-diffusion in ferrite, and a strength proportional to the modulus with n of up to <span id="top"></span>.</figcaption>
+</figure>
+</div></section>
+
+<section><div>
+<h2>Established results and open questions</h2>
+<table class="stack"><thead><tr><th>Statement</th><th>Basis</th><th>Condition</th></tr></thead><tbody>
+<tr><td>Relation between n<sub>r</sub>, n<sub>i</sub> and the slope of the creep curve</td><td>Proof in Lean 4</td><td>Differentiable laws, any number of state variables</td></tr>
+<tr><td>n<sub>i</sub> exceeds n<sub>m</sub> in P92 at 650 °C, 60 and 80 MPa</td><td>Three intersections, two creep tests</td><td>One state variable during the first 130 h</td></tr>
+<tr><td>The creep rate in relaxation is lower than the minimum creep rate at the same stress</td><td>Measured in P92 at 60 MPa after 153 h and at 40 MPa after 388 h</td><td>Similar specimens</td></tr>
+<tr><td>One state variable is not sufficient</td><td>Two relaxation tests on Grade 91 at 550 °C</td><td>Same initial microstructure of both specimens</td></tr>
+<tr><td>Which quantities of the microstructure are the variables</td><td>Not known</td><td>Requires measurement of the microstructure during relaxation</td></tr>
+<tr><td>Why n<sub>i</sub> is about 10</td><td>Not known</td><td>n<sub>i</sub> is measured and not derived</td></tr>
+</tbody></table>
+</div></section>
+
+<footer><div class="two">
+<div><h2>Significance for assessment</h2>
+<p id="use"></p>
+<p>An equation fitted to minimum creep rates describes a microstructure that has adapted to the stress. In the cases examined for P92 it does not describe the effect of a change of stress during the first 130 h.</p>
+<p>A relaxation test followed by creep at the constant final stress would measure the slope in Theorem 2 directly. n<sub>i</sub> would then follow without the condition of one variable.</p></div>
+<div><h2>Limitations</h2>
+<ul><li>The values of n<sub>i</sub> are from one P92 pipe at one temperature. With other choices in the evaluation they lie between <span id="low"></span> and <span id="high"></span>.</li><li>All values were read from figures of the sources.</li><li>The rate of decrease of stress contains anelastic strain, which is not separated.</li><li>The crossing at 550 °C was noticed after the curves had been seen. It is not the test of a prediction.</li><li>All tests are uniaxial.</li></ul>
+<p class="note">Sources of the tests: Khayatzadeh et al., Engineering Fracture Mechanics, 2017 (P92 pipe); Japan Atomic Energy Agency, 2007 (Mod. 9Cr-1Mo, 500 and 550 °C); Guguloth et al., ECCC Conference, 2014 (P91 plate); Holmström et al., International Journal of Structural Integrity 8, 2017 (P91 plate).</p></div>
+</div></footer>
+<script type="application/json" id="data">
+/* data */
+{"minimum": [[40.0, 3.41e-07], [60.0, 1.2e-06], [80.0, 3.48e-06], [100.0, 1.27e-05], [120.0, 3.73e-05], [170.0, 0.008]], "creep": {"120": [0.001558, 3.73e-05], "100": [3.316e-05, 1.27e-05], "80": [1.865e-05, 3.48e-06], "60": [3.126e-05, 1.2e-06], "40": [2.864e-05, 3.41e-07]}, "relaxation": {"EFU-1": [[121.9, 0.002635], [119.4, 0.002003], [117.0, 0.001522], [114.6, 0.001156], [112.2, 0.0008785], [110.0, 0.0006498], [107.7, 0.0004808], [105.5, 0.0003557], [103.4, 0.0002643], [101.3, 0.0001958], [99.23, 0.0001465], [97.21, 0.0001087], [95.23, 8.415e-05], [93.3, 6.351e-05], [91.4, 4.801e-05], [89.54, 3.623e-05], [87.72, 2.712e-05], [85.94, 1.995e-05], [84.19, 1.539e-05], [82.48, 1.199e-05], [80.8, 8.889e-06], [79.16, 7.105e-06], [77.55, 5.868e-06], [75.97, 4.696e-06], [74.42, 3.992e-06], [72.91, 3.388e-06], [71.43, 2.635e-06], [69.97, 2.296e-06], [68.55, 1.987e-06], [67.16, 1.717e-06], [65.79, 1.48e-06], [64.45, 1.257e-06], [63.14, 1.088e-06], [61.86, 9.427e-07], [60.6, 8.16e-07], [59.37, 7.094e-07], [58.16, 6.113e-07], [56.98, 5.26e-07], [55.82, 4.513e-07], [54.68, 3.794e-07], [53.57, 3.143e-07], [52.48, 2.561e-07], [51.42, 1.962e-07]], "EFU-2": [[107.3, 0.004353], [105.1, 0.003313], [103.0, 0.002521], [100.9, 0.001904], [98.84, 0.001439], [96.84, 0.001099], [94.87, 0.000834], [92.95, 0.0006116], [91.07, 0.0004592], [89.23, 0.0003563], [87.42, 0.0002648], [85.65, 0.0001969], [83.92, 0.000153], [82.22, 0.000116], [80.55, 8.683e-05], [78.92, 6.894e-05], [77.32, 5.264e-05], [75.76, 3.986e-05], [74.22, 3.206e-05], [72.72, 2.579e-05], [71.25, 2.074e-05], [69.81, 1.657e-05], [68.39, 1.263e-05], [67.01, 1.019e-05], [65.65, 8.147e-06], [64.32, 6.429e-06], [63.02, 5.183e-06], [61.74, 4.176e-06], [60.49, 3.375e-06], [59.27, 2.74e-06], [58.07, 2.247e-06], [56.89, 1.941e-06], [55.74, 1.605e-06], [54.61, 1.282e-06], [53.51, 1.066e-06], [52.42, 8.378e-07], [51.36, 7.295e-07], [50.32, 6.337e-07], [49.3, 5.252e-07], [48.3, 4.619e-07], [47.32, 4.062e-07], [46.37, 3.534e-07], [45.43, 3.133e-07], [44.51, 2.777e-07], [43.61, 2.469e-07], [42.72, 2.196e-07], [41.86, 1.943e-07], [41.01, 1.717e-07], [40.18, 1.5e-07], [39.37, 1.203e-07]], "EFU-3": [[87.73, 0.007787], [85.94, 0.004977], [84.2, 0.003127], [82.48, 0.002016], [80.8, 0.001292], [79.16, 0.0008471], [77.55, 0.0005586], [75.97, 0.0003718], [74.43, 0.0002507], [72.91, 0.00017], [71.43, 0.0001046], [69.98, 7.272e-05], [68.55, 5.123e-05], [67.16, 3.645e-05], [65.79, 2.62e-05], [64.45, 1.926e-05], [63.14, 1.215e-05], [61.86, 9.255e-06], [60.6, 7.144e-06], [59.36, 5.576e-06], [58.16, 4.369e-06], [56.97, 3.307e-06], [55.81, 2.639e-06], [54.68, 2.031e-06], [53.57, 1.672e-06], [52.48, 1.391e-06], [51.41, 1.123e-06], [50.36, 9.432e-07], [49.34, 7.823e-07], [48.33, 6.584e-07], [47.35, 5.592e-07], [46.39, 4.759e-07], [45.44, 4.082e-07], [44.52, 3.513e-07], [43.61, 3.047e-07], [42.73, 2.631e-07], [41.86, 2.313e-07], [41.0, 2.054e-07]], "EFU-4": [[60.47, 0.0006071], [59.26, 0.0004812], [55.76, 0.0002376], [54.65, 0.0001892], [53.55, 0.0001507], [52.47, 0.00012], [51.42, 9.559e-05], [50.39, 7.613e-05], [49.38, 6.298e-05], [48.39, 5.167e-05], [47.42, 4.287e-05], [46.47, 3.531e-05], [45.53, 2.908e-05], [44.62, 2.316e-05], [43.72, 1.931e-05], [42.85, 1.61e-05], [41.99, 1.343e-05], [41.14, 1.323e-05], [40.32, 1.165e-05], [39.51, 1.026e-05], [38.72, 9.12e-06], [37.94, 8.377e-06], [37.18, 7.694e-06], [36.43, 6.944e-06], [35.7, 6.228e-06], [34.99, 5.466e-06], [34.28, 4.98e-06], [33.6, 4.537e-06], [32.92, 4.26e-06], [32.26, 3.757e-06], [31.61, 3.351e-06], [30.98, 2.989e-06], [30.36, 2.696e-06], [29.75, 2.411e-06], [29.15, 2.238e-06], [28.57, 1.945e-06], [27.99, 1.639e-06], [27.43, 1.466e-06], [26.88, 1.311e-06], [26.34, 1.338e-06], [25.81, 1.253e-06], [25.3, 1.187e-06], [24.79, 1.013e-06], [24.29, 9.48e-07], [23.8, 8.876e-07], [23.33, 8.311e-07], [22.86, 7.795e-07], [22.4, 7.301e-07], [21.95, 6.839e-07], [21.51, 6.455e-07], [21.08, 6.322e-07], [20.65, 6.07e-07], [20.24, 5.579e-07], [19.83, 5.5e-07], [19.44, 5.176e-07], [19.05, 4.786e-07], [18.66, 4.536e-07], [18.29, 4.299e-07], [17.92, 3.778e-07], [17.56, 3.725e-07], [17.21, 3.642e-07], [16.86, 3.579e-07], [16.53, 3.451e-07], [16.19, 3.373e-07], [15.87, 3.164e-07], [15.55, 3.102e-07], [15.24, 2.99e-07], [14.93, 2.921e-07], [14.63, 2.801e-07], [14.34, 2.67e-07], [14.05, 2.545e-07], [13.77, 2.473e-07], [13.49, 2.308e-07], [13.22, 2.247e-07], [12.96, 2.186e-07], [12.7, 2.012e-07], [12.44, 1.946e-07], [12.19, 1.861e-07], [11.95, 1.768e-07], [11.71, 1.708e-07], [11.47, 1.591e-07], [11.24, 1.486e-07], [11.02, 1.382e-07], [10.8, 1.286e-07], [10.58, 1.197e-07], [10.37, 1.121e-07], [10.16, 1.067e-07], [9.956, 1.029e-07], [9.757, 9.897e-08], [9.561, 9.183e-08], [9.369, 8.164e-08], [9.181, 7.705e-08], [8.997, 7.271e-08], [8.816, 6.862e-08], [8.639, 6.49e-08], [8.466, 6.166e-08], [8.296, 5.859e-08], [8.13, 5.601e-08], [7.966, 5.338e-08], [7.807, 4.827e-08]]}, "states": [{"stress": 80, "test": "EFU-1", "rate": 7.977e-06, "nr": 10.9, "ni": 10.19, "error": 0.4466, "hours": [13.71, 101.0], "modulus": 68710.0}, {"stress": 60, "test": "EFU-2", "rate": 3.105e-06, "nr": 10.38, "ni": 9.71, "error": 0.3337, "hours": [15.72, 122.2], "modulus": 107500.0}, {"stress": 60, "test": "EFU-3", "rate": 6.337e-06, "nr": 12.35, "ni": 10.17, "error": 0.6984, "hours": [12.02, 35.11], "modulus": 69020.0}], "cross": [{"strain": "0.1", "points": [[0.291, 122.7], [0.291, 120.7], [0.291, 117.2], [0.563, 114.3], [0.845, 108.6], [1.535, 107.3], [1.826, 105.2], [2.798, 102.1], [4.752, 97.09], [10.05, 93.56], [20.1, 90.8], [29.87, 88.1], [39.92, 85.53], [49.97, 85.75], [60.02, 81.4], [69.79, 80.22], [79.83, 80.64], [89.88, 80.02], [100.1, 80.02], [109.8, 79.34], [119.9, 78.49], [129.9, 78.73], [140.0, 78.07], [149.8, 77.87], [159.8, 77.3], [170.0, 77.1], [180.0, 76.91], [189.8, 76.49], [199.8, 75.53], [209.9, 75.53], [219.9, 76.03], [229.7, 75.06], [239.8, 74.87], [250.0, 74.34], [260.0, 75.06], [269.8, 73.88], [279.8, 73.68], [289.9, 73.68], [300.1, 74.14], [309.7, 73.37], [319.9, 72.96], [329.9, 72.96], [340.0, 72.72], [349.7, 73.57], [359.8, 72.72], [369.8, 72.41], [379.9, 71.79], [389.6, 71.79], [399.8, 72.85], [409.9, 71.33], [419.9, 71.53], [429.7, 72.3], [439.8, 71.53], [449.9, 71.99], [460.0, 70.5], [470.0, 70.35], [479.8, 70.72], [489.8, 70.35], [499.6, 71.68], [509.7, 70.5], [519.7, 70.92], [529.5, 70.5], [539.5, 70.72], [549.7, 69.42], [559.8, 70.35], [569.5, 69.23], [579.6, 70.15], [589.6, 69.07], [599.8, 69.12], [609.4, 70.04], [619.6, 69.84], [629.7, 68.37], [639.7, 68.37], [649.5, 68.15], [659.5, 69.34], [669.6, 68.98], [679.6, 68.06], [689.8, 68.68], [699.5, 68.68], [709.7, 68.68], [719.7, 68.68], [729.8, 68.68], [739.5, 68.88], [749.6, 68.57], [759.7, 70.26], [769.8, 70.04], [779.6, 68.37], [789.6, 69.12], [799.7, 69.23], [809.7, 68.98], [819.5, 69.07], [829.5, 69.07], [839.7, 69.12], [849.8, 68.98], [859.5, 69.23], [869.6, 70.26], [879.6, 70.04], [889.8, 69.53], [899.4, 69.53], [909.6, 69.53], [919.7, 69.53], [929.7, 69.53], [939.5, 68.46], [949.5, 68.37], [959.6, 68.37], [969.6, 68.46], [979.4, 68.57], [989.6, 68.46], [999.7, 67.89], [1010.0, 68.15], [1019.0, 68.15], [1030.0, 68.06], [1040.0, 68.06], [1050.0, 68.06], [1060.0, 68.06], [1070.0, 67.8], [1080.0, 67.69], [1090.0, 67.69], [1099.0, 67.69], [1109.0, 67.49], [1120.0, 68.68], [1130.0, 67.08], [1140.0, 67.49], [1150.0, 67.19], [1160.0, 67.27], [1170.0, 67.69], [1180.0, 67.49], [1189.0, 67.49], [1200.0, 67.49], [1210.0, 67.58], [1220.0, 67.49], [1229.0, 67.49], [1240.0, 67.49], [1250.0, 68.06], [1260.0, 66.99], [1269.0, 66.99], [1280.0, 66.99], [1290.0, 66.99], [1300.0, 66.99], [1309.0, 66.99], [1320.0, 66.99], [1330.0, 66.88], [1340.0, 67.08], [1350.0, 67.08], [1360.0, 67.08], [1370.0, 67.08], [1380.0, 66.31], [1389.0, 66.42], [1399.0, 66.42], [1410.0, 66.53], [1420.0, 66.53], [1429.0, 66.88], [1440.0, 66.77], [1450.0, 66.73], [1460.0, 66.73], [1469.0, 66.62], [1480.0, 66.62], [1490.0, 66.62], [1500.0, 66.42], [1509.0, 66.31], [1519.0, 66.88], [1530.0, 66.77], [1540.0, 66.0], [1549.0, 67.27]], "rates": [[91.52, 0.4095], [89.53, 0.3035], [87.59, 0.221], [85.68, 0.1615], [83.82, 0.1201], [81.99, 0.08784], [80.21, 0.06311], [78.47, 0.04447], [76.76, 0.03249], [75.09, 0.02288], [73.46, 0.01572], [71.86, 0.0108], [70.29, 0.007376], [68.77, 0.005052]]}, {"strain": "0.2", "points": [[0.404, 189.3], [0.404, 179.5], [0.782, 171.7], [0.782, 164.8], [3.104, 145.2], [4.858, 136.4], [6.991, 131.5], [9.704, 127.5], [29.67, 119.7], [50.02, 115.8], [69.78, 114.8], [99.64, 110.8], [299.7, 98.12], [499.7, 91.32], [699.7, 85.38], [999.6, 79.53], [1200.0, 76.57], [1500.0, 72.61], [1700.0, 70.71], [2000.0, 68.7]], "rates": [[117.1, 0.1351], [114.7, 0.1181], [112.2, 0.1033], [109.9, 0.09036], [107.6, 0.07878], [105.3, 0.06869], [103.1, 0.0599], [100.9, 0.05417], [98.75, 0.04772], [96.67, 0.04263], [94.63, 0.03828], [92.63, 0.03449], [90.67, 0.03014], [88.76, 0.02749], [86.88, 0.02507], [85.05, 0.02286], [83.25, 0.02072], [81.49, 0.01908], [79.77, 0.01701], [78.09, 0.01516], [76.44, 0.01351], [74.82, 0.01204], [73.24, 0.01074], [71.7, 0.009573], [70.18, 0.008021]]}], "local": [[84, [15.05, 0.423, 0.1241, 54.01], [4.446, 0.2117, 0.02156, 770.4]], [80, [15.96, 0.2567, 0.06058, 100.4], [5.392, 0.2894, 0.01727, 975.5]], [76, [16.67, 0.2669, 0.02753, 220.2], [5.378, 0.5818, 0.0131, 1243.0]], [72, [17.31, 0.3701, 0.01118, 439.5], [5.378, 0.5818, 0.009793, 1564.0]], [70, [17.2, 0.4941, 0.006861, 880.4], [6.801, 1.332, 0.00788, 1806.0]]], "spread": [7.647, 13.68], "factors": [1.887, 6.25], "limit": [251, 367.1, 21.39], "energies": [["[2]", 500.0, 550.0, 183.7, 698.8, 79.3], ["[2]", 500.0, 550.0, 157.8, 825.9, 72.94], ["[4]", 550.0, 600.0, 110.2, 579.1, 70.81], ["[4]", 550.0, 600.0, 120.5, 619.0, 72.9], ["[3]", 550.0, 600.0, 112.0, 498.0, 43.2], ["[3]", 600.0, 625.0, 73.9, 1296.0, 224.7]]}
+/* end of data */
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent.replace(/\/\*.*?\*\//g,''));
+const sup=v=>String(v).replace(/./g,c=>({'-':'⁻'})[c]||'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]),ten=v=>v===0?'1':v===1?'10':'10'+sup(v);
+const seq=(a,b,k=1)=>Array.from({length:Math.floor((b-a)/k)+1},(_,i)=>a+i*k);
+// a graph with two logarithmic axes; x and y ranges, ticks, names of the axes
+function graph(svg,h,xr,yr,xt,yt,xn,yn){
+  const w=Math.max(280,svg.clientWidth),l=52,b=46,t=26,r=16;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const L=Math.log,X=v=>l+L(v/xr[0])/L(xr[1]/xr[0])*(w-l-r),Y=v=>h-b-L(v/yr[0])/L(yr[1]/yr[0])*(h-b-t);
+  let s=`<path d="M${l} ${t-8}V${h-b}H${w-r}" fill="none" stroke="var(--ink)"/>`;
+  for(const v of xt)s+=`<path d="M${X(v)} ${h-b}v5" stroke="var(--ink)"/><text class="s" x="${X(v)}" y="${h-b+20}" text-anchor="middle">${v}</text>`;
+  for(const v of yt)s+=`<path d="M${l} ${Y(10**v)}h-5" stroke="var(--ink)"/><text class="s" x="${l-9}" y="${Y(10**v)+5}" text-anchor="end">${ten(v)}</text>`;
+  s+=`<text x="${w-r}" y="${h-6}" text-anchor="end">${xn}</text><text x="${l+8}" y="${t-10}">${yn}</text>`;
+  return{X,Y,s,w};
+}
+const line=(g,p,c,k=2.5,more='')=>`<path d="M${p.map(q=>g.X(q[0]).toFixed(1)+' '+g.Y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="${k}" ${more}/>`;
+const dot=(g,p,c,t,r=5)=>`<circle cx="${g.X(p[0])}" cy="${g.Y(p[1])}" r="${r}" fill="${c}" stroke="var(--bg)" stroke-width="2"><title>${t}</title></circle>`;
+const short=v=>v>=1000?Math.round(+v.toPrecision(2)).toLocaleString('en'):+v.toPrecision(2)+'';
+
+
+const fix=(v,k=1)=>v.toFixed(k).replace('-','−');
+const P=D.states;let at=0;
+$('choice').innerHTML=P.map((o,k)=>`<button type="button" data-k="${k}">${o.stress} MPa, ${o.test}</button>`).join('');
+function hero(){
+  const svg=$('hero'),o=P[at],g=graph(svg,430,[30,180],[1e-8,1e-1],[30,40,60,80,120,170],seq(-8,-1),'stress, MPa','creep rate, 1/h');let s=g.s;
+  s+=line(g,D.minimum,'var(--ink)',1.5);
+  for(const[x,[a,b]]of Object.entries(D.creep))s+=`<path d="M${g.X(x)} ${g.Y(a)}V${g.Y(b)}" stroke="var(--soft)" stroke-width="3" opacity=".65"/>`;
+  for(const[k,p]of Object.entries(D.relaxation)){const q=p.filter(v=>v[0]>30&&v[0]<180);s+=line(g,q,'var(--blue)',k===o.test?3.5:1.6,k===o.test?'':'opacity=".6"')}
+  s+=D.minimum.map(q=>dot(g,q,'var(--ink)',`${q[0]} MPa: minimum ${q[1]} 1/h`)).join('');
+  const wide=f=>[o.stress*f,o.rate*f**o.ni];s+=line(g,[wide(.62),wide(1.62)],'var(--red)',2.5,'stroke-dasharray="7 5"');
+  s+=`<circle cx="${g.X(o.stress)}" cy="${g.Y(o.rate)}" r="8" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
+  svg.innerHTML=s;
+  const i=D.minimum.findIndex(q=>q[0]===o.stress),n=(a,b)=>Math.log(b[1]/a[1])/Math.log(b[0]/a[0]),m=[n(D.minimum[i-1],D.minimum[i]),n(D.minimum[i],D.minimum[i+1])];
+  $('herotext').innerHTML=`P92 pipe at 650 °C. At ${o.stress} MPa the relaxation test ${o.test} has the same creep rate after ${short(o.hours[0])} h as the creep test after ${short(o.hours[1])} h. There n<sub>r</sub> = ${fix(o.nr)}, and the slope of the creep curve gives n<sub>i</sub> = ${fix(o.ni)} ± ${fix(o.error)}. The minimum creep rates give ${fix(m[0])} below and ${fix(m[1])} above this stress.`;
+  for(const b of $('choice').children)b.setAttribute('aria-pressed',+b.dataset.k===at);
+}
+function path(){
+  const G=+$('slope').value,Z=+$('follow').value,n=10,q=Z*60/125000,nr=n-q*G;
+  $('slopev').textContent=fix(G,0);$('followv').textContent=fix(Z,2);
+  const svg=$('path'),g=graph(svg,360,[44,66],[.02,3],[45,50,55,60,65],[-1,0],'stress, MPa','creep rate, relative');let s=g.s;
+  const R=(x,k)=>(x/60)**k,x=48;
+  s+=line(g,[[64,R(64,n)],[46,R(46,n)]],'var(--red)',2,'stroke-dasharray="7 5"');
+  s+=line(g,seq(0,20).map(k=>{const v=60*(x/60)**(k/20);return[v,R(v,nr)]}),'var(--blue)',3.5);
+  s+=line(g,[[x,R(x,n)],[x,R(x,nr)]],'var(--ink)',2.5);
+  s+=dot(g,[60,1],'var(--ink)','start of the decrease')+dot(g,[x,R(x,nr)],'var(--blue)','relaxation test')+dot(g,[x,R(x,n)],'var(--red)','same state as at the start');
+  const X=g.X(66);
+  s+=`<text x="${X-8}" y="${g.Y(.09)}" text-anchor="end">n at constant state: ${n}</text><text x="${X-8}" y="${g.Y(.055)}" text-anchor="end">n along relaxation: ${fix(nr)}</text>`;
+  svg.innerHTML=s;
+}
+function cross(){
+  const[x,a,b]=D.local[+$('stress').value],svg=$('cross'),g=graph(svg,430,[66,120],[.004,1],[70,80,90,100,110,120],[-2,-1,0],'stress, MPa','rate of decrease of stress, MPa/h');let s=g.s;
+  $('stressv').textContent=x+' MPa';
+  const tone=['var(--blue)','var(--red)'];
+  D.cross.forEach((o,k)=>{s+=line(g,o.rates,tone[k],3)});
+  [a,b].forEach((o,k)=>{const f=v=>[v,o[2]*(v/x)**o[0]],lo=Math.max(66,x/1.14),hi=x*1.14;s+=line(g,[f(lo),f(hi)].map(q=>[q[0],Math.max(q[1],.004)]),tone[k],1.5,'stroke-dasharray="6 5"')+dot(g,[x,o[2]],tone[k],`${x} MPa`,6)});
+  svg.innerHTML=s;
+  $('crosstext').innerHTML=`Grade 91 steel at 550 °C. At ${x} MPa, n<sub>r</sub> is ${fix(a[0])} ± ${fix(a[1])} in the test at 0.1 % after ${short(a[3])} h and ${fix(b[0])} ± ${fix(b[1])} in that at 0.2 % after ${short(b[3])} h. The ratio of the rates is ${fix(b[2]/a[2],2)}. The theorem applies where the ratio is 1, between 72 and 70 MPa. Dashed: slopes at this stress.`;
+}
+function energy(){
+  const svg=$('energy'),w=Math.max(280,svg.clientWidth),wide=w>440,l=wide?190:8,r=16,step=wide?40:54,h=D.energies.length*step+86,X=v=>l+v/1600*(w-l-r);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const end=h-46;let s=`<path d="M${l} ${end}H${w-r}" stroke="var(--ink)"/>`;
+  for(const v of[0,400,800,1200,1600])s+=`<path d="M${X(v)} ${end}v5" stroke="var(--ink)"/><text class="s" x="${X(v)}" y="${end+21}" text-anchor="${v===1600?'end':v||wide?'middle':'start'}">${v}</text>`;
+  s+=`<text x="${w-r}" y="${h-4}" text-anchor="end">activation energy, kJ/mol</text>`;
+  for(const v of D.limit.slice(0,2))s+=`<path d="M${X(v)} 24V${end}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  s+=`<text x="${X(D.limit[0])-4}" y="14" text-anchor="${wide?'middle':'start'}">${fix(D.limit[0],0)}</text><text x="${X(D.limit[1])+4}" y="14">${fix(D.limit[1],0)}</text>`;
+  const name={'[2]':'JAEA','[3]':'NML','[4]':'JRC'};
+  D.energies.forEach(([src,a,b,x,q,e],k)=>{const y=40+k*step+(wide?0:18),t=`${name[src]}, ${a} and ${b} °C, ${short(x)} MPa`;
+    s+=(wide?`<text class="s" x="${l-12}" y="${y+5}" text-anchor="end">${name[src]} ${a}/${b} °C, ${Math.round(x)} MPa</text>`:`<text class="s" x="${X(D.limit[1])+8}" y="${y-11}">${name[src]} ${a}/${b} °C, ${Math.round(x)} MPa</text>`)
+    +`<path d="M${X(q-e)} ${y}H${X(Math.min(q+e,1600))}" stroke="var(--blue)" stroke-width="2.5"/><circle cx="${X(q)}" cy="${y}" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"><title>${t}: ${Math.round(q)} ± ${Math.round(e)} kJ/mol</title></circle>`});
+  svg.innerHTML=s;$('top').textContent=fix(D.limit[2]);
+}
+$('low').textContent=fix(D.spread[0]);$('high').textContent=fix(D.spread[1]);
+$('use').textContent=`In the P92 pipe at 650 °C and 40 to 80 MPa, strain hardening and time hardening with the creep curves at constant load overestimate the creep rate during relaxation by factors of ${fix(D.factors[0])} to ${fix(D.factors[1])}, with the exception of one point at 40 MPa at which the creep strain is not resolved. The stress that remains after relaxation is then underestimated.`;
+const draw=()=>{hero();path();cross();energy()};draw();
+$('choice').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){at=+k;hero()}});
+$('slope').addEventListener('input',path);$('follow').addEventListener('input',path);$('stress').addEventListener('input',cross);
+let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>

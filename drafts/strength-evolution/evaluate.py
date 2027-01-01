@@ -5,6 +5,7 @@
 """
 
 import csv
+import json
 import math
 import re
 import sys
@@ -258,12 +259,13 @@ def ranges(pipe: Pipe, found: list) -> tuple[str, dict]:
     )
 
 
-def laws(pipe: Pipe) -> str:
+def laws(pipe: Pipe) -> tuple[str, list]:
     """Creep rate of the relaxation tests, relative to that of a creep test at the same stress."""
     lines = [
         "| Stress, MPa | Relaxation test | Time, h | Creep strain, % | at the same strain | at the same time | at the minimum creep rate |",
         "|---|---|---|---|---|---|---|",
     ]
+    ratios = []
     for stress, creep in sorted(pipe.creep.items(), reverse=True):
         for test, curve in pipe.relaxation.items():
             here = local(relaxing(curve), stress)
@@ -281,7 +283,8 @@ def laws(pipe: Pipe) -> str:
             lines.append(
                 f"| {stress} | {test} | {two(t)} | {100 * strain:.3f} | {' | '.join(cells)} |"
             )
-    return "\n".join(lines)
+            ratios += [float(c) for c in cells[:2] if c != "-"]
+    return "\n".join(lines), ratios
 
 
 def others() -> dict[str, np.ndarray]:
@@ -390,14 +393,20 @@ def energies() -> tuple[str, list]:
     return "\n".join(lines), found
 
 
-def limit(pairs: list) -> str:
+DIFFUSION = 251  # kJ/mol, self-diffusion in ferrite
+
+
+def proportional(pairs: list) -> tuple[float, float, float]:
     """Theorem 7 (a) of the draft on the exponent, for a strength proportional to the modulus."""
-    diffusion, k = 251, 3
     top, kelvin = max(n["n"] for p in pairs for n in p[6:8]), max(p[2] for p in pairs) + KELVIN
     theta = GAS * kelvin**2 * 1.09 / 1810 / (1 - 1.09 * (kelvin - 300) / 1810) / 1000
-    value = diffusion + theta * (top - k)
+    return DIFFUSION + theta * (top - 3), theta, top
+
+
+def limit(pairs: list) -> str:
+    value, theta, _ = proportional(pairs)
     low = min(pairs, key=lambda p: p[4])
-    return f"For comparison, let the strength be proportional to the modulus, with θ of at most {theta:.1f} kJ/mol, and let the creep rate be proportional to the coefficient of self-diffusion of ferrite with {diffusion} kJ/mol and to σ³ F(σ/s). Then Q = Q_D + θ(n − 3). With the largest n_r of Table 6, this is {value:.0f} kJ/mol. The lowest value of Table 6, {low[4]:.0f} ± {low[5]:.0f} kJ/mol, is higher by {(low[4] - value) / low[5]:.1f} standard errors."
+    return f"For comparison, let the strength be proportional to the modulus, with θ of at most {theta:.1f} kJ/mol, and let the creep rate be proportional to the coefficient of self-diffusion of ferrite with {DIFFUSION} kJ/mol and to σ³ F(σ/s). Then Q = Q_D + θ(n − 3). With the largest n_r of Table 6, this is {value:.0f} kJ/mol. The lowest value of Table 6, {low[4]:.0f} ± {low[5]:.0f} kJ/mol, is higher by {(low[4] - value) / low[5]:.1f} standard errors."
 
 
 def common() -> str:
@@ -454,7 +463,7 @@ def tables() -> dict[str, str]:
         "minimum": exponents(pipe),
         "states": state,
         "ranges": words,
-        "laws": laws(pipe),
+        "laws": laws(pipe)[0],
         "grade 91": grade91(),
         "crossing": cross,
         "steady": steady(spread),
@@ -464,6 +473,83 @@ def tables() -> dict[str, str]:
         "common": common(),
         "criteria": criteria(pipe, found, points, pairs, spread),
     }
+
+
+def rates(curve: np.ndarray, stiffness: float, width: float = WIDTH) -> list:
+    """Creep rate along a relaxation test at stresses in steps of 2 %."""
+    top, low = curve[0, 1], curve[-1, 1]
+    found = []
+    for s in np.geomspace(top, low, max(int(math.log(top / low) / 0.02), 2)):
+        here = local(curve, s, width)
+        if here and here["rate error"] < 0.3:
+            found.append([s, here["rate"] / stiffness])
+    return found
+
+
+def figures() -> dict:
+    """Numbers of the graphs in theory.html."""
+    pipe = Pipe()
+    _, found = states(pipe)
+    _, points = crossing()
+    _, pairs = energies()
+    _, spread = ranges(pipe, found)
+    _, ratios = laws(pipe)
+    everything = [n for v in spread["n_i"].values() for n in v]
+    lower = [1 / v for v in ratios if v < 1]
+    value, _, top = proportional(pairs)
+    lowest = sorted(pipe.minimum.items())
+    data = others()
+    about = {r["test"]: r for r in read("relaxation.csv")}
+    creep = {}
+    for stress, c in pipe.creep.items():
+        high = c.rate(c.t[ENOUGH // 2]) if len(c.t) > ENOUGH else c.rate(c.t[0])
+        creep[stress] = [high, pipe.minimum[stress]]
+    return {
+        "minimum": lowest,
+        "creep": creep,
+        "relaxation": {
+            k: rates(relaxing(v), pipe.stiffness[k]) for k, v in pipe.relaxation.items()
+        },
+        "states": [
+            {
+                "stress": f[0],
+                "test": f[1],
+                "rate": f[3],
+                "nr": f[2]["n"],
+                "ni": f[5],
+                "error": f[6],
+                "hours": [f[2]["hours"], f[4]],
+                "modulus": pipe.stiffness[f[1]],
+            }
+            for f in found
+            if f[7]
+        ],
+        "cross": [
+            {
+                "strain": about[k]["strain_percent"],
+                "points": data[k].tolist(),
+                "rates": rates(data[k][data[k][:, 0] > 10], 1, 1.2),
+            }
+            for k in CROSS
+        ],
+        "local": [
+            [s, *[[o["n"], o["error"], o["rate"], o["hours"]] for o in (a, b)]]
+            for s, _, a, b, _ in points
+        ],
+        "spread": [min(everything), max(everything)],
+        "factors": [min(lower), max(lower)],
+        "limit": [DIFFUSION, value, top],
+        "energies": [[about[p[0]]["source"], p[1], p[2], p[3], p[4], p[5]] for p in pairs],
+    }
+
+
+def brief(x):
+    """Four significant digits."""
+    if isinstance(x, dict):
+        return {str(k): brief(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [brief(v) for v in x]
+    return float(f"{x:.4g}") if isinstance(x, float) else x
 
 
 def main() -> None:
@@ -482,6 +568,16 @@ def main() -> None:
         if count != 1:
             raise SystemExit(f"README.md: {count} places for {name}")
     page.write_text(text, encoding="utf-8")
+    page = HERE / "theory.html"
+    if page.exists():
+        block = f"/* data */\n{json.dumps(brief(figures()), ensure_ascii=False)}\n/* end of data */"
+        text = page.read_text(encoding="utf-8")
+        text, count = re.subn(
+            r"/\* data \*/\n.*?/\* end of data \*/", lambda m: block, text, flags=re.S
+        )
+        if count != 1:
+            raise SystemExit("theory.html: no place for the data")
+        page.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
