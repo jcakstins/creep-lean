@@ -41,3 +41,21 @@ The last factor is the slope of the creep curve ln R against strain ε in a cree
 **P14 (common rate factor).** For the minimum creep rates and the times to rupture of one product of Grade 91 at the same stress, the two activation energies are compared. A common factor D(T) is excluded if they differ by more than two standard errors. If the source gives only fitted equations, the result is an indication.
 
 **Each data set that is found is listed,** also if it is not used, with the reason. No value is used outside the range of its tests.
+
+## First amendment: P92 pipe at 650 °C, and a second method
+
+**Order of work.** The criteria P12 to P14 were committed before the search for relaxation tests. The tests of Khayatzadeh et al. (2017) on a P92 pipe at 650 °C were then read: six tests at constant load between 40 and 170 MPa and four relaxation tests with elastic follow-up. The method below was derived after n_r of these tests had been seen. Its application to P92 is therefore not a blind test. Its application to any further steel is one, because the criterion P15 is committed before further data are searched for.
+
+**P12b is not satisfied.** n_r is not constant. It decreases with decreasing stress.
+
+**Method of equal state.** Let one variable X describe the microstructure, R = f(σ, T, X), and let f be strictly monotonic in X. If a relaxation test and a test at constant stress have the same temperature, the same stress and the same creep rate, they have the same X at these moments. The slope (d ln R/dε)_c of Theorem 2 is then that of the measured creep curve, and
+
+  n_i = n_r + (Zσ/E)(d ln R/dε)_c .
+
+Corollary: if the creep rate of the relaxation test is equal to a stationary creep rate at the same stress, n_i = n_r.
+
+**P15.** For 9 to 12 % Cr steels for which relaxation tests and creep curves at constant stress of the same heat are found:
+
+- a. n_i from the method of equal state is between 8 and 16 at every intersection within both measured ranges. This is the range of the values of T91 from increments of stress (9.7 to 14.3) extended by two standard errors of about 15 %. A value of n_i equal to n_m within two standard errors, where n_m is below 8, rejects the conclusion that the microstructure follows the stress with a delay.
+- b. Intersections at the same stress and temperature with different relaxation tests give the same n_i within two standard errors. Otherwise one state variable is not sufficient.
+- c. An intersection is used only if the creep curve there has at least five measured points at shorter and five at longer times, and the relaxation test at least five points within a factor of 1.3 of the stress. Other intersections are listed and not used.
