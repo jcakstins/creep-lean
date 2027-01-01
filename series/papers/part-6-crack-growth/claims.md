@@ -103,7 +103,7 @@ Lean: F10.
 
 ### `wall-size`
 
-> For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of 189 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
+> For a tube of Type 316H steel at 550 °C with a Young's modulus of 146 GPa, a proof stress of 189 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits are 14 and 2.7 mm. The toughness was measured at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
 
 Lean: F11. Source: for the axial crack computed, `fracture` in `paper/results.json`.
 

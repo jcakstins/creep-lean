@@ -187,19 +187,14 @@ Here $f(1)$ is the assessment curve at collapse, $K_\mathrm{mat}$ the toughness,
 and $m$ a number determined by the geometry.
 
 <!-- claim: wall-size -->
-For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of 189 MPa, a
+For a tube of Type 316H steel at 550 °C with a Young's modulus of 146 GPa, a proof stress of 189 MPa, a
 homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks
 up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for
 crept Type 316H steel, the limit $T^\ast$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an
 axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits
-are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is
+are 14 and 2.7 mm. The toughness was measured at room temperature, and the limit load of the axial crack is
 taken as that of a wall that is restrained against rotation.
 <!-- end of claim -->
-
-| Crack | Limit $T^\ast$ | Limit $T^\ast$ with the proof stress increased by half |
-|---|---|---|
-| Ten times as long as deep | 28 mm | 14 mm |
-| Axial, along the whole tube | 5.6 mm | 2.8 mm |
 
 **Evidence.** Proved in Lean, with the length that describes the rotational restraint of the wall at a long
 crack in a tube. The geometry factors of long cracks and the thicknesses are computed. The toughness was

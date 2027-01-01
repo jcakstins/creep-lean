@@ -5,7 +5,7 @@ from __future__ import annotations
 import tabard as tb
 from paperkit import Sources, hours, sig
 
-from facts import Facts
+from facts import Facts, no_less
 
 
 def _table(rows: list[dict], caption: str, label: str):
@@ -117,8 +117,8 @@ def inputs(f: Facts):
         ),
         (
             "Young's modulus and Poisson's ratio, for fracture only",
-            f"{fracture['modulus'] / 1000:.0f} GPa, {poisson:g}",
-            "Assumed, close to the 146 GPa of the as-received steel [@eatonmckay2022]",
+            f"{fracture['modulus_gpa']:.0f} GPa, {poisson:g}",
+            "Modulus of the as-received steel [@eatonmckay2022]; Poisson's ratio assumed",
         ),
         ("Initial depth of the crack", f"{f.results['first_depth']:g} mm", "Assumed"),
         (
@@ -220,7 +220,7 @@ def toughness(f: Facts):
 
     def row(steel: str, state: str, tested: str, limits: dict) -> dict:
         walls = (limits["wall"], limits["wall_along"])
-        short, long = (sig(wall, 2) if wall < 100 else "over 100" for wall in walls)
+        short, long = (no_less(wall) if wall < 100 else "over 100" for wall in walls)
         return {
             "Steel": steel,
             "State": state,
@@ -245,9 +245,9 @@ def toughness(f: Facts):
         rows,
         "Toughness at the start of tearing, as J and as K, and the limit T* of @eq:wall for "
         "a tube of Type 316H steel at 550 °C with this toughness, for the tabulated crack and for "
-        "an axial crack along the whole tube. K is calculated from J by @eq:wall with the modulus "
-        "of @tbl:inputs for fracture. Aged steel was tested at the ageing temperature. The crept "
-        "steel had previously been compressed by 8 %.",
+        "an axial crack along the whole tube. The limits are rounded down. K is calculated from J "
+        "by @eq:wall with the modulus of @tbl:inputs for fracture. Aged steel was tested at the "
+        "ageing temperature. The crept steel had previously been compressed by 8 %.",
         "tbl:toughness",
     )
 

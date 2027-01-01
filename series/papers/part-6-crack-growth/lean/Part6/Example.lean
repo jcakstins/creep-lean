@@ -840,12 +840,12 @@ theorem thin_wall {a σ : ℝ} (ha : 0 ≤ a) (ha2 : a < 2) (hσ : 0 ≤ σ) (h 
 /-- `F10` and `F11`: with a toughness of 15 kJ/m², no crack up to 0.8 of the wall fractures before
 its ligament yields in a tube of Type 316H with a wall of 28 mm. In a wall of 29 mm there is one. -/
 theorem tube_walls : (∀ x ∈ Icc (0 : ℝ) 0.8, ∀ σ, 0 ≤ σ → σ ≤ 189 * (1 - x) →
-      tubeFactor x * σ * √(Real.pi * (x * (28 / 1000))) / √(144000 * (15 / 1000) / (1 - 0.3 ^ 2))
+      tubeFactor x * σ * √(Real.pi * (x * (28 / 1000))) / √(146000 * (15 / 1000) / (1 - 0.3 ^ 2))
         ≤ optionCurve 0.6 (σ / (189 * (1 - x)))) ∧
     ∃ x ∈ Icc (0 : ℝ) 0.8, ∃ σ, 0 ≤ σ ∧ σ ≤ 189 * (1 - x) ∧
       optionCurve 0.6 (σ / (189 * (1 - x))) <
         tubeFactor x * σ * √(Real.pi * (x * (29 / 1000)))
-          / √(144000 * (15 / 1000) / (1 - 0.3 ^ 2)) := by
+          / √(146000 * (15 / 1000) / (1 - 0.3 ^ 2)) := by
   obtain ⟨k, h1, h2, h⟩ := tube_wall_limit
   refine ⟨(h 15 28 (by norm_num) (by norm_num)).2 (by linarith), ?_⟩
   have hn := mt (h 15 29 (by norm_num) (by norm_num)).1 (by linarith)

@@ -174,7 +174,7 @@ was = "For a tube of Type 316H steel at 550 °C with a homogeneous wall without 
 why = "The limits that follow depend on the modulus and on the square of the proof stress, which differ between casts and sources. With 160 GPa, the value of the table of inputs for dwells, the 28 mm are 31 mm. With a proof stress of 130 MPa they are 60 mm."
 verdict = "repaired"
 severity = "minor"
-now = "For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of 189 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness,"
+now = "For a tube of Type 316H steel at 550 °C with a Young's modulus of 146 GPa, a proof stress of 189 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness,"
 
 [[fault]]
 found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
@@ -239,3 +239,11 @@ why = "The values are 1.246 to 1.351 and 1.694 to 1.833. \"Stays within\" makes 
 verdict = "repaired"
 severity = "minor"
 now = "the mean ratio is 1.25 to 1.35 at the smaller spacing and 1.69 to 1.83 at the larger one."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "| Young's modulus and Poisson's ratio, for fracture only | 144 GPa, 0.3 | Assumed, close to the 146 GPa of the as-received steel [@eatonmckay2022] |"
+why = "No source for 144 GPa was found. The proof stress beside it is from a source that also gives the modulus, 146 GPa. The limits were also rounded to the nearest number and not down: 2.75 mm was printed as 2.8 mm."
+verdict = "repaired"
+severity = "minor"
+now = "| Young's modulus and Poisson's ratio, for fracture only | 146 GPa, 0.3 | Modulus of the as-received steel [@eatonmckay2022]; Poisson's ratio assumed |"
