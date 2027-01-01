@@ -1726,6 +1726,245 @@ words = "bc5b20c92b13a681"
 lean = "bd82242e6d737d07"
 
 [[review]]
+result = "graded-layer: Theorem 1"
+verdict = "holds"
+tried = "Repeated the proof. Mean stress 0, one slice, no other part, equal slices. The table of computed factors recalculated for the four layers and three profiles in a round bar of 7 mm: 1.23 to 1.45."
+compared = "Positive fractions and constants of slices and other parts, n > 0 and S >= 0 are hφ, hA, hψ, hB, hn, hP. The load of the layer follows from the two sums with one value S. meanStrength and equivalentCoefficient are the printed mean and its power -n. Lean proves that the mean of the constants is not stronger, the page says too weak: true for slices that differ. The lead now names the Norton law with one exponent and the slice with the highest creep strength."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "906e6c8ebb1ac7a4"
+lean = "069987df3c72161a"
+
+[[review]]
+result = "graded-layer: Theorem 2"
+verdict = "holds"
+tried = "m1 = 0 (equal rates), one slice, a strongest slice below the surface (the surface then has 0.75 times the stress of the uniform layer for strengths 1.2, 2.0, 1.6). Repeated the insertion. Damage factors of the table recalculated: 2.5 to 5.1. Graph at the ends of its controls."
+compared = "S > 0, one bulk, one factor C > 0, one n1 and m1 >= 0 are hP, hφB, hAB, hC, hm1 of graded_section_against_uniform, and the strongest slice is the condition of uniform_layer_damage_understates. The statement has all of them, and now also the lead and the row of the chapter page, which names the power law. New sentence on another ductility factor at the surface: 1000 random layers agree with the ratio times the quotient of the two factors, to 2e-15; it is the third row of the further results."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "295926e724f239c0"
+lean = "0a35da80aedf3ca3"
+
+[[review]]
+result = "graded-layer: Theorem 3"
+verdict = "holds"
+tried = "Both formulas in the 328 random sections, the sum |q_i| + a below the theorem included. Equation gained at t = 0. Graph of the slices against the limits at the first and at end settings."
+compared = "The first equation needs only IsBars, and the page asks for no more. The second has hE, hφ, hf, hs, hr, and lo and hi as the smallest and largest over-strain, which is the printed allowance. The example with 12 rings below now names its paper and its assumptions. The lead now has all conditions. The sentence on what a specimen records, below the theorem, does not name them (N5, minor, outside the sealed text)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "ce4f46878b685e81"
+lean = "bcb09b9415f9d537"
+
+[[review]]
+result = "graded-layer: Theorem 4"
+verdict = "holds"
+tried = "The difference of two creep strains was at least -2a in all 328 random sections. Equality in the condition, equal parts (i = j only with a = 0), a ductility of zero. Exercise 2 recalculated."
+compared = "All conditions of bars_damage_order are printed through 'all conditions of Theorem 3', the condition on the ductilities is hd with <= in both. The row of the chapter page has the same conditions. The caption of crack-order and the sentence above the theorem now agree with it, the case of equality included."
+unchecked = "the constructed cases with the reverse order at 1.96 a"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "4202ad7b63632fc0"
+lean = "45d62a517b0cdb6a"
+
+[[review]]
+result = "graded-layer: Further results"
+verdict = "holds"
+tried = "Row 1 by the inequality of Jensen, with equal slices. Row 2 by hand: constant volume gives u = -e r/2 + c/r, continuity at the axis gives c = 0, equal rates give equal stresses. Row 3 by insertion."
+compared = "Row 2 against the ten conditions of bar_steady_uniaxial_full: countable jumps, continuity of the radial stress and velocity, positive factor, one axial rate, free surface are printed; no change of volume is contained in the flow rule. At the jump radii themselves Lean says nothing of the hoop stress: harmless. Row 3 needs r > 0, printed as a positive steady rate, and no condition on m1."
+unchecked = "row 2 was not tried with numbers"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "e84d5d213894878b"
+lean = "a90cc5ac29e293b5"
+
+[[review]]
+result = "layer-dwell: Theorem 1"
+verdict = "holds"
+tried = "130 random dwells of 1 to 6 slices with follow-up from 0.3 to 16: both identities to 3e-14, lead always below the elastic strain at the start. Steps repeated by hand. Graph follow-up-slices at three settings with an own integration."
+compared = "The identities need only IsFollowUpBars with positive moduli and fractions. The limit also needs Z > 0, rates of at least 0 for stresses of at least 0, and no compression. Lean includes the rate at zero stress, the page says in tension, which is harmless. The sentence below it now has the condition that the slice is not in compression. The largest lead of the graph is read from 400 points."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "ea59ae387d1b3bc7"
+lean = "34d830d3d13b027c"
+
+[[review]]
+result = "layer-dwell: Theorem 2"
+verdict = "holds"
+tried = "3904 and 2547 random dwells for the two directions, no violation. For starts between the limits 400 cases with 60 digits: in each there are dwells with less and dwells with more creep strain. Table onedwell recalculated. Graph slice-dwell at three settings with the closed form."
+compared = "n > 0 and starts of at least 0 for the sufficient direction (nortonSlices_creep_le), n > 1 and positive starts for the equivalence (nortonSlices_creep_le_iff), and start_criterion_iff with k^(1/n) as the strength ratio. Same conditions on the page, in the lead and in layers.html. New sentence on very long dwells: the factor tends to 2.09 from above, 2.10 for a bulk relaxed to 0.01."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "d8a0a56fb3e0ddba"
+lean = "ce4c7d8097da307d"
+
+[[review]]
+result = "layer-dwell: Theorem 3"
+verdict = "holds"
+tried = "1211 random cases of the time of equal rates, of its sign and of the creep strains before it and in long dwells, no violation. Algebra repeated, with k^((n-1)/n) = rho^(n-1) and m k^(-1/n) = mu/rho. Two settings of rates-in-dwell by an own integration with an event: 0.619 and 32.74, ratios 0.739 and 0.193. Exercise 1: 1.17."
+compared = "n > 1, positive starts, 0 < mu < rho are the hypotheses of slice_crossover and crossoverTime_pos_iff. slice_ahead_in_long_dwell does not need mu < rho, so that the page is narrower. The text below the theorem says correctly that for a positive time the slice overtakes later or not within the dwell."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a081430a53edb90e"
+lean = "123a06d3b8897e04"
+
+[[review]]
+result = "layer-dwell: Theorem 4"
+verdict = "holds"
+tried = "Next start of 500 random cycles from an elastic, perfectly plastic integration in small steps, error 2e-14. 1000 random slices over 150 cycles: in the 773 with a positive limit it is reached within 1 %, except one that converges slowly. The sequence never rises from the second dwell on, limit at most half the range. 200 000 cycles for the nine settings of start-stress. A creep rate that is positive at zero stress gives the limit -1 in place of 0."
+compared = "IsPlasticStep, nextStart_reset, nextStart_shift, startStress_tendsto_steady and steadyStart_le_half: s_k <= sigma_y, w_k >= 0, first start between 0 and yield, f(0) = 0, positive in tension, monotone, one length of the dwells. All are printed on the page. Existence of the relaxation is a hypothesis in Lean and is named in the limits. The row in layers.html now has f(0) = 0."
+unchecked = "Lecture notes bradford-2015c not read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "582f6c115d08d032"
+lean = "1db1064a9b9e7b1a"
+
+[[review]]
+result = "layer-dwell: Theorem 5"
+verdict = "holds"
+tried = "5666 and 5126 random cases for the first and the second statement, no violation. The third reduces to starts between the two limits, which were tried with 60 digits (Theorem 2). Without the limit on the yield stress the first statement is false (mu, rho, y, z = 2.297, 1.902, 2.484, 1.491), so that the condition is needed and is printed. Table ranges recalculated with outward rounding. Graph range-map at three settings, each with 60 lengths of the dwell. New example: 0.60 and 2.1 are right for a bulk relaxed to 0.7. For other lengths the ratio of the damages runs from 0.85 to 3.15 and is below one if the bulk relaxes by less than 4.6 % (0.98 at 4 %, 1.02 at 5 %), as the page now says. Equal creep with the hardening law, recomputed by bisection: 2.59 yield strains for the dwell to 0.9 and 2.83 for the dwell to 0.7."
+compared = "The two conditions on y, the two ranges, n > 0 for the first two statements and n > 1 with a strict inequality for the third are those of steadyCycle_regions and steadyCycle_between. Lean multiplies by the moduli where the page divides. The statement is the one that Lean proves. The corrected example names the steady cycle, the strain range, the dwell and the constant ductilities. One minor fault in a repeat, R5: the last sentence of the advice on cycles in layers.html (bulk relaxes by less than 4 %) leaves the strain range and the steady cycle to the sentence before it. At 3.05 yield strains the damage of the surface is higher in every dwell."
+unchecked = "The constants of the hardening law are assumed in Part 5. The damage in cycles with hardening was not calculated."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "f68771c4b1c9c6bf"
+lean = "d6baee177d8a537a"
+
+[[review]]
+result = "layer-dwell: Further results"
+verdict = "holds"
+tried = "Row 1 by hand, with units: C_s = 1e-6 mm/N, F_s = 300 mm2, L_s = 1000 mm and 150 000 MPa give Z - 1 = 0.045. Rows 2 to 4 by hand. Row 5: 800 random slices with a fixed creep strain per dwell, cycled until the start repeats, error 0. Row 6: 800 random Norton laws, smallest margin -6e-17."
+compared = "All six rows have the conditions of followUp_of_series, total_drop_le, steadyCycle_plastic, nextStart_of_followUp, steadyStart_of_repeat and scaledSlice_spec. Lean asks only for a compliance of at least 0. The units of row 1 are now mm, mm2 and mm/N, which fit the modulus in MPa. The limits of the page now name the rows with follow-up by their content."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "f417922ef6479bad"
+lean = "4f9f753dc0d11051"
+
+[[review]]
+result = "layer-tube: Theorem 1"
+verdict = "holds"
+tried = "60 random tubes (n from 0.5 to 13, b/a up to 3, one to four pieces with jumps and gradients) solved by shooting from the equations of equilibrium, flow and compatibility alone. Equivalent stress, radial stress, rate from the surface, hoop rate and axial force agree with the closed forms to 2e-10. Steps of the proof repeated by hand, with the sign of the hoop rate and zero velocity."
+compared = "0 < a < b, n > 0, P > 0, positive strength, countable set of interfaces and the integral are the hypotheses of exists_isSteadyTube and solution. The new words, the two differential equations where the strength is continuous, are the fields equil and radial of IsSteadyTube outside D. Lean has them on the open interval, so that at the bore and at the surface they are one-sided, which is harmless. Continuous radial stress and velocity are in the symbols. Lean also asks for a measurable strength, which follows from countably many jumps. That the stresses approach this state is now named as assumed."
+unchecked = "Sources boyle-1983 and hyde-1996 not read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a5192e59f5ddd4a0"
+lean = "aeb7d6fc54272ebd"
+
+[[review]]
+result = "layer-tube: Theorem 2"
+verdict = "holds"
+tried = "The two ratios, the sign of the radial stress and the limit 1/sqrt(3) at five radii of each of the 25 walls, bore and surface included. Values of the seven factors at the free surface recalculated, 0.47 to 0.69. Graphs at the ends of their controls."
+compared = "All conditions are those of Theorem 1. The largest principal stress at every radius, the inequality and the second ratio are factor_ge_surface, and the value at the surface for any function of both ratios is free_surface. The set S of Lean is the interval from the triaxiality to 1/sqrt(3) in the text. cylinder_triaxiality alone needs only sigma_r < sigma_theta. In the chapter page the row has the conditions, and the sentence above the table now excepts the tubes. The sentence below the theorem on both stresses at the surface has its condition: in 2000 random walls with the highest strength at the surface the equivalent stress there always rose."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "e5cc975f4cdb709e"
+lean = "850f1194014745bb"
+
+[[review]]
+result = "layer-tube: Theorem 3"
+verdict = "holds"
+tried = "The 39 radii of the 25 walls at which the condition holds: no excess above 2e-16. With the model of the graph, n = 1 and 12: equality for strength ratio 1, lower for 2.5, higher for 0.5, where the condition is broken, as the caption says. At r = b both sides are zero. Repeated the integral. Exercise 1: -0.432 and 0.145."
+compared = "Three parts of layer_ratio_le: the condition, the uniform case, and the strict case with r < b and a higher strength on the open interval. In the first two Lean includes the surface itself, where the printed 'between' may be read without it: one radius does not change the integral. 'A tube of one material' has the same outer radius and exponent."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "ecbaa9c948456eaa"
+lean = "8b20f8207697d76e"
+
+[[review]]
+result = "layer-tube: Theorem 4"
+verdict = "holds"
+tried = "150 random steady tubes (n from 0.3 to 16, b/a up to 4, jump and grading of the strength), integral by quadrature, stresses rebuilt from equilibrium, a factor of both stress ratios: the ratio of the times agrees with the printed one to 2e-13. Example recalculated: W/W0 = 1.027, 1.33, 1.30, 0.37. Graph surface-time at two settings."
+compared = "Same radii, pressure and exponent, two IsSteadyTube, W and W0, f > 0, a constant ductility and a factor positive at (1/sqrt 3, 2/sqrt 3) are the hypotheses of surface_damage_time_ratio. Lean also names positive strengths, countable jumps and integrability, which the page has as the conditions of Theorem 1. The row in layers.html now names the constant ductility, the same radii and pressure and the one factor for both tubes."
+unchecked = "Table of the four heat treatments not calculated again, only its source."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "c6dbb699f909984e"
+lean = "05b03c5982f750b2"
+
+[[review]]
+result = "layer-tube: Theorem 5"
+verdict = "holds"
+tried = "150 random steady tubes at random depths: hoop strain agrees to 3e-15. The new text below the theorem was tried with the factor of Spindler: in a uniform layer it does not depend on the strength, in a graded layer it changes by 26 % at the inner edge (b/a = 1.25, half of the wall, strength at the surface 2 against 1). Graph tube-growth by hand at two settings."
+compared = "The statement is that of surface_strain_of_damage: 0 <= x <= b - a, F d a given constant, damage integral equal to one. The text below it now separates the creep strain, which needs no strength, from the damage, which needs F at the depth. The table says that it uses the factor at the free surface. The eighth factor now has its source (1.14 and 0.84 recomputed), and the factor of a graded layer is said to be able to change, which is right."
+unchecked = "Of the table of the factors, the hoop strains of all forms but the first. Review article wen-2016 not read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "00d64864495cd4b8"
+lean = "e3ac595e6f689b1b"
+
+[[review]]
+result = "layer-tube: Further results"
+verdict = "holds"
+tried = "Rows 1 and 2: 150 walls of 2 to 6 random rings against quadrature, error 1e-14. Row 3 follows from the stress formula. Row 4: 2000 random states, 4e-14. Row 5: 300 random n > 1/2 and p, q with p + 3q/2 >= 0 on triaxialities from 0.001 to 3, no factor rises. Row 6: 2000 random displacements, never above the limit."
+compared = "Each row against its theorem: wallStrength_rings, uniform_layer_in_tube, reduced_stress_lt_iff, spindler_cylinder, published_factors_antitone, cylinder_strain_from_surface. Conditions agree. The inequality sigma_r <= 0 of spindler_cylinder belongs to a further conclusion that the page does not print in this row. In row 6 Lean has the limit of the sum as a hypothesis, as the page says."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "b4ff37e8913e871e"
+lean = "fd5e1072378e97b9"
+
+[[review]]
+result = "layer-under-load: Theorem 1"
+verdict = "holds"
+tried = "Work of the cycle by hand for both forms, signs, E' = E, x < 0 and x = 0. Graph elastic-forms at mu = 1.6 and at the end 2.0."
+compared = "E < E' and x not zero are the hypotheses of total_form_gains, and the printed work is its conclusion. The sentence on finite element programs above the theorem now names the calculation with CalculiX (one element, held.py) and the manual of Abaqus."
+unchecked = "Sources bazant-1979 and abaqus-2016 not read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "9fc16d4308576b32"
+lean = "0610a7a3608106f9"
+
+[[review]]
+result = "layer-under-load: Theorem 2"
+verdict = "holds"
+tried = "3000 random sections (area fraction 0.01 to 0.9, both moduli with five jumps, laws with flat and steep parts, rates of the layer that oscillate within the two conditions only): the stress never leaves the limits. Equality and a rate of the layer that is negative are included. Graph stress-drift at three settings."
+compared = "Start at the mean stress, monotone law of the bulk, r_L <= f_B(P) below P, and the rate above s are the four hypotheses of IsLayered.stress. 0 < phi < 1, positive moduli and the right derivatives are fields of IsLayered and are printed. The example (1.355, 158 MPa), the solution of Exercise 2 and the caption are corrected: for a faster layer the fourth condition holds with the mean stress as the limit."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "f9177677962ed51b"
+lean = "73d7b38e495a56e7"
+
+[[review]]
+result = "layer-under-load: Theorem 3"
+verdict = "holds"
+tried = "The same 3000 sections with moduli that only grow: lower and upper limit of the lag, creep strain <= gained strain <= plain section, and both limits of the damage with a ductility that changes in time. Smallest margin -4e-13, which is rounding. Integration by parts repeated by hand. Graph layer-lag at two settings, one at the end of both ranges."
+compared = "Conditions of Theorem 2 as the interval for the stress, both compliances antitone, creep rate at most r_L, least ductility positive: the hypotheses of lag, creep_le_plain and damage. The text also asks for a creep rate of at least 0, which Lean does not need here. Lean has the damage at the end T, which is any time. The row in layers.html now has the condition on the law of the bulk. The text below the theorem names two properties of the layer. They imply the third and the fourth condition of Theorem 2 if the bulk does not creep at zero stress."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "6a31384654df8de9"
+lean = "bbe19b9ddd31d748"
+
+[[review]]
+result = "layer-under-load: Theorem 4"
+verdict = "holds"
+tried = "3344 random pairs of sections, 1797 of them with a second layer that starts above sigma_lim: order of the stresses and limit of the excess never violated. All steps and the form for elastic loading repeated by hand. Then the repeats: a bulk with tertiary creep reverses the order of the stresses (1.477 P against 1.439 P). The layer formed under load creeps 2.5 times as much as the other for formation time 3, strength ratio 2.5. Graph layer-sequence at seven settings."
+compared = "The printed theorem has all hypotheses of whole_life: constant modulus of the bulk, one law of the bulk in both sections, kL <= kappa_L, antitone kappa_L, monotone f_L, rate at least f_L at its own stress, start at P or above, and the condition up to s. Lean allows f_L to depend on time, the text does not use this. The row in layers.html now has every hypothesis. The advice is limited to the stress and says that creep strain and damage are not proved."
+unchecked = "Table of the walls compared with results.json, not calculated again."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "fb5398c453a9a1e3"
+lean = "b7e11e09c44a2840"
+
+[[review]]
+result = "layer-under-load: Theorem 5"
+verdict = "holds"
+tried = "2800 random sections of 2, 3, 5 and 8 fibres with laws that change in time and with the stress between that of the surface and that of the core: no compression, order of the stresses, and both limits of the creep strain hold. Mean stress from 0 to 1.3. Steps of the proof repeated by hand. Graph layer-front at three settings with an own integration."
+compared = "Positive fractions with sum 1, one constant modulus, equal strains, balance, creep in the direction of the stress, laws of surface and core monotone, law of the core constant in time, order of the laws for stresses of at least 0: the hypotheses of slowest_fibre, all printed. The sentence below the theorem names the order of the creep rates, now at equal stress, and the modulus."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "3c385deb315a5529"
+lean = "9b2ef2ed2c76a663"
+
+[[review]]
+result = "layer-under-load: Further results"
+verdict = "holds"
+tried = "Row 1: 3000 cases with rates below the larger of two laws. Rows 2 and 3: 4178 cases. Row 4: 2348 cases with a hardening bulk, which flows again in 755 and passes the limit of Theorem 4 in 24 of them, never the printed limit."
+compared = "Rows against creep_le_fastest, finished_creep_le_plain, excess and whole_life_of_yield. In row 4 Lean asks for a strictly increasing yield stress, flow only at yield, flow not negative and p_0 <= q, all printed. The new words of row 2, never below the stress at the start, are the conclusion of finished_creep_le_plain. The advice in layers.html now asks that the bulk does not yield again after loading, without which the allowance fails (0.67 % against 0.075 %)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "fa5f4a5f2d88bb8c"
+lean = "5e123726fea4eaae"
+
+[[review]]
 result = "life-tests: Two bounds of the creep power"
 verdict = "holds"
 tried = "60 random bodies of 1 to 4 points with 1 to 3 motions of constant volume, n from 0.3 to 8: 2.4 million pairs of a stress field in equilibrium and a motion, and no lower bound above an upper bound. Where the search for the best motion converged, the two bounds agreed there within 0.6 %."
@@ -2135,6 +2374,68 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "89247fca11cba8a3"
 lean = "5341278d8ade19fd"
+
+[[review]]
+result = "parallel-bars: Theorem 1"
+verdict = "holds"
+tried = "Repeated the algebra of steps 1 to 3. Mean stress 0, one part, equal parts. Looked for a second steady state in compression. The pair (0.5, 1.5) and (-1, 3) with n = 2, A = (1, 1/9), which the first version allowed, is excluded by the rate now printed for compression: -1 in one part and +1 in the other."
+compared = "Positive A_i, n and area fractions and S >= 0 are hA, hn, hφ, hP of nortonBars_steady. Strictly rising laws are hf of bars_steady_unique, which also needs positive fractions (printed in the sentence before). In Lean the Norton law is odd in compression. The symbols now say so, and with it the law rises strictly for every n > 0 and the steady state is the only one. Lean does not need the fractions to add up to 1."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "04ca8825c68185e0"
+lean = "984ab966464c25f8"
+
+[[review]]
+result = "parallel-bars: Bulk and layer"
+verdict = "holds"
+tried = "Derived both formulas from Theorem 1 by hand. Ratio 1, ratio below 1 (the factor is then below 1), mean stress 0. Numbers of the example, of Exercise 1 and of six cases of the table of allowances recalculated."
+compared = "Positive fractions and constants are in both theorems. n > 0 and S >= 0 are those of layer_rate_reduction. nortonSteady_strength has no condition on n, where the page says one exponent: harmless. Lean states the reduction as a product, and the page divides and adds S > 0. Bar 1 is the bulk, as printed. The chapter page now repeats this factor with 1.3 and 6.2 (both correct) and compares it with the ratio of the ductilities: the sign of the long-term difference in damage agreed in seven integrated sections, with factors of 3.3 to 3.7 on both sides of 3.47. The long-term sentence there was tried with the strength ratios 0.9, 1.05, 1.35 and 2."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "98c6cb7a9371e54d"
+lean = "c4724220e625305a"
+
+[[review]]
+result = "parallel-bars: Lemma"
+verdict = "holds"
+tried = "Equality at the start, touching without crossing, a corner (right derivative only), end of the interval, and the case in which u exceeds v only at the end. Followed the four steps: s is below the end because the functions are continuous, and the right derivative at s exists."
+compared = "Continuity on the closed interval, right derivatives on the half-open one, u(0) <= v(0) and the condition only where u > v are hu, hv, hu', hv', h0 and hcross. Lean has any interval [a, b], the page [0, T_h]."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "34ab298623e8beb6"
+lean = "f020196e2cfadba3"
+
+[[review]]
+result = "parallel-bars: Theorem 2"
+verdict = "holds"
+tried = "155 random sections of two parts with power, sinh, threshold and saturating laws, loads of both signs and random mismatch: no limit exceeded by more than 6e-10, both directions of the exchange of names included. Repeated steps 1 to 7. A layer with a flat law sheds stress and creeps at exactly the steady rate, which the text 'at least as much' now allows."
+compared = "Conditions 1 to 3 are hf1, hf2, hss (redistLaw = 0 at the steady stress) and hstart. Equations balance, compat and law are the fields of IsTwoBar with m = m_L - m_B, continuity of the creep strains and the constant mismatch strains (no yielding after loading) are printed in the symbols. The printed limits follow from those of Lean with sigma_L(t) >= sigma_L*, as the page says. The formula of the allowance is twoBar_spread_eq_allowance. Repeats read again: the lead, the limits, the example, the table of allowances (six rows recalculated), the caption of strain-parts and the advice on a layer present before the load have their conditions and numbers. A bulk that yields again after loading breaks the limit (0.39 % against 0.105 % in the example, hardening of 5000 MPa), which the page now says."
+unchecked = "the exchange of the two names is not a theorem named on the label; it follows by renaming the bars"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "2fc39863d0162c93"
+lean = "3b717a0a48797a0c"
+
+[[review]]
+result = "parallel-bars: Theorem 3"
+verdict = "holds"
+tried = "173 random sections of three and five parts, the same laws: no printed limit exceeded. The idea of the proof as now printed: in 60 further sections of 3 to 5 parts the largest over-strain at the start less creep strain in excess of steady creep never rose, while the largest over-strain itself rose in 3."
+compared = "Positive moduli and fractions, laws that do not fall, steady state: hE, hφ, hf, hs, hr. lo and hi are the smallest and the largest over-strain, as the page says. All fields of IsBars are printed, continuity in the symbols. The three inequalities are the three theorems. The row of the chapter page has all conditions, now also that no part yields after loading (constant m in IsBars), and names the moduli."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "cc41ab789c6b9fb5"
+lean = "b669efe08c8172db"
+
+[[review]]
+result = "parallel-bars: Further results"
+verdict = "holds"
+tried = "Derived the time constant by linearisation, the two rows on times from Theorem 2, and the condition rho <= mu. Single bar with the equation and the follow-up factor now printed: 80 random pairs, in 34 of them the bulk sheds stress, no excess above 5e-16. With the factor of the layer instead the limit fails for a bulk that sheds stress (0.965 S against 0.931 S)."
+compared = "Eight rows against eight theorems. In twoBar_le_floorDwell the single bar has the modulus, the law, the start stress and the follow-up factor of the bar that sheds stress. The row now prints its equation and the exchange of the indices for the bulk. The steady rate in it is f2 at the steady stress. Differences without harm: twoBar_time_to_strain does not need a positive steady rate, which is printed; the time constant needs a hold without end, which the limit implies; n > 0 is not needed in elastic_start_ge_steady_iff. Slices: every part has at least one slice because its fraction is positive."
+unchecked = "the sections of the book of Boyle and Spence named for the energy"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "1f56c6ffa52b3db8"
+lean = "302535a6521f8a1e"
 
 [[review]]
 result = "path-theorems: Equation along the path"
