@@ -262,26 +262,29 @@ All lengths, which are the side of the cell, the annihilation distance, the mean
 **Table 8. Simulated creep rate R/σ³, in units of the simulation.** ± denotes one standard error. The column with the fine time step has a quarter of the usual time step.
 
 <!-- two speeds -->
-| σ/s | S = 100, L = 15 | S = 1000, L = 15 | S = 3000, L = 15 |
-|---|---|---|---|
-| 0.3 | 0.0065 ± 0.0002 | 0.00062 ± 0.00001 | 0.00022 ± 0.00001 |
-| 0.4 | 0.0069 ± 0.0002 | 0.00070 ± 0.00002 | 0.00023 ± 0.00001 |
-| 0.5 | 0.010 ± 0.000 | 0.0012 ± 0.0001 | 0.00035 ± 0.00001 |
-| 0.55 | 0.017 ± 0.001 | 0.0017 ± 0.0001 | 0.00054 ± 0.00003 |
-| 0.6 | 0.034 ± 0.002 | 0.0037 ± 0.0002 | 0.0012 ± 0.0001 |
-| 0.65 | 0.072 ± 0.003 | 0.012 ± 0.001 | 0.0037 ± 0.0002 |
-| 0.7 | 0.19 ± 0.01 | 0.054 ± 0.002 | 0.019 ± 0.001 |
-| 0.75 | 0.30 ± 0.01 | 0.17 ± 0.02 | 0.11 ± 0.01 |
-| 0.8 | 0.43 ± 0.01 | 0.38 ± 0.02 | 0.33 ± 0.03 |
-| 0.9 | 0.52 ± 0.00 | 0.52 ± 0.01 | 0.51 ± 0.00 |
-| 1 | 0.57 ± 0.01 | 0.57 ± 0.00 | 0.58 ± 0.00 |
-| 1.25 | 0.65 ± 0.00 | 0.65 ± 0.01 | 0.65 ± 0.00 |
-| 2 | 0.70 ± 0.00 | 0.70 ± 0.00 | 0.70 ± 0.00 |
-| largest n (interval of σ/s) | 16 ± 1 (0.65 to 0.7) | 24 ± 1 (0.65 to 0.7) | 29 ± 2 (0.7 to 0.75) |
-| mean n, σ/s from 0.3 to 1 | 6.7 | 8.7 | 9.6 |
+| σ/s | S = 100, L = 15 | S = 100, L = 15, fine time step | S = 100, L = 22 | S = 100, L = 30 | S = 1000, L = 15 | S = 1000, L = 22 |
+|---|---|---|---|---|---|---|
+| 0.3 | 0.00693 ± 0.00010 | 0.0068 ± 0.0001 | 0.0068 ± 0.0001 | 0.0068 ± 0.0001 | 0.000678 ± 0.000006 | 0.000701 ± 0.000006 |
+| 0.4 | 0.0073 ± 0.0001 | 0.0072 ± 0.0002 | 0.0074 ± 0.0002 | 0.00730 ± 0.00006 | 0.00075 ± 0.00001 | 0.00073 ± 0.00001 |
+| 0.5 | 0.0106 ± 0.0002 | 0.0105 ± 0.0004 | 0.0110 ± 0.0003 | 0.0115 ± 0.0003 | 0.00105 ± 0.00002 | 0.00111 ± 0.00002 |
+| 0.55 | 0.0166 ± 0.0008 | 0.0138 ± 0.0008 | 0.022 ± 0.002 | 0.022 ± 0.002 | 0.00168 ± 0.00008 | 0.0023 ± 0.0003 |
+| 0.6 | 0.034 ± 0.001 | 0.029 ± 0.002 | 0.054 ± 0.004 | 0.075 ± 0.005 | 0.0034 ± 0.0002 | 0.0084 ± 0.0007 |
+| 0.65 | 0.074 ± 0.003 | 0.077 ± 0.004 | 0.174 ± 0.006 | 0.207 ± 0.004 | 0.0107 ± 0.0006 | 0.078 ± 0.002 |
+| 0.7 | 0.194 ± 0.009 | 0.19 ± 0.01 | 0.294 ± 0.006 | 0.311 ± 0.004 | 0.051 ± 0.003 | 0.286 ± 0.002 |
+| 0.75 | 0.304 ± 0.009 | 0.31 ± 0.02 | 0.38 ± 0.01 | 0.385 ± 0.005 | 0.20 ± 0.02 | 0.376 ± 0.004 |
+| 0.8 | 0.415 ± 0.006 | 0.410 ± 0.009 | 0.447 ± 0.008 | 0.45 ± 0.01 | 0.35 ± 0.03 | 0.440 ± 0.005 |
+| 0.9 | 0.516 ± 0.005 | 0.513 ± 0.006 | 0.545 ± 0.009 | 0.533 ± 0.008 | 0.528 ± 0.005 | 0.536 ± 0.007 |
+| 1 | 0.576 ± 0.006 | 0.575 ± 0.007 | 0.588 ± 0.006 | 0.583 ± 0.002 | 0.576 ± 0.004 | 0.590 ± 0.005 |
+| 1.25 | 0.649 ± 0.004 | 0.663 ± 0.006 | 0.651 ± 0.006 | 0.637 ± 0.007 | 0.650 ± 0.004 | 0.651 ± 0.005 |
+| 2 | 0.701 ± 0.004 | 0.704 ± 0.006 | 0.693 ± 0.005 | 0.690 ± 0.008 | 0.706 ± 0.005 | 0.689 ± 0.008 |
+| largest n (interval of σ/s) | 16 ± 1 (0.65 to 0.7) | 15 ± 1 (0.6 to 0.65) | 18 ± 1 (0.6 to 0.65) | 17 ± 1 (0.55 to 0.6) | 24 ± 1 (0.65 to 0.7) | 31 ± 1 (0.6 to 0.65) |
+| mean n, σ/s from 0.3 to 1 | 6.7 | 6.7 | 6.7 | 6.7 | 8.6 | 8.6 |
 <!-- end of two speeds -->
 
-The values between σ/s = 0.5 and 0.8 depend on the size of the cell and on the time step: in a trial with S = 100 and σ/s = 0.6, a cell with L = 30 gave more than twice the rate of Table 8. The calculation with several cells is not complete. No conclusion on the position and the width of the steep range, or on the value of the exponent in it, is drawn from Table 8.
+At σ/s up to 0.4 and from 0.9 the rates in the different cells agree within 7 %. In the steep range between them they depend on the size of the cell, and for S = 100 and σ/s = 0.6 they still increase from L = 22 to L = 30. The position of the steep range and the local exponents in it are therefore not converged.
+The largest exponent between neighbouring stresses is 15 to 18 for S = 100 and 24 to 31 for S = 1000. The mean exponent from σ/s = 0.3 to 1 is 6.7 and 8.6. It does not depend on the size of the cell, because by Theorem 8 it is given by the rates at the two ends of this range.
+
+The simulation shows that one athermal strength is sufficient for an exponent well above 3. It does not show that this is the mechanism in steel. The reduced mobility is prescribed and not derived, and the exponents are not compared with measured values.
 
 **Table 9. Exponent of Theorem 12 with k = 3 and β = 7,** a distribution of strengths. This distribution has not been measured in steel. The data for Type 304 do not discriminate between a single strength and a distribution.
 

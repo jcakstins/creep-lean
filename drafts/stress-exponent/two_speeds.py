@@ -88,7 +88,7 @@ def table(found: dict) -> str:
     for k, ratio in enumerate(RATIOS):
         cells = []
         for mean, error in found.values():
-            digits = 1 - math.floor(math.log10(mean[k]))
+            digits = -math.floor(math.log10(error[k]))
             cells.append(f"{mean[k]:.{digits}f} ± {error[k]:.{digits}f}")
         lines.append(f"| {ratio:g} | {' | '.join(cells)} |")
     x = np.log(RATIOS)

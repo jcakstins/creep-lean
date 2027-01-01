@@ -42,4 +42,4 @@ The table numbers are those of the present [README.md](README.md).
 25. the prediction for tests at constant microstructure, and the candidates for a strength that depends on temperature only;
 26. missing conditions of Theorem 7 (e), a test of the tubes at 725 °C that had been left out without notice, and the title.
 
-The simulation with several sizes of the cell and the corrections 20 to 26 have not been reviewed again.
+The corrections 20 to 26 have not been reviewed again. The simulation with several sizes of the cell was calculated after the reviews. For S = 100 and cells with L = 22 and 30 its values agree with the independent runs of the second review.
