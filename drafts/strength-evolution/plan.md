@@ -1,0 +1,43 @@
+# Plan: change of the strength of steel during creep
+
+**State of knowledge.** Written before the literature was searched for stress relaxation tests on tempered martensitic steels with 9 to 12 % Cr, and before such a test was read. Known are the results of the draft [`stress-exponent`](../stress-exponent/README.md): in a T91 tube the exponent after small increments of stress is 11.8 ± 0.8 at 640 and 665 °C (58 to 98 MPa), and the exponent of the lowest creep rate is 7.5 ± 0.8 at 665 °C. It is known in general that relaxation tests of steels give a power law over a limited range of stress.
+
+## Definitions
+
+- **State.** All quantities of the microstructure on which the creep rate depends besides the stress σ and the temperature T: dislocation densities, subgrain size, particle sizes and spacings. Their number is not assumed.
+- **Strength.** A property of the state with the dimension of stress that enters the equation of the creep rate only through the ratio of the applied stress to this property, and whose increase never increases the creep rate. The elastic modulus and the tensile strength are not meant.
+- **Length.** A dimension of the microstructure that enters the equation of the creep rate and is not determined by the applied stress, for example the spacing of particles. A dislocation spacing that is inversely proportional to the stress is not such a length.
+- **n_i, Q_i.** Exponent and activation energy of the creep rate at constant state: n_i = ∂ ln R/∂ ln σ and Q_i = R_g T² ∂ ln R/∂T.
+
+## Theory
+
+**A. Equation of state.** Let ln R = f(ln σ, T, X), where X is the state, a vector of any dimension, and let its rate of change depend on σ, T and X only. f is differentiable. For every test, at every moment,
+
+d ln R/dt = n_i d ln σ/dt + Q_i/(R_g T²) dT/dt + (d ln R/dt)_c,
+
+where the last term belongs to a creep test at constant σ and T that has the same σ, T and X at this moment.
+
+**B. Relaxation.** At constant total strain and temperature, with Young's modulus E, σ decreases at the rate E R. Let n_r be the exponent along the relaxation curve, d ln R/d ln σ. Then
+
+n_r = n_i − (σ/E) (d ln R/dε)_c.
+
+The last factor is the slope of the creep curve ln R against strain ε in a creep test at the same stress and state. It is zero at the minimum creep rate. σ/E is below 0.002 for the stresses considered. The relation contains no property of the law by which the state changes.
+
+**C. One state variable.** At constant σ and T, a state of one variable with any law X′ = h(X) changes in one direction only. If the creep rate is a monotonic function of X, it has no minimum.
+
+**D. Common rate factor.** If all rates of change of the state and the creep rate are proportional to one factor D(T), creep curves at the same stress and different temperatures coincide as functions of D(T) t, for strengths that do not depend on temperature. The product of the minimum creep rate and the time to rupture is then independent of temperature.
+
+**E. Strength of the initial state.** If ln R = ln D + k ln σ + Φ(ln σ − ln S₀), a small relative decrease of S₀ increases ln R by (n − k) times this decrease.
+
+## Criteria
+
+**P12 (exponent of relaxation).** Used are relaxation tests on Grade 91 or another steel with 9 to 12 % Cr for which the stress is given against time. n_r is the slope of ln(−dσ/dt) against ln σ. The first part of a test, until the stress has decreased by 5 %, is not used, because deformation from loading is not separated there. If the source gives only a fitted equation, n_r follows from it within its range.
+
+- P12a: where the exponent of the minimum creep rate of the same steel at this temperature is below 8, theory A and B with n_i from the increments of stress require n_r ≥ 10, unless the creep curve at the same stress and state has a slope above (n_i − n_r) E/σ. If n_r is equal to the exponent of the minimum creep rate within two standard errors, the state follows the stress during relaxation, and n_i of the T91 tube does not apply.
+- P12b: n_r shows no trend with stress within two standard errors. This is the prediction from the increments of stress, which showed none.
+
+**P13 (activation energy at constant state).** If relaxation tests at two or more temperatures on one material are available, Q_i is determined at equal stress. Description (v) of the earlier draft requires Q_i = Q₀, which is 779, 819 and 669 kJ/mol for pipe, tubes and plates. It is excluded if Q_i is more than two standard errors below 669 kJ/mol. A strength at constant state that is proportional to the elastic modulus requires ΔQ_i/Δn_i = θ_μ = 6 kJ/mol.
+
+**P14 (common rate factor).** For the minimum creep rates and the times to rupture of one product of Grade 91 at the same stress, the two activation energies are compared. A common factor D(T) is excluded if they differ by more than two standard errors. If the source gives only fitted equations, the result is an indication.
+
+**Each data set that is found is listed,** also if it is not used, with the reason. No value is used outside the range of its tests.
