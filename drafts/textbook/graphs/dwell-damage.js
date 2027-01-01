@@ -56,9 +56,28 @@
   };
   /** Three models of the ductility that give the same damage for the creep coefficient STEEL.A. */
   const models = ({ s0, Z = 3 }) => { const r = STEEL.n * STEEL.n1; return [["blue", 0, -r], ["violet", STEEL.n1, 0], ["red", 1, STEEL.n - r]].map(([c, n1, m1]) => [c, { ...STEEL, s0, Z, n1, m1, B: STEEL.B * STEEL.A ** (STEEL.n1 - n1) }]); };
-  if (typeof module !== "undefined") module.exports = { STEEL, area, relaxed, master, worst, smooth, shelved, reference, bound, coefficient, dwell, hardening, held, models, length };
+  /** Norton creep with a primary stress: times (h) and stresses on the way from the start to the excess exp(−far) of the stress over the primary one.
+   * With v = ln of the falling excess the time is an integral without a singularity. */
+  const approach = ({ A, n, E, Z, s0, sp }, far = 9, k = 400) => {
+    const f = v => { const e = (s0 - sp) * Math.exp(-v); return Z * e / (E * A * ((sp + e) ** n - sp ** n)); }, h = far / k, out = [[0, s0]]; let t = 0;
+    for (let i = 0; i < k; i++) { t += h / 6 * (f(i * h) + 4 * f((i + 0.5) * h) + f((i + 1) * h)); out.push([t, sp + (s0 - sp) * Math.exp(-(i + 1) * h)]); }
+    return out;
+  };
+  /** Three dwells that differ in stress, follow-up factor and creep coefficient. */
+  const DWELLS = [["blue", { s0: 300, Z: 3, k: 1 }], ["red", { s0: 200, Z: 1, k: 10 }], ["violet", { s0: 350, Z: 5, k: 0.3 }]].map(([c, { s0, Z, k }]) => [c, { ...STEEL, s0, Z, A: k * STEEL.A }]);
+  /** Creep coefficients relative to the mean among which the greatest damage is searched. The greatest one lies inside at all settings. */
+  const COEFFICIENTS = logGrid(1e-4, 1e8, 120);
+  /** The creep coefficient of the greatest damage relative to the mean, in words of the table of values. */
+  const peak = (d, h) => { const k = coefficient(d, worst(d.n, d.n1, d.m1), h) / STEEL.A; return k > 1e3 ? "over 1000" : k < 1e-3 ? "below 0.001" : `${+k.toPrecision(2)}`; };
+  const few = v => v < 0.001 ? "below 0.001" : num(v, 3);
+  /** Stress and damage of a dwell from 300 MPa with a follow-up factor and a ductility that are functions of the time and of the creep rate. */
+  const varied = (factor, ductility, times) => Book.solve((t, [s]) => { const r = STEEL.A * s ** STEEL.n; return [-STEEL.E / factor(t) * r, r / ductility(r)]; }, [300, 0], times, { tol: 1e-7, small: 1e-9 });
+  const FACTORS = [["blue", () => 3], ["violet", () => 20], ["red", t => 6 + 2 * Math.sin(t / 100)]], DUCTILITIES = { square: r => Math.min(0.4, Math.max(0.023, 0.023 * (r / 1e-6) ** 2)), power: r => 0.023 * (r / 1.08e-5) ** 0.28 };
+  if (typeof module !== "undefined") module.exports = { varied, FACTORS, DUCTILITIES, COEFFICIENTS, peak, approach, DWELLS, STEEL, area, relaxed, master, worst, smooth, shelved, reference, bound, coefficient, dwell, hardening, held, models, length };
 
   const stressControl = { label: "Stress at the start [[$startstress]] in MPa", min: 150, max: 400, step: 10, value: 300 }, lengthControl = { label: "Length of the dwell [[$dwelltime]]", min: 1, max: 5, step: 0.05, value: 3.2, show: hours }, followControl = { label: "Follow-up factor [[$followup]]", min: 1, max: 10, step: 0.5, value: 3 };
+
+  const pair = w => w < 640 ? 660 : 390, left = g => g.width < 640 ? [54, 34, g.width - 14, 280] : [54, 34, g.width * 0.5 - 14, 340], right = g => g.width < 640 ? [54, 368, g.width - 14, 610] : [g.width * 0.5 + 52, 34, g.width - 14, 340];
 
   // ---------- chapter page ----------
   Book.figure("dwell-cycle", {
@@ -115,7 +134,7 @@
       a.point(1, f(d, h), { colour: "ink", size: 5 });
     },
     legend: ({ shelf }) => [["line", "blue", "damage [[$dwelldamage]] of the dwell"], ["dash", "red", shelf === "no" ? "bound [[$mastermaximum]] [[$refdamage]], for every creep coefficient" : "bound for every creep coefficient"], ...(shelf === "no" ? [["dot", "violet", "creep coefficient that gives the greatest damage"]] : [["dash", "gold", "lower-shelf estimate [[$followup]] [[$startstress]]/([[$E]] [[$lowershelf]])"]]), ["dot", "ink", "mean creep coefficient [[$meannorton]]"], ["area", "gold", "0.17 to 6 times the mean: two standard deviations of published creep rates"]],
-    values({ s0, t, Z, shelf }) { const d = { ...STEEL, s0, Z }, h = length(t), shelves = shelf === "yes"; return [[num(s0 * relaxed(d, h), 0), "MPa, stress [[$finalstress]] at the end, mean creep coefficient"], [num((shelves ? shelved : smooth)(d, h), 3), "damage with the mean creep coefficient"], [upper(bound(d, h, shelves), 3), "bound, rounded up"]]; },
+    values({ s0, t, Z, shelf }) { const d = { ...STEEL, s0, Z }, h = length(t), shelves = shelf === "yes"; return [[num(s0 * relaxed(d, h), 0), "MPa, stress [[$finalstress]] at the end, mean creep coefficient"], [few((shelves ? shelved : smooth)(d, h)), "damage with the mean creep coefficient"], [upper(bound(d, h, shelves), 3), "bound, rounded up"], ...(shelves ? [] : [[peak(d, h), "creep coefficient of the greatest damage, relative to the mean"]])]; },
     caption: ({ shelf }) => `The page calculates the damage from the closed form of the relaxation and the integral of the reciprocal ductility over the stress. Norton creep with [[$n]] = 8.2, no primary load, ductility with [[$ductilityrate]] = 0.28 and [[$ductilitystress]] = 0${shelf === "yes" ? ", shelves 0.023 and 0.40" : ""}, modulus 184.6 GPa for a multiaxial stress, an assumed value. Published mean creep law of Type 316H steel at 550 °C ([[@coules-2020]]). The ductility was read from a plot for 525 to 575 °C ([[@bradford-2014]]). No assessment data.`
   });
 
@@ -137,6 +156,43 @@
     legend: () => [["line", "ink", "elastic loading to [[$startstress]]"], ["line", "blue", "path during the dwell"], ["thick", "red", "creep strain [[$strain]] = [[$followup]] ([[$startstress]] − [[$sigma]])/[[$E]]"], ["thick", "gold", "decrease of the elastic strain, ([[$startstress]] − [[$sigma]])/[[$E]]"], ["dash", "soft", "relaxation at constant strain, [[$followup]] = 1"]],
     values: ({ Z, x }) => [[num(Z * (1 - x), 2), "creep strain [[$strain]], in units of [[$startstress]]/[[$E]]"], [num((Z - 1) * (1 - x), 2), "increase of the strain [[$varepsilon]], in the same unit"]],
     caption: () => "Exact relation for a constant follow-up factor. In the drawing the two bars are between fixed ends. The movement of the joint is enlarged, and a larger [[$followup]] is drawn as a thinner elastic bar. Strains are divided by the elastic strain [[$startstress]]/[[$E]] at the start."
+  });
+
+  Book.figure("dwells-in-order", {
+    alt: "Stress during three dwells that start from different stresses: the curves approach each other and do not cross", height: 420,
+    controls: { Z: followControl },
+    draw({ Z }, g) {
+      const T = 1000, t = grid(0, 1, 90).map(u => T * u ** 3), a = g.axes({ x: { from: 0, to: T, ticks: Book.ticks(0, 250, 500, 750, 1000), label: "time [[$t]] in h" }, y: { from: 0, to: 400, ticks: Book.ticks(0, 100, 200, 300, 400), label: "stress [[$sigma]] in MPa" } });
+      for (const v of grid(60, 900, 7)) for (const s of [100, 150, 200, 250, 300, 350]) { const slope = -STEEL.E / Z * STEEL.A * s ** STEEL.n, dx = a.X(1) - a.X(0), dy = (a.Y(0) - a.Y(1)) * slope, k = 15 / Math.hypot(dx, dy); line(g, a.X(v) - k * dx, a.Y(s) + k * dy, a.X(v) + k * dx, a.Y(s) - k * dy, "soft", 1.3); }
+      for (const [s0, c] of [[375, "red"], [300, "blue"], [225, "violet"]]) a.line(t.map(v => [v, s0 * relaxed({ ...STEEL, Z, s0 }, v)]), { colour: c, width: 3 });
+    },
+    legend: () => [["line", "red", "dwell from 375 MPa"], ["line", "blue", "dwell from 300 MPa"], ["line", "violet", "dwell from 225 MPa"], ["line", "soft", "slope −([[$E]]/[[$followup]]) [[$creeplaw]]([[$sigma]]) that the equation gives at each stress"]],
+    caption: () => "The slope depends on the stress only. It is steeper at a higher stress and zero at zero stress. A higher curve therefore falls at least as fast as a lower one, so that the curves approach each other, do not cross and stay above zero. Calculation for Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, modulus 184.6 GPa."
+  });
+
+  Book.figure("variable-factor", {
+    alt: "Stress and damage of three dwells, two with constant follow-up factors and one with a factor between them that varies", height: pair,
+    choices: { law: { label: "Ductility", options: [["square", "Increases with the square of the creep rate, between shelves"], ["power", "Increases with the power 0.28 of the creep rate"]], value: "square" } },
+    draw({ law }, g) {
+      const t = grid(0, 1, 120).map(u => 1500 * u ** 2), all = FACTORS.map(([c, f]) => [c, varied(f, DUCTILITIES[law], t)]), top = 1.12 * Math.max(...all.map(([, y]) => y.at(-1)[1])), x = { from: 0, to: 1500, ticks: Book.ticks(0, 500, 1000, 1500), label: "time [[$t]] in h" };
+      const a = g.axes({ x, y: { from: 150, to: 320, ticks: Book.ticks(150, 200, 250, 300), label: "stress [[$sigma]] in MPa" }, box: left(g) }), b = g.axes({ x, y: { from: 0, to: top, ticks: marks(top), label: "damage since the start of the dwell" }, box: right(g) });
+      for (const [c, y] of all) { a.line(t.map((v, i) => [v, y[i][0]]), { colour: c, width: 3 }); b.line(t.map((v, i) => [v, y[i][1]]), { colour: c, width: 3 }); }
+    },
+    legend: () => [["line", "blue", "[[$followup]] = 3"], ["line", "violet", "[[$followup]] = 20"], ["line", "red", "[[$followup]] = 6 + 2 sin([[$t]]/100 h), which stays between 3 and 20"]],
+    values: ({ law }) => FACTORS.map(([, f], i) => [num(varied(f, DUCTILITIES[law], [0, 1500])[1][1], 4), `damage for ${["[[$followup]] = 3", "[[$followup]] = 20", "the variable factor"][i]}`]),
+    caption: ({ law }) => `The stress for the variable factor lies between the other two at every time. ${law === "square" ? "The damage rate is greatest at 224 MPa. The dwell with the factor 20 does not reach this stress, and the dwell with the factor 3 passes it early. The dwell with the variable factor stays near it for the longest time, and its damage is above both others. The ductility is assumed for the example: 0.023 at 10^{−6} per hour and below, and at most 0.40." : "The damage rate does not decrease with the stress, and the damage also lies between the other two. Ductility without shelves, 0.023 at 1.08 × 10^{−5} per hour."} Integration in the page: 300 MPa at the start, mean Norton creep of Type 316H steel at 550 °C, modulus 184.6 GPa, no primary stress.`
+  });
+
+  Book.figure("primary-excess", {
+    alt: "Creep rate against stress with the part that belongs to the primary stress, and the stress during a long dwell that approaches the primary stress", height: pair,
+    controls: { sp: { label: "Primary stress [[$primarystress]] in MPa", min: 20, max: 260, step: 10, value: 220 }, Z: followControl },
+    draw({ sp, Z }, g) {
+      const f = s => 1e6 * STEEL.A * s ** STEEL.n, d = { ...STEEL, Z, s0: 300, sp }, a = g.axes({ x: { from: 0, to: 320, ticks: Book.ticks(0, 100, 200, 300), label: "stress [[$sigma]] in MPa" }, y: { from: 0, to: 12, ticks: Book.ticks(0, 2, 4, 6, 8, 10), label: "creep rate [[$creeplaw]]([[$sigma]]) in 10^{−6}/h" }, box: left(g) }), b = g.axes({ x: { from: 1, to: 1e7, log: true, ticks: Book.decades(0, 7), label: "time [[$t]] in h" }, y: { from: 0, to: 320, ticks: Book.ticks(0, 100, 200, 300), label: "stress [[$sigma]] in MPa" }, box: right(g) }), s = grid(sp, 300, 60);
+      a.area([[sp, f(sp)], ...s.map(v => [v, f(v)]), [300, f(sp)]], { colour: "blue", fade: 0.3 }); a.area([[0, 0], [0, f(sp)], [300, f(sp)], [300, 0]], { colour: "gold", fade: 0.3 }); a.line([[0, f(sp)], [300, f(sp)]], { colour: "gold", dash: true }); a.curve(f, { from: 0, to: 300, colour: "blue", width: 3 }); a.point(sp, f(sp), { colour: "gold" });
+      b.across(sp, { colour: "gold" }); b.line(logGrid(1, 1e7, 120).map(t => [t, 300 * relaxed(d, t)]), { colour: "soft", dash: true }); const all = approach(d), i = all.findIndex(p => p[0] >= 1), [p, q] = [all[i - 1], all[i]], y = all.filter(p => p[0] >= 1 && p[0] <= 1e7); b.line([[1, p[1] + (1 - p[0]) / (q[0] - p[0]) * (q[1] - p[1])], ...y, [1e7, y.at(-1)[1]]], { colour: "blue", width: 3 });
+    },
+    legend: () => [["line", "blue", "left: creep law. Right: stress with the primary stress"], ["area", "blue", "excess [[$creeplaw]]([[$sigma]]) − [[$creeplaw]]([[$primarystress]]), which relaxes the stress"], ["area", "gold", "creep rate of the primary stress alone, which does not relax it"], ["dash", "gold", "right: primary stress [[$primarystress]]"], ["dash", "soft", "the same dwell without a primary stress"]],
+    caption: () => "The excess is zero at the primary stress, as the creep law itself is at zero stress. The stress therefore falls to [[$primarystress]] and not below. Calculation for Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C ([[@coules-2020]]), [[$startstress]] = 300 MPa, modulus 184.6 GPa."
   });
 
   Book.figure("relaxation-solution", {
@@ -185,6 +241,18 @@
     caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, 1500 h, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves, modulus 184.6 GPa. A higher creep coefficient widens the area to the left and lowers its upper edge. The graph is cut at 150. The damage below it is calculated from the whole area."
   });
 
+  Book.figure("one-curve", {
+    alt: "Damage of three different dwells against their length, and the same damage relative to the reference damage against the relaxation ratio, where all lie on one curve", height: pair,
+    controls: { t: { label: "Length of the dwells [[$dwelltime]]", min: 1, max: 5, step: 0.05, value: 3, show: hours } },
+    draw({ t }, g) {
+      const T = length(t), top = 1.1 * Math.max(...DWELLS.map(([, d]) => smooth(d, 1e5))), a = g.axes({ x: { from: 10, to: 1e5, log: true, ticks: Book.decades(1, 5), label: "length of the dwell [[$dwelltime]] in h" }, y: { from: 0, to: top, ticks: marks(top), label: "damage of the dwell [[$dwelldamage]]" }, box: left(g) }), b = g.axes({ x: { from: 0, to: 1, ticks: Book.ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "relaxation ratio [[$relaxationratio]]" }, y: { from: 0, to: 0.5, ticks: Book.ticks(0, 0.1, 0.2, 0.3, 0.4, 0.5), label: "[[$dwelldamage]]/[[$refdamage]]" }, box: right(g) });
+      b.line([...logGrid(1e-3, 0.03, 30), ...grid(0.035, 0.9995, 150)].map(x => [x, master(x, STEEL.n, STEEL.n1, STEEL.m1)]), { colour: "ink", width: 2 }); a.up(T, { colour: "soft" });
+      for (const [c, d] of DWELLS) { a.curve(v => smooth(d, v), { colour: c, width: 3 }); a.point(T, smooth(d, T), { colour: c }); b.point(relaxed(d, T), smooth(d, T) / reference(d, T), { colour: c }); }
+    },
+    legend: () => [["line", "blue", "300 MPa, [[$followup]] = 3, mean creep coefficient"], ["line", "red", "200 MPa, [[$followup]] = 1, ten times the mean"], ["line", "violet", "350 MPa, [[$followup]] = 5, 0.3 times the mean"], ["line", "ink", "right: master curve [[$mastercurve]]"], ["dot", "blue", "values at the chosen length of the dwell"]],
+    caption: () => "Left: damage by integration over the stress. Right: the same three values, divided by the reference damage of each dwell, at the relaxation ratio of each dwell. They lie on one curve, which contains only the exponents. [[$n]] = 8.2, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, ductility without shelves."
+  });
+
   Book.figure("master-curve", {
     alt: "Master curve of the dwell damage against the relaxation ratio with its maximum", height: 430,
     controls: { n: { label: "Stress exponent [[$n]]", min: 2, max: 15, step: 0.2, value: 8.2 }, n1: { label: "Rate exponent of the ductility [[$ductilityrate]]", min: 0.02, max: 0.98, step: 0.02, value: 0.28 }, m1: { label: "Stress exponent of the ductility [[$ductilitystress]]", min: 0, max: 5, step: 0.1, value: 0 } },
@@ -203,12 +271,12 @@
     alt: "Two bounds of the dwell damage against the length of the dwell, and the greatest computed damage", height: 430,
     controls: { s0: stressControl, Z: followControl, low: { label: "Lower shelf of the ductility [[$lowershelf]] in %", min: 0.5, max: 4, step: 0.1, value: 2.3 } },
     draw({ s0, Z, low }, g) {
-      const d = { ...STEEL, s0, Z, low: low / 100 }, flat = Z * s0 / (d.E * d.low), top = 1.45 * flat, t = logGrid(10, 1e5, 60), k = logGrid(1e-4, 1e5, 90);
+      const d = { ...STEEL, s0, Z, low: low / 100 }, flat = Z * s0 / (d.E * d.low), top = 1.45 * flat, t = logGrid(10, 1e5, 60), k = COEFFICIENTS;
       const a = g.axes({ x: { from: 10, to: 1e5, log: true, ticks: Book.decades(1, 5), label: "length of the dwell [[$dwelltime]] in h" }, y: { from: 0, to: top, ticks: marks(top), label: "damage of the dwell [[$dwelldamage]]" } });
       a.line(t.map(v => [v, shelved(d, v)]), { colour: "blue", width: 1.5, dash: true }); a.line(t.map(v => [v, Math.max(...k.map(c => shelved({ ...d, A: c * d.A }, v)))]), { colour: "blue", width: 3 });
       a.across(flat, { colour: "gold", dash: false, width: 2.5 }); a.line(t.map(v => [v, bound(d, v, false) + Z * s0 / (d.E * d.high)]), { colour: "red", width: 2.5 });
     },
-    legend: () => [["line", "gold", "lower-shelf estimate [[$followup]] [[$startstress]]/([[$E]] [[$lowershelf]])"], ["line", "red", "[[$mastermaximum]] [[$refdamage]] + [[$followup]] [[$startstress]]/([[$E]] [[$uppershelf]])"], ["line", "blue", "greatest damage of 91 creep coefficients from 10^{−4} to 10^{5} times the mean"], ["dash", "blue", "damage with the mean creep coefficient"]],
+    legend: () => [["line", "gold", "lower-shelf estimate [[$followup]] [[$startstress]]/([[$E]] [[$lowershelf]])"], ["line", "red", "[[$mastermaximum]] [[$refdamage]] + [[$followup]] [[$startstress]]/([[$E]] [[$uppershelf]])"], ["line", "blue", "greatest damage of 121 creep coefficients from 10^{−4} to 10^{8} times the mean"], ["dash", "blue", "damage with the mean creep coefficient"]],
     values({ s0, Z, low }) { const d = { ...STEEL, s0, Z, low: low / 100 }, most = master(worst(d.n, d.n1, 0), d.n, d.n1, 0), need = most / (1 - d.low / d.high) * d.low, t = Z * s0 / d.E / (need / d.B) ** (1 / d.n1); return [[t > 1e6 ? "over 10^{6} h" : `${+t.toPrecision(2)} h`, "length of the dwell up to which the red bound is the smaller one"]]; },
     caption: () => "Calculation in the page for the ductility with constant shelves: Norton creep with [[$n]] = 8.2, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, [[$uppershelf]] = 0.40, modulus 184.6 GPa. The bound of the theorem is the smaller one of the red and the gold line. The power law does not change with the selected shelf."
   });
@@ -226,7 +294,8 @@
       if (c > 1e-3 && c < 1e3) { for (const q of [a, b]) q.up(c, { colour: "violet" }); a.point(c, smooth(at(c), h), { colour: "violet" }); b.point(c, n1 * smooth(at(c), h), { colour: "violet" }); }
     },
     legend: () => [["line", "blue", "damage [[$dwelldamage]]"], ["line", "red", "gain: [[$dwelltime]] times the damage rate at the end of the dwell"], ["line", "gold", "loss: [[$ductilityrate]] [[$dwelldamage]]"], ["dot", "violet", "equal terms: greatest damage. Exists for 0 < [[$ductilityrate]] < 1"]],
-    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, power law of the ductility without shelves with [[$ductilitystress]] = 0. The factor [[$ductilityfactor]] is chosen for each [[$ductilityrate]] so that the ductility is 0.023 at 1.08 × 10^{−5} per hour."
+    values({ n1, s0, t }) { return [[n1 > 0 && n1 < 1 ? peak({ ...STEEL, s0, Z: 3, n1 }, length(t)) : "none", "creep coefficient of the greatest damage, relative to the mean"]]; },
+    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, power law of the ductility without shelves with [[$ductilitystress]] = 0. For [[$ductilityrate]] = 1 the gain is equal to the loss and the damage, and the three lines coincide. The factor [[$ductilityfactor]] is chosen for each [[$ductilityrate]] so that the ductility is 0.023 at 1.08 × 10^{−5} per hour."
   });
 
   Book.figure("three-ductilities", {
@@ -243,6 +312,17 @@
     caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, no shelves. The three models have the same [[$damagepower]] = −1.296 and, for the tested cast, the same ductility at each stress, so that they give the same damage for every dwell of the tested cast. Their stress exponents [[$ductilitystress]] are −2.296, 0 and 5.904."
   });
 
+  Book.figure("one-cast", {
+    alt: "Ductility against stress from three models: one line for the cast that was tested, three lines for another cast", height: 430,
+    controls: { k: { label: "Creep coefficient of the second cast relative to the first", min: -1, max: 1, step: 0.05, value: 0.7, show: v => num(10 ** v, 2) } },
+    draw({ k }, g) {
+      const a = g.axes({ x: { from: 150, to: 400, log: true, ticks: Book.ticks(150, 200, 250, 300, 400), label: "stress [[$sigma]] in MPa" }, y: { from: 1e-4, to: 1, log: true, ticks: Book.decades(-4, 0), label: "ductility [[$ductility]]" } }), ductility = (m, A, s) => m.B * (A * s ** m.n) ** m.n1 * s ** -m.m1;
+      const all = models({ s0: 300 }); a.curve(s => ductility(all[0][1], STEEL.A, s), { colour: "gold", width: 9 }); all.forEach(([c, m], i) => a.curve(s => ductility(m, 10 ** k * STEEL.A, s), { colour: c, width: 2.5, dash: i === 1 && Math.abs(k) < 0.01 }));
+    },
+    legend: () => [["thick", "gold", "first cast: the three models give one line"], ["line", "blue", "second cast, ductility that depends on the stress only"], ["line", "violet", "second cast, ductility that depends on the creep rate only, [[$ductilityrate]] = 0.28"], ["line", "red", "second cast, damage rate that depends on the stress only, [[$ductilityrate]] = 1"]],
+    caption: () => "Calculation for Norton creep with [[$n]] = 8.2. The constants of the three models are chosen so that they agree for the mean creep coefficient of Type 316H steel at 550 °C. Tests on this cast alone cannot separate them. For a cast with another creep coefficient each model moves the line by another distance."
+  });
+
   Book.figure("held-stress", {
     alt: "Damage divided by the reference damage against the relaxation ratio if a part of the mean stress does not relax", height: 420,
     controls: { chi: { label: "Held ratio [[$heldratio]]", min: 0, max: 0.8, step: 0.01, value: 0.1 } },
@@ -256,6 +336,32 @@
   });
 
   // ---------- effect of the follow-up factor ----------
+  Book.figure("two-dwells", {
+    alt: "Stress and creep strain of two dwells with different follow-up factors against time", height: pair,
+    controls: { Z: { label: "Larger factor [[$followup]]_{2}, with [[$followup]]_{1} = 1", min: 1, max: 10, step: 0.5, value: 3 } },
+    draw({ Z }, g) {
+      const d = { ...STEEL, s0: 300 }, t = grid(0, 1, 80).map(u => 2000 * u ** 3), of = z => t.map(v => 300 * relaxed({ ...d, Z: z }, v)), strain = (z, s) => 1000 * z * (300 - s) / STEEL.E, [one, two] = [of(1), of(Z)], x = { from: 0, to: 2000, ticks: Book.ticks(0, 500, 1000, 1500, 2000), label: "time [[$t]] in h" }, top = 1.15 * strain(Z, two.at(-1));
+      const a = g.axes({ x, y: { from: 0, to: 320, ticks: Book.ticks(0, 100, 200, 300), label: "stress [[$sigma]] in MPa" }, box: left(g) }), b = g.axes({ x, y: { from: 0, to: top, ticks: marks(top), label: "creep strain [[$strain]] in 10^{−3}" }, box: right(g) });
+      a.area([...t.map((v, i) => [v, one[i]]), ...t.map((v, i) => [v, two[i]]).reverse()], { colour: "red" }); a.line(t.map((v, i) => [v, one[i]]), { colour: "blue", width: 3 }); a.line(t.map((v, i) => [v, two[i]]), { colour: "red", width: 3 });
+      b.line(t.map((v, i) => [v, strain(1, one[i])]), { colour: "blue", width: 3 }); b.line(t.map((v, i) => [v, strain(Z, two[i])]), { colour: "red", width: 3 });
+    },
+    legend: ({ Z }) => [["line", "blue", "[[$followup]]_{1} = 1, constant total strain"], ["line", "red", `[[$followup]]_{2} = ${Z}`], ["area", "red", "stress of the second dwell in excess of the first"]],
+    caption: () => "Both dwells start at 300 MPa. The one with the larger factor relaxes more slowly. Its stress is at every time at least as high, so that its creep rate is too, and it accumulates more creep strain. Closed form for Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, modulus 184.6 GPa, no primary stress."
+  });
+
+  Book.figure("rate-direction", {
+    alt: "Damage rate against stress on logarithmic scales for a chosen ductility exponent, with the stresses of two dwells at the same time", height: 430,
+    controls: { n1: { label: "Exponent of the creep rate in the ductility [[$ductilityrate]]", min: 0, max: 1.4, step: 0.02, value: 0.28 } },
+    draw({ n1 }, g) {
+      const power = STEEL.n * (1 - n1), a = g.axes({ x: { from: 0.4, to: 1, log: true, ticks: Book.ticks(0.4, 0.5, 0.6, 0.8, 1), label: "stress over stress at the start [[$sigma]]/[[$startstress]]" }, y: { from: 1e-4, to: 1e2, log: true, ticks: Book.decades(-4, 2), label: "damage rate [[$damagerate]], relative to the start" } });
+      a.across(1, { colour: "soft" }); a.curve(x => x ** power, { colour: power > 1e-9 ? "blue" : power < -1e-9 ? "red" : "ink", width: 3 });
+      for (const [Z, open] of [[1, true], [5, false]]) { const x = relaxed({ ...STEEL, s0: 300, Z }, 1000); a.line([[x, 1e-4], [x, x ** power]], { colour: "violet", dash: true, width: 1.5 }); a.point(x, x ** power, { colour: "violet", open }); }
+    },
+    legend: ({ n1 }) => { const p = STEEL.n * (1 - n1); return [["line", p > 1e-9 ? "blue" : p < -1e-9 ? "red" : "ink", p > 1e-9 ? "damage rate that rises with the stress" : p < -1e-9 ? "damage rate that falls with the stress" : "damage rate that does not depend on the stress"], ["open", "violet", "dwell with [[$followup]] = 1 after 1000 h"], ["dot", "violet", "dwell with [[$followup]] = 5 after 1000 h, at a higher stress"]]; },
+    values({ n1 }) { const d = { ...STEEL, s0: 300, n1 }; return [[num(STEEL.n * (1 - n1), 1), "exponent [[$damagerateexponent]]"], [num(smooth({ ...d, Z: 5 }, 1000) / smooth({ ...d, Z: 1 }, 1000), 2), "damage for [[$followup]] = 5 over that for [[$followup]] = 1, dwells of 1000 h"]]; },
+    caption: () => "The slope of the line is the exponent [[$damagerateexponent]] = [[$n]] (1 − [[$ductilityrate]]) + [[$ductilitystress]]. If it is positive, the dwell at the higher stress has the higher damage rate. If it is negative, it has the lower one. [[$n]] = 8.2, [[$ductilitystress]] = 0, no shelves, [[$startstress]] = 300 MPa, mean creep coefficient of Type 316H steel at 550 °C."
+  });
+
   Book.figure("damage-wedge", {
     alt: "Damage of a dwell against the follow-up factor between two limits", height: 420,
     controls: { n1: { label: "Rate exponent of the ductility [[$ductilityrate]]", min: 0, max: 2, step: 0.05, value: 0.3 }, m1: { label: "Stress exponent of the ductility [[$ductilitystress]]", min: 0, max: 4, step: 0.5, value: 0 }, s0: stressControl },

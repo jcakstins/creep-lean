@@ -48,6 +48,8 @@ mises
 equivalentmodulus
 nu
 </symbols>
+<p>The equation gives a slope at every stress. Three dwells that differ only in the stress at the start show what follows from it.</p>
+<figure data-figure="dwells-in-order"></figure>
 <div class="statement"><h3>Theorem: properties of a dwell</h3><status kind="proved" by="Part1.dwell_unique Part1.dwell_bounds Part1.creepStrain_eq"></status>
 <p>Let $E$ and $\followup$ be positive, and let the creep law not decrease with the stress.</p>
 <ol>
@@ -86,9 +88,10 @@ $s$ | time as the variable of integration | h
 <lean name="Part1.stress_sandwich"></lean>
 <lean name="Part1.integral_sandwich"></lean>
 <h3>Damage that is not enclosed</h3><status kind="computed"></status>
-<p>If the damage rate decreases with the stress in a part of the range, the damage for a variable factor can lie outside of the two values. In the following example the ductility increases with the square of the creep rate, from 0.023 at $10^{-6}$ per hour and below to 0.40. This ductility is assumed for the example and does not describe a steel. The creep law is that of the example with numbers below, $\startstress=300$ MPa and $\dwelltime=1500$ h. The variable factor stays between 4 and 8, hence also between 3 and 20.</p>
+<p>If the damage rate decreases with the stress in a part of the range, the damage for a variable factor can lie outside of the two values. In the following example the ductility increases with the square of the creep rate, from 0.023 at $10^{-6}$ per hour and below to 0.40. This ductility is assumed for the example and does not describe a steel. The creep law and the modulus are those of the example with numbers below, $\startstress=300$ MPa and $\dwelltime=1500$ h. The variable factor stays between 4 and 8, hence also between 3 and 20.</p>
 <div class="scroll"><datatable file="dwell-damage" name="variable"></datatable></div>
 <p>The stress at the end of the dwell with the variable factor lies between the other two. Its damage is larger than both.</p>
+<figure data-figure="variable-factor"></figure>
 
 <h2>Solution for Norton creep</h2>
 <div class="statement"><h3>Theorem: relaxation with Norton creep</h3><status kind="proved" by="Part1.nortonRelax_isDwell Part1.dwell_unique DwellNotes.relax_iff"></status>
@@ -127,6 +130,8 @@ $t_0$ | characteristic time of the relaxation | h
 <symbols>
 primarystress
 </symbols>
+<p>Only the excess of the creep rate over that of the primary stress relaxes the stress.</p>
+<figure data-figure="primary-excess"></figure>
 <div class="statement"><h3>Theorem: relaxation to the primary stress</h3><status kind="proved" by="Part1.floor_bounds Part1.floor_tendsto Part1.floor_creepStrain_eq"></status>
 <p>Let $E$ and $\followup$ be positive and $\followup$ constant, and let $\sigma(t)$ satisfy [[:e7]].</p>
 <ol>

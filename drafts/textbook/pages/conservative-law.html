@@ -53,7 +53,7 @@ meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
 <p>In a short dwell the damage rate hardly changes. The gain, the first term of [[:e2]], is then about equal to the damage, and the loss, the second term, is the part $\ductilityrate$ of it. For $0\lt\ductilityrate\lt1$ and $\ductilitystress\ge0$ the damage of a short dwell increases with $\norton$. This is a part of the theorem on the scatter band below.</p>
 <h3>Long dwells</h3><status kind="proved" by="Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell"></status>
 <p>Let $n\gt1$, let $E$, $\norton$, $\startstress$, $\ductilityfactor$ and the constant $\followup$ be positive, let [[:e1]] hold without shelves and without a primary stress, and let $0\lt\ductilityrate\lt1+\ductilitystress$. Then a length of the dwell exists from which on the derivative $\pd\dwelldamage/\pd\norton$ is negative. This length depends on $\norton$ and on the other quantities.</p>
-<p>In a long dwell the damage rate at the end is small, and the loss is larger than the gain. A small increase of the creep coefficient then reduces the damage.</p>
+<p>In a long dwell the damage rate at the end is less than $\ductilityrate$ times its mean value during the dwell, so that the loss is larger than the gain. A small increase of the creep coefficient then reduces the damage.</p>
 <lean name="Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell"></lean>
 
 <h2>Three cases</h2>
@@ -115,6 +115,7 @@ $\ductilityrate',\ \ductilitystress'$ | exponents of the second ductility | none
 </ol>
 <lean name="Part1.nortonSmdeDamage_eq_of_same_exponent"></lean>
 <p>Tests on one cast that follows Norton creep determine only the two combinations in [[:e4]]. They fit a ductility that depends on the stress only, one that depends on the creep rate only, and a damage rate that depends on the stress only equally well. For another cast with another $\norton$ the three models differ, and their conservative ends can differ. It is the highest creep coefficient for the first. For the third it is the lowest, if the damage rate does not decrease with the stress. For the second with $0\lt\ductilityrate\lt1$ it is the one that the third case of the theorem on the scatter band gives, which depends on the dwell and the band. To separate them, casts with different creep rates have to be tested at the same stress. Primary creep also gives different creep rates at one stress, so that tests with much primary creep can contain some of this information.</p>
+<figure data-figure="one-cast"></figure>
 <p>Published descriptions of austenitic steels use several forms. Ductility against creep rate is the classical one ([[@hales-1994]]). The stress-modified form has both exponents ([[@spindler-2006]], [[@spindler-2007]]). With the time-fraction rule the damage rate depends on the stress alone ([[@wen-2016]]), which is the third form.</p>
 
 <h2>Mean stress that does not relax</h2>

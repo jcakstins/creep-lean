@@ -1,7 +1,7 @@
 // The models of graphs/dwell-damage.js against the stored results of the study, closed forms and the bounds that the graphs draw.
-const test = require("node:test"), assert = require("node:assert");
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
 const { load, results, settings, near } = require("../lib/testing");
-const { STEEL, relaxed, master, worst, smooth, shelved, reference, bound, coefficient, dwell, hardening, held, models, length, figures } = load("dwell-damage.js");
+const { varied, FACTORS, DUCTILITIES, COEFFICIENTS, approach, DWELLS, STEEL, relaxed, master, worst, smooth, shelved, reference, bound, coefficient, dwell, hardening, held, models, length, figures } = load("dwell-damage.js");
 const study = results(1), powers = (a, b, k) => Array.from({ length: k + 1 }, (_, i) => 10 ** (a + ((b - a) * i) / k));
 
 test("master curve and its maximum are those of the study", () => {
@@ -86,4 +86,53 @@ test("the damage lies between the two limits of the follow-up factor", () => {
 test("strain hardening with a primary load: both damages are those of the study", () => {
   study.counterexample.follow_ups.forEach((Z, i) => near(hardening(Z, false).at(-1)[2], study.counterexample.damage[i], 2e-3, `damage for ${Z}`));
   for (let Z = 2; Z <= 20; Z++) assert.ok(hardening(Z, true).at(-1)[2] >= hardening(Z - 1, true).at(-1)[2], "constant ductility");
+});
+
+test("a dwell with a primary stress approaches it, and the time is that of the integration", () => {
+  for (const { sp, Z } of settings(figures["primary-excess"])) {
+    const d = { ...STEEL, Z, s0: 300, sp }, all = approach(d), rows = all.filter((_, i) => i && i % 80 === 0 && all[i][0] < 1e5);
+    for (const [i, [, s]] of all.entries()) assert.ok(s > sp && (!i || s < all[i - 1][1]), "the stress falls and stays above the primary stress");
+    if (rows.length) dwell({ ...d, r300: STEEL.A * 300 ** STEEL.n }, [0, ...rows.map((r) => r[0])]).slice(1).forEach(([s], i) => near(s, rows[i][1], 1e-4, `stress at ${rows[i][0]} h`));
+  }
+});
+
+test("three different dwells lie on the master curve", () => {
+  for (const { t } of settings(figures["one-curve"])) for (const [, d] of DWELLS) near(smooth(d, length(t)) / reference(d, length(t)), master(relaxed(d, length(t)), d.n, d.n1, d.m1), 1e-9, "relative damage");
+});
+
+test("the larger follow-up factor keeps stress and creep strain higher, and the sign of the exponent decides the damage", () => {
+  for (const { Z } of settings(figures["two-dwells"])) for (const t of powers(0, 3.3, 12)) {
+    const [one, two] = [1, Z].map((z) => 300 * relaxed({ ...STEEL, s0: 300, Z: z }, t));
+    assert.ok(two >= one * (1 - 1e-12) && Z * (300 - two) >= (300 - one) * (1 - 1e-9), "order of stress and creep strain");
+  }
+  for (const { n1 } of [...settings(figures["rate-direction"]), { n1: 0.9 }, { n1: 1.1 }]) {
+    const d = { ...STEEL, s0: 300, n1 }, ratio = smooth({ ...d, Z: 5 }, 1000) / smooth({ ...d, Z: 1 }, 1000);
+    assert.equal(Math.sign(ratio - 1), Math.sign(1 - n1), "direction of the effect");
+  }
+});
+
+test("the greatest damage that the graphs search lies inside the range of the search at all settings", () => {
+  for (const { s0, Z, low } of settings(figures["bound-length"])) for (const T of powers(1, 5, 8)) {
+    const d = { ...STEEL, s0, Z, low: low / 100 }, all = COEFFICIENTS.map((c) => shelved({ ...d, A: c * d.A }, T)), i = all.indexOf(Math.max(...all));
+    assert.ok(i > 0 && i < all.length - 1, `maximum at the edge for ${[s0, Z, low, T]}`);
+    assert.ok(all[i] <= bound(d, T, true) * (1 + 1e-9), "the bound holds");
+  }
+  for (const { s0, t, Z } of settings(figures["damage-against-rate"])) {
+    const d = { ...STEEL, s0, Z }, h = length(t), top = coefficient(d, worst(d.n, d.n1, d.m1), h), at = (k) => smooth({ ...d, A: k * top }, h);
+    near(at(1), bound(d, h, false), 1e-9, "damage at the coefficient that the page names");
+    assert.ok(at(1) > at(0.5) && at(1) > at(2), "greatest damage");
+  }
+});
+
+test("a variable factor: the stress is enclosed, the damage only if its rate does not decrease with the stress", () => {
+  const { rows } = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/dwell-damage.json"), "utf8")).tables.variable, times = powers(-3, Math.log10(1500), 60);
+  const of = (law) => FACTORS.map(([, f]) => varied(f, DUCTILITIES[law], [0, ...times]));
+  for (const law of ["square", "power"]) {
+    const [low, high, mid] = of(law);
+    mid.forEach(([s], i) => assert.ok(s >= low[i][0] * (1 - 1e-6) && s <= high[i][0] * (1 + 1e-6), "stress between the two"));
+  }
+  of("square").forEach((y, i) => assert.equal(y.at(-1)[1].toFixed(4), rows[i][2], "damage of the table"));
+  const [low, high, mid] = of("power").map((y) => y.at(-1)[1]);
+  assert.ok(low < mid && mid < high, "damage between the two");
+  near(low, smooth({ ...STEEL, s0: 300, Z: 3 }, 1500), 1e-4, "closed form");
 });

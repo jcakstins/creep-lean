@@ -19,6 +19,11 @@ damagerate
 rate
 ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
 </symbols>
+<p>The graph shows two such dwells without a primary stress. The creep strain of each is $\strain$.</p>
+<symbols>
+strain | Here accumulated since the start of the dwell
+</symbols>
+<figure data-figure="two-dwells"></figure>
 <div class="statement" id="order"><h3>Theorem: order of two dwells</h3><status kind="proved" by="Part1.stress_mono_Z Part1.creepStrain_mono_Z Part1.dwellDamage_mono_Z Part1.floor_stress_mono_Zs Part1.floor_dwellDamage_mono_Zs"></status>
 <p>Let $E\gt0$ and $0\lt\followup_1\le\followup_2$, and let the creep law not decrease with the stress. Either there is no primary load, $\creeplaw(0)=0$ and $\startstress\ge0$, or there is a primary stress $\primarystress\le\startstress$.</p>
 <ol>
@@ -58,6 +63,8 @@ damagerateexponent
 lowershelf
 uppershelf
 </symbols>
+<p>The sign of $\damagerateexponent$ decides whether the dwell with the higher stress has the higher damage rate.</p>
+<figure data-figure="rate-direction"></figure>
 <div class="statement" id="norton"><h3>Theorem: direction of the effect</h3><status kind="proved" by="Part1.smde_damageRate_monotone_iff Part1.nortonSmdeDamage_mono_Z_iff Part1.norton_smdeShelved_floor_damage_mono_Z"></status>
 <p>Let $E$, $\norton$ and $\ductilityfactor$ be positive.</p>
 <ol>
@@ -169,7 +176,7 @@ $\eta$ | ratio $E/\followup$ | none
 <lean name="Part1.shFloor_damage_not_mono_Z"></lean>
 <figure data-figure="hardening-primary"></figure>
 <h3 id="stepped">Case without a primary stress in which the rule is false</h3><status kind="proved" by="Part1.sh_damage_not_mono_Z"></status>
-<p>The first case of the theorem is for one form of the creep rate. It does not hold for every law with strain hardening. The quantities of the following example have no units: $E=\startstress=\dwelltime=1$, $\strain_0=0$, and there is no primary stress. The creep rate is 1 above the stress $4/5$, $1/2$ at a lower positive stress and 0 at zero stress. No creep occurs once the creep strain has reached $1/2$. This creep rate does not decrease with the stress and does not increase with the creep strain. The ductility is the larger one of 1 and twice the creep rate. The damage is $2/5$ for $\followup=1$, $3/10$ for $\followup=2$ and $1/4$ without relaxation.</p>
+<p>The first case of the theorem is for one form of the creep rate. It does not hold for every law with strain hardening. The quantities of the following example have no units: $E=\startstress=\dwelltime=1$, $\strain_0=0$, and there is no primary stress. The creep rate is 1 above the stress $4/5$, $1/2$ at a positive stress of $4/5$ or less and 0 at zero stress. No creep occurs once the creep strain has reached $1/2$. This creep rate does not decrease with the stress and does not increase with the creep strain. The ductility is the larger one of 1 and twice the creep rate. The damage is $2/5$ for $\followup=1$, $3/10$ for $\followup=2$ and $1/4$ without relaxation.</p>
 <p><b>Explanation.</b> While the material creeps, the damage rate is $1/2$ at both creep rates. The damage is therefore half the time in which the material creeps. A larger factor keeps the stress high for longer, and the creep strain $1/2$ is reached earlier.</p>
 <ol class="proof">
 <li><h4>Damage rate</h4><p>At the creep rate 1 the ductility is 2, at the creep rate $1/2$ it is 1. Both give the damage rate $1/2$.</p></li>
@@ -192,7 +199,7 @@ $\eta$ | ratio $E/\followup$ | none
 <li>The follow-up factors are constant during the dwell, and the two dwells have the same stress at the start. In a component a larger follow-up factor can go together with another stress at the start.</li>
 <li>The statements concern one dwell. Hardening from earlier dwells enters only as $\strain_0$, the same in both.</li>
 <li>For a primary stress, strain hardening and a ductility that depends on the creep rate, no condition is known here under which the rule holds.</li>
-<li>Without a primary stress the rule is proved for the creep rate of the first case of the theorem. It does not hold for every creep law with strain hardening.</li>
+<li>With strain hardening and without a primary stress the rule is proved for the creep rate and the ductility of the first case of the theorem. It does not hold for every creep law with strain hardening.</li>
 </ul>
 
 <h2>Exercises</h2>

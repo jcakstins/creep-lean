@@ -1,5 +1,5 @@
 <!-- known: d -->
-<p class="lead">A higher creep rate gives more creep strain in a dwell. Where the ductility increases with the creep rate, it also gives a higher ductility at each stress. This page treats Norton creep without a primary stress and a ductility that is a power law without shelves. If the ductility increases less than in proportion to the creep rate and does not increase with the stress at a given creep rate, the damage of a dwell is proved to have a maximum with respect to the creep coefficient. The maximum is an upper bound that needs no creep coefficient.</p>
+<p class="lead">A higher creep rate gives more creep strain in a dwell. Where the ductility increases with the creep rate, it also gives a higher ductility at each stress. Let the creep law be Norton creep without a primary stress, the follow-up factor constant and the ductility a power law without shelves. If the ductility increases less than in proportion to the creep rate and does not increase with the stress at a given creep rate, the damage of a dwell is proved to have a maximum with respect to the creep coefficient. The maximum is an upper bound that needs no creep coefficient.</p>
 
 <h2>Damage as an integral over the stress</h2>
 <p>The point considered has the stress $\startstress$ at the start of the dwell. The stress follows $\dd\sigma/\dd t=-(E/\followup)\,\creeplaw(\sigma)$ until the time $\dwelltime$, when it is $\finalstress$ ([[^elastic-follow-up]]). The ductility $\ductility$ is a function of the creep rate and the stress. The damage is</p>
@@ -40,6 +40,9 @@ $s$ | stress as the variable of integration | MPa
 </details>
 <p>The creep rate now acts in two places only. It lowers the limit $\finalstress$, which makes the range of integration wider. And it changes the ductility at each stress.</p>
 <figure data-figure="stress-integral"></figure>
+<symbols>
+meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
+</symbols>
 
 <h2>Master curve</h2>
 <p>From here on the creep law is Norton creep and the ductility is a power law without shelves:</p>
@@ -82,6 +85,8 @@ $z$ | stress divided by the stress at the start, as the variable of integration 
 <lean name="Part1.dwellRefDamage"></lean>
 <lean name="Part1.masterCurve"></lean>
 </details>
+<p>Dwells that differ in stress, length, follow-up factor and creep coefficient have different damage. Divided by the reference damage, it is the same function of the relaxation ratio.</p>
+<figure data-figure="one-curve"></figure>
 <h3>Constant ductility</h3><status kind="proved" by="Part1.masterCurve_constant_ductility"></status>
 <p>For $\ductilityrate=\ductilitystress=0$ and $n\gt1$ the master curve is $\mastercurve(\relaxationratio)=1-\relaxationratio$ for $0\lt\relaxationratio\lt1$.</p>
 <lean name="Part1.masterCurve_constant_ductility"></lean>
