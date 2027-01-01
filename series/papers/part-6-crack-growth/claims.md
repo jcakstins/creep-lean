@@ -40,7 +40,7 @@ Lean: W3, W5.
 
 ### `worst-creep`
 
-> For Norton creep with a given exponent $n > 1$, for $0 < q < 1$, and for dwells without a primary load and of one initial stress, modulus, follow-up factor and duration, the growth load, without the transient at the crack tip, is greatest at one relaxation ratio. Every other creep coefficient gives a smaller growth load, so that the highest creep rate of a scatter band is not in every case the most severe one. With a primary load this rule does not apply.
+> For Norton creep with a given exponent $n > 1$, for $0 < q < 1$, and for dwells without a primary load and of one initial stress, modulus, follow-up factor and duration, the growth load, without the transient at the crack tip, is greatest at one relaxation ratio. Every other creep coefficient gives a smaller growth load, so that the highest creep rate of a scatter band is not in every case the most severe one.
 
 Lean: W7, W7a.
 
@@ -103,7 +103,7 @@ Lean: F10.
 
 ### `wall-size`
 
-> For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
+> For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of 189 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
 
 Lean: F11. Source: for the axial crack computed, `fracture` in `paper/results.json`.
 
@@ -232,7 +232,7 @@ Lean: G4. Source: `tests` in `paper/results.json`.
 
 ### `tests-ductility`
 
-> With the growth constants of the literature, steady creep in each test and equal cracks that start with the test, the measured depths imply a bulk ductility of at least 0.17 as a strain, with no trend with creep rate. With a measured ductility of 0.21 the predicted depths of the deepest cracks are 0.91 to 3.8 times the measured ones.
+> With the growth constants of the literature, steady creep in each test and equal cracks that start with the test, the lowest bulk ductility that the measured depths imply is 0.17 as a strain, and the implied values show no trend with creep rate. With a measured ductility of 0.21 the predicted depths of the deepest cracks are 0.91 to 3.8 times the measured ones.
 
 Source: `tests.implied` and `tests.against_deepest` in `paper/results.json`.
 
@@ -245,7 +245,7 @@ Source: `tests.implied` and `tests.against_deepest` in `paper/results.json`.
 
 ### `abstract-tests`
 
-> In the thicker layers of 23 published interrupted tests, the depth of the deepest cracks increases linearly with the growth load. A single crack in uniform material with a far smaller initial depth does not show this behaviour, whereas a brittle layer and closely spaced cracks together explain it. With the growth constants of the literature, steady creep in each test and equal cracks that start with the test, the depths imply a bulk ductility of at least 0.17 as a strain, and with a measured value of 0.21 the predicted depths are 0.91 to 3.8 times the measured ones.
+> In the thicker layers of 23 published interrupted tests, the depth of the deepest cracks increases linearly with the growth load. A single crack in uniform material with a far smaller initial depth does not show this behaviour, whereas a brittle layer and closely spaced cracks together explain it. With the growth constants of the literature, steady creep in each test and equal cracks that start with the test, the lowest bulk ductility that the depths imply is 0.17 as a strain, and with a measured value of 0.21 the predicted depths are 0.91 to 3.8 times the measured ones.
 
 Source: `tests` in `paper/results.json`, compared with published measurements.
 
@@ -328,3 +328,7 @@ Source: `tests` in `paper/results.json`, compared with published measurements.
 | `0 < r` | the creep rate is positive |
 | `0 < n` | the creep exponent is positive |
 | `a t = b` | names the instant at which the layer is penetrated |
+
+## Sentences that only sound like a result
+
+- "and conditions under which a fracture assessment with bulk properties is conservative ...": the abstract says that such conditions are derived, and not that the assessment is conservative. `bulk-assessment` names them.

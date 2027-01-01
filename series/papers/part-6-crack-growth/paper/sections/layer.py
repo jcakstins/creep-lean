@@ -6,7 +6,7 @@ import tabard as tb
 from paperkit import Context, percent_more, proof, sig, text
 
 import figures
-from facts import facts, span
+from facts import facts, no_more, span
 
 
 def section(paper: Context) -> list:
@@ -62,11 +62,12 @@ def section(paper: Context) -> list:
             "shallower than the layer. It underestimates $C^*$ as the tip approaches the",
             "interface, because the bulk ahead of the tip creeps faster and permits a larger crack",
             f"opening. $C^*$ is {percent_more(f.layered(0.5))} % higher at half the depth of the",
-            f"layer and {percent_more(f.layered(0.95))} % higher immediately before the interface.",
-            f"Beyond the interface it is still {percent_more(f.layered(1.05))} % higher and",
-            f"decreases to {percent_more(f.layered(4.0))} % at four layer depths (@fig:layer). For",
-            f"the growth rate this is a factor of at most {sig(f.layered(0.95) ** f.q, 2)}, over a",
-            "short distance. The effect increases with $M$.",
+            f"layer and {percent_more(f.layered(0.95))} % higher at 0.95 of it. Beyond the",
+            f"interface it is still {percent_more(f.layered(1.05))} % higher at 1.05 of the depth",
+            f"of the layer and decreases to {percent_more(f.layered(4.0))} % at four layer depths",
+            "(@fig:layer). For the growth rate this is a factor of at most",
+            f"{no_more(f.layered(0.95) ** f.q, 3)} at the depths computed. The effect increases",
+            "with $M$.",
         ),
         text(
             "At the interface the growth rate decreases by the ratio of the ductilities times",

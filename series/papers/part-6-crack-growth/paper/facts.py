@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from paperkit import Context, sig
@@ -11,6 +12,18 @@ def span(values, digits: int = 2) -> str:
     """The range of `values` in words: "1.4 to 2.3"."""
     low, high = sig(min(values), digits), sig(max(values), digits)
     return low if low == high else f"{low} to {high}"
+
+
+def no_more(value: float, digits: int = 2) -> str:
+    """`value` for a sentence that says "at most": a limit from above is not rounded down."""
+    step = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / step - 1e-9) * step, digits)
+
+
+def no_less(value: float, digits: int = 2) -> str:
+    """`value` for a sentence that says "at least": a limit from below is not rounded up."""
+    step = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.floor(value / step + 1e-9) * step, digits)
 
 
 @dataclass(frozen=True)
@@ -54,12 +67,14 @@ class Facts:
         rows = self.cracks["spaced"]
         return max(r["bound"] / r["length_over_depth"] for r in rows)
 
-    def shielding(self, neighbour: float) -> float:
-        """The least C* of a crack with neighbours of this relative depth, over its value with
-        no neighbours between it and the next crack of its own depth."""
+    def shielding(self, neighbour: float) -> dict[float, float]:
+        """C* of a crack with neighbours of this relative depth, over its value with no
+        neighbours between it and the next crack of its own depth, for each distance between
+        neighbours over the depth of the deeper crack."""
         rows = self.cracks["unequal"]
         length = {(r["gap"], r["neighbour"]): r["length_over_depth"] for r in rows}
-        return min(length[gap, neighbour] / length[gap, 0.0] for gap, _ in length)
+        gaps = sorted({gap for gap, _ in length})
+        return {gap: length[gap, neighbour] / length[gap, 0.0] for gap in gaps}
 
     def sensitivity(self, name: str, key: str, low: float = 0.0, high: float = 1.0) -> list[float]:
         """The comparison with the tests for every value of an assumed number in a range."""

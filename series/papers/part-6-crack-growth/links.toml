@@ -433,6 +433,12 @@ study = ["dwell"]
 test = ["test_part6.py: test_worst_relaxation_ratio_is_the_peak"]
 
 [[claim]]
+id = "creep rate with a primary load"
+what = "With a primary load a higher creep rate gives more growth in a computed case, and less without one"
+test = ["test_statements.py: test_worst_needs_a_dwell_without_a_primary_load"]
+given = "assumption: the primary stress remains, and the stress relaxes by the creep rate in excess of that at it"
+
+[[claim]]
 id = "size of a dwell"
 what = "The bound is two to three times too high for one creep law, and the growth in one dwell"
 study = ["dwell"]
@@ -485,7 +491,7 @@ id = "limit per toughness"
 what = "The limit wall in mm for each kJ/m² for the tabulated crack in Type 316H"
 lean = ["tube_wall_limit", "tubeFactor"]
 study = ["fracture"]
-given = "data: the geometry factors of [@zerbst2007], with straight lines between them"
+given = "data: the geometry factors of [@zerbst2007], with straight lines between them, and the proof stress of [@eatonmckay2022]. Young's modulus is assumed"
 
 [[claim]]
 id = "long cracks"

@@ -41,8 +41,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "*Thin layers.* The predictions are less accurate for thin layers than for thick ones.",
-            "The depths of the shallowest cracks in thin layers are overpredicted by factors of up",
-            f"to {sig(low['most'], 2)} and {sig(high['most'], 2)} for the two spacings.",
+            "The largest overpredictions are for the shallowest cracks in thin layers, by",
+            f"factors of {sig(low['most'], 2)} and {sig(high['most'], 2)} for the two spacings.",
         ),
         text(
             "*Mean crack depth.* The mean depth is not predicted. It is overpredicted by a factor",
@@ -64,7 +64,9 @@ def section(paper: Context) -> list:
             relaxation.""",
             f"""*Most severe creep rate.* The cast with the highest creep rate should not be taken
             as the most severe case without further analysis.
-            {paper.claim("worst-creep", see=n.name("worst"))}""",
+            {paper.claim("worst-creep", see=n.name("worst"))} With a primary load this rule does
+            not apply. In a computed case of Norton creep, the growth load decreases as the creep
+            rate increases if there is no primary load, and increases if there is one.""",
             f"""*Lower-bound ductility.* {paper.claim("lower-bound", see=n.name("ductility"))}""",
             f"""*Driving length of a shallow crack.* The driving length should be verified.
             {paper.claim("elastic-length")}""",
@@ -105,8 +107,9 @@ def section(paper: Context) -> list:
             "are neither equal nor evenly spaced, and in a round bar they are not "
             "two-dimensional. A section can miss the deepest crack.",
             "**Combined effect of neighbouring cracks and layer.** Both were computed, but not in "
-            "a single model. The increase of $C^*$ near the interface, by a factor of up to "
-            f"{sig(f.layered(0.95), 2)}, is not included in the predictions for the tests.",
+            "a single model. The increase of $C^*$ near the interface, by a factor of "
+            f"{sig(f.layered(0.95), 2)} at 0.95 of the depth of the layer, is not included in the "
+            "predictions for the tests.",
             "**Sharp layer.** Carburisation is graded. The numerical results for growth are for a "
             f"single step in strength and ductility, although {n.name('separation')} and "
             f"{n.name('extra')} hold for a graded layer, the former as long as the stresses at "

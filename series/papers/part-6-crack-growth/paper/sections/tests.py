@@ -91,8 +91,8 @@ def section(paper: Context) -> list:
             f"differ by a factor of {sig(max(rates) / min(rates), 2)}, and the implied values show",
             "no trend with them. The best-fit power of the rate is zero within its standard error,",
             f"{sig(max(row['error'] for row in trends), 1)}. The ductility of the layer has a",
-            "minor influence. With values of 0 to 5 % for it, no crack gives less than",
-            f"{sig(100 * least, 2)} % for the bulk at either spacing.",
+            "minor influence. With values of 0 to 5 % for it, the lowest value for the bulk at",
+            f"either spacing is {sig(100 * least, 2)} %.",
         ),
         tb.figure(
             figures.implied(f),
@@ -171,7 +171,7 @@ def section(paper: Context) -> list:
         text(
             "**Sensitivity to the inputs.** The ductility of the layer and the depth of the",
             "initial crack have a minor influence. Between 0.3 and 5 % for the former and between",
-            f"0.002 and 0.04 mm for the latter, the mean ratio stays within {span(ratio(0), 3)} at",
+            f"0.002 and 0.04 mm for the latter, the mean ratio is {span(ratio(0), 3)} at",
             f"the smaller spacing and {span(ratio(1), 3)} at the larger one. The tests therefore",
             "provide little information on either. The ductility of the bulk and the spacing have",
             "a strong influence (@sec:implied). For a bulk ductility of 10 to 40 % the mean ratio",

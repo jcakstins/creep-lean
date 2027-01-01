@@ -7,7 +7,7 @@ from paperkit import Context, proof, sig, text
 
 import figures
 import tables
-from facts import facts
+from facts import facts, no_less, no_more
 
 
 def section(paper: Context) -> list:
@@ -18,6 +18,7 @@ def section(paper: Context) -> list:
     lowest = min(end["measured"], key=lambda row: row["j"])
     cautious = end["cautious"]
     double, fourfold = end["lost"]["examples"]
+    assert end["modulus"] == 144e3, "the claim `wall-size` names the modulus"
     return [
         "### Fracture and plastic collapse {#sec:fracture}",
         text(
@@ -68,8 +69,8 @@ def section(paper: Context) -> list:
             "The limits require no growth constant, no stress and no spacing. As an example, a",
             f"crack that is shallow relative to its wall grows from {sig(life['start'], 1)} mm to",
             f"a critical depth of {life['critical']:g} mm. If the critical depth is only half of",
-            f"this value, between {sig(100 * life['logarithms'], 2)} and",
-            f"{sig(100 * life['lengths'], 2)} % of the life is lost. A single crack loses",
+            f"this value, between {no_less(100 * life['logarithms'])} and",
+            f"{no_more(100 * life['lengths'])} % of the life is lost. A single crack loses",
             f"{sig(100 * life['single'], 2)} %. Most of its life is spent while it is shallow.",
             "When the crack is deep relative to the wall, $R$ increases faster than the depth.",
             "Once $R^q$ does so too, the second condition is violated, and only the upper limit is",
@@ -115,8 +116,8 @@ def section(paper: Context) -> list:
             "[@zerbst2007, Table 5.1] gives $Y$ to 0.8 of the wall thickness for a surface crack",
             "ten times as long as deep, in a tube with an inner radius of ten times the wall",
             f"thickness. It gives $m = {sig(end['worst']['wall']['value'], 2)}$. For Type 316H",
-            f"steel at 550 °C the limit is then {sig(cautious['wall'] / cautious['j'], 2)} mm",
-            "per kJ/m².",
+            "steel at 550 °C with the modulus and the proof stress of @tbl:inputs the limit is",
+            f"then {sig(cautious['wall'] / cautious['j'], 2)} mm per kJ/m².",
         ),
         text(
             "**Long cracks.** The opening of a crack increases with its length. The limiting cases",
@@ -202,10 +203,10 @@ def section(paper: Context) -> list:
             f"proof stress, the critical depth is {sig(double['depths'][1], 2)} of the wall",
             "thickness, whereas collapse alone would allow 0.5. By @eq:share a crack in uniform",
             "material that starts at 1 % of the wall thickness thereby loses at most",
-            f"{sig(100 * double['lengths'], 2)} % of its life. In a wall of four times $T^*$ the",
-            f"same crack loses, at the same stress, at most {sig(100 * fourfold['lengths'], 2)} %.",
-            "Measurement of the toughness is therefore of value for thick sections and for tubes",
-            "that may contain long cracks.",
+            f"{no_more(100 * double['lengths'])} % of its life. In a wall of four times $T^*$",
+            "the same crack loses, at the same stress, at most",
+            f"{no_more(100 * fourfold['lengths'])} %. Measurement of the toughness is therefore of",
+            "value for thick sections and for tubes that may contain long cracks.",
         ),
         tb.figure(
             figures.ending(f),

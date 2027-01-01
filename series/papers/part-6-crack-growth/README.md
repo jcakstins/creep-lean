@@ -87,8 +87,7 @@ follow-up factor of 1 the term that bounds the transient is of similar magnitude
 For Norton creep with a given exponent $n > 1$, for $0 < q < 1$, and for dwells without a primary load and of
 one initial stress, modulus, follow-up factor and duration, the growth load, without the transient at the
 crack tip, is greatest at one relaxation ratio. Every other creep coefficient gives a smaller growth load, so
-that the highest creep rate of a scatter band is not in every case the most severe one. With a primary load
-this rule does not apply.
+that the highest creep rate of a scatter band is not in every case the most severe one.
 <!-- end of claim -->
 
 **Evidence.** Proved in Lean, and checked against simulated dwells. The comparison with the published creep
@@ -148,9 +147,9 @@ literature, a brittle layer and closely spaced cracks together explain it, and n
 
 <!-- claim: tests-ductility -->
 With the growth constants of the literature, steady creep in each test and equal cracks that start with the
-test, the measured depths imply a bulk ductility of at least 0.17 as a strain, with no trend with creep rate.
-With a measured ductility of 0.21 the predicted depths of the deepest cracks are 0.91 to 3.8 times the
-measured ones.
+test, the lowest bulk ductility that the measured depths imply is 0.17 as a strain, and the implied values
+show no trend with creep rate. With a measured ductility of 0.21 the predicted depths of the deepest cracks
+are 0.91 to 3.8 times the measured ones.
 <!-- end of claim -->
 
 A single crack behind a brittle layer would agree equally well if the ductility of the bulk were 130 %, whereas
@@ -188,12 +187,13 @@ Here $f(1)$ is the assessment curve at collapse, $K_\mathrm{mat}$ the toughness,
 and $m$ a number determined by the geometry.
 
 <!-- claim: wall-size -->
-For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner
-radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve
-and half of the lowest toughness found for crept Type 316H steel, the limit $T^\ast$ is 28 mm for a crack ten
-times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by
-half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and
-the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
+For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of 189 MPa, a
+homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks
+up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for
+crept Type 316H steel, the limit $T^\ast$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an
+axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits
+are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is
+taken as that of a wall that is restrained against rotation.
 <!-- end of claim -->
 
 | Crack | Limit $T^\ast$ | Limit $T^\ast$ with the proof stress increased by half |

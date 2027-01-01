@@ -1,0 +1,241 @@
+# Repaired faults of Part 6, only for the test of a reader. Not for the paper.
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''The results of this section therefore apply to any dwell.'''
+why = '''Not to a dwell with a primary load. The primary stress does not relax, and growth can be many times the bound.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''@eq:relax contains no primary load. A primary stress does not relax and continues to cause creep, which the elastic energy stored at the start does not limit. The results of this section do not apply to such a dwell.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''The sequence of the dwells has no influence, as long as the crack does not change them.'''
+why = '''The preceding dwells must not change them either. With strain hardening a dwell changes the creep rate of the next one.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The sequence of the dwells has no influence, as long as neither the crack nor the preceding dwells change their growth loads. With strain hardening a dwell changes the creep rate of the next one.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''the depth of a single crack ultimately increases as the power 6.7 of the growth load'''
+why = '''Only while the crack is shallow relative to the wall.'''
+verdict = "repaired"
+severity = "minor"
+now = '''the depth of a single crack that is shallow relative to the wall tends to the power 6.7 of the growth load'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 0d5356c"
+was = '''By @eq:total the growth is at most 0.14 mm: 0.077 mm from the relaxation and 0.062 mm from the transient. The most severe case of Norton creep gives 0.050 mm in place of the first contribution.'''
+why = '''The driving lengths of the start were used. They increase as the crack grows, and the bound is then 0.18 mm.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''With the driving lengths at the start, @eq:total gives 0.14 mm of growth: 0.077 mm from the relaxation and 0.062 mm from the transient. The most severe case of Norton creep gives 0.050 mm in place of the first contribution. Both driving lengths increase in proportion to the depth during growth. With the first form of @eq:depths the growth is then at most 0.18 mm.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 0d5356c"
+was = '''The interpolation @eq:joined is at no time above the sum @eq:transient.'''
+why = '''Shown for a steady stress and a steady creep rate, both above zero.'''
+verdict = "repaired"
+severity = "minor"
+now = '''Under a steady stress and a steady creep rate, both above zero, the interpolation @eq:joined is at no time above the sum @eq:transient.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commits 5cef353 and 9deb871"
+was = '''In walls no thicker than $T^*$ the toughness has no influence on the life.'''
+why = '''For cracks within the depths considered, in a homogeneous wall without a tensile residual or thermal stress.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For growth within the depths considered, the toughness has no influence on the life in walls no thicker than $T^*$. The stress $sigma$ is that of the load, and the wall is homogeneous. A tensile residual or thermal stress increases $K$ without a contribution to $L_r$ and lowers the limit.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''A tube with a wall of a few millimetres then fails by collapse if the crack is no longer than ten times its depth.'''
+why = '''Shown for cracks ten times as long as deep and up to 0.8 of the wall, in a homogeneous wall.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''A homogeneous tube with a wall of a few millimetres then collapses before it fractures if the crack is ten times as long as deep and no deeper than 0.8 of the wall thickness.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 0d5356c"
+was = '''The depth $a_e$ exceeds the actual depth by approximately $delta$, which is $(M - 1) t_L$ for a sharp layer with $V = 1$.'''
+why = '''Twice as much: the excess is 2 delta + delta^2/a.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The depth $a_e$ exceeds the actual depth by $2 delta + delta^2 \/ a$. This is slightly more than $2 delta$ for a crack much deeper than the layer, and up to $(M^2 - 1) t_L$ for one that has just penetrated it, with $V = 1$.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 0d5356c"
+was = '''A layer that contains a crack is therefore penetrated long before it would fail by ductility exhaustion, at any stress.'''
+why = '''For the creep rates and layers of the tests. At a low stress or in a thicker layer the ductility can be exhausted first.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Under these conditions a layer that contains a crack is penetrated long before it would fail by ductility exhaustion.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 0d5356c"
+was = '''The result provides a test that requires no constant of the growth law, and neither the driving length nor the ductility.'''
+why = '''The growth load depends on the exponent q, so the test requires it.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The result provides a test that requires only the exponent $q$ of the growth law, and neither $D$ nor the driving length nor the ductility.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 0d5356c"
+was = '''Neither a brittle layer nor the neighbouring cracks alone give this shape, whatever the ductility of the bulk is.'''
+why = '''Only with the measured ductility. A single crack behind a brittle layer fits as well if the ductility of the bulk is 130 %.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''This conclusion depends on the inputs. A single crack behind a brittle layer, without neighbouring cracks, would have the correct magnitude and a scatter factor of 1.31 if the ductility of the bulk were 130 %. The shape of the curve does not exclude this case. The measured ductility of 21 % does, with the growth coefficient of the literature.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9deb871"
+was = '''Let $sigma > 0$, $V >= 0$ and $Delta sigma >= 0$, and let $Delta sigma$ not increase with depth.'''
+why = '''The stress of the bulk has to be uniform over the depth of the crack. In bending the stress intensity factor can exceed the bound.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Let the bulk stress $sigma > 0$ be uniform over the depth of the crack, let $V >= 0$ and $Delta sigma >= 0$, and let $Delta sigma$ not increase with depth.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''The layer therefore shortens the life through early cracking and has a minor influence on the final failure of the wall.'''
+why = '''For the tabulated crack only. For an axial crack along the whole tube the limit is itself a few millimetres.'''
+verdict = "repaired"
+severity = "minor"
+now = '''The layer therefore shortens the life through early cracking, and for this crack it has a minor influence on the final failure of the wall. The reduction is not negligible where $T^*$ is itself a few millimetres, as for an axial crack along the whole tube.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 5cef353"
+was = '''The tests determine only the ratio of the ductility to $D$, and only for a crack that starts with the test. A crack that starts later has received less growth load and implies a lower ductility.'''
+why = '''Only for steady creep as well. Primary creep changes the growth load and with it the ductility that is implied.'''
+verdict = "repaired"
+severity = "minor"
+now = '''The tests determine only the ratio of the ductility to $D$, and only for steady creep and a crack that starts with the test. A crack that starts later has received less growth load and implies a lower ductility, and so does a test with primary creep.'''
+
+[[fault]]
+found = "2027-01-01 in reading caa586d84ddb6125"
+was = "In an array with two alternating depths, a neighbouring crack of half the depth lowers the $C^*$ of the deeper crack by at most 16 %, and one of three quarters of the depth by at most 32 %."
+why = "\"At most\" has no cases beside it. results.json, cracks.unequal, has two distances between neighbours only, 2 and 4 times the depth of the deeper crack, at n = 9.82 in uniform material. Both greatest values are at the larger of the two: 5.952/7.093 = 0.84 and 4.821/7.093 = 0.68, against an increase of 3 % and a decrease of 13 % at the smaller one. The effect grows with the distance between the two cases, so that a distance between or above them may give more. It is not a maximum over all spacings."
+verdict = "repaired"
+severity = "minor"
+now = "It was computed for arrays with two alternating depths, for $n = 9.82$ and distances between neighbours of 2 and 4 times the depth of the deeper crack. A neighbouring crack of three quarters of this depth lowers the $C^*$ of the deeper crack by 13 and 32 %. One of half the depth increases it by 3 % at the smaller distance and lowers it by 16 % at the larger one."
+
+[[fault]]
+found = "2027-01-01 in reading caa586d84ddb6125"
+was = "For Type 316H steel at 550 °C the limit is then 1.9 mm per kJ/m²."
+why = "The value needs Young's modulus, and the one used is not in the paper. F11 and results.json (fracture.modulus) use 144 GPa. The only Young's modulus that is printed for this steel at 550 °C is 160 GPa, in the table of inputs \"for dwells only\". With it @eq:wall gives 2.1 mm per kJ/m², and the column K of the toughness table cannot be reproduced either (J = 30 kJ/m² gives 73 and not 69 MPa√m)."
+verdict = "repaired"
+severity = "minor"
+now = "For Type 316H steel at 550 °C with the modulus and the proof stress of @tbl:inputs the limit is then 1.9 mm per kJ/m²."
+
+[[fault]]
+found = "2027-01-01 in reading caa586d84ddb6125"
+was = "With values of 0 to 5 % for it, no crack gives less than 17 % for the bulk at either spacing."
+why = "The smallest value in tests.implied is 0.1657, for the spacing of 0.42 mm and a layer ductility of 5 %, which is less than 17 %. A lower limit must not be rounded up. With the layer ductility of the inputs, 1 %, the smallest value is 0.180. The same limit stands as \"at least 0.17\" in the abstract, Conclusion 11, the README and claims.md."
+verdict = "repaired"
+severity = "minor"
+now = "With values of 0 to 5 % for it, the lowest value for the bulk at either spacing is 17 %."
+
+[[fault]]
+found = "2027-01-01 in reading caa586d84ddb6125"
+was = "Further theorems give a bound on the growth load of a relaxing dwell without a primary load, the wall thickness up to which the ligament of a homogeneous wall yields before fracture, and conditions under which a fracture assessment with bulk properties is conservative for a crack that has penetrated a layer of higher strength."
+why = "The wall thickness of Proposition 12 is for a wall that is restrained against rotation (the load ratio in F10 is sigma/(sigma_y (1 - x))) and for the stress of the load alone. A tensile residual or thermal stress raises K without raising L_r, so that a homogeneous wall just below T* can then fracture before its ligament yields. Implication 9 and Conclusion 9 name both conditions, the abstract neither."
+verdict = "repaired"
+severity = "minor"
+now = "Further theorems give a bound on the growth load of a relaxing dwell without a primary load, the wall thickness up to which the ligament of a homogeneous wall that is restrained against rotation and free of residual and thermal stress yields before fracture, and conditions under which a fracture assessment with bulk properties is conservative for a crack that has penetrated a layer of higher strength."
+
+[[fault]]
+found = "2027-01-01 by the author, after the same finding in Part 1"
+was = "With a primary load this rule does not apply (Proposition 8)."
+why = "Proposition 8 and its Lean statements (W7, W7a, W8, W8a) have no primary load, so they do not show that the rule fails with one. The sentence itself is right. For Norton creep with n = 8.2, 300 MPa, 10 000 h and Z = 1, the creep coefficient of the paper and 10 and 100 times as much give growth loads of 0.77, 0.68 and 0.56 without a primary stress, and of 3.6, 23 and 162 with one of 200 MPa (test_statements.py, test_worst_needs_a_dwell_without_a_primary_load, and computed again apart from it). The same sentence stood without the citation in Conclusion 4 and in the README. It is not repeated there, because the claim already says that the dwells are without a primary load."
+verdict = "repaired"
+severity = "minor"
+now = "(Proposition 8). With a primary load this rule does not apply. In a computed case of Norton creep, the growth load decreases as the creep rate increases if there is no primary load, and increases if there is one."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "The effective spacing is close to the spacing of the deep cracks."
+why = "Only where the neighbouring cracks are shallow. At the larger distance and with neighbours of three quarters of the depth, the driving length corresponds by @eq:limits to a spacing of 5.3 times the depth of the deeper crack, against 8 for the deep cracks and 4 for all cracks (results.json, cracks.unequal). The numbers of the sentence before it say it better."
+verdict = "repaired"
+severity = "minor"
+now = "One of half the depth increases it by 3 % at the smaller distance and lowers it by 16 % at the larger one."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "the measured depths imply a bulk ductility of at least 0.17 as a strain, with no trend with creep rate."
+why = "The smallest value is 0.1657. A limit from below was rounded up. The abstract had the same words."
+verdict = "repaired"
+severity = "minor"
+now = "the lowest bulk ductility that the measured depths imply is 0.17 as a strain, and the implied values show no trend with creep rate."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness,"
+why = "The limits that follow depend on the modulus and on the square of the proof stress, which differ between casts and sources. With 160 GPa, the value of the table of inputs for dwells, the 28 mm are 31 mm. With a proof stress of 130 MPa they are 60 mm."
+verdict = "repaired"
+severity = "minor"
+now = "For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of 189 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness,"
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "$C^*$ is 20 % higher at half the depth of the layer and 51 % higher immediately before the interface. Beyond the interface it is still 45 % higher and decreases to 10 % at four layer depths (@fig:layer). For the growth rate this is a factor of at most 1.4, over a short distance."
+why = "\"At most\" has no cases beside it. The values are for 0.95 and 1.05 of the depth of the layer, the two depths nearest to the interface that were computed. They increase towards the interface (1.31, 1.41 and 1.51 at 0.8, 0.9 and 0.95), so that the factor between these depths may be higher. The factor at 0.95 is 1.422, which is above 1.4 as well."
+verdict = "repaired"
+severity = "minor"
+now = "$C^*$ is 20 % higher at half the depth of the layer and 51 % higher at 0.95 of it. Beyond the interface it is still 45 % higher at 1.05 of the depth of the layer and decreases to 10 % at four layer depths (@fig:layer). For the growth rate this is a factor of at most 1.43 at the depths computed."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "The increase of $C^*$ near the interface, by a factor of up to 1.5, is not included in the predictions for the tests."
+why = "As in the text on growth from the layer into the bulk: 1.513 is the value at 0.95 of the depth of the layer. It is not a maximum, and as one it was rounded down."
+verdict = "repaired"
+severity = "minor"
+now = "The increase of $C^*$ near the interface, by a factor of 1.5 at 0.95 of the depth of the layer, is not included in the predictions for the tests."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "If the critical depth is only half of this value, between 22 and 52 % of the life is lost."
+why = "The two limits of @eq:share are 21.5 and 52.1 %. Each was rounded to the nearest value and not away from the range."
+verdict = "repaired"
+severity = "minor"
+now = "If the critical depth is only half of this value, between 21 and 53 % of the life is lost."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "thereby loses at most 13 % of its life. In a wall of four times $T^*$ the same crack loses, at the same stress, at most 32 %."
+why = "The upper limits of @eq:share are 13.2 and 32.2 %. They were rounded down."
+verdict = "repaired"
+severity = "minor"
+now = "thereby loses at most 14 % of its life. In a wall of four times $T^*$ the same crack loses, at the same stress, at most 33 %."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "@eq:limits gives a life that is too short by a factor of at most 1.22,"
+why = "The factor is 1.2218. It was rounded down."
+verdict = "repaired"
+severity = "minor"
+now = "@eq:limits gives a life that is too short by a factor of at most 1.23,"
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "For three stresses that decrease with depth they give at most 0.92 of the bound to half the wall thickness."
+why = "The greatest value is 0.9213. It was rounded down."
+verdict = "repaired"
+severity = "minor"
+now = "For three stresses that decrease with depth they give at most 0.93 of the bound to half the wall thickness."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "The depths of the shallowest cracks in thin layers are overpredicted by factors of up to 2.6 and 3.8 for the two spacings."
+why = "The greatest factors are 2.623 and 3.814. As limits they were rounded down. They are now given as the greatest values, in the digits of the abstract."
+verdict = "repaired"
+severity = "minor"
+now = "The largest overpredictions are for the shallowest cracks in thin layers, by factors of 2.6 and 3.8 for the two spacings."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading caa586d84ddb6125 were repaired"
+was = "the mean ratio stays within 1.25 to 1.35 at the smaller spacing and 1.69 to 1.83 at the larger one."
+why = "The values are 1.246 to 1.351 and 1.694 to 1.833. \"Stays within\" makes limits of them, and three of the four were rounded towards the inside."
+verdict = "repaired"
+severity = "minor"
+now = "the mean ratio is 1.25 to 1.35 at the smaller spacing and 1.69 to 1.83 at the larger one."

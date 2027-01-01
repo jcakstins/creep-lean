@@ -268,6 +268,9 @@ lean = ["a₀ ∈ Set.Icc l u"]
 "0 < n" = "the creep exponent is positive"
 "a t = b" = "names the instant at which the layer is penetrated"
 
+[plain]
+"and conditions under which a fracture assessment with bulk properties is conservative" = "the abstract says that such conditions are derived, and not that the assessment is conservative. `bulk-assessment` names them"
+
 [[claim]]
 key = "growth-load"
 rests = ["G1", "G2", "G2a", "G9", "G9a"]
@@ -315,8 +318,7 @@ also = ["transient at the crack tip"]
 text = '''For Norton creep with a given exponent $n > 1$, for $0 < q < 1$, and for dwells without a primary load
 and of one initial stress, modulus, follow-up factor and duration, the growth load, without the transient at
 the crack tip, is greatest at one relaxation ratio. Every other creep coefficient gives a smaller growth
-load, so that the highest creep rate of a scatter band is not in every case the most severe one. With a
-primary load this rule does not apply.'''
+load, so that the highest creep rate of a scatter band is not in every case the most severe one.'''
 
 [[claim]]
 key = "arrest"
@@ -385,13 +387,15 @@ advice = true
 rests = ["F11"]
 source = "for the axial crack computed, `fracture` in `paper/results.json`"
 also = ["homogeneous wall", "no residual stress", "depths considered"]
-text = '''For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner
-radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve
-and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is {wall} mm for a crack ten
-times as long as deep and {along} mm for an axial crack along the whole tube. If the proof stress has
-increased by half through hardening, the two limits are {hard} and {hard_along} mm. The toughness was measured
+text = '''For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of {proof}
+MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness,
+cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found
+for crept Type 316H steel, the limit $T^*$ is {wall} mm for a crack ten times as long as deep and {along} mm
+for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the
+two limits are {hard} and {hard_along} mm. The toughness was measured
 at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained
 against rotation.'''
+numbers.proof = "fracture.proof_bulk:3"
 numbers.wall = "fracture.cautious.wall:2"
 numbers.along = "fracture.cautious.wall_along:2"
 numbers.hard = "fracture.hardened.wall:2"
@@ -467,8 +471,9 @@ also = [
   "equal cracks",
 ]
 text = '''With the growth constants of the literature, steady creep in each test and equal cracks that start with
-the test, the measured depths imply a bulk ductility of at least {least} as a strain, with no trend with creep
-rate. With a measured ductility of {bulk} the predicted depths of the deepest cracks are {low} to {high}
+the test, the lowest bulk ductility that the measured depths imply is {least} as a strain, and the implied
+values show no trend with creep rate. With a measured ductility of {bulk} the predicted depths of the
+deepest cracks are {low} to {high}
 times the measured ones.'''
 numbers.least = "tests.implied.rows.2.least:2"
 numbers.bulk = "ductility.bulk:2"
@@ -485,8 +490,8 @@ also = [
 text = '''In the thicker layers of {count} published interrupted tests, the depth of the deepest cracks increases
 linearly with the growth load. A single crack in uniform material with a far smaller initial depth does not
 show this behaviour, whereas a brittle layer and closely spaced cracks together explain it. With the growth
-constants of the literature, steady creep in each test and equal cracks that start with the test, the depths
-imply a bulk ductility of at least {least} as a strain, and with a measured value of {bulk} the predicted
+constants of the literature, steady creep in each test and equal cracks that start with the test, the lowest
+bulk ductility that the depths imply is {least} as a strain, and with a measured value of {bulk} the predicted
 depths are {low} to {high} times the measured ones.'''
 numbers.count = "tests.count:2"
 numbers.least = "tests.implied.rows.2.least:2"

@@ -87,6 +87,7 @@ def symbols():
 def inputs(f: Facts):
     ductility, law, creep = f.results["ductility"], f.results["law"], f.dwell["creep_law"]
     young, poisson = f.dwell["youngs_modulus"], f.dwell["poisson_ratio"]
+    fracture = f.results["fracture"]
     rows = [
         (
             "Growth law",
@@ -111,9 +112,13 @@ def inputs(f: Facts):
         ),
         (
             "Proof stress at 550 °C, for fracture only",
-            f"bulk {f.results['fracture']['proof_bulk']:.0f} MPa, "
-            f"layer {f.results['fracture']['proof_layer']:.0f} MPa",
+            f"bulk {fracture['proof_bulk']:.0f} MPa, layer {fracture['proof_layer']:.0f} MPa",
             "[@eatonmckay2022]",
+        ),
+        (
+            "Young's modulus and Poisson's ratio, for fracture only",
+            f"{fracture['modulus'] / 1000:.0f} GPa, {poisson:g}",
+            "Assumed, close to the 146 GPa of the as-received steel [@eatonmckay2022]",
         ),
         ("Initial depth of the crack", f"{f.results['first_depth']:g} mm", "Assumed"),
         (
@@ -240,8 +245,9 @@ def toughness(f: Facts):
         rows,
         "Toughness at the start of tearing, as J and as K, and the limit T* of @eq:wall for "
         "a tube of Type 316H steel at 550 °C with this toughness, for the tabulated crack and for "
-        "an axial crack along the whole tube. Aged steel was tested at the ageing temperature. The "
-        "crept steel had previously been compressed by 8 %.",
+        "an axial crack along the whole tube. K is calculated from J by @eq:wall with the modulus "
+        "of @tbl:inputs for fracture. Aged steel was tested at the ageing temperature. The crept "
+        "steel had previously been compressed by 8 %.",
         "tbl:toughness",
     )
 

@@ -6,7 +6,7 @@ import tabard as tb
 from paperkit import Context, percent_less, percent_more, proof, sig, text
 
 import figures
-from facts import facts
+from facts import facts, no_more
 
 
 def section(paper: Context) -> list:
@@ -16,6 +16,9 @@ def section(paper: Context) -> list:
     reference = f.cracks["reference_factor"]
     low = f.single(top) / reference
     wider = f.cracks["wider_model"] / f.single(top)
+    half, three_quarters = f.shielding(0.5), f.shielding(0.75)
+    near, far = half
+    assert half[near] > 1 > half[far], "the text says that C* increases, and then decreases"
     # The constants of @eq:limits are written out there
     assert (f"{reference:.2f}", f.cracks["exponent_power"]) == ("3.95", 0.46)
     return [
@@ -79,8 +82,8 @@ def section(paper: Context) -> list:
             "**Interpretation.** This limits the effect of the errors of the finite element",
             "results and of @eq:limits. An error of 1 % in $R$ changes the life by about",
             f"{sig(1.01**f.q * 100 - 100, 1)} %. Between its two limits @eq:limits gives a life",
-            f"that is too short by a factor of at most {sig(f.largest_miss() ** f.q, 3)}, for $n =",
-            f"1$ and $n = {top:g}$ at the spacings computed.",
+            f"that is too short by a factor of at most {no_more(f.largest_miss() ** f.q, 3)}, for",
+            f"$n = 1$ and $n = {top:g}$ at the spacings computed.",
         ),
         tb.equation(
             "a^(1 - q) = a_0^(1 - q) + (1 - q) c Lambda quad (R prop a), quad quad "
@@ -112,10 +115,12 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Unequal cracks.** The shielding effect decreases when neighbouring cracks lag",
-            "behind. In an array with two alternating depths, a neighbouring crack of half the",
-            "depth lowers the $C^*$ of the deeper crack by at most",
-            f"{percent_less(f.shielding(0.5))} %, and one of three quarters of the depth by at",
-            f"most {percent_less(f.shielding(0.75))} %. The effective spacing is close to the",
-            "spacing of the deep cracks.",
+            f"behind. It was computed for arrays with two alternating depths, for $n = {top:g}$",
+            f"and distances between neighbours of {near:g} and {far:g} times the depth of the",
+            "deeper crack. A neighbouring crack of three quarters of this depth lowers the $C^*$",
+            f"of the deeper crack by {percent_less(three_quarters[near])} and",
+            f"{percent_less(three_quarters[far])} %. One of half the depth increases it by",
+            f"{percent_more(half[near])} % at the smaller distance and lowers it by",
+            f"{percent_less(half[far])} % at the larger one.",
         ),
     ]

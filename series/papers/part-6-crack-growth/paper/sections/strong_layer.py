@@ -6,7 +6,7 @@ import tabard as tb
 from paperkit import Context, proof, sig, text
 
 import figures
-from facts import facts, span
+from facts import facts, no_more, span
 
 
 def section(paper: Context) -> list:
@@ -73,7 +73,7 @@ def section(paper: Context) -> list:
             f"layer, the exact effect is {sig(min(shares), 2)} to {sig(max(shares), 2)} of the",
             "bound on it. The tabulated solutions for tubes [@zerbst2007, Table 5.1] do not give",
             "the weight function. For three stresses that decrease with depth they give at most",
-            f"{sig(half, 2)} of the bound to half the wall thickness. At 0.8 of the wall",
+            f"{no_more(half)} of the bound to half the wall thickness. At 0.8 of the wall",
             f"thickness one exceeds it by {100 * (deep - 1):.0f} %, so that the condition can be",
             "violated for very deep cracks. It is violated at smaller depths where the wall can",
             "rotate, as at a long axial crack in a tube. For a strip that is restrained against",
