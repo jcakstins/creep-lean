@@ -200,6 +200,7 @@ their `faults.toml`.
 | VII, wall free to bend (advice) | The homogeneous assessment is non-conservative for the bulk of such a wall | At the face opposite to the layer. Nearer to the layer the bulk creeps less than without a layer | Found while a finding of a reader was repaired | `faults.toml` |
 | VII, wall free to bend | A layer in tension provides almost no relief, whatever its properties | A thin layer. With an area fraction of 40 % the limit of the theorem is 44 % | A reader of the whole paper, by comparing with the theorem | `faults.toml` |
 | VII, wall under cyclic heating | It examines the bound for a material that yields in every cycle, and the faces yield at each start-up | The most adverse material found yields at the first start-up only, in all eight rows of the table. The values of the table are right, and the case of yielding in every cycle was not examined | A referee of the textbook, by repeating the calculation | A test of the eight rows of the table |
+| VIII, tests on pre-carburised specimens (advice) | They are a severe condition for the layer, and a component whose layer formed in service is not expected to crack at the stress and time of the tests | They are severe for the stress of the layer. Its creep strain can be larger if it forms under load over most of the duration, by a factor of 2.4 in one case. The tests are not shown to be conservative for the creep damage | A referee of the textbook, by calculating the creep strains. Repeated with another program | `faults.toml` |
 
 ## How to add an entry
 
