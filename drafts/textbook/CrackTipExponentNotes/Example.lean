@@ -51,6 +51,23 @@ theorem Example.solution_applied : (1 : ℝ) = 1 * exp (-(5 * 2)) + 5 / 5 * (1 -
   solution (L := fun _ => 1) (d := 5) (P := 5) (X := 2) (by norm_num) (by norm_num) fun x _ =>
     (hasDerivAt_const x 1).congr_deriv (by norm_num)
 
+/-- `criterionHigh` applied to numbers: the constant excess 0.1 satisfies `L' = 5 - 50 L`, with the
+exponent 5 of the adapted rate and the stress that rises by `ln σ = 2`. -/
+theorem Example.criterionHigh_applied :
+    (∀ x ∈ Icc (0 : ℝ) 2, (0 : ℝ) ≤ 0.1 ∧ exp 0.1 ≤ 1.11) ∧
+      |((5 : ℝ) * 2 + (0.1 - 0.1)) / 2 - 5| ≤ 0.1 / 2 :=
+  criterionHigh (L := fun _ => 0.1) (P := fun _ => 50) (d := 5) two_pos (by norm_num)
+    (fun x _ => (hasDerivAt_const x _).congr_deriv (by norm_num)) (by norm_num) le_rfl
+    fun _ _ => by norm_num
+
+/-- `criterionLow` applied to numbers: without adaptation the excess is `5 x`, and the exponent is
+that at constant state, 10. -/
+theorem Example.criterionLow_applied :
+    (5 + 5 : ℝ) - 0.05 * 5 ≤ (5 * 1 + 5 * 1) / 1 ∧ ((5 : ℝ) * 1 + 5 * 1) / 1 ≤ 5 + 5 :=
+  criterionLow (L := fun x => 5 * x) (P := fun _ => 0) one_pos le_rfl (by norm_num)
+    (fun x _ => ((hasDerivAt_id' x).const_mul 5).congr_deriv (by norm_num)) (by norm_num)
+    (fun _ _ => le_rfl) fun _ _ => by norm_num
+
 /-- The logarithm of the stress rises at the rate 2. The exponent is 5 at constant state and 3 for
 the adapted rate. Creep at constant stress removes the excess at 4 times its value. The excess is 0
 at the start and approaches 1. -/

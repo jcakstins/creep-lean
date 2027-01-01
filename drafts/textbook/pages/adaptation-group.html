@@ -102,14 +102,15 @@ $\omega$ | ratio of the creep rate to the elastic strain rate, of the order of 1
 
 <h2>Criterion for the evaluation with data</h2>
 <status kind="open">Not evaluated</status>
-<p>The criterion was written down before data on crack growth were searched. It is for $n_{\mathrm i}\ge n_{\mathrm m}$. A row applies if its condition on the group holds at every point of the path and if the conditions in its last column are met: linear adaptation, the stated excess at the start and, for the second row, an increase of $\ln\sigma$ by at most 1.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Exponent</th><th>Reason</th></tr></thead><tbody>
-<tr><td>$\varPi \gt 10\,(n_{\mathrm i}-n_{\mathrm m})$</td><td>That of the minimum creep rate</td><td>Theorems A and C of [[path-theorems]] with $B=0.1$, for linear adaptation: if the excess is between 0 and 0.1 at the start, it stays between 0 and 0.1. The rate is then at least the adapted rate and exceeds it by at most 11 %</td></tr>
-<tr><td>$\varPi \lt 0.1$</td><td>That at constant state</td><td>For linear adaptation and a start in the adapted state: the mean exponent is at most $n_{\mathrm i}$, and it is smaller by at most 5 % of $n_{\mathrm i}-n_{\mathrm m}$ while $\ln\sigma$ rises by 1 at most. The group may vary along the path</td></tr>
-<tr><td>Between</td><td>Neither</td><td>No single exponent is supported by the theorems</td></tr></tbody></table></div>
-<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup CrackTipExponentNotes.hardening">Proved: the numbers of the first two rows, for linear adaptation</status> The choice of the limits is a convention.</p>
+<p>The criterion was written down before data on crack growth were searched. It is for linear adaptation, equation [[:e2]], with $n_{\mathrm i}\ge n_{\mathrm m}$, and for a path on which $\ln\sigma$ increases by $X\gt0$. The group may vary along the path. A row applies if its condition on the group holds at every point of the path and if the conditions in its second column are met.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Further conditions</th><th>Exponent of the criterion</th><th>Result</th></tr></thead><tbody>
+<tr><td>$\varPi \gt 10\,(n_{\mathrm i}-n_{\mathrm m})$</td><td>Excess between 0 and 0.1 at the start</td><td>That of the minimum creep rate, $n_{\mathrm m}$</td><td>The excess stays between 0 and 0.1. The creep rate is at least the adapted rate and exceeds it by at most 11 %. The mean exponent differs from $n_{\mathrm m}$ by at most $0.1/X$</td></tr>
+<tr><td>$0\le\varPi \lt 0.1$</td><td>Start in the adapted state, $X\le1$</td><td>That at constant state, $n_{\mathrm i}$</td><td>The mean exponent is at most $n_{\mathrm i}$, and it is smaller by at most 5 % of $n_{\mathrm i}-n_{\mathrm m}$</td></tr>
+<tr><td>Any other path</td><td>None</td><td>None</td><td>The criterion names no exponent. For a constant positive group and a start in the adapted state the limits [[:e5]] remain valid</td></tr></tbody></table></div>
+<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup">Proved: the results of the first two rows</status> The choice of the limits 10, 0.1 and 1 is a convention.</p>
 <lean name="CrackTipExponentNotes.criterionHigh"></lean>
 <lean name="CrackTipExponentNotes.criterionLow"></lean>
+<p>For the first row let $0\le L\le0.1$ at the start. If $L$ were to leave this range upwards, [[:e2]] would give at $L=0.1$ a change of at most $(n_{\mathrm i}-n_{\mathrm m})-10\,(n_{\mathrm i}-n_{\mathrm m})\cdot0.1=0$. At $L=0$ the change is $n_{\mathrm i}-n_{\mathrm m}\ge0$. So $L$ stays in the range. With $e^{0.1}\lt1.11$ this limits the creep rate. The logarithm of the creep rate increases by $n_{\mathrm m}X+L(X)-L_0$, and $\lvert L(X)-L_0\rvert\le0.1$. Division by $X$ gives the limit of the mean exponent. On a short path this limit is wide: for an increase of the stress by 10 % it is 1.05.</p>
 <p>For the second row let the group lie between 0 and $\varPi_{\max}$ at every point of the path, and let $L_0=0$. Then [[:e2]] gives $L\ge0$, hence $L\le (n_{\mathrm i}-n_{\mathrm m})\,x$, and with this</p>
 <eq>\begin{aligned}\frac{\dd L}{\dd x} &\ge (n_{\mathrm i}-n_{\mathrm m})\,(1-\varPi_{\max}\,x)\\[4pt] \bar n &\ge n_{\mathrm i}-(n_{\mathrm i}-n_{\mathrm m})\,\frac{\varPi_{\max}X}{2}\end{aligned}</eq>
 <p>For $\varPi_{\max}=0.1$ and $X\le1$ the last term is at most 5 % of the difference.</p>
@@ -117,10 +118,11 @@ $\omega$ | ratio of the creep rate to the elastic strain rate, of the order of 1
 $\varPi_{\max}$ | largest value of the group on the path | none
 </symbols>
 <lean name="CrackTipExponent.variableGroup"></lean>
-<p>The second row rests on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $H$ and not $h$. For linear adaptation with an excess of at most $L_{\max}$, $H = h\,L_{\max}$ satisfies its condition.</p>
+<h3>Hardening in Theorem B</h3>
+<p>Both rows of the criterion rest on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $H$ and not $h$.</p>
+<p><status kind="proved" by="CrackTipExponentNotes.hardening">Proved: for linear adaptation with $h\ge0$ and an excess of at most $L_{\max}$, $H = h\,L_{\max}$ satisfies the condition of Theorem B on creep at constant stress</status></p>
 <lean name="CrackTipExponentNotes.hardening"></lean>
 <symbols>
-$B$ | limit of the excess in Theorem C | none
 $H$ | largest decrease of $\ln\rate$ per unit of creep strain, Theorem B | none
 $L_{\max}$ | largest excess on the path | none
 $\varPi$ | adaptation while $\ln\sigma$ increases by 1, equation [[:e1]] | none
