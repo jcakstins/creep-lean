@@ -30,6 +30,25 @@
     caption: () => "Schematic. The crack front is perpendicular to the drawing. The crack lies on [[$across]] = 0, [[$ahead]] &lt; 0 and grows towards positive [[$ahead]]."
   });
 
+  Book.figure("energy-between-circles", {
+    alt: "Two circles around a growing crack tip with the energy that passes each of them, without creep and with creep", height: w => w < 600 ? 752 : 372,
+    draw(v, g) {
+      const w = g.width, narrow = w < 600, W = narrow ? w : (w - 26) / 2, c = curves["anti-1-4"], at = (r, q = c.flux) => q[c.r.indexOf(r)];
+      [["Without creep, [[$norton]] = 0", 0.5, 0.5], ["With creep, [[$n]] = 4", at(1e-3), at(1e-1)]].forEach(([title, inner, outer], i) => {
+        const x0 = narrow ? 0 : i * (W + 26), y0 = narrow ? i * 380 : 0, cx = x0 + W / 2, cy = y0 + 162, R = 88, r = 36, bar = (W - 46 - 106) / 0.5, x1 = x0 + 46;
+        g.text(x0 + 4, y0 + 16, title, { bold: true }); g.raw(`<rect x="${x0 + 2}" y="${y0 + 28}" width="${W - 4}" height="268" fill="var(--wash)"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="${i ? "var(--gold)" : "var(--bg)"}" fill-opacity="${i ? 0.3 : 1}" stroke="var(--blue)" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`);
+        g.raw(`<path d="M${x0 + 2} ${cy - 8}L${cx} ${cy}L${x0 + 2} ${cy + 8}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`);
+        for (const [q0, q1, f] of [[R, 42, outer], [r, 42, inner]]) for (const a of [-75, -25, 25, 75, 130, 230]) { const q = a * pi / 180, d = q0 + q1, s = q0 + 5; g.arrow(cx + d * Math.cos(q), cy - d * Math.sin(q), cx + s * Math.cos(q), cy - s * Math.sin(q), { colour: "blue", width: 18 * f, head: 7 + 14 * f }); }
+        g.dot(cx, cy, { colour: "ink", size: 4 }); g.text(cx + R * 0.64 + 6, cy - R * 0.77 - 4, "[[$r]]_{2}", { bold: true }); g.text(cx + r + 5, cy + 5, "[[$r]]_{1}", { bold: true }); g.arrow(cx + R + 12, cy, cx + R + 48, cy, { colour: "ink", width: 1.5, head: 6 }); g.text(cx + R + 30, cy + 20, "growth", { at: "middle" });
+        g.text(x0 + 2, y0 + 322, "*[[$flux]]*([[$r]]_{2})"); g.text(x0 + 2, y0 + 352, "*[[$flux]]*([[$r]]_{1})");
+        g.raw(`<rect x="${x1}" y="${y0 + 308}" width="${bar * outer}" height="18" fill="var(--blue)"/><rect x="${x1}" y="${y0 + 338}" width="${bar * inner}" height="18" fill="var(--blue)"/>`); if (i) g.raw(`<rect x="${x1 + bar * inner + 2}" y="${y0 + 338}" width="${bar * (outer - inner) - 2}" height="18" fill="var(--gold)" fill-opacity=".6"/>`);
+        g.text(x1 + bar * outer + 8, y0 + 322, Book.num(outer, 3)); g.text(x1 + bar * outer + 8, y0 + 352, i ? `${Book.num(inner, 3)} + ${Book.num(outer - inner, 3)}` : Book.num(inner, 3));
+      });
+    },
+    legend: () => [["arrow", "blue", "energy flux *[[$flux]]*([[$r]]) through a circle towards the tip, and its value as a bar. The width of the arrows is proportional to it"], ["area", "gold", "ring in which creep consumes energy, and the energy consumed there per new crack area, *[[$flux]]*([[$r]]_{2}) − *[[$flux]]*([[$r]]_{1})"]],
+    caption: () => { const c = curves["anti-1-4"], i = r => c.inside[c.r.indexOf(r)]; return `Sketch with calculated values in [[$K]]^{2}/[[$G]], anti-plane shear. The circles are not to scale: [[$r]]_{1} = 0.001 and [[$r]]_{2} = 0.1. Without creep: elastic field of a crack, equation [[exponent-three-limit:e7]] of [[^exponent-three-limit]]. With creep: finite element solution of Table 2 in [[^flux-numbers]] with [[$G]] = [[$speed]] = [[$norton]] = [[$K]] = 1 and a body of half width [[$disc]] = 1. There the flux belongs to squares of half width [[$r]]. The dissipation between the two squares, calculated separately from the same solution, is ${Book.num(i(1e-1) - i(1e-3), 3)}.`; }
+  });
+
   Book.figure("tip-balance", {
     alt: "Circle around a growing crack tip with the energy that flows through it and the energy lost by creep outside", height: 410,
     choices: { n: { label: "Stress exponent", options: NS.map(n => [String(n), `[[$n]] = ${n}`]), value: "4" } },
@@ -216,16 +235,32 @@
   });
 
   const swings = { fast: ["sin(*ℓ*/[[$pointdistance]])", t => Math.sin(1 / t)], log: ["cos(6 ln([[$pointdistance]]/*ℓ*))", t => Math.cos(6 * Math.log(t))], fall: ["([[$pointdistance]]/*ℓ*)^{1/3}", t => Math.cbrt(t)] };
+  const ringMean = (f, N = 400) => r => { let s = 0; for (let i = 0; i < N; i++) { const t = 0.25 + 0.75 * (i + 0.5) / N; s += weight(t) * f(r * Math.sqrt(t)); } return s * 0.75 / N; };
   Book.figure("mean-swing", {
     alt: "Three functions of the radius and their weighted means over rings", height: 370,
     choices: { k: { label: "Function", options: [["fast", "swing that becomes faster"], ["log", "swing periodic in ln [[$pointdistance]]"], ["fall", "steady decrease"]] } },
     draw({ k }, g) {
       const f = swings[k][1], a = g.axes({ x: { from: 0.01, to: 1, log: true, ticks: Book.ticks(0.01, 0.1, 1), label: "radius [[$pointdistance]] / *ℓ*, or [[$r]] / *ℓ* for the mean" }, y: { from: -1.2, to: 1.2, ticks: Book.ticks(-1, 0, 1), label: "*φ*([[$pointdistance]]) and its mean ⟨*φ*⟩_{r}" } });
-      a.across(0, { colour: "soft", width: 1 }); a.curve(f, { colour: "soft", width: 1.2, points: 4000 });
-      a.curve(r => { let s = 0; for (let i = 0; i < 400; i++) { const t = 0.25 + 0.75 * (i + 0.5) / 400; s += weight(t) * f(r * Math.sqrt(t)); } return s * 0.75 / 400; }, { colour: "red", width: 3.5, points: 400 });
+      a.across(0, { colour: "soft", width: 1 }); a.curve(f, { colour: "soft", width: 1.2, points: 1600 });
+      a.curve(ringMean(f), { colour: "red", width: 3.5, points: 400 });
     },
     legend: ({ k }) => [["line", "soft", `function *φ*([[$pointdistance]]) = ${swings[k][0]}`], ["line", "red", "weighted mean ⟨*φ*⟩_{r} over the ring between [[$r]]/2 and [[$r]]"]],
     caption: ({ k }) => `Calculation with the weight of the previous graph. ${{ fast: "The mean tends to zero and the function has no limit. It is an example of the first kind in the statement above.", log: "The mean repeats itself with the same factor as the function, an example of the second kind. In this calculation it is not zero and does not tend to zero.", fall: "The function does not increase towards the tip, and the mean lies between its values on the ring, as in T3 (c)." }[k]} The functions are examples of analysis and not fluxes of computed cracks.`
+  });
+
+  const OUTCOMES = [["Steady fall to zero", "as in (c)", t => Math.sqrt(t), 1], ["Limit above zero", "excluded by (b)", t => 0.4 + 0.6 * Math.sqrt(t), 0], ["Growth without bound", "excluded by (b)", t => 0.25 / Math.sqrt(Math.sqrt(t)), 0], ["Swing without limit", "not excluded by T3", t => 0.9 * Math.sin(0.05 / t), 1]];
+  Book.figure("flux-outcomes", {
+    alt: "Four courses of the energy flux towards the crack tip, and which of them the theorem excludes", height: w => w < 600 ? 560 : 290,
+    draw(v, g) {
+      const narrow = g.width < 600, gap = narrow ? 10 : 16, W = narrow ? (g.width - gap) / 2 : (g.width - 3 * gap) / 4;
+      OUTCOMES.forEach(([title, said, f, open], i) => {
+        const x0 = (narrow ? i % 2 : i) * (W + gap), y0 = narrow ? 280 * Math.floor(i / 2) : 0, a = g.axes({ x: { from: 1e-3, to: 1, log: true, ticks: Book.decades(-3, 0), label: "distance [[$r]] / [[$disc]]" }, y: { from: -1.1, to: 1.5, ticks: Book.ticks(-1, 0, 1), label: "flux *[[$flux]]*([[$r]])" }, box: [x0 + 30, y0 + 84, x0 + W - 8, y0 + 224] });
+        g.text(x0 + 2, y0 + 16, title, { bold: true }); g.text(x0 + 2, y0 + 36, said);
+        a.across(0, { colour: "soft", width: 1 }); a.curve(f, { colour: open ? "blue" : "red", width: 2.5, dash: !open && "8 4", points: 1500 }); if (i === 3) a.curve(ringMean(f, 2000), { colour: "ink", width: 3.5, points: 200 });
+      });
+    },
+    legend: () => [["line", "blue", "course that T3 does not exclude"], ["dash", "red", "course that T3 excludes"], ["line", "ink", "weighted mean of the swing over the circles between [[$r]]/2 and [[$r]]. It tends to zero, as (a) requires"]],
+    caption: () => "Calculation for four simple functions. They are examples of analysis and not fluxes of computed cracks. The tip is at the left. T3 excludes a limit other than zero. It does not exclude a flux without a limit whose means tend to zero, as in the last graph. Whether conditions 1 to 6 exclude such a flux is not known. The energy balance [[:e1]] excludes it: the flux then does not increase towards the tip, as in the first graph. The weight of the mean is the one of [[^opening-mode-proof]]."
   });
 
   // --- 2.4 numbers

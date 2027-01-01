@@ -43,9 +43,18 @@ traction
 displacement | $\displacement_z$ is along the crack front
 growthshear | $\growthshear=\shear_{xz}/G+\creepshear_{xz}$
 </symbols>
+<figure data-figure="energy-into-circle"></figure>
 <p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses [[:e4]] as the definition of $\flux$ and does not use that a displacement exists.</p>
 
 <h2>Statement</h2>
+<p>The theorem limits the stress by an envelope, which is one function of the distance for all directions.</p>
+<figure data-figure="envelope-condition"></figure>
+<symbols>
+envelope
+limitpower
+$\epsilon$ | number in front of the limiting power, as small as desired. Not a strain | none
+$\delta$ | radius below which the envelope lies under $\epsilon\,r^{-\limitpower}$. It depends on $\epsilon$ | m
+</symbols>
 <div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_zero GrowingCrack.fluxDensity_integrable"></status>
 <p>Let $G\gt0$, $\speed\gt0$, $\norton\ge0$, $\disc\gt0$, and let $\shear$ and $\creepshear$ be measurable functions of the point. Suppose that in the disc $r\le \disc$, off the line $\across=0$:</p>
 <ol>
@@ -78,7 +87,8 @@ $q$ | power of the creep rate that belongs to it, $1\lt q\lt2$ for $n\gt1$ | non
 <eq id="e6">\envelope(r)\le\epsilon\,r^{-\limitpower}\qquad\text{for } 0\lt r\le\delta</eq>
 <p>The envelope is not negative, because it is an upper bound of $|\shear|$. Let $F(r)=\int_0^r\envelope(\xi)^{n+1}\xi\,\dd \xi$. The integral up to $\disc$ is finite, so that $F(r)\to0$ for $r\to0$. Choose $\delta$ with $F(r)\lt\epsilon^{n+1}/4$ for all $r\le\delta$. Now look only at the outer half of the interval, $r/2\le \xi\le r$. There $\envelope(\xi)\ge \envelope(r)$, because $\envelope$ does not increase with the distance, and $\xi\ge r/2$. Therefore</p>
 <eq>F(r)\;\ge\;\int_{r/2}^{r}\envelope(\xi)^{n+1}\xi\,\dd \xi\;\ge\;\envelope(r)^{n+1}\cdot\frac r2\cdot\frac r2</eq>
-<p>It follows that $\envelope(r)^{n+1}r^2\le4F(r)\lt\epsilon^{n+1}$. The root of order $n+1$ gives [[:e6]], since $r^{-2/(n+1)}=r^{-\limitpower}$.</p></li>
+<p>It follows that $\envelope(r)^{n+1}r^2\le4F(r)\lt\epsilon^{n+1}$. The root of order $n+1$ gives [[:e6]], since $r^{-2/(n+1)}=r^{-\limitpower}$.</p>
+<figure data-figure="outer-half"></figure></li>
 
 <li><h4>Bound of the creep rate in the whole disc</h4>
 <p><b>Claim.</b> For every $\epsilon_1\gt0$ there is a $\delta$ with</p>
@@ -109,7 +119,8 @@ $q$ | power of the creep rate that belongs to it, $1\lt q\lt2$ for $n\gt1$ | non
 <li><h4>Elastic part of the flux</h4>
 <p>The elastic part of the integrand is $\frac{|\shear|^2}{2G}\cos\azimuth-\traction\frac{\shear_{xz}}{G}$. Its size is at most $\frac{|\shear|^2}{2G}+\frac{|\shear|^2}{G}=\frac{3|\shear|^2}{2G}$. With [[:e6]] for a number $\epsilon_3$,</p>
 <eq id="e11">\begin{aligned}|\flux_{\mathrm e}(r)|&\le\frac{3\pi}{G}\,r\,\envelope(r)^2\\&\le\frac{3\pi}{G}\,\epsilon_3^2\;r^{1-2\limitpower}\\ 1-2\limitpower&=\frac{n-3}{n+1}\end{aligned}</eq>
-<p><b>Here the condition $n\ge3$ is used, and only here.</b> It makes the power $1-2\limitpower$ zero or positive, so that $r^{1-2\limitpower}\le1$ for $r\le1$, and $|\flux_{\mathrm e}(r)|\le3\pi\epsilon_3^2/G$.</p></li>
+<p><b>Here the condition $n\ge3$ is used, and only here.</b> It makes the power $1-2\limitpower$ zero or positive, so that $r^{1-2\limitpower}\le1$ for $r\le1$, and $|\flux_{\mathrm e}(r)|\le3\pi\epsilon_3^2/G$.</p>
+<figure data-figure="bounds-three"></figure></li>
 
 <li><h4>Conclusion</h4>
 <p>Let any $\eta\gt0$ be given. Choose $\epsilon_2$ with $\epsilon_2(2\pi \boundedstrain+J)\le\eta/2$ and $\epsilon_3$ with $3\pi\epsilon_3^2/G\lt\eta/2$. Steps 5 and 6 give a radius below which both bounds hold, so that $|\flux(r)|\lt\eta$. As $\eta$ is arbitrary, $\flux(r)\to0$.</p>
