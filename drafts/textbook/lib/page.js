@@ -1,6 +1,6 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references"), { LIST: SYMBOLS, GREEK, printed, rows } = require("./symbols");
+const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references"), { LIST: SYMBOLS, GREEK, printed } = require("./symbols"), { nomenclature } = require("./nomenclature");
 
 const SIGNS = { "\\dd": "\\mathrm{d}", "\\pd": "\\partial" }; // operators. The quantities stand in symbols.json
 const UNITS = "%|MPa|GPa|h\\b|K\\b|°C|kJ|mm\\b|m\\b|nm\\b|years?\\b";
@@ -42,11 +42,14 @@ function leanBlock(model, name, shown) {
   return `<details class="more" id="lean-${escape(name)}"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${escape(name)}</code></summary><pre>${escape(`${doc && `/-- ${doc} -/\n`}${statement}`)}</pre><p class="note">${notes.filter(Boolean).join(" ")}</p></details>`;
 }
 
-function symbolList(list, symbols) {
-  const lines = rows(list, symbols);
+/** One list of lib/nomenclature.js. What the section has explained above is named in one line. */
+function symbolList({ groups, again }) {
   const unit = (u) => (!u ? "" : u === "none" ? " (no dimension)" : ` [${u}]`);
-  const items = lines.map(({ symbol, meaning, unit: u }) => `<dt>$${symbol}$</dt><dd>${meaning}${unit(u)}</dd>`).join("");
-  return `<div class="symbols${lines.length > 5 ? " wide" : ""}"><p>Symbols</p><dl>${items}</dl></div>`;
+  const item = ({ symbol, meaning, unit: u }) => `<dt>$${symbol}$</dt><dd>${meaning}${unit(u)}</dd>`;
+  const items = (lines) => `<dl${lines.length > 5 ? ' class="wide"' : ""}>${lines.map(item).join("")}</dl>`;
+  const signs = again.map(({ symbol }) => `$${symbol}$`).join(", ");
+  const before = again.length ? `<p class="again">Explained above in this section: ${signs}</p>` : "";
+  return `<div class="symbols">${groups.map(({ title, lines }) => `<p>${title}</p>${items(lines)}`).join("")}${before}</div>`;
 }
 
 const NUMBER = /^[\s(±−+<>≤≥-]*\$?[\d.]/;
@@ -137,7 +140,8 @@ function render(model, slug, repository) {
   let s = visible(model.source(slug));
   const labels = proofLabels(s).length;
 
-  s = withTables(model, s).replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
+  const { text, lists } = nomenclature(withTables(model, s), symbols, model.graphWords);
+  s = text.replace(SYMBOLS, () => symbolList(lists.shift())).replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
   s = s.replace(LIST, () => referenceList(model, slug)).replace(ALL, () => bibliography(model));
   s = model.linkReferences(s, slug);
   labelsAreUnderstood(s, labels);
@@ -150,7 +154,6 @@ function render(model, slug, repository) {
   });
   s = s.replace(/<\/?work>/g, "");
   s = s.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, keep);
-  s = s.replace(SYMBOLS, (_, text) => symbolList(text, symbols));
   s = s.replace(/<status kind="(\w+)"\s*>([\s\S]*?)<\/status>/g, (_, kind, words) => {
     if (!KINDS[kind]) throw new Error(`status ${kind}`);
     if (kind !== "proved" && /(?<!\bnot )\bproved\b/i.test(words)) throw new Error(`a label of the kind "${kind}" says "${words.trim()}"`);

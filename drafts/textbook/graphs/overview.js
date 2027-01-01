@@ -10,7 +10,7 @@ Book.figure("book-map", {
     g.text(0, 18, "Uncracked bar: creep rate and rupture", { bold: true });
     const l = 44, r = W - 10, b = 262, top = 70, end = { red: 0.42, blue: 0.94 }, X = t => l + t * (r - l), Y = e => b - e * (b - top) / 0.56;
     const path = (points, style) => g.raw(`<path d="M${points.map(([t, e]) => `${X(t).toFixed(1)} ${Y(e).toFixed(1)}`).join("L")}" fill="none" ${style}/>`);
-    g.raw(`<path d="M${l} ${top - 16}V${b}H${r}" fill="none" stroke="var(--ink)"/>`); g.text(X((end.red + end.blue) / 2), b + 24, "time *t*, h", { at: "middle" }); g.text(0, top - 24, "creep strain *ε*^{c}");
+    g.raw(`<path d="M${l} ${top - 16}V${b}H${r}" fill="none" stroke="var(--ink)"/>`); g.text(X((end.red + end.blue) / 2), b + 24, "time [[$t]], h", { at: "middle" }); g.text(0, top - 24, "creep strain [[$strain]]");
     for (const [c, e] of Object.entries(end)) {
       path(Book.range(0, 100).map(i => [i / 100 * e, curve(i / 100)]), `stroke="var(--${c})" stroke-width="3"`);
       path([[e, 0], [e, curve(1)]], `stroke="var(--soft)" stroke-dasharray="3 4"`);

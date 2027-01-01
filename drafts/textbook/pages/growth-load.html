@@ -6,24 +6,14 @@
 <p>A crack with the depth $\initialcrack$ is present at the start. It does not change the stress and the creep rate that drive it.</p>
 <symbols>
 cracklength | Here the depth of a surface crack
-t
 sigma | Here in the wall without the crack, at the place of the crack
-rate
-Cstar
-pointpower
-drivinglength
-ductilegrowth
-growthexponent
 ductility | Here at the depth of the tip
-initialcrack
 </symbols>
 <div class="statement" id="separation"><h3>Theorem: separation</h3><status kind="proved" by="Part6.growth_law_separates"></status>
 <p>Let $\sigma$, $\rate$ and $\drivinglength$ not be negative. Then [[:e1]] is</p>
 <eq id="e2">\frac{\dd\cracklength}{\dd t}=\growthfunction(\cracklength)\;\pointpower(t)^{\growthexponent},\qquad \growthfunction(\cracklength)=\frac{\ductilegrowth\,\drivinglength(\cracklength)^{\growthexponent}}{\ductility(\cracklength)}</eq></div>
 <p><b>Proof.</b> The power of a product of two numbers that are not negative is the product of the powers.</p>
-<symbols>
-growthfunction
-</symbols>
+<symbols></symbols>
 <lean name="Part6.growth_law_separates"></lean>
 <p>In Lean <code>r</code> is the creep rate $\rate$, <code>R</code> the driving length, <code>D</code> the constant $\ductilegrowth$ and <code>εf</code> the ductility as a function of the depth.</p>
 <p>In a layer that creeps more slowly than the bulk, the creep power differs from that of the bulk. Let the creep powers at all depths keep their ratio to that of the bulk, and let $\Cstar$ be calculated from the creep power at the depth of the tip. Then the separation holds with the creep power of the bulk, and the ratio to the power $\growthexponent$ is a factor of $\growthfunction$. Near the edge of a layer this is an approximation, because $\Cstar$ depends on the stress over the whole crack.</p>
@@ -33,8 +23,6 @@ growthfunction
 <p>The <em>growth load</em> belongs to the history, the <em>resistance</em> to the material:</p>
 <eq id="e3">\begin{aligned}\growthload(t)&=\int_0^{t}\pointpower(t')^{\growthexponent}\,\dd t',\\ \resistance(\initialcrack,\cracklength)&=\int_{\initialcrack}^{\cracklength}\frac{\dd x}{\growthfunction(x)}\end{aligned}</eq>
 <symbols>
-growthload
-resistance
 $t'$ | time as the variable of integration | h
 $x$ | depth as the variable of integration | m
 </symbols>
@@ -93,7 +81,6 @@ $x$ | depth as the variable of integration | m
 <li>Let $\ductilegrowth\ge0$, $\drivinglength\ge0$ and $\pointpower\ge0$, and let the growth load be finite. Let the speed of a crack be given by [[:e1]] with a ductility at its tip that changes with depth, stress, creep rate and time in any way. Let this ductility never be below a positive function $\phi(\cracklength)$ of the depth for which $\growthfunction$ meets the conditions of the balance. Then the crack is at no time deeper than a crack in material of the ductility $\phi(\cracklength)$, from the same depth and under the same creep power. The depth of each crack is continuous in time and stays in the range considered.</li>
 </ol></div>
 <symbols>
-meanductility
 $\cracklength_1$ | a depth of the crack | m
 $\cracklength_2$ | a greater depth of the crack | m
 $\phi(\cracklength)$ | lower bound of the ductility as a function of the depth | none
@@ -143,10 +130,8 @@ $\cracklength_3$ | a third depth, greater than $\cracklength_2$ | m
 </ol>
 <eq id="e6">\cracklength(t)\le\stopdepth-(\stopdepth-\initialcrack)\,\euler^{-\beta\,\growthload(t)}</eq></div>
 <symbols>
-stopdepth
 $\growthfunction_{\min}$ | positive lower bound of the growth function | as $\growthfunction$
 $\beta$ | bound of the growth function per length that remains to $\stopdepth$ | 1/(h (MJ/(m³ h))$^\growthexponent$)
-euler
 $u$ | remaining distance $\stopdepth-\cracklength$ | m
 </symbols>
 <ol class="proof">
@@ -162,9 +147,7 @@ $u$ | remaining distance $\stopdepth-\cracklength$ | m
 <h3>Example: growth load for a given depth</h3><status kind="computed"></status>
 <p>In the example above the smallest growth function between 0.02 and 0.30 mm is that of the bulk at the edge. The theorem gives the sufficient growth load 4.8 for 0.30 mm. The exact resistance is 2.08.</p>
 <p>A single relaxation dwell may never supply this growth load. The creep power decreases with the stress, and the growth load can stay finite however long the dwell lasts. For the secondary creep of the example, a start at 300 MPa, no primary stress and $\followup=1$ it remains below 1.86. The crack then remains below 0.28 mm, although the growth function is nowhere zero. More dwells, each loaded again, take it further.</p>
-<symbols>
-followup
-</symbols>
+<symbols></symbols>
 
 <h2>Limits</h2>
 <ul>
@@ -182,9 +165,7 @@ followup
 <p>The weight is $x^{-0.85}$ with the integral $x^{0.15}/0.15$. The values of $x^{0.15}$ at 0.02, 0.15 and 0.50 mm are 0.556, 0.752 and 0.901. By [[:e5]] $\meanductility=(0.01\times0.196+0.21\times0.149)/0.345=0.096$. The layer is a quarter of the path and has more than half of the weight, because the weight $1/\drivinglength^{\growthexponent}$ is greatest at small depths: at the same ductility a shallow crack is slower.</p>
 </details>
 <p><b>2.</b> The stress of a wall falls with the depth in proportion to the distance from the depth $\stopdepth$, where it is zero, and the crack does not change it. The material is uniform, and creep follows the Norton law with the stress exponent $n$. Take $\Cstar$ as the creep power at the depth of the tip times a constant driving length. For which $n$ and $\growthexponent$ does the crack then stop before $\stopdepth$?</p>
-<symbols>
-n
-</symbols>
+<symbols></symbols>
 <details class="more"><summary>Solution</summary>
 <p>The creep power at the depth of the tip is proportional to $(\stopdepth-\cracklength)^{n+1}$, so that $\growthfunction\propto(\stopdepth-\cracklength)^{(n+1)\growthexponent}$ with the creep power at the surface as $\pointpower$. For $(n+1)\,\growthexponent\ge1$ this is at most a constant times $\stopdepth-\cracklength$ beyond $\initialcrack$, and the crack stops by [[:e6]]. For $(n+1)\,\growthexponent\lt1$ the resistance up to $\stopdepth$ is finite, and by [[:e4]] the crack reaches $\stopdepth$ once the growth load is equal to it. With $n\ge1$ and $\growthexponent=0.85$ it stops.</p>
 <p>The assumed $\Cstar$ permits the use of the theorem. The result is not a prediction, because the stress nearer to the surface still opens the crack. Let $n=1$, let the crack be shallow compared with the wall, and let the stress continue to fall on the same line beyond $\stopdepth$, where it is compressive. A handbook weight ([[@tada-2000]]) then gives a stress intensity factor that is zero only at the depth $1.64\,\stopdepth$.</p>

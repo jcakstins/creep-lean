@@ -7,23 +7,13 @@
 <p>For a rate proportional to $\exp(-Q_0/(RT))$ with a constant $Q_0$ the definition gives $Q=Q_0$, since $\dd(-Q_0/(RT))/\dd T = Q_0/(RT^2)$. In the same way the decrease of a strength $\strength(T)$ with temperature is expressed as an energy. The definition is</p>
 <eq id="e2">\strengthdrop = -R\,T^2\,\frac{\dd\ln \strength}{\dd T}</eq>
 <symbols>
-rate
-sigma
-T
-n
-Q
-R
 $Q_0$ | constant activation energy in the example | kJ/mol
-strength
 strengthdrop | Positive if the strength decreases with temperature
 </symbols>
 <p>A value of $\strengthdrop=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus, $\modulusdrop$ is 3.4 kJ/mol at 538 °C and 6.4 kJ/mol at 760 °C in the austenitic steels, and 5.0 kJ/mol at 550 °C and 7.4 kJ/mol at 675 °C in Grade 91 steel (<a href="exponent-data.html#eq-e5">equation [[exponent-data:e5]] of [[^exponent-data]]</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $G\burgers/l$, which has $\strengthdrop=\modulusdrop$.</p>
 <p><status kind="assumed">Assumption: modulus after [[@frost-1982]], Table 8.1</status></p>
 <symbols>
 modulusdrop | Equation [[:e2]] with $G$ in place of $\strength$
-G
-burgers
-l
 </symbols>
 <p><status kind="proved" by="StressExponentNotes.arrhenius StressExponentNotes.decreaseCase StressExponentNotes.spacingTheta">Proved: $Q=Q_0$ in the example, the decrease of 0.47 % per kelvin, and $\strengthdrop=\modulusdrop$ for the strength $G\burgers/l$ with constant $\burgers$ and $l$</status></p>
 <lean name="StressExponentNotes.arrhenius"></lean>
@@ -33,10 +23,7 @@ l
 <h2>General form of the creep rate</h2>
 <p>The scaling of <a href="scaling-law.html">[[^scaling-law]]</a> is now combined with a second one, in which the lengths keep their values and the modulus changes with the stress.</p>
 <figure data-figure="form-conditions"></figure>
-<symbols>
-cell
-sigma
-</symbols>
+<symbols></symbols>
 <div class="statement"><h3>Statement 1. General form</h3><status kind="proved" by="StressExponentNotes.formPositive StressExponentNotes.formConstant"></status>
 <p>Let the creep rate be a function of $\sigma>0$, $G>0$, positive lengths $l_i$ and positive strengths $\strength_j$, let $\burgers>0$ be constant, and let $\velocitypower$ be a real number. Suppose that for every $\scale>0$</p>
 <ul>
@@ -46,12 +33,9 @@ sigma
 <eq id="e3">\begin{aligned}\rate = \frac{\sigma^{\,\velocitypower+2}}{G^2}\;\form\bigg(&\frac{\sigma\,l_1}{G\,\burgers},\ \frac{\sigma\,l_2}{G\,\burgers},\ \dots,\\ &\frac{\sigma}{\strength_1},\ \frac{\sigma}{\strength_2},\ \dots\bigg)\end{aligned}</eq>
 <p>Without a length and without a strength $\form$ is a constant, and $\rate$ is equal to a constant times $\sigma^{\velocitypower+2}/G^2$.</p></div>
 <symbols>
-velocitypower
-scale
 l | $l_i$ are those of the material
 strength | $\strength_j$ are those of the material
 form | In statement 1 of the ratios $\sigma\,l_i/(G\,\burgers)$ and $\sigma/\strength_j$. It contains the constant factors, such as the mobility | MPa$^{-\velocitypower}$/h
-burgers
 </symbols>
 <p>Condition (a) is the scaling law of [[^scaling-law]], with its conditions. Condition (b) is the second hypothesis of the statement. The section after the proof shows when it holds in the model of [[^scaling-law]].</p>
 <ol class="proof">
@@ -82,11 +66,7 @@ burgers
 position | Here the positions of all dislocations
 velocity | Here the velocities of all dislocations
 force | Here the forces on all dislocations
-mobility
-strain
-t
 scale | Here the common factor of all stresses
-velocitypower
 </symbols>
 <p>For a model in which dislocations appear or annihilate, condition (b) remains a hypothesis. It then also requires that the rules of the events do not change if all stresses and the modulus are multiplied by $\scale$.</p>
 <lean name="StressExponentNotes.forceLinear"></lean>
@@ -95,10 +75,6 @@ velocitypower
 <h2>Exponent and activation energy</h2>
 <figure data-figure="energy-steps"></figure>
 <symbols>
-n
-Q
-QD
-baseexponent
 ratioeffect | $\ratioeffect_1$ and $\ratioeffect_2$ belong to the two strengths of the example
 strengthdrop | $\strengthdrop_1$ and $\strengthdrop_2$ belong to the two strengths of the example
 </symbols>
@@ -199,7 +175,6 @@ $V_0$ | constant volume of the obstacle, per mole | kJ/(mol MPa)
 $g$ | dependence of the activation free energy on the ratio $\sigma/\hat \strength$ | none
 $A$ | constant factor of this law | none
 ratefactor
-R
 strengthdrop | Here of $\hat \strength$
 baseexponent | Here of the factor in front of the exponential
 </symbols>
@@ -228,11 +203,7 @@ $g'$ | derivative of $g$ with respect to $z$. It is negative if $\Delta G$ decre
 </symbols>
 <lean name="StressExponent.barrier"></lean>
 <figure data-figure="bypass-barrier"></figure>
-<symbols>
-sigma
-T
-n
-</symbols>
+<symbols></symbols>
 <h3>Distance from the line of one strength</h3>
 <p>Under the conditions of statement 5 the activation energy lies above the line [[:e6]] by $\Delta G\,(1+\strengthdrop/(RT))$, which is positive for $\Delta G>0$ and $RT+\strengthdrop>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\strengthdrop$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat \strength/\hat \strength_0)(1-\sigma/\hat \strength)$ with $\hat \strength$ proportional to the modulus and $\hat \strength=\hat \strength_0=850$ MPa at 621 °C and $\strengthdrop=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $\baseexponent=3$ and $\QD=280$ kJ/mol. The ratio $(Q-\QD)/(n-\baseexponent)$ is 26 kJ/mol and thus far above $\strengthdrop$. In this example $Q$ decreases with stress. <status kind="proved" by="StressExponentNotes.bypassDifference StressExponentNotes.linearBypass StressExponentNotes.linearBypassCase"></status></p>
 <symbols>
@@ -335,14 +306,9 @@ $\Delta\ratioeffect_j$ | change of the sensitivity $\ratioeffect_j$ from $\sigma
 <figure data-figure="duration-tests"></figure>
 <symbols>
 strength | Here at the minimum creep rate
-sigma
 $\sigma_0$ | stress of the test shown in black | MPa
-n
 rapidexponent | Here that at the strength of one test
-baseexponent
 ratioeffect | It is the derivative of $\Phi$
-durationlaw
-durationeffect
 </symbols>
 <div class="statement"><h3>Statement 7 (e)</h3><status kind="proved" by="StressExponent.softening StressExponentNotes.durationForm StressExponent.twoStressesSoftening"></status>
 <p>Let the creep rate be a differentiable solution of</p>
@@ -357,11 +323,7 @@ $\strength_0$ | its part that depends on temperature only | MPa
 durationlaw | It increases if slow tests have a lower strength
 durationeffect | $\durationeffect\ge0$: the strength does not increase with the duration
 $\Phi$ | logarithm of $\form$ as a function of $\ln(\sigma/\strength)$ | none
-ratioeffect | It is the derivative of $\Phi$
-changeenergy
 rapidexponent | Here for constant $\durationlaw$
-rapidenergy
-QD
 </symbols>
 <details class="more"><summary>Proof of [[:e12]] and [[:e13]]</summary>
 <ol class="proof">

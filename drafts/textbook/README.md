@@ -24,6 +24,8 @@ citation, the list of each page and the full list with the citing pages are comp
 | `lib/model.js` | the description of the book: order, numbers, references, labels, Lean statements |
 | `lib/references.js` | citations and lists of works |
 | `lib/symbols.js` | the quantities in formulas, lists and graphs |
+| `lib/nomenclature.js` | the lists of symbols: which quantities each of them shows |
+| `lib/formulas.js`, `lib/graphs.js` | the formulas of a text, and the words of a graph |
 | `lib/claims.js` | prints the labels "proved" and the Lean names of all pages, for the programs in `series/tools` |
 | `lib/page.js`, `lib/style.css`, `lib/book.js` | form of a page, style, graphs |
 | `lib/solve.js` | solves the equations of a small model in the page |

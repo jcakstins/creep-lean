@@ -10,30 +10,20 @@
 <tr><td>Table 4: fields without creep</td><td>1 to 6 of T3 with $\norton=0$</td><td>Is $n\ge3$ needed in T3?</td></tr>
 </tbody></table>
 <symbols>
-n
 norton | In anti-plane shear the constant of the law in shear. $\norton=0$ means no creep
 rate | In uniaxial tension
 sigma | In uniaxial tension
 </symbols>
 <p>The numbers of the tables have no units, because the constants of the problem are set to 1. In anti-plane shear these are $G=\speed=\norton=1$, in the opening mode $E=\speed=\norton=1$. The cracks of Tables 2 and 3 are loaded through the edge of a square of half width $\disc$, on which the displacement of the elastic field with $K=1$ is prescribed.</p>
 <symbols>
-G
-E
-speed
-K
 disc | Here the radius of the disc in Table 1, and half the width of the body in Tables 2 and 3
 r | In Tables 2 and 3 half width of the square through which the flux is computed
-azimuth
 flux | In Tables 2 and 3 it passes through a square. The unit in the tables is $K^2/G$ in anti-plane shear and $K^2/E$ in the opening mode
 </symbols>
 
 <h2>Random fields</h2>
 <p>The stress is $\shear=r^{-\singularity}f(\azimuth)$ with a smooth random function $|f|\lt1$ that has different values on the two crack faces. The power $\singularity=0.97\cdot2/(n+1)$ is close to the largest that condition 3 allows. The creep strain is integrated along each line, with a random value at the entry. Eight fields were computed for each exponent. The flux can have either sign. The graph and Table 1 give the largest size $|\flux(r)|$ among the eight fields.</p>
 <symbols>
-shear
-ahead
-across
-singularity
 $f(\azimuth)$ | angular function of the random field | none
 </symbols>
 <figure data-figure="random-fields"></figure>
@@ -94,12 +84,10 @@ $g$ | exponent of the flux, $\flux\propto r^g$, between $r=10^{-5}$ and $10^{-3}
 <h2>Fields without creep</h2>
 <p>For $\norton=0$ exact elastic fields satisfy the conditions of T3. The program checks the faces, the displacement ahead of the tip and Hooke's law, and integrates the flux for $E=1$.</p>
 <datatable file="tables" name="elastic-fields"></datatable>
-<symbols>
-nu
-</symbols>
+<symbols></symbols>
 <status kind="computed"></status>
-<p>The first row agrees with the flux $(1-\nu^2)K^2/E$ that <a href="opening-mode-proof.html#exponent">[[^opening-mode-proof]]</a> proves for every circle. The second field also has an infinite stress at the tip, and by the checks of the program it satisfies the conditions for $3\le n\lt17/3$, where T3 applies. In the computed cases its flux is negative and falls in size by a factor of 2.5 per decade.</p>
-<p>In the second field the flux increases towards the tip, from $-3.38$ to $-0.213$. The condition of T3 (c), a flux that does not increase towards the tip, is therefore a condition of its own. A field for which this is proved is in <a href="opening-mode-proof.html#monotone">[[^opening-mode-proof]]</a>.</p>
+<p>The first row agrees with the flux $(1-\nu^2)K^2/E$ that <a href="opening-mode-conditions.html#exponent">[[^opening-mode-conditions]]</a> proves for every circle. The second field also has an infinite stress at the tip, and by the checks of the program it satisfies the conditions for $3\le n\lt17/3$, where T3 applies. In the computed cases its flux is negative and falls in size by a factor of 2.5 per decade.</p>
+<p>In the second field the flux increases towards the tip, from $-3.38$ to $-0.213$. The condition of T3 (c), a flux that does not increase towards the tip, is therefore a condition of its own. A field for which this is proved is in <a href="opening-mode-conditions.html#monotone">[[^opening-mode-conditions]]</a>.</p>
 
 <h2>Support and limits of the numbers</h2>
 <ul>

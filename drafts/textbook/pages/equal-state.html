@@ -8,10 +8,7 @@
 <figure data-figure="equal-point"></figure>
 <p>A relaxation test passes the stress $\sigma$ at the time $t$. A creep test of the same material is made at this stress. At the time $t_{\mathrm{c}}$ it has the creep rate that the relaxation test had at $t$. The durations differ. The question is whether the states are equal.</p>
 <symbols>
-sigma
-rate
 $\sigma_0$ | initial stress of the relaxation test | MPa
-t
 $t_{\mathrm{c}}$ | time of the creep test at which its creep rate equals that of the relaxation test | h
 state | In the figure $\state$ and $Y$ are two state variables. In the statements below, $\state$ is the state in the first test and $Y$ that in the second
 </symbols>
@@ -19,9 +16,6 @@ state | In the figure $\state$ and $Y$ are two state variables. In the statement
 <eq id="e1">\begin{aligned}\ln\rate &= \ratelaw(\ln\sigma,\,T,\,\state)\\ \frac{\dd \state}{\dd t} &= \statelaw(\ln\sigma,\,T,\,\state)\end{aligned}</eq>
 <symbols>
 state
-ratelaw
-statelaw
-T
 </symbols>
 
 <div class="statement"><h3>Theorem 8. Equal state</h3><status kind="proved" by="StrengthEvolution.equalState StrengthEvolution.stationary"></status>
@@ -40,10 +34,6 @@ T
 rapidexponent | It is the derivative of $\ratelaw$ with respect to $\ln\sigma$
 relaxexponent | At $t$, measured
 $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at $t_{\mathrm{c}}$, measured | none
-E
-sigma
-strain
-rate
 </symbols>
 <p><b>Idea of the proof.</b> With one variable and condition 2, the creep rate identifies the state. Theorem 2 then contains only measured quantities and $\rapidexponent$.</p>
 <ol class="proof">
@@ -112,8 +102,6 @@ state | $\state(t_1)$ and $Y(t_2)$ are the states of the first and the second te
 <symbols>
 $\sigma_0$ | initial stress of the first test | MPa
 relaxexponent
-rate
-sigma
 </symbols>
 <p>The theorem has no condition on the initial microstructure. The two specimens may start with different values of the one variable.</p>
 
@@ -123,7 +111,6 @@ sigma
 <p>Let $L_1(\logstress)$ and $L_2(\logstress)$ be the logarithms of the creep rates in two relaxation tests against $\logstress=\ln\sigma$, both continuous from $\logstress_{\mathrm{a}}$ to $\logstress_{\mathrm{b}}$. If $L_1\le L_2$ at $\logstress_{\mathrm{a}}$ and $L_1\ge L_2$ at $\logstress_{\mathrm{b}}$, there is a stress from one end to the other, ends included, at which both creep rates are equal.</p></div>
 <symbols>
 $L_1(\logstress),\ L_2(\logstress)$ | logarithms of the creep rates of the two tests | none
-logstress
 $\logstress_{\mathrm{a}},\ \logstress_{\mathrm{b}}$ | ends of the range of stress | none
 </symbols>
 <p>The proof is the intermediate value theorem for the difference $L_1-L_2$, which is not positive at one end and not negative at the other.</p>
@@ -136,14 +123,10 @@ $\logstress_{\mathrm{a}},\ \logstress_{\mathrm{b}}$ | ends of the range of stres
 <p>Let the creep rate be $\ratefactor\,\sigma^\baseexponent \form(\sigma/\strength)$ with the strength $\strength$ as the only state variable. Let $\form$ increase with the ratio, and let $\ln \form$ have a derivative with respect to $\ln(\sigma/\strength)$ that does not decrease with the ratio, so that the exponent at constant strength does not decrease with the stress. Two relaxation tests have the same stress, temperature and $E$ at the moments considered, and their slopes follow Theorem 2. If $\rate_1\le\rate_2$, then</p>
 <eq id="e4">n_{\mathrm{r},1}-n_{\mathrm{r},2}\le\frac{\sigma}{E}\,(b_2-b_1)</eq></div>
 <symbols>
-ratefactor
-baseexponent
 form | Positive
 strength | Here the only state variable
 $\rate_1,\ \rate_2$ | creep rates of the two tests at the same stress | 1/h
 $b_1,\ b_2$ | slopes of $\ln\rate$ against creep strain in creep from the states of the two tests | none
-E
-sigma
 </symbols>
 <ol class="proof">
 <li><h4>Order of the strengths</h4>
@@ -211,19 +194,14 @@ $h(u,\state)$ | change of the state per unit of creep strain at the stress $\sig
 </ol>
 <lean name="StrengthNotes.meanEnergy"></lean>
 <symbols>
-relaxenergy
 rapidenergy | It can depend on temperature
-R
 T
 </symbols>
 <h3>Different initial strength</h3>
 <figure data-figure="two-temperatures"></figure>
 <symbols>
-relaxenergy
 rapidenergy
 rapidexponent
-sigma
-rate
 </symbols>
 <p>Condition 1 requires two specimens with the same strength. The next statement gives the effect of a difference.</p>
 <div class="statement"><h3>Different strength of two specimens</h3><status kind="proved" by="StrengthNotes.strengthError"></status>
@@ -233,7 +211,6 @@ rate
 $c(T)$ | part of the logarithm of the creep rate that depends on temperature only | none
 $\strength_1,\ \strength_2$ | strengths of the specimens at $T_1$ and $T_2$ | MPa
 $\Delta \relaxenergy$ | error of the activation energy | kJ/mol
-R
 </symbols>
 <p>The proof inserts both creep rates in [[:e6]]. $\ln \strength_1$ and $\ln \strength_2$ enter with the factor $\rapidexponent$, and all other terms are those for equal strength.</p>
 <lean name="StrengthNotes.strengthError"></lean>

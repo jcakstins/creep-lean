@@ -1,7 +1,7 @@
 // The one description of the book: pages and their order, numbers, references, works, symbols, labels, Lean statements.
 // build.js writes the pages from it and check.js compares the pages with it. Nothing here draws or writes a file.
 const fs = require("fs"), path = require("path");
-const { CITATION, catalogue, cite, cited, listFaults } = require("./references"), { quantities, inGraph } = require("./symbols");
+const { words } = require("./graphs"), { CITATION, catalogue, cite, cited, listFaults } = require("./references"), { quantities, inGraph } = require("./symbols");
 
 const KINDS = {
   proved: "Proved in Lean 4",
@@ -60,7 +60,7 @@ function proofLabels(source) {
     const theorems = (m[1] || "").split(" ").filter(Boolean), end = m.index + m[0].length;
     const above = headings.findLast((h) => h.index < m.index), next = headings.find((h) => h.index > m.index)?.index ?? source.length;
     const text = source.slice(above?.index ?? 0, next), beside = [...shownLean(source.slice(end, next).split('<status kind="proved" by')[0])];
-    return { at: m.index, length: m[0].length, words: m[2].trim(), title: above?.[1] ?? "", text, theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
+    return { at: m.index, end: next, length: m[0].length, words: m[2].trim(), title: above?.[1] ?? "", text, theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
   });
 }
 
@@ -111,9 +111,7 @@ function open(folder) {
   }
   /** The declarations of the graphs in a file, each with the page that shows it. What stands between two belongs to the first. */
   const graphParts = (file) => {
-    const parts = read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
-    const all = [...new Set(parts.map(({ page }) => page).filter(Boolean))];
-    return parts.map((part) => ({ ...part, pages: part.page ? [part.page] : all })); // what stands before the first graph is for all of them
+    return read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
   };
   /** The graphs of a file with the words of their references and the symbols of their quantities. */
   const graphText = (file) => inGraph(graphParts(file).map(({ text, page }) => plainReferences(text, page)).join(""), symbols);
@@ -129,7 +127,7 @@ function open(folder) {
     if (!lean[name]) throw new Error(`no ${name} in data/lean.json: run python3 tools/book.py --write in series/`);
     return { name, ...lean[name] };
   }
-  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphParts, graphText };
+  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphText, graphWords: words({ figures, read }) };
 }
 
 module.exports = { KINDS, REFERENCE, arrange, equationNames, visible, shownLean, proofLabels, open };

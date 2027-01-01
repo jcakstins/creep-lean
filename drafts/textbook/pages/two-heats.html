@@ -2,14 +2,7 @@
 <p class="lead">Two heats of one steel, tested at the same stress and temperature, do not creep at the same rate. The simplest descriptions are a factor on time and a factor on strength. This page proves how the two can be told apart: by the stress exponents, compared at equal stress or at equal creep rate.</p>
 
 <figure data-figure="two-factors"></figure>
-<symbols>
-sigma
-rate
-minrate
-n
-strengthfactor
-timefactor
-</symbols>
+<symbols></symbols>
 
 <h2>Definitions</h2>
 <p>All statements hold at one temperature. With logarithms, both factors become displacements of a curve, and the exponent becomes a slope. Let</p>
@@ -19,10 +12,6 @@ logstress | In MPa
 $f$ | logarithm of the minimum creep rate of heat A as a function of $\logstress$. For tests with a measured life, $f = -\ln\tr$ | none
 $f'$ | derivative of $f$ with respect to $\logstress$ | none
 $g$ | the same function for heat B | none
-n
-sigma
-minrate
-tr
 </symbols>
 <ul>
 <li><strong>Factor on time.</strong> Heat B creeps $\timefactor$ times as fast as heat A at every stress: $g(\logstress) = f(\logstress) + \ln \timefactor$. The curve moves up or down.</li>
@@ -41,7 +30,6 @@ tr
 <symbols>
 $h$ | difference $g - f$ of the two curves | none
 $\logstress_1, \logstress_2, \xi$ | points of the interval of $\logstress$ | none
-timefactor
 $f, g$ | logarithms of the creep rates of heats A and B | none
 </symbols>
 <p>The interval matters. If the tests leave a gap in stress, each part can have its own constant.</p>
@@ -50,10 +38,8 @@ $f, g$ | logarithms of the creep rates of heats A and B | none
 <h2>Factor on strength: equal exponents at equal creep rate</h2>
 <p>For this comparison each curve is read in the other direction. Let $X(\lograte)$ be the logarithm of the stress at which heat A creeps with the rate $\euler^{\lograte}$, and $Y(\lograte)$ the same for heat B.</p>
 <symbols>
-lograte
 $X(\lograte)$ | logarithm of the stress at which heat A has the rate $\euler^\lograte$, so that $f(X(\lograte)) = \lograte$ | none
 $Y(\lograte)$ | the same for heat B, $g(Y(\lograte)) = \lograte$ | none
-euler
 $n_A(\lograte), n_B(\lograte)$ | exponents of heats A and B at the rate $\euler^\lograte$: $n_A = f'(X(\lograte))$, $n_B = g'(Y(\lograte))$ | none
 </symbols>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="HeatFactors.strengthFactor"></status>
@@ -75,9 +61,6 @@ $\sigma_0$ | reference stress of the Norton law, $\sigma_0 > 0$ | MPa
 $\rate_0$ | creep rate at the reference stress | 1/h
 strengthfactor | $\strengthfactor > 0$
 $a, b$ | two positive numbers, in this paragraph | none
-minrate
-n
-sigma
 </symbols>
 <lean name="HeatsNotes.nortonBoth"></lean>
 <p>A third theorem shows that a constant exponent is the only case, as long as the exponent does not decrease with stress.</p>
@@ -86,7 +69,6 @@ sigma
 <symbols>
 $a, b$ | ends of the interval of the logarithm of stress | none
 $m$ | logarithm of the factor on strength $\strengthfactor$, positive for a stronger and negative for a weaker heat B | none
-n
 </symbols>
 <ol class="proof">
 <li><h4>Sign of $m$</h4><p>Let $m \lt 0$. With $\logstress + m$ in the place of $\logstress$, the condition reads $n(\logstress) = n(\logstress - |m|)$. It is the same condition for $|m|$. It is therefore sufficient to treat $m \gt 0$, where $a + m \le b$.</p></li>
@@ -126,7 +108,5 @@ $a, b$ | ends of the interval | none
 <symbols>
 $B$ | constant of the exponential law, equal in both heats, $B > 0$. B is also the name of the second heat | 1/h
 $s_A, s_B$ | characteristic strengths of heats A and B | MPa
-minrate
-sigma
 strengthfactor
 </symbols>

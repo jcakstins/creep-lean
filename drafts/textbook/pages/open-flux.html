@@ -5,7 +5,7 @@
 <h2>Known</h2>
 <ul>
 <li><b>Proved, anti-plane shear.</b> For $n\ge3$ the flux vanishes if the stress lies below an envelope of finite dissipation that does not increase with the distance from the tip, under the other conditions of T1 ([[antiplane-proof]]).</li>
-<li><b>Proved, loading in the plane.</b> For $n\ge3$ the mean flux over neighbouring circles vanishes under the six conditions of T3. Let the conditions of the energy balance hold as well: equilibrium in both directions, $\sigma_{zz}=0$ or a constant strain $\varepsilon_{zz}$ along the front, displacements with continuous second derivatives, faces without traction, no jump ahead of the tip, and bounded fields outside every circle around the tip. Then the flux itself vanishes ([[opening-mode-proof]]).</li>
+<li><b>Proved, loading in the plane.</b> For $n\ge3$ the mean flux over neighbouring circles vanishes under the six conditions of T3. Let the conditions of the energy balance hold as well: equilibrium in both directions, $\sigma_{zz}=0$ or a constant strain $\varepsilon_{zz}$ along the front, displacements with continuous second derivatives, faces without traction, no jump ahead of the tip, and bounded fields outside every circle around the tip. Then the flux itself vanishes ([[opening-mode-conditions]]).</li>
 <li><b>Proved.</b> Without equilibrium and compatibility a finite dissipation is not enough. There are fields with finite dissipation that have no envelope and whose flux grows without limit towards the tip ([[exponent-three-limit]]).</li>
 <li><b>Proved.</b> For $1\lt n\lt3$ the conditions of T1 admit a field whose flux has a limit above zero ([[exponent-three-limit]]). The strains of this field need not be compatible.</li></ul>
 
@@ -18,24 +18,14 @@
 <lean name="OpenNotes.fluxLimit"></lean>
 <p>The reason is that $\flux$ falls towards the tip and stays above $\flux(\disc/2)-M$. Under the conditions of the energy balance, $M$ is the dissipation in the whole disc divided by $\speed$. A crack with finite dissipation therefore has a definite flux $\flux_0$ at its tip, with or without an envelope. Open is whether it is zero.</p>
 <symbols>
-flux
 $\flux_0$ | limit of the flux at the tip | MJ/m²
 $M$ | bound of the difference between two values of the flux | MJ/m²
 r | $r_1$ and $r_2$ are the radii of two circles around the tip
-pointdistance
-disc
-speed
 dissipation | $\norton\lvert\shear\rvert^{n+1}$ in anti-plane shear
-areaelement
-n
 norton | Here of the law in shear, $\dot\creepshear=\norton\,\lvert\shear\rvert^{n-1}\,\shear$
-creepshear
-shear
 $\sigma_{zz},\ \varepsilon_{zz}$ | normal stress and strain along the crack front | MPa, none
 rate | In uniaxial tension
 sigma | In uniaxial tension
-ahead
-across
 </symbols>
 
 <h2>Conjectures</h2>
@@ -49,12 +39,9 @@ across
 <p>The limit $\flux_0$ of the flux at the tip is zero.</p></div>
 <symbols>
 envelope | $\envelope(\pointdistance)$ is that at the distance $\pointdistance$
-across
 </symbols>
 <p>By T1, the conjecture on the envelope implies that on the flux. The reverse is not known. For loading in the plane the same two statements are open, with $\mises$ or the largest stress component in the place of $|\shear|$.</p>
-<symbols>
-mises
-</symbols>
+<symbols></symbols>
 <h3>Question for three dimensions</h3>
 <p>Under which conditions does the mean flux per length of a smooth curved crack front vanish with the radius of a tube around the front? No exact form is proposed. A tube around a curved front gains or loses energy along the front, the material does not cross the tube on straight lines at one distance from it, and the speed can change along the front.</p>
 

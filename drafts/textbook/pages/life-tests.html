@@ -11,9 +11,6 @@
 <p>In the calculation the cracks move exactly by the growth law $\speed=\growthfactor(\Cstar)^\growthexponent$, and $\frontlength$ is the number of crack tips. If the energy balance holds in the calculation, a guaranteed time above the computed time is impossible by Theorem 1. The tests are therefore no independent evidence for the theorems.</p>
 <symbols>
 speed | Here of a crack tip
-growthfactor
-Cstar
-growthexponent
 frontlength | In a plate of the thickness 1 it is the number of tips
 </symbols>
 
@@ -22,11 +19,8 @@ frontlength | In a plate of the thickness 1 it is the number of tips
 <figure data-figure="bound-tests"></figure>
 <symbols>
 creeppower | Here of the whole plate
-norton
 rate | In a uniaxial test
 sigma | In a uniaxial test
-mises
-n
 </symbols>
 <p>In the cases computed, no guaranteed time is longer than the computed one. The other results are:</p>
 <ul>
@@ -42,10 +36,8 @@ n
 <symbols>
 $b$ | energy balance: released part of the creep power over its rise. Condition 3 requires $b\le1$ | none
 powerrise | From the start to the time $t$, without jumps
-t
 $t'$ | time as variable of integration | h
 fronts | $\fronts(t')$ are those at the time $t'$
-arc
 </symbols>
 <datatable file="tables" name="energy-balance"></datatable>
 <p class="note">Lowest and highest value during the growth, 100 elements across the width (crack_life.py, results/several-cracks.json).</p>
@@ -56,9 +48,7 @@ arc
 <figure data-figure="random-tests"></figure>
 <symbols>
 earlyexponent | See <a href="early-creep.html">[[^early-creep]]</a>
-growthtime
 primarytime | $\primarytime(\growthtime)$ is that up to the time $\growthtime$
-tred
 </symbols>
 <p>The greatest value is 0.9998. The first bound of Theorem 6 is reached exactly in the case of equality of <a href="early-creep.html">[[^early-creep]]</a>, so that values close to 1 are expected. In half of the components the guarantee is below 0.575 of the true value.</p>
 
@@ -87,15 +77,10 @@ $i$ | number of the file, 0 for the first | none
 <eq id="e2">\begin{aligned}\creeppower&\ge \load\,\extensionrate(\motion)-\int_{\volume}\psi(\ratetensor(\motion))\,\dd\volume\\\creeppower&\le\int_{\volume}\powerdensity(\stresstensor)\,\dd\volume\end{aligned}</eq>
 <eq id="e3">\begin{aligned}\powerdensity(\stresstensor)&=\frac{\norton\,\mises^{\,n+1}}{n+1},\\\psi(\ratetensor)&=\frac{n}{n+1}\,\norton^{-1/n}\,\dot\varepsilon_{\mathrm{eq}}^{\,(n+1)/n}\end{aligned}</eq></div>
 <symbols>
-stresstensor
-deviator
 load | Constant in time
-motion
 extensionrate | $\extensionrate(\motion)$ is that in the motion $\motion$
 ratetensor | $\ratetensor(\motion)$ is that of the motion $\motion$
 $\dot\varepsilon_{\mathrm{eq}}$ | equivalent strain rate $\sqrt{\tfrac23\,\ratetensor:\ratetensor}$ | 1/h
-volume
-powerdensity
 $\psi$ | creep power per volume as a function of the strain rate | MJ/(m³ h)
 </symbols>
 <p>$\creeppower$ is the least creep power of all stress fields in equilibrium, as in <a href="creep-power-bound.html#eq-e3">[[^creep-power-bound]]</a>. The upper bound is part 1 of Theorem 3. The lower bound follows in three steps.</p>
@@ -227,10 +212,7 @@ $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 <li>for early creep that the body does not yield when it is loaded, and that the load is constant from then on;</li>
 <li>that damage away from the cracks is small enough to be left out.</li>
 </ul>
-<symbols>
-Ct
-primary
-</symbols>
+<symbols></symbols>
 <p>It takes plane stress, plane strain and bodies of revolution that do not reach the axis, with one material in Norton creep.</p>
 
 <h2 id="literature">Known results and possible new ones</h2>
@@ -265,8 +247,6 @@ messner-2020 | Pages 80 to 82.
 <eq>\frac{\guaranteed}{\growthtime}\le\left(\frac{\powerrise_{\mathrm r}}{\powerrise}\right)^{\growthexponent}=b^{\,\growthexponent}</eq>
 <p>$1.03\le b^{\,0.85}$ gives $b\ge1.03^{1/0.85}\gt1.035.$ Condition 3 is violated by at least 3.5 %. Either $\Cstar$ is too high or the rise of $\creeppower$ too low. In Lean <code>R</code> is $\powerrise_{\mathrm r}$, <code>E</code> is $\powerrise$ and <code>r</code> is the quotient $\guaranteed/\growthtime$.</p>
 <symbols>
-grownarea
-guaranteed
 $\powerrise_{\mathrm r}$ | part of the creep power that the front releases | MJ/h
 </symbols>
 <p><status kind="proved" by="CrackLifeNotes.balance_ratio">Proved: the inequality, and $b\ge(\guaranteed/\growthtime)^{1/\growthexponent}$</status></p>

@@ -40,9 +40,10 @@ window.Book = (() => {
 
   // the drawing surface that draw(v, g) receives
   function surface(w, h, name) {
-    const out = [], g = { width: w, height: h, points: { all: 0, outside: 0 } };
+    const out = [], g = { width: w, height: h, points: { all: 0, outside: 0 }, words: [] };
     g.raw = s => { out.push(s); return g; };
-    g.text = (x, y, s, o) => g.raw(text(x, y, s, o));                                      // pixel coordinates
+    const write = (x, y, s, o) => { g.words.push(s); return g.raw(text(x, y, s, o)); };    // what is written stands in g.words too
+    g.text = write;                                      // pixel coordinates
     g.axes = o => {                                                                        // {x: {from, to, log, ticks, label}, y: {...}, box: [left, top, right, bottom]}
       for (const k of ["x", "y"]) if (!o[k] || !o[k].label) throw new Error(`${name}: axis ${k} has no label`);
       const [l, t, r, b] = o.box || [54, 34, w - 14, h - 50], a = { left: l, top: t, right: r, bottom: b };
@@ -51,7 +52,7 @@ window.Book = (() => {
       g.raw(`<path d="M${l} ${t - 8}V${b}H${r}" fill="none" stroke="var(--ink)"/>`);
       for (const [v, n] of o.x.ticks || []) g.raw(`<path d="M${a.X(v).toFixed(1)} ${b}v5" stroke="var(--ink)"/><text class="s" x="${a.X(v).toFixed(1)}" y="${b + 20}" text-anchor="middle">${n}</text>`);
       for (const [v, n] of o.y.ticks || []) g.raw(`<path d="M${l} ${a.Y(v).toFixed(1)}h-5" stroke="var(--ink)"/><text class="s" x="${l - 9}" y="${(a.Y(v) + 5).toFixed(1)}" text-anchor="end">${n}</text>`);
-      g.raw(text(r, b + 43, o.x.label, { at: "end" })); g.raw(text(Math.max(4, l - 46), t - 18, o.y.label));
+      write(r, b + 43, o.x.label, { at: "end" }); write(Math.max(4, l - 46), t - 18, o.y.label);
       const inside = q => (v => v >= Math.min(q.from, q.to) * (1 - 1e-9) - (q.log ? 0 : 1e-9) && v <= Math.max(q.from, q.to) * (1 + 1e-9) + (q.log ? 0 : 1e-9));
       const ix = inside(o.x), iy = inside(o.y);
       a.line = (p, s = {}) => {                                                            // points outside the axes are left out
@@ -69,7 +70,7 @@ window.Book = (() => {
       a.error = (x, y, e, s = {}) => { const lo = Math.max(y - e, Math.min(o.y.from, o.y.to)), hi = Math.min(y + e, Math.max(o.y.from, o.y.to)); if (ix(x) && hi > lo) g.raw(`<path d="M${a.X(x)} ${a.Y(lo)}V${a.Y(hi)}" stroke="${C(s.colour || "blue")}" stroke-width="2"/>`); return a; };
       a.across = (y, s = {}) => a.line([[o.x.from, y], [o.x.to, y]], { dash: true, width: 1.5, ...s });
       a.up = (x, s = {}) => a.line([[x, o.y.from], [x, o.y.to]], { dash: true, width: 1.5, ...s });
-      a.label = (x, y, s, q = {}) => { g.raw(text(a.X(x) + (q.dx || 0), a.Y(y) + (q.dy || 0), s, q)); return a; };
+      a.label = (x, y, s, q = {}) => { write(a.X(x) + (q.dx || 0), a.Y(y) + (q.dy || 0), s, q); return a; };
       return a;
     };
     g.arrow = (x1, y1, x2, y2, s = {}) => { const k = Math.atan2(y2 - y1, x2 - x1), e = s.head || 8, p = d => `${(x2 - e * Math.cos(k + d)).toFixed(1)} ${(y2 - e * Math.sin(k + d)).toFixed(1)}`; return g.raw(`<path d="M${x1} ${y1}L${x2} ${y2}M${p(0.5)}L${x2} ${y2}L${p(-0.5)}" fill="none" stroke="${C(s.colour)}" stroke-width="${s.width || 2}"/>`); };

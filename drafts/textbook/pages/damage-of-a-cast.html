@@ -6,12 +6,7 @@
 <p>A <em>reference material</em> has the minimum creep rate $\referencerate(\sigma)$ and the life $\referencelife(\sigma)$ in a test at the constant stress $\sigma$. It may be the material described by the mean laws of a grade. Its creep ductility is taken as $\referencerate\referencelife$, the creep strain that accumulates at the minimum creep rate over the life. This is the quantity of Monkman and Grant ([[@monkman-1956]]). It is lower than the elongation at rupture. A cast with the minimum creep rate $v$ and the life $L$ at the same stress is described by two ratios:</p>
 <eq id="ratios">\liferatio=\frac{L}{\referencelife},\qquad \ductilityratio=\frac{v\,L}{\referencerate\,\referencelife}</eq>
 <symbols>
-sigma
-referencerate
-referencelife
 $v,\ L$ | minimum creep rate and life of the cast at the same stress | 1/h, h
-liferatio
-ductilityratio
 </symbols>
 <p>At equal stress the cast creeps $v/\referencerate=\ductilityratio/\liferatio$ times as fast as the reference material.</p>
 <figure data-figure="casts-ratios"></figure>
@@ -27,14 +22,7 @@ ductilityratio
 <p>At a point of the component that is made of the reference material the damage at the time $\finaltime$ is the integral of the equivalent creep rate divided by the ductility:</p>
 <eq id="damage">\referencedamage(\finaltime)=\int_0^{\finaltime}\frac{\equivalentrate}{\ductility}\,\dd t</eq>
 <symbols>
-referencedamage
-equivalentrate
-pointrate
-pointstrain
 ductility | That of the reference material. It may depend on the stress and on the creep strain
-rate
-t
-finaltime
 </symbols>
 <p>If the creep rate is the minimum creep rate at the current stress and the ductility is $\referencerate\referencelife$ at this stress, the integrand is $1/\referencelife(\sigma)$. Equation [[:damage]] is then the life-fraction rule ([[@robinson-1952]]).</p>
 
@@ -68,7 +56,6 @@ tred | Here the time considered in the graph
 <symbols>
 $e$ | creep rate of the cast over that of the reference material in the same state, $\ductilityratio/\liferatio$ | none
 $s$ | time of the reference solution that belongs to the time $t$ of the cast | h
-displacement
 </symbols>
 <lean name="Part9.damage_of_cast"></lean>
 <p>A cast that creeps faster has progressed further on the damage curve of the reference material. The result is then divided by its ductility ratio. One finite element calculation replaces the calculations for all casts, as far as the assumptions apply. This scaling of time is well known.</p>
@@ -101,9 +88,7 @@ tred
 $\liferatio',\ \ductilityratio'$ | life ratio and ductility ratio of the second cast | none
 </symbols>
 <figure data-figure="casts-two"></figure>
-<symbols>
-tred
-</symbols>
+<symbols></symbols>
 <h3>Proof</h3>
 <ol class="proof">
 <li><h4>Two times on one curve</h4>
@@ -123,18 +108,13 @@ $e'$ | creep rate of the second cast over that of the reference material in the 
 <h3>Scatter factor of a cast</h3>
 <p>If the first cast is the reference material itself, the theorem gives $\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\le\scatterfactor\,\referencedamage(\finaltime)$ with the number</p>
 <eq id="factor">\scatterfactor=\max\!\left(\frac1\liferatio,\frac1\ductilityratio\right)</eq>
-<symbols>
-scatterfactor
-</symbols>
+<symbols></symbols>
 <p>It follows from a single creep test and holds for all components that fulfil the conditions. It is the input of [[untested-casts]].</p>
 
 <h2>Weight of life</h2>
 <p>For casts that differ little the shape of the damage curve enters through one number, the damage rate divided by the mean damage rate:</p>
 <eq id="weight">\lifeweight(t)=\frac{t\,\referencerateofdamage(t)}{\referencedamage(t)}</eq>
-<symbols>
-lifeweight
-referencerateofdamage
-</symbols>
+<symbols></symbols>
 <div class="statement">
 <h3>Proposition 2. Weights of life and ductility</h3>
 <status kind="proved" by="Part9.weights CastsNotes.weights_of_rate"></status>
@@ -151,10 +131,7 @@ $\xi$ | logarithm of the creep rate ratio $\ductilityratio/\liferatio$ | none
 <p>The last line has the creep rate ratio in place of the life ratio. Where $\lifeweight\lt1$, the damage is more sensitive to the ductility than to the creep rate. In the assessment of a tubeplate of an advanced gas-cooled reactor the ductility had the largest influence of 13 random inputs on the creep damage, and the creep rate was second ([[@zentuti-2020]]). That was found by numerical sensitivity analysis and has the same order.</p>
 <p>The weight $\lifeweight$ is also the exponent of the power of time that touches the damage curve in logarithmic coordinates. It is 1 if the damage rate has been constant since the start, and 0 when the damage has ceased to increase.</p>
 <figure data-figure="casts-tangent"></figure>
-<symbols>
-t
-tred
-</symbols>
+<symbols></symbols>
 
 <h2>Scatter of many casts</h2>
 <p>The scatter of a positive quantity is measured by the variance of its natural logarithm, $\operatorname{Var}$, or by its root, the standard deviation.</p>
@@ -188,12 +165,7 @@ $\lifeweight_*$ | weight of life with the least scatter | none
 <lean name="Part9.power_variance"></lean>
 <lean name="CastsNotes.least_scatter"></lean>
 <figure data-figure="casts-variance"></figure>
-<symbols>
-lifeweight
-liferatio
-ductilityratio
-tred
-</symbols>
+<symbols></symbols>
 <p>If casts with a long life tend to have a low ductility, the two effects oppose each other, and the damage can scatter less than both the life and the ductility.</p>
 
 <h2>Time scale</h2>
@@ -202,7 +174,6 @@ tred
 <symbols>
 tred | Here at the reference stress of the component, for the reference material
 refstress | Here of the component without a crack
-E
 </symbols>
 <p>In a test at the reference stress the creep strain in this time equals the elastic strain ([[@webster-1994]]). For a component that carries no load the initial stress at the point considered is used in place of $\refstress$.</p>
 <div class="statement">
@@ -229,10 +200,7 @@ $g$ | factor between the times of the two components | none
 <lean name="Part9.same_scatter"></lean>
 <p>Let creep rate and damage rate be powers of the stress, and let a component be under loads alone, without thermal strains, prescribed displacements or creep strain at the start. The scatter of given casts is then one curve against $t/\tred$ for all load levels. The damage itself, and with it the probability of failure, depends on the load. Thermal stresses do not usually change in proportion to the load. The curve then depends on the load level.</p>
 <figure data-figure="casts-times"></figure>
-<symbols>
-lifeweight
-t
-</symbols>
+<symbols></symbols>
 
 <h2>Example: 18 casts of Type 304 steel</h2><status kind="computed"></status>
 <p>The reference material follows the mean laws for Type 304 steel at 593 °C of [[@mcafee-1980]] with $n=9.703$ and $\ruptureexponent=7.555$. Young's modulus is assumed to be 150 GPa. Four components were analysed once each:</p>

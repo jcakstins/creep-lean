@@ -7,16 +7,7 @@
 <li><b>Proved.</b> In steady growth with $n\ge3$ the energy flux $\flux(r)$ tends to zero with the radius in anti-plane shear, under the conditions of T1 ([[antiplane-proof]]). For loading in the plane its mean over neighbouring circles tends to zero under the conditions of T3 ([[opening-mode-proof]]).</li>
 <li><b>Assumed.</b> For $n\gt3$ the stress close to the tip of a growing crack is $[\speed/(\norton\,E\,r)]^{1/(n-1)}$ multiplied by a number that depends on $n$ and on the angle ([[@hui-1981]]). Its height follows from the speed of the crack and not from the load.</li>
 <li><b>Computed.</b> For $n=4$ this field gives the flux the power $(n-3)/(n-1)=0.33$ of $r$. In the finite element fields of a body of the size 1 the power between $r=10^{-5}$ and $10^{-3}$ is 0.30 in anti-plane shear and 0.21 in the opening mode. In the opening mode it reaches 0.31 only between $10^{-8}$ and $10^{-6}$ ([[flux-numbers]]).</li></ul>
-<symbols>
-n
-flux
-r
-speed
-norton
-rate
-sigma
-E
-</symbols>
+<symbols></symbols>
 <p>In this field the flux is a number $B_n$ multiplied by $\sigma^2r/E$. Inserting the stress gives</p>
 <eq id="e1">\flux(r) = \frac{B_n}{E}\left(\frac{\speed}{\norton\,E}\right)^{\frac{2}{n-1}} r^{\frac{n-3}{n-1}}</eq>
 <p>If separation needs the energy $\varGamma$ per area, a zone at the tip receives it only if its radius is at least</p>
@@ -37,11 +28,7 @@ $\flux(r_1)$ | energy flux at the reference radius | MJ/m²
 <figure data-figure="zone-energy"></figure>
 <h2>Not known</h2>
 <p>Equation [[:e3]] contains no load. A crack would have one speed, whereas measured speeds are described by $\speed=\growthfactor\,(\Cstar)^\growthexponent$ ([[crack-life]]). At least one of the assumptions therefore does not hold in such tests. The zone can be larger than the assumed field, $\varGamma$ or $r_0$ can depend on the speed, or the growth is not steady. It is not known which.</p>
-<symbols>
-growthfactor
-growthexponent
-Cstar
-</symbols>
+<symbols></symbols>
 <h2>Significance</h2>
 <p>A finite element calculation of the energy at the tip depends on the size of its elements if the flux vanishes with the radius. A length of the material then has to enter the criterion for growth. This length would also decide how results of small specimens are transferred to components.</p>
 
@@ -60,7 +47,6 @@ $\delta,\ \dot\delta$ | opening of the strip and its rate | m, m/h
 $\sigma_y$ | traction across the strip | MPa
 $\delta_0,\ \sigma_0,\ N$ | constants of the rate law of the strip, all above zero | m/h, MPa, none
 $\delta_{\mathrm c}$ | opening at rupture | m
-ahead
 $X$ | distance from which the opening is collected, $X\gt0$ | m
 </symbols>
 <status kind="proved" by="OpenNotes.stripOpening">Proved: condition [[:e5]], for the traction $\ahead^{-1/(n+1)}$ and $n\gt0$</status>

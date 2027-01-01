@@ -11,12 +11,7 @@
 </ol>
 <figure data-figure="dwell-cycle"></figure>
 <symbols>
-t
-dwelltime
 sigma | Here at one point of the component
-startstress
-finalstress
-varepsilon
 </symbols>
 
 <h3>Two kinds of stress</h3>
@@ -31,15 +26,10 @@ varepsilon
 <eq id="e1">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\creeplaw(\sigma),\qquad \sigma(0)=\startstress</eq>
 <symbols>
 strain | Here the creep strain of one dwell, zero at its start
-E
 followup | Here for one dwell
 creeplaw | For Norton creep it is $\norton\sigma^n$
-rate
-norton
-n
 equivalentmodulus | For a multiaxial stress state it takes the place of $E$
 mises | For a multiaxial stress state it takes the place of $\sigma$
-nu
 </symbols>
 <p>A large $\followup$ means that the stress hardly falls. For a multiaxial stress state $\sigma$ stands for the equivalent stress $\mises$, $\strain$ for the equivalent creep strain and $E$ for $\equivalentmodulus$ ([[@ainsworth-2006]]).</p>
 
@@ -53,12 +43,6 @@ nu
 <status kind="assumed">Assumption, with source: a law fitted to tests</status>
 <symbols>
 ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
-dwelldamage
-ductilityfactor
-ductilityrate
-ductilitystress
-lowershelf
-uppershelf
 </symbols>
 <figure data-figure="ductility-regimes"></figure>
 <p>A dwell starts at a high creep rate. The stress falls, and because of the high exponent $n$ the creep rate falls by a large factor. One dwell can therefore pass from a higher to a lower ductility, as the thick line shows for 400 MPa at the start. The dwell from 300 MPa with the values of the graph stays on the lower shelf.</p>
@@ -90,17 +74,7 @@ uppershelf
 <p>The main results hold for <em>Norton creep without a primary stress</em>: $\creeplaw(\sigma)=\norton\sigma^n$ with $\norton\gt0$ and $n\gt1$, one constant follow-up factor, and positive $E$, $\followup$, $\startstress$, $\dwelltime$ and $\ductilityfactor$. The reference damage is a quantity without a creep coefficient:</p>
 <eq id="e5">\refrate=\frac{\followup\startstress}{E\,\dwelltime},\qquad \refdamage=\frac{\followup\startstress/E}{\ductility(\refrate,\startstress)}</eq>
 <symbols>
-refrate
 refdamage | The ductility is that of [[:e3]]
-relaxationratio
-mastercurve
-worstratio
-mastermaximum
-heldratio
-criticalheld
-damagerateexponent
-damagepower
-primarystress
 </symbols>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Statement</th><th>Conditions</th><th>Status</th></tr></thead><tbody>
 <tr><td><a href="damage-maximum.html#eq-e5">Master curve</a></td><td>$\dwelldamage=\refdamage\,\mastercurve(\relaxationratio)$. The function $\mastercurve$ contains only the exponents $n$, $\ductilityrate$ and $\ductilitystress$</td><td>Norton creep without a primary stress. Ductility [[:e3]] without shelves</td><td>Proved in Lean</td></tr>

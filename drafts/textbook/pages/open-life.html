@@ -10,9 +10,7 @@
 
 <figure data-figure="walled-bar"></figure>
 <symbols>
-mises
 sigma | Here the tensile stress along the axis
-n
 $x,\ y,\ z$ | directions: free transverse direction, hindered transverse direction, axis | none
 $\sigma_{xx},\ \sigma_{yy}$ | normal stresses along $x$ and $y$ | MPa
 </symbols>
@@ -20,9 +18,7 @@ $\sigma_{xx},\ \sigma_{yy}$ | normal stresses along $x$ and $y$ | MPa
 <p>Let $z$ be the axis of the bar, $y$ the transverse direction in which the strain is prevented, and $x$ the other transverse direction. Under the tension $\sigma$ without strain along $y$, the stress along $y$ is $\sigma/2$ at constant volume. For $\sigma\gt0$ the equivalent stress is smaller than the tension:</p>
 <eq id="e1">\mises = \frac{\sqrt3}{2}\,\sigma</eq>
 <symbols>
-mises
 sigma | Here the tensile stress along the axis, $\sigma\ge0$
-$x,\ y,\ z$ | directions: free transverse direction, hindered transverse direction, axis | none
 </symbols>
 <status kind="proved" by="OpenNotes.hindered">Proved: equation [[:e1]]</status>
 <lean name="OpenNotes.hindered"></lean>
@@ -41,25 +37,18 @@ $x,\ y,\ z$ | directions: free transverse direction, hindered transverse directi
 <symbols>
 $c$ | factor of hindered contraction on the creep power. In Lean <code>wallFactor n</code> | none
 estimate | $\estimate(\uncracked)$ is that for the uncracked area $\uncracked$ and free contraction. $\estimate_i$ belongs to the grown area $\grownarea_i$
-section
-uncracked
-initialarea
 norton | $\norton\gt0$
 rate | In uniaxial tension
 n | $n\gt0$
 barlength | The Lean statement has its half, <code>H</code>
 load | Constant, tensile, $\load\ge0$
 $\alpha_i$ | chosen grown areas, $0=\alpha_0\lt\dots\lt\alpha_\steps$, with $\section-\initialarea-\alpha_\steps\gt0$ | m²
-slope
 steps | $i$ is the number of a step
 growthtime | The cracks grow in it by at least $\grownarea_\steps$
 frontlength | $\frontlength\gt0$
 growthexponent | $\growthexponent\gt0$
 growthfactor | $\growthfactor\gt0$
-speed
-Cstar
 strainrate | $\strainrate_{xx},\strainrate_{yy},\strainrate_{zz}$ are those in the three directions
-grownarea
 </symbols>
 <p>Case (a) is that of plane strain: no point moves along $y$, and the cracks pass through the whole thickness. Case (b) holds also for a bar between two walls with cracks of any shape, next to which the material can strain along $y$.</p>
 <ol class="proof">
@@ -85,8 +74,6 @@ grownarea
 <symbols>
 $e$ | rate of the uniform extension. In Lean <code>wallRate</code> | 1/h
 $\sigma_0$ | equivalent stress of the bar without cracks, by [[:e1]] | MPa
-stresstensor
-deviator
 ratetensor | Here of the uniform extension
 $\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions | MPa
 </symbols>
@@ -117,17 +104,14 @@ $\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions 
 <eq id="e10">\sum_i\frac{t_i}{\growthtime_i}\;\ge\;1</eq>
 <symbols>
 $\lambda(t)$ | load divided by the reference load | none
-t
 growthtime
 leasttime | Here at the constant reference load
-Cstar
 $\Cstar_0$ | value at the reference load for the same cracks | MJ/(m² h)
 n
 growthexponent
 speedfactor | Here from the change of the load, $\speedfactor=\lambda^{(n+1)\growthexponent}$
 $\lambda_i,\ t_i$ | load factor and duration of the block number $i$ | none, h
 $\growthtime_i$ | least time at the constant load factor $\lambda_i$ | h
-speed
 growthfactor
 </symbols>
 <status kind="proved" by="OpenNotes.powerOfLoad OpenNotes.loadFactor CrackLife.Early.life OpenNotes.lifeFractions">Proved: bound [[:e9]] and [[:e10]], without redistribution of the stress after a change of the load</status>
@@ -172,7 +156,6 @@ $t_{\mathrm{red},i}$ | redistribution time of the chapter on early creep after t
 <p class="note">11520 triangles. $\Ct$ is the mean over the radii 0.003 to 0.01. A mesh with a quarter of the triangles changes the values by at most 3 %, and the rings next to this one by at most 21 %.</p>
 <!-- end of load increase -->
 <symbols>
-K
 Ct | See [[early-creep]]. Here the integral of Goldman and Hutchinson over circles near the tip
 t | Here after the last change of the load
 disc | Here the radius of the body, which is a half disc
@@ -180,7 +163,6 @@ $\tau_r(\azimuth)$ | shear traction on the rim at the angle $\azimuth$ from the 
 azimuth | $0$ ahead of the crack and $\pi$ on its face
 $\tau_0$ | stress that sets the size of the load | MPa
 $\tau$ | resulting shear stress | MPa
-G
 $B$ | constant of the creep law $B\,\tau^3$ for the shear strain rate | 1/(h MPa$^3$)
 $t_0$ | unit of time, $1/(G B\,\tau_0^{2})$ | h
 $C_0$ | unit of $\Ct$, $B\,\tau_0^{4}\disc$ | MJ/(m² h)

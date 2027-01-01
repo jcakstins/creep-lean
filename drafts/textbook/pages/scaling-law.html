@@ -5,12 +5,7 @@
 <p>A square cell of the crystal contains straight, parallel edge dislocations. Each is pushed by the applied stress and by all others. Consider the same arrangement with all distances divided by a factor $\scale$, and apply $\scale$ times the stress. The question is how the two arrangements move.</p>
 <figure data-figure="scaling-copy"></figure>
 <symbols>
-scale
-sigma
-cell
-l
 $v_i$ | velocity of dislocation $i$ | m/s
-velocitypower
 </symbols>
 
 <h2>Model</h2>
@@ -21,13 +16,8 @@ velocitypower
 <symbols>
 force | $\force_i$ is that on dislocation $i$, from the applied stress and all other dislocations
 $\chi_i$ | sign of dislocation $i$, $+1$ or $-1$ | none
-burgers
-sigma
 $\boldsymbol e_x$ | unit vector along the glide planes | none
-G
-nu
 position | $\position_i$ is that of dislocation $i$ in the plane perpendicular to the lines
-cell
 $\boldsymbol k$ | pair of integers that numbers the copies of the cell | none
 $\boldsymbol g,\ g_x,\ g_y$ | dependence of the elastic force between two edge dislocations of the same sign on their distance, with the components along the glide plane and in the direction of climb | 1/m
 $x, y$ | components of the distance of two dislocations | m
@@ -46,14 +36,9 @@ separation | Here the distance from the dislocation in the picture of the elasti
 <p>The creep rate of the material is defined as the limit for a long time and then for a large cell:</p>
 <eq id="e4">\rate(\sigma;\,l_i,\,\strength_j) = \lim_{\cell\to\infty}\ \lim_{t\to\infty}\ \frac{\strain(t)}{t}</eq>
 <symbols>
-strain
-t
 $\Delta x_i$ | displacement of dislocation $i$ along its glide plane by motion up to the time $t$, with its sign: positive in the direction of $\boldsymbol e_x$ | m
 $d_{\mathrm{ev}}$ | slipped length of an event, with its sign: change of $\sum_i\chi_i x_i$ in the event plus a whole number of cell sides $\cell$. The whole number, which can be negative, is necessary if a dislocation meets a copy of another | m
-burgers
 $\chi_i$ | sign of dislocation $i$ | none
-cell
-rate
 l | $l_1, l_2, \dots$ are those of the material, without the Burgers vector. An annihilation distance or a particle spacing is one of them
 strength | $\strength_1, \strength_2, \dots$ are those of the material, without the shear modulus. A friction stress is one of them
 </symbols>
@@ -71,17 +56,12 @@ strength | $\strength_1, \strength_2, \dots$ are those of the material, without 
 <h3>Condition 2: steady creep</h3>
 <p>In every sufficiently large cell a history exists for almost every start, and in every history from this start $\strain(t)/t$ tends to the same number. For large cells this number tends to the limit [[:e4]].</p></div>
 <symbols>
-scale
 velocitypower | It is the power by which the velocities change when all stresses are multiplied by $\scale$ and all lengths divided by $\scale$
 strength | $\strength_j$ are those of the material
 l | $l_i$ are those of the material
-strain
-t
 </symbols>
 <p>Condition 1 excludes a process with a fixed rate, such as a source that emits dislocations at a constant frequency, a waiting time, or particles that coarsen at a given rate. In the scaled history below all times are divided by $\scale^{\velocitypower+1}$. A waiting time that keeps its value does not agree with this unless $\scale=1$ or $\velocitypower=-1$. Condition 2 is a hypothesis, and not a property that is proved for a material. If the creep rate depends on the dislocation density at the start, then this density belongs to the list, with $1/\sqrt{\density}$ as a length.</p>
-<symbols>
-density
-</symbols>
+<symbols></symbols>
 <p><status kind="proved" by="StressExponentNotes.fixedScale">Proved: a positive waiting time agrees with the scaled history only for $\scale=1$ or $\velocitypower=-1$</status></p>
 <lean name="StressExponentNotes.fixedScale"></lean>
 
@@ -119,7 +99,6 @@ velocity | $\velocity_i$ is that of dislocation $i$ in the given history
 <eq>\hat{\varepsilon}^{\mathrm c}(t) = \frac{\scale^{-1}}{\scale^{-2}}\;\strain(\scale^{\,\velocitypower+1}t) = \scale\;\strain(\scale^{\,\velocitypower+1}t)</eq></li>
 </ol>
 <symbols>
-mobility
 $t_{\mathrm{ev}}$ | time of an event | h
 $f$ | component of the force per unit length along the glide plane | N/m
 $\strength_1,\ l_1$ | in the examples: friction stress and annihilation distance | MPa, m
@@ -138,9 +117,6 @@ $t_1$ | time of the marked point | h
 <h2>Stress, lengths and strengths</h2>
 <figure data-figure="scaling-exchange"></figure>
 <symbols>
-rate
-sigma
-scale
 velocitypower
 strength | Here the only strength of the example
 $y$ | ratio of stress and strength, $y=\sigma/\strength$ | none
@@ -164,10 +140,7 @@ $\sigma_0$ | stress at which the creep rate of the example without a strength is
 <p>The last equation holds for every material. Apply it to the material with the lengths $\scale\,l_i$ and the strengths $\strength_j/\scale$. On the left $l_i$ and $\strength_j$ remain. This is [[:e6]].</p></li>
 </ol>
 <symbols>
-rate
-scale
 velocitypower | See condition 1
-l | $l_i$ are those of the material
 strength | $\strength_j$ are those of the material
 </symbols>
 <lean name="CreepExponent.trade"></lean>
@@ -175,12 +148,8 @@ strength | $\strength_j$ are those of the material
 <h2>Exponent without lengths and strengths</h2>
 <figure data-figure="scaling-density"></figure>
 <symbols>
-sigma
-cell
 scale | Here 2
 velocitypower | Here 1
-n
-$v_i$ | velocity of dislocation $i$ | m/s
 </symbols>
 <div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved" by="CreepExponent.natural StressExponentNotes.powerSlope"></status>
 <p>Let condition 1 hold with the power $\velocitypower$. Let the creep rate [[:e4]] exist for all positive values of the stress, the lengths and the strengths, and let it not depend on the lengths and strengths, or let there be none. Then</p>
@@ -199,7 +168,6 @@ $v_i$ | velocity of dislocation $i$ | m/s
 <symbols>
 $B$ | constant. It contains the modulus, the Burgers vector and the mobility | 1/(h MPa$^{\velocitypower+2}$)
 $\sigma_0$ | reference stress. In Lean it is the unit of stress | MPa
-n
 velocitypower
 </symbols>
 <lean name="CreepExponent.natural"></lean>
@@ -208,10 +176,6 @@ velocitypower
 <h3>Density of the dislocations</h3>
 <p>The relation $\sigma=\taylor G\burgers\sqrt\density$ between stress and density, which <a href="dislocation-creep.html">[[^dislocation-creep]]</a> assumes, is not used. The density adjusts in the model. In the scaled copy it is $\scale^2$ times as high, because the area is $\scale^2$ times as small. <status kind="proved" by="StressExponentNotes.density"></status></p>
 <symbols>
-taylor
-G
-burgers
-density
 scale
 </symbols>
 <lean name="StressExponentNotes.density"></lean>
@@ -230,11 +194,7 @@ scale
 <p>The left sides are equal. Divide by $\scale^{\velocitypower+2}$, which is positive. The result is [[:e8]].</p></li>
 </ol>
 <symbols>
-n
 scale | Here between the two stresses
-velocitypower
-l | $l_i$ are those of the material
-strength | $\strength_j$ are those of the material
 </symbols>
 <lean name="CreepExponent.structure_pays"></lean>
 <figure data-figure="scaling-price"></figure>
@@ -261,11 +221,6 @@ mobility | $\mobility$ is that in glide and $\mobility_{\mathrm{c}}$ that in cli
 $f_x,\ f_y$ | components of the force per unit length along the glide plane and in the direction of climb | N/m
 $d_{\mathrm{ev}}$ | slipped length of an event, with its sign, as in [[:e3]] | m
 $\strength_1,\ \strength_2$ | strengths of the list | MPa
-slowdown
-fixedglide
-boltzmann
-T
-activationvolume
 </symbols>
 <p>For the first three laws and the elastic forces [[:e1]] the condition on the velocities is proved. The condition on the slipped length is proved for an event in which the whole number of cell sides in $d_{\mathrm{ev}}$ is the same in the scaled copy. The conditions on the events and on the starts have to be examined for each model. They are hypotheses of the theorem <code>edges_covariant</code>, as is the whole number of cell sides (<code>ht</code>). Its hypothesis <code>hV</code> on the velocity law is the property <code>Speed.Power</code>, which is proved for each of the three laws.</p>
 <p><status kind="proved" by="CreepExponent.edges_covariant CreepExponent.friction_power StressExponentNotes.reduced_power CreepExponent.thermal_power CreepExponent.thermal_climb">Proved: the powers $\velocitypower$ of the table, and condition 1 for the first three laws under the hypotheses on events and starts</status></p>
@@ -286,7 +241,6 @@ activationvolume
 <symbols>
 $a_0$ | rate of a process that does not depend on the stress | 1/h
 $B$ | constant of the cubic law | 1/(h MPa³)
-n
 $l_1$ | annihilation distance | m
 </symbols>
 <p><status kind="proved" by="StressExponentNotes.fixedRate StressExponentNotes.fixedScale">Proved: the first row, and $l_1/\scale\ne l_1$ for $\scale\ne1$ in the second</status></p>

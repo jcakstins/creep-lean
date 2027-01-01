@@ -6,17 +6,9 @@
 <eq id="e1">\dwelldamage=\int_0^{\dwelltime}\frac{\creeplaw(\sigma(t))}{\ductility(\creeplaw(\sigma(t)),\sigma(t))}\,\dd t</eq>
 <p>In this integral the creep rate appears twice, and the stress depends on it as well. A change of the variable of integration from the time to the stress separates the two effects.</p>
 <symbols>
-sigma
-t
-startstress
-finalstress
-dwelltime
-creeplaw
 E | For a multiaxial stress state the equivalent modulus
 followup | Here constant
 ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
-rate
-dwelldamage
 </symbols>
 <div class="statement" id="integral"><h3>Theorem: damage as an integral over the stress</h3><status kind="proved" by="Part1.dwellDamage_eq_stress_integral"></status>
 <p>Let $E$ and the constant $\followup$ be positive, $\startstress\ge0$ and $\dwelltime\ge0$. Let the creep law be continuous, not decrease with the stress and be zero at zero stress, and let $1/\ductility$ along the dwell be a continuous function of the stress between $\finalstress$ and $\startstress$. Then</p>
@@ -49,18 +41,7 @@ meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
 <eq id="e3">\creeplaw(\sigma)=\norton\sigma^n,\qquad \ductility(\rate,\sigma)=\ductilityfactor\;(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
 <p>A reference damage is formed without the creep coefficient $\norton$. A complete relaxation gives the creep strain $\followup\startstress/E$. Divided by the length of the dwell it is a reference rate:</p>
 <eq id="e4">\refrate=\frac{\followup\startstress}{E\,\dwelltime},\qquad \refdamage=\frac{\followup\startstress/E}{\ductility(\refrate,\startstress)}</eq>
-<symbols>
-norton
-n
-ductilityfactor
-ductilityrate
-ductilitystress
-refrate
-refdamage
-relaxationratio
-mastercurve
-damagepower
-</symbols>
+<symbols></symbols>
 <div class="statement" id="master"><h3>Theorem: master curve</h3><status kind="proved" by="Part1.nortonSmdeDamage_eq_masterCurve"></status>
 <p>Let [[:e3]] hold with $n\gt1$, and let $E$, $\norton$, $\startstress$, $\dwelltime$, $\ductilityfactor$ and the constant $\followup$ be positive. There is no primary stress. Then</p>
 <eq id="e5">\dwelldamage=\refdamage\;\mastercurve(\relaxationratio),\qquad \relaxationratio=\frac{\finalstress}{\startstress}</eq>
@@ -104,9 +85,6 @@ $z$ | stress divided by the stress at the start, as the variable of integration 
 <eq id="e8">\dwelldamage\;\le\;\mastermaximum\,\refdamage</eq>
 <p>with equality exactly if the stress relaxes to $\finalstress=\worstratio\,\startstress$.</p></div>
 <symbols>
-worstratio
-mastermaximum
-damagerateexponent
 $y$ | measure of the relaxation: $\relaxationratio^{\,1-n}$, which is 1 without relaxation and increases with $\norton$ | none
 $J(y)$ | integral of $s^{-b}$ from 1 to $y$. Here $s$ is a number, the variable of integration | none
 $b$ | ratio $\damagerateexponent/(n-1)$ | none
@@ -144,10 +122,7 @@ $y_{\mathrm{m}}$ | value of $y$ at which $g$ is greatest | none
 
 <h2>Ductility with shelves</h2>
 <p>The power law describes the ductility only in a transition. At low creep rates a lower shelf $\lowershelf$ is assumed and at high ones an upper shelf $\uppershelf$ ([[dwell-damage]]). The ductility is then the power law [[:e3]] where it lies between the shelves, and the nearer shelf otherwise.</p>
-<symbols>
-lowershelf
-uppershelf
-</symbols>
+<symbols></symbols>
 <div class="statement" id="shelves"><h3>Theorem: bound with shelves</h3><status kind="proved" by="Part1.nortonSmdeShelvedDamage_le_bound Part1.bound_lt_lower_shelf_iff"></status>
 <p>Let the conditions of the greatest damage hold, and let the constants $\lowershelf$ and $\uppershelf$ be positive.</p>
 <ol>
@@ -175,9 +150,7 @@ uppershelf
 
 <h2>Primary stress</h2><status kind="computed"></status>
 <p>With a primary stress $\primarystress$ the creep strain of a dwell has no upper limit when $\norton$ increases, and the damage can exceed [[:e8]]. The table gives the damage of the dwell of the example with numbers for three creep coefficients, without shelves. The stress follows the equation with a primary stress in [[elastic-follow-up]]. The bound [[:e8]] is 0.145.</p>
-<symbols>
-primarystress
-</symbols>
+<symbols></symbols>
 <div class="scroll"><datatable file="dwell-damage" name="primary"></datatable></div>
 
 <h2>Limits</h2>

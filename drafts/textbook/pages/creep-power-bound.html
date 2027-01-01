@@ -5,11 +5,8 @@
 <p>In Norton creep under a multiaxial stress the creep rate depends on the equivalent stress of von Mises. The complementary creep power per volume is</p>
 <eq id="e1">\begin{aligned}\powerdensity(\stresstensor)&=\frac{\norton\,\mises^{\,n+1}}{n+1},\\ \mises&=\sqrt{\tfrac32\,\deviator\!:\deviator}\end{aligned}</eq>
 <symbols>
-powerdensity
 stresstensor | With the components $\sigma_{xx},\sigma_{yy},\sigma_{zz},\dots$
-deviator
 mises | In uniaxial tension it is the stress
-norton
 rate | In a uniaxial test
 sigma | In a uniaxial test
 n | $n\gt0$
@@ -29,7 +26,6 @@ ratetensor | Here the creep rate tensor, in Lean <code>flow</code>
 <eq id="e2">\int_{\volume}\stresstensor:\ratetensor(\motion)\,\dd\volume=\load\,\extensionrate(\motion)\quad\text{for all }\motion</eq>
 <symbols>
 volume | Here of the body
-motion
 ratetensor | $\ratetensor(\motion)$ is that of the motion $\motion$
 load | Constant in time. The faces of the cracks carry no load
 extensionrate | $\extensionrate(\motion)$ is that in the motion $\motion$
@@ -43,7 +39,6 @@ extensionrate | $\extensionrate(\motion)$ is that in the motion $\motion$
 <eq id="e3">\creeppower=\inf_{\stresstensor\text{ in equilibrium}}\;\int_{\volume}\powerdensity(\stresstensor)\,\dd\volume</eq>
 <p>Then every stress field that fulfils [[:e2]] and has a finite creep power gives an upper bound of $\creeppower$. Let further $\stresstensor$ be the real stress field of steady creep: it fulfils [[:e2]], its creep power is finite, and its creep rate is at every point the strain rate of a motion that the body can make. Then the creep power of $\stresstensor$ is $\creeppower$, and $\load\,\extensionrate=(n+1)\,\creeppower$.</p></div>
 <symbols>
-creeppower
 extensionrate | Here the real rate
 </symbols>
 <p>Equation [[:e3]] is the definition of $\creeppower$ in Lean. The upper bound follows at once. The second part is proved in four steps.</p>
@@ -116,9 +111,7 @@ $\omega(\beta)$ | creep power of the stress field divided by $\creeppower_{\math
 <symbols>
 barlength | The Lean statement has its half, <code>H</code>
 section
-uncracked
 estimate | $\estimate(\uncracked)$ is an upper bound, which falls with $\uncracked$
-$H$ | half of the length of the bar in Lean | m
 </symbols>
 <ol class="proof">
 <li><h4>Stress field</h4>
@@ -204,7 +197,6 @@ $\sigma'_{xx},\sigma'_{yy},\sigma'_{zz}$ | normal components of the deviator | M
 <figure data-figure="plate-bounds"></figure>
 <symbols>
 cracklength | Here in the plate of the graph
-platewidth
 </symbols>
 <p>The bound of part 3 lets the whole length of the bar creep at the stress $\load/\uncracked$. In a real plate the stress is raised only near the crack. So the bound is far too high for a long plate. In the cases computed, the least time was between 0.21 and 0.35 of the computed time for a plate as long as wide, and between 0.05 and 0.10 for a plate four times as long (crack_life.py, results/two-equal-tips.json). A stress field that differs from the uniform one only near the crack gave between 0.32 and 0.56 in these cases, with little effect of the length.</p>
 
@@ -220,18 +212,11 @@ platewidth
 <p>Then</p>
 <eq id="e10">\growthtime\;\ge\;\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\grownarea_{i+1}-\grownarea_i}{\slope_i^{\,\growthexponent}}</eq></div>
 <symbols>
-initialarea
-grownarea
 $\grownarea_i$ | chosen grown areas | m²
 estimate | $\estimate_i$ belongs to the grown area $\grownarea_i$
-slope
-steps
 $i$ | number of a step | none
 growthtime | The cracks have then grown by at least $\grownarea_\steps$
 growthfactor | Here an upper value: speed of a front $\le \growthfactor(\Cstar)^\growthexponent$
-growthexponent
-Cstar
-frontlength
 </symbols>
 <p>$\Cstar$ does not occur in [[:e10]]. It is not needed, although it governs the growth.</p>
 <h3>Proof</h3>
@@ -315,9 +300,7 @@ $Z$ | factor that does not depend on the grown area | h/m$^{2m}$
 <p>A flat bar of 100 mm × 40 mm and the length 160 mm carries $\load=360$ kN, a mean stress of 90 MPa. The bar is made up. The creep law has $n=10.18$ and $\norton=6.391\cdot10^{-31}$ 1/(h MPa$^{10.18}$), and the growth law for plane stress has $\growthfactor=0.3252$ mm/h per (N/(mm h))$^{0.85}$ and $\growthexponent=0.85$. Two straight fronts run through the thickness, so that $\frontlength=80$ mm. At the start 10 % of the section is cracked. How long does growth by 20 % of the section take at least in steady creep? Use two steps.</p>
 <status kind="assumed"></status>
 <p>The exponent $n$ is that of Type 316H steel at 550 °C. The constant $\norton$ is twice that of the steel, which is ${8.876\cdot10^{-35}}$ per second or ${3.195\cdot10^{-31}}$ per hour ([[@cakstins-2020]], eq. 5.1). The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed. The growth law is $\growthfactor=3/\ductility$ with $\growthexponent=0.85$ for plane stress, in mm/h and MJ/(m² h) ([[@webster-1994]], eq. 5.19, p. 147). The ductility $\ductility=0.026$ is the least one of the steel ([[@cakstins-2020]], <work>section 3.5</work>). Division by $1000^{0.85}$ gives the value of $\growthfactor$ above, in N, mm and h.</p>
-<symbols>
-ductility
-</symbols>
+<symbols></symbols>
 <details class="more"><summary>Solution</summary><p>In N, mm and h: $\section=4000$, $\initialarea=400$, $\grownarea_1=400$, $\grownarea_2=800$. Equation [[:e6]] gives $\estimate_0=\estimate(4000)=2.581\cdot10^{-4}$, $\estimate_1=\estimate(3200)=2.502\cdot10^{-3}$ and $\estimate_2=\estimate(2800)=9.742\cdot10^{-3}$ N mm/h. The slopes are $\slope_0=5.610\cdot10^{-6}$ and $\slope_1=1.810\cdot10^{-5}$ N/(mm h), and they rise. With $\growthfactor\,\frontlength=26.02$ the two steps take $446\,900$ h and $165\,100$ h. Together the time is at least $612\,000$ h. The ends must allow the lateral contraction, and early creep is not included. Lean proves the value $612\,000$ h for these numbers (<code>flat_bar</code>).</p>
 <p>The doubling of $\norton$ is on the safe side. By [[:e6]] a factor on $\norton$ is a factor on every $\estimate_i$ and so on every slope. The least time changes by this factor to the power $-\growthexponent$ (<code>margin</code>). With the constant of the steel itself it would be $2^{0.85}=1.80$ times as long.</p>
 <p><status kind="proved" by="CrackLifeNotes.flat_bar CrackLifeNotes.margin">Proved: the sum gives at least $612\,000$ h, and the effect of a factor on $\norton$</status></p>

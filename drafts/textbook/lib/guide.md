@@ -30,8 +30,10 @@ the source. `record.md` of the draft explains it in words. Where the order diffe
    Every result carries one status: `proved` (Lean), `computed` (numerical calculation by a program, cases named), `data` (measurements, material named), `assumed` (a law or property of steel taken from the literature, **always with its source**), `open` (not known, only in the chapter of open questions and in lists of what is not known). There is no status for hand derivations or withdrawn claims. Errors of the past are not told in the book. They stand in the correction files of the drafts. A limit of a result is still stated.
    Do not call something proved because a related statement is proved. Compare the printed statement with the Lean statement, condition by condition.
    Definitions are marked as definitions in the text. They need no proof. The steps of a printed proof belong to the label above them. The numbers of an example or an exercise are calculated with a relation that has a label. They need a theorem of their own only if they are claimed as a result.
-3. Every symbol is defined in a `<symbols>` block next to the equation or graph in which it stands, with its unit. Repetition
-   is wanted. A page defines every symbol it uses, also those of its graphs. `check.js` looks for letters without a definition.
+3. **Lists of symbols fill themselves.** A list `<symbols></symbols>` shows what the equations, the graphs and the text above it contain, back to
+   the list before. What stands directly above it comes first, and quantities that only the definitions use stand below a heading of their own.
+   Each graph has its own list, and a section ends with one for what its lists leave out. Repetition is wanted. Write into a list only what
+   `symbols.json` does not say. `check.js` reports a symbol without a definition and a line that nothing uses.
 4. **The symbol, the meaning and the unit of a quantity stand once, in `symbols.json`, under a name.** The pages use the name, so that a change
    there reaches all of them. A quantity gets an entry as soon as a second page uses it. Its meaning is true on every page. What holds on one page
    only ("constant in time", "in Lean `b`") stands on that page. Variables of one proof stay on the page, and so do single values of a quantity,
@@ -68,7 +70,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<references></references>` | list of the works that the page and its graphs cite. A line `evans-2014 \| Only the abstract was read.` adds a note. A line can also name a work that the text does not cite |
 | `<bibliography></bibliography>` | list of all works with the pages that cite them, only on the page of sources |
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
-| `<symbols>` lines `</symbols>` | one line for each symbol: a name of `symbols.json`, alone or with further words, `load \| Constant in time`. If the quantity has another unit on this page, that unit follows: `rate \| Divided by a reference rate \| none`. For a quantity of this page only: `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
+| `<symbols></symbols>` | the place of a list of symbols, below an equation, a graph or a proof. Its content follows from what stands above. Lines in it add what holds on this page only, from here on: `load \| Constant in time`, with another unit `rate \| Divided by a reference rate \| none`, and for a quantity of this page only `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
 | `\name`, `[[$name]]` | a quantity of `symbols.json` in a formula and in a graph: `\minrate\propto\sigma^n`, `[[$minrate]]`. If the name is one letter, a formula has the letter alone. A letter that is a label in an index is typed: `\sigma_{xy}` |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
 | `<status kind="proved" by="first second">` | names **all** theorems that prove what stands below or beside it. It is a link to the first. Each must be a theorem, not a definition, and shown on the page with `<lean>`. In a table, where a row links to its statement, `by` is left out |

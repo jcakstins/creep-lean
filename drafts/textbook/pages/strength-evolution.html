@@ -12,43 +12,24 @@
 <p>Norton's law has no history. Two common extensions add one quantity to it. These are definitions of laws, not results:</p>
 <eq id="e1">\begin{aligned}\text{Norton:}\quad &\rate = \norton\,\sigma^n\\ \text{strain hardening:}\quad &\rate = \varphi(\sigma,\,T,\,\strain)\\ \text{time hardening:}\quad &\rate = \psi(\sigma,\,T,\,t)\end{aligned}</eq>
 <symbols>
-rate
-norton
-n
-sigma
-T
-strain
-t
 $\varphi,\ \psi$ | functions that are fitted to creep curves at constant stress | 1/h
 </symbols>
 <p>Both extensions can be fitted to the same creep curves at constant stress. The figure shows a case in which they differ after a change of the stress.</p>
 <figure data-figure="hardening-laws"></figure>
 <symbols>
-strain
 $\varepsilon_0,\ t_0$ | units of the creep strain and of the time in the figure | none, h
 $\sigma_1,\ \sigma_2$ | the lower and the higher stress of the figure | MPa
-$t^*$ | time at which the stress changes | h
 </symbols>
 <p>In strain hardening the creep strain is the state of the material. In time hardening it is the time. A general description leaves open what the state is. It requires only that the creep rate and the rate of change of the state are functions of stress, temperature and the present state:</p>
 <eq id="e2">\begin{aligned}\ln\rate &= \ratelaw(\ln\sigma,\,T,\,\state)\\ \frac{\dd \state}{\dd t} &= \statelaw(\ln\sigma,\,T,\,\state)\end{aligned}</eq>
-<symbols>
-state
-ratelaw
-statelaw
-</symbols>
+<symbols></symbols>
 <div class="box"><h3>Definition: characteristic strength</h3>
 <p>A strength $\strength$ is a state variable with the dimension of stress that enters the creep rate only through the ratio $\sigma/\strength$. Unless stated otherwise, a higher strength does not increase the creep rate. The elastic modulus and the tensile strength are not meant. A change of the strength during creep is one form of a change of the state.</p></div>
-<symbols>
-strength
-sigma
-</symbols>
+<symbols></symbols>
 
 <h2>Main observation</h2>
 <figure data-figure="p92-rate-stress"></figure>
-<symbols>
-rate
-sigma
-</symbols>
+<symbols></symbols>
 <p><status kind="data">Data: P92 pipe, 650 °C</status> At 60 MPa the creep rates of four relaxation tests lie between $7.6\cdot10^{-7}$ and $5.5\cdot10^{-4}$ 1/h. Norton's law allows one value only. In this pipe the creep rate during relaxation depends on the history.</p>
 
 <h2>Means to detect a change of the state</h2>
@@ -58,9 +39,7 @@ sigma
 <tr><td>Creep curve with a minimum (Theorem 4)</td><td>one state variable is not sufficient</td><td>constant true stress and temperature, creep rate a monotonic function of the variable</td></tr>
 <tr><td>Increase of the stress (Theorem 5)</td><td>the strength has decreased</td><td>constant temperature, creep rate depends on the true stress and one strength only, upper bound of the exponent known</td></tr>
 <tr><td>Two relaxation tests with the same stress and creep rate (Theorem 9)</td><td>one state variable is not sufficient if the slopes differ</td><td>different states have different creep rates, same material functions, temperature and stiffness, no drift of the measured stress</td></tr></tbody></table></div>
-<symbols>
-E
-</symbols>
+<symbols></symbols>
 
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Main conditions</th><th>Status</th></tr></thead><tbody>
@@ -76,10 +55,7 @@ E
 <tr><td><a href="relaxation-data.html">Exponent at constant state</a> of about 10</td><td>P92 pipe, 650 °C, 60 and 80 MPa, if the state has one variable and different states have different creep rates</td><td><status kind="data">Data</status></td></tr>
 <tr><td><a href="relaxation-data.html">Two relaxation curves cross with different slopes</a>, which contradicts one state variable</td><td>Grade 91, 550 °C, at 71 MPa in every evaluation made. Theorem 9 was applied after the curves had been seen. Holds if different states have different creep rates, both specimens had the same material functions, temperature and stiffness, and the recorded stresses did not drift</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
 <symbols>
-ratefactor
-baseexponent
 form | Positive
-initialstrength
 </symbols>
 <div class="box"><h3>Known and added</h3>
 <p>The principle that two tests of one material with equal temperature, stress and creep rate have equal state if the state is one number, and if different states have different creep rates, is known ([[@hart-1970]]). That relaxation tests show such a state is disputed ([[@alden-1977]]). The correction of relaxation curves for strain hardening is known as well ([[@white-1974]]). The chapter adds written conditions and proofs in Lean, and applies the relations to published curves of two steels.</p></div>

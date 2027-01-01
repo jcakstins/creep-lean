@@ -10,10 +10,7 @@
 <p>A dislocation that sweeps an area of the crystal displaces the two sides by the Burgers vector $\burgers$. In a volume with the density $\density$, all dislocations moving with the mean velocity $\glide$ give the creep rate</p>
 <eq id="e1">\rate = \density\, \burgers\, \glide</eq>
 <symbols>
-rate
 density | Here of the moving dislocations
-burgers
-glide
 </symbols>
 <p><status kind="assumed">Assumption: relation of Orowan, [[@frost-1982]], eq. 2.2, and [[@webster-1994]], eq. 2.4, p. 17</status></p>
 <p>The factor for the orientation of the slip planes is left out here. With $\burgers$ in metres and $\glide$ in metres per second the rate results in 1/s. Multiplied by 3,600 it is in 1/h.</p>
@@ -24,11 +21,6 @@ glide
 <p><status kind="assumed">Assumption: [[@frost-1982]], eq. 2.3, for the density of the moving dislocations</status></p>
 <p>Frost and Ashby call it the simplest function of the stress that is consistent with theory and experiment. It is used here for the same density as in equation [[:e1]], that of the moving dislocations.</p>
 <symbols>
-sigma
-taylor
-G
-burgers
-density | Here of the moving dislocations
 $L$ | mean distance between dislocations | nm
 </symbols>
 
@@ -37,12 +29,7 @@ $L$ | mean distance between dislocations | nm
 <eq id="e3">\glide = \mobility\, \burgers\,\sigma</eq>
 <p><status kind="assumed">Assumption: [[@frost-1982]], eq. 2.4, and for climb eqs 2.17 and 2.18. The constant mobility is an assumption of the model</status></p>
 <p>Equation (2.4) of Frost and Ashby alone does not say how the mobility depends on the stress. Here $\mobility$ is assumed to be a constant. Frost and Ashby make this assumption for climb that is controlled by lattice diffusion. Its velocity is proportional to the local normal stress (eq. 2.17), and they suppose that this stress is proportional to the applied stress. For glide that is limited by obstacles the assumption does not hold. There the velocity is an exponential function of the stress ([[@frost-1982]], <work>Section 2.2</work>).</p>
-<symbols>
-glide
-mobility
-burgers
-sigma
-</symbols>
+<symbols></symbols>
 
 <h2>Derivation of the exponent</h2>
 <p>The stress enters the creep rate twice, by the density and by the velocity.</p>
@@ -64,17 +51,7 @@ sigma
 <p>The stress exponent is the derivative of $\ln\rate$ with respect to $\ln\sigma$ (<a href="creep-curve.html">[[^creep-curve]]</a>). The first term does not depend on stress.</p>
 <eq>\begin{aligned} &\ln\rate = \ln\frac{\mobility}{\taylor^2G^2} + 3\ln\sigma \\ &\Rightarrow\quad n = \frac{\dd\ln\rate}{\dd\ln\sigma} = 3 \end{aligned}</eq></li>
 </ol>
-<symbols>
-rate
-sigma
-density | Here of the moving dislocations
-glide
-burgers
-mobility
-taylor
-G
-n
-</symbols>
+<symbols></symbols>
 <lean name="Foundations.cubic"></lean>
 <h3>More general statement</h3>
 <div class="statement"><h3>Creep rate from a change of scale</h3><status kind="proved" by="CreepExponent.natural"></status>
@@ -84,7 +61,6 @@ n
 <p>The relation [[:e2]] is not needed here. The relation [[:e1]] is contained in the definition of the creep strain. The velocity [[:e3]] has $\velocitypower=1$. <a href="scaling-law.html">[[^scaling-law]]</a> gives the full conditions and the proof.</p>
 <symbols>
 velocitypower | Here the power by which the velocity increases with the stress under this change of scale
-scale
 </symbols>
 <lean name="CreepExponent.natural"></lean>
 <lean name="Foundations.scalingExponent"></lean>

@@ -27,7 +27,6 @@ t | Counted from the start of the hold
 <symbols>
 n | That of the Norton law, equal in both parts of the example
 sigma
-rate
 </symbols>
 <p>After elastic loading $m_i=0$, and the stresses are in the ratio of the moduli. The mismatch strain describes every other state at the start. Each creep law is assumed not to fall when the stress rises. In the proofs the rate of change is the right derivative, so that the creep strain may have a corner.</p>
 
@@ -41,10 +40,8 @@ rate
 <p>If every creep law rises strictly with the stress, a section has no more than one steady state for a given load. This holds for the Norton law and for other laws.</p></div>
 <symbols>
 steadystress | $\steadystress_i$ is that of part $i$
-steadyrate
 norton | $\norton_i$ is that of part $i$. In compression the rate is $-\norton_i\,\lvert\sigma\rvert^n$
 n | Equal for all parts
-rate
 creepstrength | $\creepstrength_i$ is that of part $i$
 </symbols>
 <figure data-figure="common-rate"></figure>
@@ -72,9 +69,7 @@ $\sigma_i'$ | stresses of the second of them | MPa
 <p>For $n\gt0$ and $\meanstress\ge0$ the bulk steel alone creeps under the same mean stress at a rate that is higher by the factor</p>
 <eq id="reduction">\frac{\norton_{\mathrm B}\,\meanstress^{\,n}}{\steadyrate}=(\areafraction_{\mathrm B}+\areafraction_{\mathrm L}\,\strengthratio)^n</eq>
 <p>(for $\meanstress\gt0$, so that the division is possible). In Lean, bar 1 is the bulk and bar 2 is the layer, here and in the following theorems on two bars.</p>
-<symbols>
-strengthratio
-</symbols>
+<symbols></symbols>
 <lean name="Part2.nortonSteady_strength"></lean>
 <lean name="Part2.layer_rate_reduction"></lean>
 
@@ -85,7 +80,6 @@ strengthratio
 <symbols>
 $u(t),\,v(t)$ | two functions of time, compared with each other | any
 $u',\,v'$ | their right derivatives | unit of $u$ per h
-holdend
 </symbols>
 <figure data-figure="no-overtaking"></figure>
 <ol class="proof">
@@ -120,7 +114,6 @@ $s$ | first time at which $u$ could overtake $v_\eta$ | h
 <eq id="allowance">\begin{aligned}\allowance&=\overstrain_{\mathrm L}-\overstrain_{\mathrm B}=\followup\,\frac{\sigma_{\mathrm L}(0)-\steadystress_{\mathrm L}}{E_{\mathrm L}},\\ \followup&=1+\frac{\areafraction_{\mathrm L}E_{\mathrm L}}{\areafraction_{\mathrm B}E_{\mathrm B}}\end{aligned}</eq>
 <p>If the layer starts below its steady stress, the bulk starts above its own. The theorem then holds with the two names exchanged.</p></div>
 <symbols>
-allowance
 overstrain | $\overstrain_i=(\sigma_i(0)-\steadystress_i)/E_i$ is that of part $i$
 followup | Here that of the layer beside a bulk that does not creep
 </symbols>
@@ -246,7 +239,6 @@ $B$ | measured reduction: creep rate of the bulk steel alone divided by that of 
 $\tau$ | time constant of the redistribution | h
 $\sigma_{\mathrm R}$ | stress of a single bar that relaxes to the steady stress with the follow-up factor $\followup$ | MPa
 $e_1$ | creep strain that is reached, for instance the strain at which a crack is expected | none
-euler
 </symbols>
 <details class="more"><summary>Lean statements of the table</summary>
 <lean name="Part2.twoBar_tendsto"></lean>

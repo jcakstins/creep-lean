@@ -162,7 +162,7 @@
       const a = g.axes({ x: { from: -180, to: 180, ticks: [-180, -90, 0, 90, 180].map(x => [x, up(x) + "°"]), label: "angle [[$azimuth]]" }, y: { from: -0.1, to: 0.2, ticks: [-0.1, 0, 0.1, 0.2].map(x => [x, Book.num(x, 1)]), label: "flux per angle, [[$K]]^{2}/[[$G]]" } }), k = 1 / (4 * pi), c = t => Math.cos(t * pi / 180);
       a.across(0, { colour: "soft", width: 1 }); a.curve(t => k * c(t), { colour: "gold" }); a.curve(t => k * (1 - c(t)), { colour: "violet" }); a.curve(() => k, { colour: "blue", width: 4 }); a.label(0, k, "1/(4π) = 0.080", { dy: -9, at: "middle" });
     },
-    legend: () => [["line", "blue", "sum *φ*_{e}: the same for every angle"], ["line", "gold", "energy carried by the material, [[$r]] *U* cos [[$azimuth]]"], ["line", "violet", "work of the traction, −[[$r]] [[$traction]] [[$shear]]_{xz}/[[$G]]"]],
+    legend: () => [["line", "blue", "sum *φ*_{e}: the same for every angle"], ["line", "gold", "energy carried by the material, [[$r]] [[$energydensity]] cos [[$azimuth]]"], ["line", "violet", "work of the traction, −[[$r]] [[$traction]] [[$shear]]_{xz}/[[$G]]"]],
     caption: () => "Calculation from equation [[:e6]]: energy flux per unit of angle in the elastic field of a crack in anti-plane shear. The value does not depend on the radius."
   });
 
@@ -227,10 +227,10 @@
   Book.figure("ring-weight", {
     alt: "Weight of the circles in the mean against their radius", height: 330,
     draw(v, g) {
-      const a = g.axes({ x: { from: 0, to: 1.2, ticks: Book.ticks(0, 0.25, 0.5, 0.75, 1), label: "radius of the circle [[$pointdistance]] / [[$r]]" }, y: { from: 0, to: 5, ticks: Book.ticks(0, 1, 2, 3, 4, 5), label: "weight of the circle 2([[$pointdistance]]/[[$r]]) *κ*([[$pointdistance]]^{2}/[[$r]]^{2})" } }), f = t => 2 * t * weight(t * t);
+      const a = g.axes({ x: { from: 0, to: 1.2, ticks: Book.ticks(0, 0.25, 0.5, 0.75, 1), label: "radius of the circle [[$pointdistance]] / [[$r]]" }, y: { from: 0, to: 5, ticks: Book.ticks(0, 1, 2, 3, 4, 5), label: "weight of the circle 2([[$pointdistance]]/[[$r]]) [[$ringweight]]([[$pointdistance]]^{2}/[[$r]]^{2})" } }), f = t => 2 * t * weight(t * t);
       a.area([[0.5, 0], ...Book.range(0, 80).map(i => 0.5 + i / 160).map(t => [t, f(t)]), [1, 0]], { colour: "blue" }); a.curve(f, { colour: "blue", width: 3, points: 240 }); a.label(0.78, 1, "area 1", { at: "middle" });
     },
-    legend: () => [["line", "blue", "weight for *κ*(*s*) = *c*_{κ} [(*s* − 1/4)(1 − *s*)]^{3} with *c*_{κ} = 1048.8"], ["area", "blue", "ring between [[$r]]/2 and [[$r]]. The area is the total weight"]],
+    legend: () => [["line", "blue", "weight for [[$ringweight]](*s*) = *c*_{[[$ringweight]]} [(*s* − 1/4)(1 − *s*)]^{3} with *c*_{[[$ringweight]]} = 1048.8"], ["area", "blue", "ring between [[$r]]/2 and [[$r]]. The area is the total weight"]],
     caption: () => "Calculation. Example of a weight that is twice differentiable, nowhere negative, zero outside the ring and has the total 1."
   });
 

@@ -10,21 +10,12 @@ share | $\share_i$ belongs to the point $i$
 sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
 $v$ | any displacement that the supports admit | m
 varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
-bandload
 compliance | $\compliance_i$ belongs to the point $i$
-E
-pointstrain
-pointrate
-plasticstrain
-prescribed
-displacement
-t
 </symbols>
 <p>The material yields by the criterion of von Mises with the kinematic hardening of Prager. Plastic flow moves the yield surface by the back stress $\backmodulus\plasticstrain$, and the effective stress is $\effectivestress=\sigma-\backmodulus\plasticstrain$. Let $\operatorname{dev}$ denote the deviator of a tensor and $\|\cdot\|$ its magnitude. At every point and time:</p>
 <eq id="flow">\begin{aligned}&\|\operatorname{dev}\effectivestress\|\le\yieldsize,\\&\|\dot{\plasticstrain}\|\,\operatorname{dev}\effectivestress=\|\operatorname{dev}\effectivestress\|\,\dot{\plasticstrain},\\&\dot{\plasticstrain}=0\ \text{ unless }\ \|\operatorname{dev}\effectivestress\|=\yieldsize\end{aligned}</eq>
 <p>The plastic flow does not change the volume. The second line states that it has the direction of the deviator of the effective stress.</p>
 <symbols>
-effectivestress
 backmodulus | Not negative and constant in time
 yieldsize | It may vary with time
 $\dot{\plasticstrain}$ | rate of the plastic strain | 1/h
@@ -78,13 +69,10 @@ flowcost | $\flowcost_i$ belongs to the point $i$
 <p>Both may start with any creep strains, plastic strains and residual stress. $\hat\rho$ is the residual stress caused by the difference of their inelastic strains at the start. At points with a single stress the same holds with the stress in place of its deviator and without the condition on the volume.</p>
 </div>
 <symbols>
-trialfactor
 gap | $\gap_i$ belongs to the point $i$
 regionweight | $\regionweight_i$ belongs to the point $i$
 damage | $\damage_i$ belongs to the point $i$ and the time $\finaltime$
-ductility
 minductility | At the point $i$
-finaltime
 storedenergy | $\storedenergy(x)=\frac12\sum_i\share_i\,x_i:\compliance_i\,x_i$ for a stress field $x$
 $\hat\rho$ | residual stress caused in the structure without load by the inelastic strain of the trial solution less that of the material at the time 0 | MPa
 </symbols>
@@ -111,7 +99,6 @@ $\hat\rho$ | residual stress caused in the structure without load by the inelast
 <p>A wall of a single material is divided into six slices. It is free to extend and not to bend. One side is heated and cooled three times. The thermal stress is 1.6 times the lowest yield stress. The faces yield at the first start-up, and they creep in each dwell with $n=5$. The later start-ups cause no plastic flow, because the stress of a face changes by less than twice the yield stress. The table gives the creep strain of the cold face, which is in tension, divided by that for the middle creep rate and the lowest yield stress. The most adverse material was sought at the lowest and at the highest yield stress only. The bound is that after the numerical optimisation of the trial solution ([[trial-solution]], step 4). The value without it was not recorded.</p>
 <datatable file="creep-band" name="yielding"></datatable>
 <symbols>
-bandfactor
 n | Here the constant power of the stress in the creep law
 </symbols>
 <p>With a known yield stress the bound is close. A scatter of the yield stress by 10 % increases the excess from 13 % to 71 % for $\bandfactor=1.5$. The trial solution flows plastically at the first start-up, and $\flowcost$ is at least the difference between the highest and the lowest yield stress times the magnitude of the rate of the plastic strain.</p>
@@ -150,7 +137,6 @@ $\bar y$ | any creep rate $y$ as an equivalent value: $\sqrt{2/3}$ times its mag
 <symbols>
 $\sigma_{\mathrm m}$ | uniform stress in equilibrium with the load: the mean stress | MPa
 norton | For the middle of the band
-rate
 </symbols>
 <p>Without an initial deviation this is the damage of the uniform stress at the highest creep rate, and parallel bars that start with the uniform stress and have the highest creep rate reach it. In the bound, a thermal or residual stress causes the second term only, and this term does not increase with the duration of the service. The bound is one for the whole damage. The damage that one material accumulates in addition because of a residual stress can exceed the second term.</p>
 <figure data-figure="band-steady"></figure>
@@ -193,9 +179,7 @@ $\share_{\mathrm r}$ | share of the region in the volume of the body | none
 <eq>\sigma_*\,\equivalentrate\le\sigma:\pointrate+\sigma_*\,\uppercurve(\sigma_*)</eq>
 <p>This is integrated over the time and summed over the region. The work outside the region is not negative, so that the work in the region is at most $U_0$. Division by $\sigma_*\,\share_{\mathrm r}$ gives [[:e5]].</p></li>
 </ol>
-<symbols>
-equivalentrate
-</symbols>
+<symbols></symbols>
 <p>The mean creep strain divided by the lower limit of the ductility bounds the mean damage of the region. In Lean the statement is that for a continuous body, with integrals over the volume in place of the sums. A structure of points is the case in which the volume is concentrated in points.</p>
 <lean name="Part7.Body.creepWork_le_of_lockedIn"></lean>
 <lean name="Part7.Body.creepStrain_le_of_lockedIn"></lean>

@@ -4,15 +4,7 @@
 <h2>Creep test</h2>
 <p>A bar is heated to the temperature $T$ and loaded in tension with the stress $\sigma$. Its elongation is measured until it breaks at the time $\tr$. The creep strain $\strain$ is the elongation that is added after loading, divided by the initial length. The creep rate $\rate$ is its increase per unit of time, which is the slope of the curve.</p>
 <eq id="e1">\rate = \frac{\dd\strain}{\dd t}, \qquad \minrate = \min_{0\lt t\lt \tr} \rate(t)</eq>
-<symbols>
-strain
-rate
-minrate
-t
-tr
-sigma
-T
-</symbols>
+<symbols></symbols>
 <figure data-figure="creep-curve"></figure>
 <p>The stages have the following causes ([[@webster-1994]], pp. 10 and 11).</p>
 <ul>
@@ -30,12 +22,7 @@ T
 <p>At a given temperature it is often possible to express the secondary creep rate as a power of the stress. This is the Norton law:</p>
 <eq id="e2">\minrate = \norton\,\sigma^{n}</eq>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eq. 2.1, p. 15</status></p>
-<symbols>
-minrate
-norton
-sigma
-n
-</symbols>
+<symbols></symbols>
 <h3>Definition of the stress exponent</h3>
 <p>The stress exponent of any creep law is defined as the slope of the creep rate against the stress in logarithmic axes. For a creep rate that has a derivative and is not zero, the chain rule gives a second form:</p>
 <eq id="e3">n = \frac{\dd\ln\minrate}{\dd\ln\sigma} = \frac{\sigma}{\minrate}\,\frac{\dd\minrate}{\dd\sigma}</eq>
@@ -66,8 +53,6 @@ n
 <symbols>
 $\minrate{}_{,1},\ \minrate{}_{,2}$ | minimum creep rates of the first and the second test | 1/h
 $\sigma_1,\ \sigma_2$ | stresses of the two tests | MPa
-norton
-n
 </symbols>
 <lean name="Foundations.twoTests"></lean>
 
@@ -134,7 +119,6 @@ $c_0,\ c_1$ | value at $x=0$ and slope of a straight line | none
 $c_{\mathrm{m}}$ | value of a straight line at $\bar x$ | none
 scatter | $\scatter_i$ is the random error of $y_i$
 $s_{\mathrm{r}}$ | standard deviation of the errors | none
-n
 </symbols>
 <details class="more"><summary>Definitions in Lean</summary>
 <lean name="Foundations.mean"></lean>
@@ -157,11 +141,7 @@ n
 <eq id="e6">\minrate = B(\sigma)\,\exp\!\left(-\frac{Q}{R\,T}\right)</eq>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eq. 2.1, p. 15</status></p>
 <symbols>
-minrate
 $B(\sigma)$ | factor that depends on the stress and not on the temperature | 1/h
-Q
-R
-T
 </symbols>
 <p>Values of $Q$ are stated in kJ/mol. With $R$ in J/(mol K), $Q$ has to be inserted in J/mol.</p>
 <p>With $B = \norton'\sigma^n$ this is equation (2.1) of [[@webster-1994(p. 15)]]. There $n$ and $Q$ depend on the process that controls creep.</p>
@@ -207,10 +187,7 @@ $\minrate{}_{,1},\ \minrate{}_{,2}$ | minimum creep rates at $T_1$ and $T_2$ | 1
 <p>[[@monkman-1956()]] found a relation between the time to rupture and the minimum creep rate of several materials. It is</p>
 <eq id="e9">\tr = \mgconstant\,\big(\minrate\big)^{-\mgexponent}</eq>
 <symbols>
-tr
-minrate
 mgconstant | For $\mgexponent=1$ it is a strain
-mgexponent
 </symbols>
 <p><status kind="assumed">Assumption: relation of [[@monkman-1956]], in the form of [[@evans-2025]], eq. 1a, p. 1</status></p>
 <p>Equation (2.17) of [[@webster-1994(p. 24)]] is the case $\mgexponent=1$. For the materials of Monkman and Grant, [[@evans-2025(p. 2)]] states exponents $\mgexponent$ between 0.77 and 0.93.</p>
@@ -245,10 +222,7 @@ mgexponent
 <symbols>
 $N$ | exponent of the life: $\tr\propto\sigma^{-N}$ | none
 $\delta$ | relative error of the stress | none
-n
-mgexponent
 mgconstant
-norton
 $z$ | any real number | none
 </symbols>
 <p>The theorem <code>life</code> is step 1, <code>lifeRatio</code> is equation [[:e10]], <code>lifeSlope</code> is the derivative at $\delta=0$ and <code>lifeBound</code> the inequality.</p>
@@ -330,7 +304,6 @@ $Y$ | number $\euler^{2\alpha\sigma}$ | none
 $\Delta T$ | increase of the temperature | K
 $F$ | factor on the creep rate | none
 $q$ | number $R\,T_1\ln F/Q$ | none
-euler
 </symbols>
 
 <h2>References</h2>

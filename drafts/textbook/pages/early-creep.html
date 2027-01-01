@@ -5,18 +5,12 @@
 <p>When a component is loaded, the stress at a crack tip is at first that of an elastic body. It is higher than in steady creep. Creep relaxes it, until the distribution of stress no longer changes. During this time the crack tip parameter $\Ct$ is higher than its steady value $\Cstar,$ and the cracks grow faster ([[@riedel-1980]], [[@ainsworth-1989]], [[@webster-1994]], pp. 112 and 113).</p>
 <figure data-figure="early-growth"></figure>
 <symbols>
-t
-grownarea
 $\grownarea_\steps$ | grown area at the end of the growth considered | m²
-steps | As an index: last value
 growthtime | The cracks have then grown by at least $\grownarea_\steps$
 leasttime | For the single front of the graph it is the true time in steady creep
 tred | Explained below
 Ct | At a point of a front
 Cstar | Here that of the component with its present cracks
-growthfactor
-growthexponent
-primary
 primarytime | $\primarytime(t)$ is that from 0 to $t$
 earlyfactor | $\earlyfactor_\earlyexponent$ is that for the exponent $\earlyexponent$, see [[:e4]]
 $\xi$ | creep strain divided by elastic strain, both at the reference stress $\refstress$ for this point of the front | none
@@ -25,20 +19,14 @@ refstress | At a point of a front
 
 <h2>Growth with a factor that depends on time</h2>
 <figure data-figure="growth-clock"></figure>
-<symbols>
-$\theta(t)$ | reading of a clock that runs faster by the factor $\speedfactor$: integral of $\speedfactor$ from 0 to $t$ | h
-</symbols>
+<symbols></symbols>
 <div class="statement"><h3>Theorem 5</h3><status kind="proved" by="CrackLife.Early.life"></status>
 <p>Let the load be constant. Let $\Cstar$ and $\creeppower$ be the values that the body with its present cracks would have in steady creep. Let the energy balance (condition 3) and the limit $\frontlength\gt0$ of the front length (condition 4) of <a href="one-step-bound.html">Theorem 1</a> hold with them. Let every point of every front move at the speed</p>
 <eq id="e1">0\le \speed\le \speedfactor(t)\,\growthfactor\,(\Cstar)^{\growthexponent}</eq>
 <p>with $\growthfactor\gt0$, $\growthexponent\gt0$ and a factor $\speedfactor(t)\gt0$ that is integrable over the time and the same for all fronts. Let $\leasttime$ be the least time of <a href="stepwise-bound.html">Theorem 2</a> for the growth $\grownarea_\steps$, under its conditions on the estimates and slopes. If the cracks have grown by at least $\grownarea_\steps$ in the time $\growthtime$, then</p>
 <eq id="e2">\int_0^{\growthtime}\speedfactor(t)\,\dd t\;\ge\;\leasttime</eq></div>
 <symbols>
-speed
 speedfactor | $\speedfactor(t)$ is that at the time $t$
-creeppower
-frontlength
-mises
 </symbols>
 <p>The idea is a change of time. A clock that runs faster by the factor $\speedfactor$ shows the same growth as steady creep.</p>
 <ol class="proof">
@@ -96,8 +84,6 @@ n | Here of secondary creep
 <symbols>
 $\sigma_{0}$ | lower limit of the reference stress at the fronts during the growth. If it only rises, this is the lowest value at the start | MPa
 $\sigma_{\mathrm{max}}$ | upper limit of the reference stress at the fronts during the growth | MPa
-E
-norton
 rate | Here of secondary creep in a uniaxial test
 sigma | In a uniaxial test
 </symbols>
@@ -116,7 +102,6 @@ sigma | In a uniaxial test
 <p>Subtract $\tred=\tredp+\Delta$. On the left is the first bound with $\tred$, on the right that with $\tredp$.</p></li>
 </ol>
 <symbols>
-tredp
 $\Delta$ | difference $\tred-\tredp$ | h
 $\mu$ | abbreviation $1/(1-\growthexponent)$ | none
 </symbols>
@@ -249,17 +234,13 @@ $\vartheta$ | angle around the crack tip in the disc | rad
 <li><b>Laws from ductility.</b> $\speed=3(\Cstar)^{0.85}/\ductility$ for plane stress and $\speed=150(\Cstar)^{0.85}/\ductility$ for plane strain, in mm/h and MJ/(m² h) ([[@webster-1994]], eqs 5.19 and 5.20, p. 147). The source calls the law for plane strain an approximate upper bound. $\ductility=0.026$ is the least ductility of the steel ([[@cakstins-2020]], <work>section 3.5</work>).</li>
 <li><b>Law from long tests.</b> $\speed=16.47(\Cstar)^{0.73}$ in the same units. This is the mean line $9(\Cstar)^{0.73}$ for long tests on Type 316H steel at 550 °C times the factor 1.83 of its upper line ([[@mehmanparast-2016]], Table 5).</li>
 </ul>
-<symbols>
-ductility
-</symbols>
+<symbols></symbols>
 <h3>Least times</h3><status kind="computed"></status>
 <p>$\growthfactor$ is given in mm/h per (N/(mm h))$^\growthexponent$. This unit follows from that above by division by $1000^\growthexponent$.</p>
 <datatable file="tables" name="early-pipe"></datatable>
 <p class="note">Values: early_creep.py with the files of example.py, results/early-creep-pipe.json.</p>
 <p>With the first law nothing is left of the guarantee. This does not prove that the cracks are so fast. A lower bound near 0 says nothing. The result depends mostly on the growth law. In addition, R5 uses the formula only for slow growth ([[@messner-2020]]): in one redistribution time the crack may grow by at most half of $K^2/\refstress^2$. The first law breaks this condition.</p>
-<symbols>
-K
-</symbols>
+<symbols></symbols>
 
 <h2>Limits</h2>
 <ul>

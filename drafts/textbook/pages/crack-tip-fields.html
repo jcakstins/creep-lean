@@ -4,13 +4,7 @@
 <h2>Coordinates</h2>
 <figure data-figure="crack-tip-coordinates"></figure>
 <symbols>
-r
-azimuth
-ahead
-across
 $\Gamma$ | path around the tip from the lower face of the crack to the upper face | none
-K
-cracklength
 </symbols>
 <p>The crack lies on the negative $\ahead$ axis and is loaded in tension across its plane, which is the opening mode. The stress components are written $\sigma_{ij}$, where $i$ and $j$ stand for $\ahead$ or $\across$. The index that occurs twice in a product is summed.</p>
 
@@ -19,9 +13,6 @@ cracklength
 <eq id="e1">\begin{aligned} \sigma_{ij} &= \frac{K}{\sqrt{2\pi r}}\;f_{ij}(\azimuth) \\ f_{yy} &= \cos\tfrac{\azimuth}{2}\left(1+\sin\tfrac{\azimuth}{2}\sin\tfrac{3\azimuth}{2}\right) \end{aligned}</eq>
 <symbols>
 $\sigma_{ij}$ | stress components: $\sigma_{yy}$ acts across the crack plane | MPa
-K
-r
-azimuth
 $f_{ij}(\azimuth)$ | angular functions of the elastic field. $f_{yy}$ is that of $\sigma_{yy}$ and equals 1 ahead of the crack | none
 </symbols>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eq. 4.1, p. 80</status></p>
@@ -51,12 +42,7 @@ $z$ | coordinate along the crack front | m
 <p>In the creep law and in the density of the creep power $i$, $j$ and $k$ stand for $\ahead$, $\across$ and $z$.</p>
 <symbols>
 $\rate_{ij}$ | components of the creep rate | 1/h
-mises
-devstress
 $\sigma_{kk}$ | sum of the three normal stresses. $k$ stands for $\ahead$, $\across$ and $z$ | MPa
-kronecker
-norton
-n
 </symbols>
 <figure data-figure="stress-ellipse"></figure>
 <div class="statement"><h3>Powers of the creep law</h3><status kind="proved" by="Foundations.creepRate_smul Foundations.creepRate_tension"></status>
@@ -89,7 +75,6 @@ load | $\load'$ is the variable of integration
 $\dot u$ | displacement rate of the points of loading in steady creep | m/h
 $B$ | thickness of the body, equal to the length of the crack front | m
 cracklength
-Cstar
 </symbols>
 <p>This page uses the units meganewton, metre and hour, because 1 MPa is 1 MN/m². No factors of conversion are then needed. The unit of $\Cstar$ is MPa m/h, which is $10^6\ \mathrm{J/(m^2\,h)}$ or 278 W/m².</p>
 <figure data-figure="creep-power-area"></figure>
@@ -117,7 +102,6 @@ Cstar
 </ol>
 <symbols>
 $c,\ c(\cracklength)$ | creep compliance: depends on the crack length, the body and the creep law, not on the load | $\mathrm{m/(h\,MN}^{n})$
-n
 </symbols>
 <p>The theorem <code>creepPower</code> is the first equation of [[:e5]] and <code>cStar</code> the second.</p>
 <lean name="Foundations.creepPower"></lean>
@@ -130,7 +114,6 @@ n
 <p><status kind="assumed">Assumption: both definitions give the same value, and the integral does not depend on the path where the elastic strain rate is negligible. [[@webster-1994]], eqs 4.51 to 4.53, pp. 101 and 102, and [[@rice-1968a]] for the integral J</status></p>
 <symbols>
 $W^{*}$ | density of the creep power that belongs to the strain rate | MPa/h
-normal
 pathtraction | $\pathtraction=\sigma_{ij}\normal$
 $\dot u_i$ | velocity of the material in the direction $i$ | m/h
 $\ell$ | length along the path | m
@@ -186,7 +169,6 @@ $\tau$ | fraction of the final strain rate | none
 <symbols>
 $D$ | rectangle. $\dd D$ is its element of area | m²
 $\ahead_j$ | coordinate $\ahead$ or $\across$ | m
-$z$ | coordinate along the crack front | m
 $\rate_{zz},\ \sigma_{zz}$ | creep rate and normal stress along the crack front | 1/h, MPa
 $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MPa
 </symbols>
@@ -267,11 +249,6 @@ $q$ | product of stress, creep rate and distance | MPa m/h
 hrr | In plane strain about $10.3\,(0.13+1/n)^{1/2}-4.6/n$ ([[@webster-1994]], eq. 4.19)
 $\tilde\sigma_{ij}$ | angular functions of the stress, scaled so that the largest equivalent stress is 1 | none
 $\tilde\varepsilon_{ij}$ | angular functions of the strain rate | none
-$\dot\varepsilon_0,\ \sigma_0$ | reference creep rate and reference stress of the same law in the notation of Webster and Ainsworth | 1/h, MPa
-Cstar
-r
-norton
-n
 </symbols>
 <p>The factor in brackets is equation [[:e10]] with $q=\Cstar/\hrr$. For $n=1$ equation [[:e9]] gives $\fieldpower=1/2$, the exponent of the elastic field. For a high exponent the stress is almost uniform. At $n=10$ it increases by the factor $10^{1/11}=1.23$ when the distance is divided by 10.</p>
 <div class="statement"><h3>Stress at a smaller distance</h3><status kind="proved" by="Foundations.nearer"></status>
@@ -295,10 +272,6 @@ $k$ | factor by which the distance is divided | none
 </ol>
 <symbols>
 $r_{\mathrm{c}}$ | distance of equal strains ahead of the tip, estimate of the size of the creep zone | m
-E
-norton
-t
-K
 sigma | Here at this distance
 </symbols>
 <lean name="Foundations.creepZone"></lean>
@@ -313,7 +286,6 @@ sigma | Here at this distance
 <symbols>
 Ct | It is the amplitude of the field at the tip
 $E'$ | modulus that relates $K$ to the energy release rate: $E$ in plane stress, $E/(1-\nu^2)$ in plane strain | MPa
-nu
 $t_{\mathrm{T}}$ | transition time | h
 </symbols>
 <lean name="Foundations.transitionTime"></lean>
@@ -344,7 +316,6 @@ hrr | See equation [[:e11]]
 <p>If a stress component is multiplied by $\lambda^{-\fieldpower}$ when both coordinates are multiplied by any $\lambda>0$, as $r^{-\fieldpower}h_{ij}(\azimuth)$ is, its derivative with respect to $\ahead$ is multiplied by $\lambda^{-\fieldpower-1}$.</p></div>
 <p><b>Proof.</b> The first part is the chain rule with $\dd \ahead/\dd t=-\speed$. For the second part differentiate $\sigma_{ij}(\lambda \ahead,\lambda \across)=\lambda^{-\fieldpower}\sigma_{ij}(\ahead,\across)$ with respect to $\ahead$. The left side gives $\lambda$ times the derivative at the point $(\lambda \ahead,\lambda \across)$. Divide by $\lambda$.</p>
 <symbols>
-speed
 $X$ | position of the material point, which does not change | m
 $\dot\sigma_{ij}$ | rate of change of the stress at the material point | MPa/h
 </symbols>
@@ -394,12 +365,7 @@ $e_1,\ c_1,\ w_1$ | amplitudes of the elastic strain rate, of the creep rate and
 <p><b>Proof.</b> Division of the balance by $\norton\,\sigma$ gives $\sigma^{n-1}=\speed/(E\,\norton\,r)$. The power of $r$ in $\sigma^2r$ is $1-\frac{2}{n-1}=\frac{n-3}{n-1}$, which is positive for $n>3$.</p>
 <symbols>
 sigma | Here near the growing tip, without its dependence on the angle
-speed
 $h$ | amplitude of the stress | MPa m$^{1/(n-1)}$
-E
-norton
-r
-n
 </symbols>
 <p>The theorem <code>growingStress</code> is equation [[:e17]] and <code>growingEnergy</code> the last sentence of the statement.</p>
 <lean name="Foundations.growingStress"></lean>
@@ -439,16 +405,12 @@ $r_1$ | in the graph: boundary of the creep zone as the distance at which the el
 <eq id="e20">\Cstar \approx \refstress\;\rate(\refstress)\;\left(\frac{K}{\refstress}\right)^{2}</eq>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.63 to 4.65, p. 106</status></p>
 <symbols>
-refstress
 $\rate(\refstress)$ | creep rate of a tensile test at the reference stress | 1/h
 $L_n$ | length that depends on the body, the crack and $n$ | m
 $c'$ | derivative of the creep compliance $c(\cracklength)$ with respect to the crack length | $\mathrm{1/(h\,MN}^{n})$
 $\kappa$ | reference stress per load | MPa/MN
 $B$ | thickness of the body | m
 load
-norton
-K
-Cstar
 </symbols>
 <p>The estimate is used for every dependence on stress with the measured creep rate at the reference stress. Estimates of the length rarely differ by more than a factor of 2 or 3, and the reference stress is the more important input ([[@webster-1994]], pp. 106 and 107).</p>
 

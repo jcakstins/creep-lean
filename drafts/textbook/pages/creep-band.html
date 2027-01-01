@@ -3,13 +3,11 @@
 
 <figure data-figure="band-cycle"></figure>
 <symbols>
-bandfactor
+$f$ | factor of the creep rate in one calculation: $1/\bandfactor$, 1 or $\bandfactor$ | none
 norton | For the middle of the band
 sigma | In the graph also the stress from the load alone, in the definition of $\tred$
 n | Here the constant power of the stress
-rate
 tred | Here at the stress from the load alone, for the middle creep rate
-t
 </symbols>
 
 <h2>Component and service cycle</h2>
@@ -27,21 +25,13 @@ t
 <eq id="damage">\damage=\int_0^{\finaltime}\frac{\equivalentrate}{\ductility}\,\dd t</eq>
 <symbols>
 damage | At one point of the component
-equivalentrate
-pointrate
-pointstrain
 ductility | It may depend on stress, creep rate and temperature
-finaltime
 </symbols>
 <p>A crack is assumed to initiate at $\damage=1$. In this chapter only a lower limit $\minductility$ of the ductility is used.</p>
 <h3>Band of creep rates</h3>
 <p>Creep rates of one grade of steel differ between heats and between tests. In one study of Type 316H steel the creep rates at nearly equal stress differed by a factor of 11 ([[@wang-2016]]). The <em>band</em> $\band$ is the set of all pairs of stress and creep rate that the data admit. For a single stress it is the region between a lower curve and an upper curve:</p>
 <eq id="band">\band=\{(x,y):\ \lowercurve(x)\le y\le\uppercurve(x)\}</eq>
 <symbols>
-band
-lowercurve
-uppercurve
-minductility
 $x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
 </symbols>
 <p>A material in the band need not follow one curve. It may be near the upper curve at first and near the lower one later, if it hardens, and it may differ between two points of the component, for example between the weld and the pipe. The number of such materials is infinite. No finite number of calculations with single creep laws covers them, and a proof is needed.</p>
@@ -71,14 +61,10 @@ $x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
 
 <h3>Example: branched pipe</h3><status kind="computed"></status>
 <figure data-figure="band-pipe"></figure>
-<symbols>
-mises
-</symbols>
+<symbols></symbols>
 <p>At the corner of the two bores the largest strain found in the band is higher than the strain for the highest creep rate at all points. The bound covers both. Its distance from the most adverse material found is an upper limit of the amount by which the bound is too high. It increases with the width of the band, and it depends on the effort for the trial solution. The table gives this distance for three trial solutions: one solution of a finite element program for the middle of the band, the construction in three steps of [[trial-solution]], and this construction improved by numerical optimisation.</p>
 <datatable file="creep-band" name="pipe"></datatable>
-<symbols>
-bandfactor
-</symbols>
+<symbols></symbols>
 
 <h3>Further results</h3>
 <p>The following statements are proved in the same source. They are not derived in this book.</p>

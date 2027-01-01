@@ -4,12 +4,8 @@
 <p>A layer of the depth $\layerdepth$ is bonded to the bulk. Both have the same strain. After creep or yielding the stronger layer therefore carries a higher stress, $\layerratio$ times that of the bulk. At the place of the crack, without the crack, the stress at the depth $x$ is $\sigma+\extrastress(x)$. The bulk stress $\sigma$ is uniform over the depth of the crack. The additional stress $\extrastress$ of the layer does not increase with depth. It may end at a sharp edge or decrease gradually.</p>
 <symbols>
 sigma | Here of the bulk, perpendicular to the crack
-layerdepth
-layerratio
-extrastress
 $x$ | depth below the surface | m
 cracklength | Here the depth of a surface crack
-K
 </symbols>
 <figure data-figure="layer-weight"></figure>
 <p>The stress intensity factor of a crack under a stress that varies with depth is an integral over the crack. The weight $h(x)$ is the contribution of a unit of stress at the depth $x$. It depends on the geometry and the depth of the crack, and not on the stress:</p>
@@ -19,7 +15,6 @@ K
 <symbols>
 $h(x)$ | weight: contribution of a unit of stress at the depth $x$ to the stress intensity factor, per depth | 1/$\sqrt{\mathrm{m}}$
 geometryfactor | Here for the actual depth of the crack
-plasticityfactor
 </symbols>
 
 <h2>Bound on the stress intensity factor</h2>
@@ -28,8 +23,6 @@ plasticityfactor
 <eq id="e2">\begin{aligned}K&\le\geometryfactor\,\sigma\sqrt{\pi\cracklength}\,\Bigl(1+\frac{\extralength}{\cracklength}\Bigr)=\geometryfactor\,\sigma\sqrt{\pi\,\equivalentdepth},\\ \extralength&=\frac{\plasticityfactor}{\sigma}\int_0^{\cracklength}\extrastress\,\dd x,\qquad \equivalentdepth=\frac{(\cracklength+\extralength)^2}{\cracklength}\end{aligned}</eq>
 <p>For a layer with a sharp edge that the crack has passed, $\cracklength\ge\layerdepth$, the additional length is $\extralength=\plasticityfactor\,(\layerratio-1)\,\layerdepth$.</p></div>
 <symbols>
-extralength
-equivalentdepth
 $\bar h$ | mean of the weight over the crack | 1/$\sqrt{\mathrm{m}}$
 $c$ | depth at which the weight passes its mean | m
 </symbols>
@@ -74,14 +67,10 @@ $c$ | depth at which the weight passes its mean | m
 <p>A wall fails by fracture or by yielding of the section that remains, the ligament. The assessment diagram combines both ([[load-history]]). If hardening is not taken into account, the assessment curve ends at $\loadratio=1$. A state is acceptable while</p>
 <eq id="e3">\toughnessratio\le\assessmentcurve(\loadratio),\qquad \toughnessratio=\frac{K}{\toughness},\qquad \loadratio=\frac{\load}{\limitload}</eq>
 <symbols>
-toughnessratio
 toughness | Here of the bulk, in which the tip lies
-loadratio
 load | Here per width of the wall, along the crack | MN/m
 limitload | Here per width of the wall | MN/m
-assessmentcurve
 wall | Here in m | m
-proofstress
 $\sigma_{\mathrm{y}}(x)$ | proof stress at the depth $x$ | MPa
 $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bulk | none
 </symbols>
@@ -114,10 +103,7 @@ $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bu
 <p>The toughness of a carburised layer is rarely known. A crack may become unstable in the layer at any depth and run towards the bulk. In the procedure such a crack stops at the first depth at which</p>
 <eq id="e6">\dynamicfactor\,K\lt\arresttoughness</eq>
 <p><status kind="assumed">Assumption: [[@zerbst-2007]], <work>Eq. 6.114, Section 6.9.3</work>, with $\dynamicfactor=1.5$ for a crack that runs fast through a brittle zone</status></p>
-<symbols>
-dynamicfactor
-arresttoughness
-</symbols>
+<symbols></symbols>
 <div class="statement" id="arrest"><h3>Theorem: arrest at the edge of the layer</h3><status kind="proved" by="Part6.run_stops_by_edge Part6.intensity_after_edge"></status>
 <ol>
 <li>Let a crack become unstable at a depth in the layer and stop at the first depth that meets [[:e6]]. If the bulk meets [[:e6]] at the edge $\layerdepth$, the crack stops there or before, whatever the toughness of the layer.</li>

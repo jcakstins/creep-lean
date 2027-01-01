@@ -24,9 +24,7 @@ $x$ | strain at which the modulus changes | none
 <li><h4>Rate form</h4>
 <p>Unloading starts from the stress $Ex$ and has the slope $E'$. It reaches zero stress at the strain $x-Ex/E'$ and returns $\tfrac12(Ex)^2/E'$. The difference to $\tfrac12Ex^2$ is the second expression. The strain $x(1-E/E')$ remains.</p></li>
 </ol>
-<symbols>
-loadingstrain
-</symbols>
+<symbols></symbols>
 <figure data-figure="band-forms"></figure>
 <p>In the total form the bar gives out more energy than it received. New solid that forms under stress is free of stress when it forms, and for it the rate form is appropriate. Bažant derived this for concrete that hardens under load ([[@bazant-1979]], [[@bazant-1989]]), and models for resins that cure under load have the same form ([[@hossain-2009]]). That it also holds for a carburised layer is an assumption. A change of the modulus with temperature is a different case. It acts on the whole elastic strain and is reversed on cooling, so that the total form is appropriate there.</p>
 <lean name="Part8.total_form_gains"></lean>
@@ -39,13 +37,9 @@ loadingstrain
 share | $\share_i$ belongs to the point $i$
 compliance | $\compliance_i(t)$ is that of the point $i$ at the time $t$
 varepsilon | $\varepsilon_i(\displacement)$ is the total strain at the point $i$ that follows from the displacement $\displacement$
-displacement
 sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
 $\dot\sigma_i,\ \dot\displacement,\ \dot{\prescribed}_i$ | rates of stress, displacement and prescribed strain | MPa/h, m/h, 1/h
-pointstrain
 pointrate | Here the rate of all inelastic strain, in Theorem 3 that of creep
-prescribed
-t
 </symbols>
 <p>The stiffness <em>increases</em> in the following sense: at every point, the elastic energy $\tfrac12\,\tau:\compliance_i(t)\,\tau$ of every fixed stress $\tau$ does not increase with time. The course may differ from point to point, and it may have jumps. Loads and prescribed strains may jump as well. The inelastic strains are continuous in time and have a rate from the right. A load that causes plastic flow is therefore applied over a finite time, however short, and the yield stress does not fall below the present stress in a jump.</p>
 <symbols>
@@ -57,7 +51,6 @@ $\tau$ | any fixed stress | MPa
 <eq>\tau:\compliance\,\tau=\frac{(1+\nu)\,\|\tau\|^2-\nu\,(\operatorname{tr}\tau)^2}{E}</eq>
 <p>The numerator is not negative, because $(\operatorname{tr}\tau)^2\le3\|\tau\|^2$.</p>
 <symbols>
-nu
 $\operatorname{tr}\tau$ | trace of $\tau$: sum of its three normal stresses | MPa
 </symbols>
 <lean name="Part8.hooke_antitone"></lean>
@@ -69,7 +62,6 @@ $\operatorname{tr}\tau$ | trace of $\tau$: sum of its three normal stresses | MP
 trialstress | Here the stress of the second history, in Theorem 3 that of the trial solution. $\trialstress_i$ belongs to the point $i$
 trialrate | Here the rate of all inelastic strain of the second history, in Theorem 3 the creep rate of the trial solution. $\trialrate_i$ belongs to the point $i$
 storedenergy | $\storedenergy_t$ is calculated with the compliance at the time $t$
-finaltime
 </symbols>
 <div class="statement">
 <h3>Theorem 2. Energy of the difference</h3>
@@ -82,7 +74,6 @@ finaltime
 <p>Without plastic flow, condition [[:monotone]] holds if both histories follow one creep law at each point and time, in which the creep rate depends on the stress alone and does not decrease with it. Norton's law with the von Mises stress is such a law for $n\ge1$. The condition does not hold in general with kinematic hardening, because the back stresses of the two histories can differ, or if the creep rate also depends on the creep strain.</p>
 <symbols>
 n | Here the constant power of the stress
-rate
 </symbols>
 <ol class="proof">
 <li><h4>Differences</h4>
@@ -108,7 +99,6 @@ $\dot{\compliance}_i$ | rate of the compliance | 1/(MPa h)
 <p>The theorem concerns the energy of the whole structure. It does not state that the stresses become equal. At a single point the deviation can increase, and the creep strains and the damage of the two histories can move apart. In the graph with a creep rate that depends on the creep strain, the energy starts from zero and increases.</p>
 <symbols>
 tred | At the mean stress
-norton
 </symbols>
 <p>In Lean <code>A</code> is the structure, and <code>A.now t</code> is the structure with the compliance at the time <code>t</code>. <code>IsRun</code> contains [[:rateform]] in the following form: at each time, the strain that is not elastic with the present compliance is continuous and has the derivative $\pointrate_i$ from the right. The second theorem is the step before [[:monotone]] is used, for an additional load that is constant in time.</p>
 <lean name="Part8.GrowingSolid.IsRun.energy_le"></lean>
@@ -139,14 +129,11 @@ plasticstrain | $\dot{\plasticstrain}$ is its rate
 <p>if the integrals exist. At a point without hardening the last term is zero.</p>
 </div>
 <symbols>
-trialfactor
-yieldsize
 yieldmin | $\yieldmin_i$ belongs to the point $i$
 yieldmax | $\yieldmax_i$ belongs to the point $i$
 band | $\band(t)$ is that at the time $t$
 regionweight | $\regionweight_i$ belongs to the point $i$
 damage | $\damage_i$ belongs to the point $i$ and the time $\finaltime$
-ductility
 minductility | It may depend on the point and on time
 gap | $\gap_i$ belongs to the point $i$
 $\hat a_i$ | rate of the plastic strain of the trial solution at the point $i$ | 1/h

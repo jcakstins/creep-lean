@@ -5,15 +5,9 @@
 <figure data-figure="disc-line"></figure>
 <p>The coordinates move with the tip. The crack lies on $\across=0$, $\ahead\lt0$ and grows towards positive $\ahead$. Seen from the tip, each material point travels from the right to the left on a line of constant height $\across$. It enters the disc of radius $\disc$ at the front, creeps on its way, and leaves creep strain in the wake behind the tip. In polar coordinates $\ahead=r\cos\azimuth$, $\across=r\sin\azimuth$.</p>
 <symbols>
-ahead
 across | Also the height of a material line
 r | Also the radius of a circle around the tip
 azimuth | From $-\pi$ to $\pi$
-disc
-entrance
-n
-rate
-sigma
 </symbols>
 
 <h2>Definitions</h2>
@@ -24,22 +18,13 @@ sigma
 <p>The field moves with the tip at the speed $\speed$ and keeps its form. In the time $\dd t$ a material point moves by $\dd \ahead=-\speed\,\dd t$ relative to the tip. The creep law becomes a differential equation along the line $\across=\text{const}$:</p>
 <eq id="e3">\frac{\pd\creepshear}{\pd \ahead} = -\frac{\norton}{\speed}\,|\shear|^{n-1}\,\shear</eq>
 <symbols>
-shearstrain
-creepshear
-shear
-G
 norton | Here of the law in shear, equation [[:e2]]
-n
-speed
-t
 </symbols>
 
 <h3>Energy flux</h3>
 <p>Two contributions bring energy into the disc inside the circle of radius $r$. Per unit of time and of thickness, the material carries the elastic energy $|\shear|^2/(2G)$ per volume through the circle with the speed $\speed$, which gives $\speed\,|\shear|^2/(2G)\cos\azimuth$ per length of the circle. The traction $\traction$ does work at the velocity $-\speed\,\growthshear$ of the displacement along the crack front, because $\growthshear=\pd \displacement_z/\pd \ahead$. Dividing by the new crack area $\speed$ per time and thickness gives</p>
 <eq id="e4">\begin{aligned}\flux(r) &= \int_{-\pi}^{\pi}\Big(\frac{|\shear|^2}{2G}\cos\azimuth - \traction\,\growthshear\Big)\, r\,\dd\azimuth\\ \traction &= \shear_{xz}\cos\azimuth+\shear_{yz}\sin\azimuth\end{aligned}</eq>
 <symbols>
-flux
-traction
 displacement | $\displacement_z$ is along the crack front
 growthshear | $\growthshear=\shear_{xz}/G+\creepshear_{xz}$
 </symbols>
@@ -50,8 +35,6 @@ growthshear | $\growthshear=\shear_{xz}/G+\creepshear_{xz}$
 <p>The theorem limits the stress by an envelope, which is one function of the distance for all directions.</p>
 <figure data-figure="envelope-condition"></figure>
 <symbols>
-envelope
-limitpower
 $\epsilon$ | number in front of the limiting power, as small as desired. Not a strain | none
 $\delta$ | radius below which the envelope lies under $\epsilon\,r^{-\limitpower}$. It depends on $\epsilon$ | m
 </symbols>
@@ -65,10 +48,7 @@ $\delta$ | radius below which the envelope lies under $\epsilon\,r^{-\limitpower
 <p>If $n\ge3$, then $\flux(r)\to0$ for $r\to0$. For all sufficiently small $r$ the integral [[:e4]] exists.</p></div>
 <lean name="GrowingCrack.energyFlux_tendsto_zero"></lean>
 <lean name="GrowingCrack.fluxDensity_integrable"></lean>
-<symbols>
-entrystrain
-envelope
-</symbols>
+<symbols></symbols>
 <p>Condition 3 is a condition on the dissipation. The creep dissipation per volume is $\shear\cdot\dot\creepshear=\norton|\shear|^{n+1}$. For $\norton\gt0$, $2\pi \norton\int_0^\disc \envelope^{n+1}r\,\dd r$ is the dissipation that belongs to a stress equal to the envelope on every circle. Condition 3 requires more than a finite dissipation of the field itself. <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a> shows that this difference matters.</p>
 
 <h2>Idea of the proof</h2>
@@ -128,11 +108,9 @@ $q$ | power of the creep rate that belongs to it, $1\lt q\lt2$ for $n\gt1$ | non
 </ol>
 <symbols>
 $\epsilon,\ \epsilon_1,\ \epsilon_2,\ \epsilon_3$ | positive numbers that can be chosen as small as desired. Not strains | none
-$\delta$ | radius below which the bound [[:e6]] holds. It depends on the chosen $\epsilon$ | m
 $F(r)$ | integral of $\envelope^{n+1}\xi$ from the tip to the distance $r$, a measure of the dissipation in the disc of radius $r$ | MPa$^{n+1}$ m²
 $\xi,\ w$ | variables of integration: distance, or position on a line | m
 pointdistance | Here of a point of the line, $\pointdistance=\sqrt{\xi^2+\across^2}$
-boundedstrain
 $\varphi$ | variable of integration, angle from 0 to $\pi/2$ | rad
 $J$ | integral of $\lvert \sin\azimuth\rvert^{\limitpower-1}$ over the circle | none
 $\flux_{\mathrm e},\ \flux_{\mathrm c}$ | part of the flux without the creep strain, and part with it | MJ/m²
@@ -142,6 +120,7 @@ $\eta$ | arbitrary positive number | MJ/m²
 <figure data-figure="line-strain"></figure>
 <p>The graph shows step 3 for a stress that is a power of the distance. In the cases shown, the creep strain of a material point rises while it passes the tip and hardly changes in the wake. Lines that are closer to the crack plane keep more strain. For the field of the worked example below, the creep strain in a fixed direction $\azimuth$ changes with the distance exactly like $r^{1-n\singularity}$, if $n\singularity\gt1$ (equation [[:e13]]).</p>
 <symbols>
+$I(\ahead,\across)$ | integral of $\pointdistance^{-n\singularity}$ along the line from the entry to $\ahead$. The creep strain is proportional to it. The graph shows it divided by $\disc^{1-n\singularity}$ | m$^{1-n\singularity}$
 singularity | In the graphs and in the worked example
 </symbols>
 
@@ -174,10 +153,8 @@ $f$ | ratio of the stress singularity to its limit, $f=\singularity/\limitpower$
 <eq id="e15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\azimuth2\;S(\azimuth)\,\dd\azimuth\\ S(\azimuth)&=\int_{\cos\azimuth}^{\infty}\frac{\sin\frac\varphi2}{(\lambda^2+\sin^2\azimuth)^{q/2}}\;\dd \lambda\end{aligned}</eq>
 <p>$C(q)$ is positive for $1\lt q\lt2$. Conditions 1 and 2 of T1 hold for $n\singularity\gt1$, $n\ge1$. Condition 3 holds with the envelope $\envelope=\fieldstrength\,r^{-\singularity}$ exactly for $\singularity\lt2/(n+1)=\limitpower$.</p></div>
 <symbols>
-fieldstrength
 singularity
 $\ahead'$ | position on the material line, variable of integration | m
-strainangle
 $\lambda$ | position on the line divided by $r$, variable of integration | none
 $\varphi$ | angle of the point $(\lambda,\sin\azimuth)$ around the tip, from $-\pi$ to $\pi$ | rad
 $C(q)$ | constant of the creep part, a function of $q=n\singularity$ | none

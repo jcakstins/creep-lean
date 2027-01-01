@@ -3,19 +3,7 @@
 
 <h2>Situation</h2>
 <p>The setting is that of <a href="antiplane-proof.html">[[^antiplane-proof]]</a>: a crack on $\across=0$, $\ahead\lt0$ grows at the steady speed $\speed$ in anti-plane shear. The coordinates $\ahead$, $\across$ or $r$, $\azimuth$ move with the tip, and the conditions hold in a disc of radius $\disc$ around it. Of the conditions, 1 is steady power-law creep, 2 is a bounded creep strain at the front of the disc, and 3 is an envelope of finite dissipation: $|\shear|\le \envelope(r)$, where $\envelope$ does not increase with $r$ and $\int_0^\disc \envelope^{n+1}r\,\dd r$ is finite.</p>
-<symbols>
-ahead
-across
-r
-azimuth
-disc
-speed
-shear
-envelope
-n
-rate
-sigma
-</symbols>
+<symbols></symbols>
 
 <h2>Field</h2>
 <p>The stress is the elastic field at the tip of a crack in anti-plane shear:</p>
@@ -25,9 +13,7 @@ sigma
 <eq id="e3">\creepshear(\ahead,\across)=\frac \norton \speed\int_\ahead^{\entrance}|\shear|^{n-1}\,\shear\;\dd \xi</eq>
 <symbols>
 K | Here of the anti-plane shear mode. Any real number
-creepshear
 norton | Here of the law in shear, $\dot\creepshear=\norton\lvert\shear\rvert^{n-1}\shear$
-entrance
 $\xi$ | position on the line, variable of integration. The stress is taken at the point $(\xi,\across)$ | m
 </symbols>
 <figure data-figure="crack-field-map"></figure>
@@ -39,10 +25,7 @@ $\xi$ | position on the line, variable of integration. The stress is taken at th
 <p>Let $G\gt0$, $\speed\gt0$, $\disc\gt0$, $\norton\ge0$, let $K$ be any real number and $1\lt n\lt3$. Then the field [[:e1]] with the creep strain [[:e3]] satisfies conditions 1, 2 and 3 of T1, with the envelope $\envelope(r)=|K|/\sqrt{2\pi r}$, and</p>
 <eq>\flux(r)\;\to\;\frac{K^2}{2G}\qquad\text{for } r\to0</eq></div>
 <lean name="GrowingCrack.energyFlux_tendsto_K"></lean>
-<symbols>
-flux
-G
-</symbols>
+<symbols></symbols>
 <p>For $K\ne0$ the limit is positive. A theorem with the conditions of T1 and with $n\gt1$ in place of $n\ge3$ would therefore be false.</p>
 
 <h2>Proof</h2>
@@ -68,8 +51,6 @@ G
 <p>The integrand is measurable and has a bound with a finite integral, so that the flux can be split into its two parts. With [[:e7]] the statement follows.</p></li>
 </ol>
 <symbols>
-traction
-growthshear
 $\varphi_{\mathrm e}$ | elastic part of the flux per unit of angle | MJ/m²
 $\flux_{\mathrm e},\ \flux_{\mathrm c}$ | elastic part of the flux, and part with the creep strain | MJ/m²
 </symbols>
@@ -140,7 +121,6 @@ strainangle | Equation [[antiplane-proof:e13]] of [[^antiplane-proof]]
 <symbols>
 $a,\ b$ | powers of the stress behind the tip and in the strip | none
 $\beta(\ahead)$ | profile of the strip: a triangle of height 1 on $\frac14\lt \ahead\lt\frac34$ ahead of the tip, zero elsewhere | none
-areaelement
 </symbols>
 <lean name="CrackTipNotes.finite_dissipation_not_enough"></lean>
 <lean name="CrackTipNotes.exists_strip"></lean>

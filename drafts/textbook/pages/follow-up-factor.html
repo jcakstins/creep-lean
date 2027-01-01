@@ -6,17 +6,9 @@
 <eq id="e1">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\bigl(\creeplaw(\sigma)-\creeplaw(\primarystress)\bigr),\qquad\sigma(0)=\startstress</eq>
 <p>Here $\primarystress$ is the primary stress. Without a primary load the second term is absent ([[^elastic-follow-up]]). The damage $\dwelldamage$ is the integral of the damage rate $\damagerate=\rate/\ductility$ over the dwell.</p>
 <symbols>
-dwelltime
-startstress
 followup | $\followup_1$ and $\followup_2$ are those of the two dwells. With a primary stress the factor refers to the creep strain in excess of that of the primary stress
 sigma | $\sigma_1$ and $\sigma_2$ are those of the two dwells
-t
 E | For a multiaxial stress state the equivalent modulus
-creeplaw
-primarystress
-dwelldamage
-damagerate
-rate
 ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
 </symbols>
 <p>The graph shows two such dwells without a primary stress. The creep strain of each is $\strain$.</p>
@@ -53,16 +45,7 @@ strain | Here accumulated since the start of the dwell
 <h2>Norton creep and a power law of the ductility</h2>
 <p>With Norton creep $\rate=\norton\sigma^n$ and the ductility $\ductility=\ductilityfactor\,(\rate)^{\ductilityrate}\sigma^{-\ductilitystress}$ the damage rate is a power of the stress:</p>
 <eq id="e2">\begin{aligned}\damagerate&=\frac{\norton^{\,1-\ductilityrate}}{\ductilityfactor}\;\sigma^{\,\damagerateexponent},\\ \damagerateexponent&=n\,(1-\ductilityrate)+\ductilitystress\end{aligned}</eq>
-<symbols>
-norton
-n
-ductilityfactor
-ductilityrate
-ductilitystress
-damagerateexponent
-lowershelf
-uppershelf
-</symbols>
+<symbols></symbols>
 <p>The sign of $\damagerateexponent$ decides whether the dwell with the higher stress has the higher damage rate.</p>
 <figure data-figure="rate-direction"></figure>
 <div class="statement" id="norton"><h3>Theorem: direction of the effect</h3><status kind="proved" by="Part1.smde_damageRate_monotone_iff Part1.nortonSmdeDamage_mono_Z_iff Part1.norton_smdeShelved_floor_damage_mono_Z"></status>
@@ -99,9 +82,7 @@ uppershelf
 <li><h4>Smaller range</h4><p>By the order of two dwells $\finalstress$ is not lower for $\followup_2$. The range of dwell 1 contains the range of dwell 2.</p></li>
 <li><h4>Compare</h4><p>The integrand is the same function of the stress and not negative. The integral over the larger range is not smaller.</p></li>
 </ol>
-<symbols>
-finalstress
-</symbols>
+<symbols></symbols>
 <lean name="Part1.dwellDamage_div_Z_antitone"></lean>
 <h3>Range of the error</h3><status kind="proved" by="Part1.dwellDamage_mono_Z Part1.dwellDamage_div_Z_antitone"></status>
 <p>Let the conditions of the increase at most in proportion hold, and let the damage rate not decrease with the stress between 0 and $\startstress$. An estimate of the follow-up factor that is too high by the factor $\lambda\ge1$ then gives a damage that is too high by a factor between 1 and $\lambda$:</p>

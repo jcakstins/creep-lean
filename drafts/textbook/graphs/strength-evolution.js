@@ -31,7 +31,7 @@
       g.raw(`<path d="M${l} 18V72M${r} 18V72" stroke="var(--ink)" stroke-width="5"/>`);
       g.text(l + 10, 50, "elastic [[$sigma]]/[[$E]]", { colour: "blue" }); if (f < 0.72) g.text(r - 10, 50, "creep [[$strain]]", { at: "end", colour: "red" });
       g.text(l, 92, "total strain is constant", { soft: true });
-      const a = g.axes({ box: [l, 150, r, 420], x: { from: 0.1, to: 1e4, log: true, ticks: decades(-1, 4), label: "time [[$t]], h" }, y: { from: 0, to: 0.1, ticks: [[0, "0"], [0.02, "0.02"], [0.04, "0.04"], [0.06, "0.06"], [0.08, "0.08"], [0.1, "0.10"]], label: "strain *ε*, %" } });
+      const a = g.axes({ box: [l, 150, r, 420], x: { from: 0.1, to: 1e4, log: true, ticks: decades(-1, 4), label: "time [[$t]], h" }, y: { from: 0, to: 0.1, ticks: [[0, "0"], [0.02, "0.02"], [0.04, "0.04"], [0.06, "0.06"], [0.08, "0.08"], [0.1, "0.10"]], label: "strain [[$varepsilon]], %" } });
       const p = range(0, 120).map(i => 10 ** (-1 + 5 * i / 120)).map(x => [x, rel(x) / E0 * 100]);
       a.area([[0.1, 0], ...p, [1e4, 0]], { colour: "blue", fade: 0.25 }); a.area([...p, [1e4, full], [0.1, full]], { colour: "red", fade: 0.25 });
       a.line(p, { colour: "blue", width: 3 }); a.across(full, { colour: "ink", dash: false, width: 2 }); a.up(t, { colour: "ink" }); a.point(t, s / E0 * 100, { colour: "blue" });
@@ -87,11 +87,11 @@
     alt: "Creep curves with three values of the common factor D against time and against D times t", height: 390,
     choices: { k: { label: "Horizontal axis", options: [["t", "against [[$t]]"], ["d", "against [[$commonfactor]] [[$t]]"]] } },
     draw({ k }, g) {
-      const a = g.axes({ x: { from: 0.01, to: 10, log: true, ticks: decades(-2, 1), label: k === "t" ? "time [[$t]], unit [[$t]]_{0}" : "product [[$commonfactor]] [[$t]], unit [[$t]]_{0}" }, y: { from: 0.01, to: 3, log: true, ticks: decades(-2, 0), label: "creep strain [[$strain]] / *ε*_{0}" } });
+      const a = g.axes({ x: { from: 0.01, to: 10, log: true, ticks: decades(-2, 1), label: k === "t" ? "time [[$t]], unit [[$t]]_{0}" : "product [[$commonfactor]] [[$t]], unit [[$t]]_{0}" }, y: { from: 0.01, to: 3, log: true, ticks: decades(-2, 0), label: "creep strain [[$strain]] / [[$varepsilon]]_{0}" } });
       for (const [D, c, w] of [[1, "blue", 7], [3, "gold", 4], [10, "red", 1.8]]) a.line(soft.slice(1).map(([t, e]) => [k === "t" ? t / D : t, e]), { colour: c, width: k === "t" ? 3 : w });
     },
     legend: () => [["line", "blue", "[[$commonfactor]] = 1"], ["line", "gold", "[[$commonfactor]] = 3"], ["line", "red", "[[$commonfactor]] = 10"]],
-    caption: ({ k }) => `Calculated for d[[$state]]/d[[$t]] = [[$commonfactor]] (1 − [[$state]])/[[$t]]_{0} and [[$rate]] = [[$commonfactor]] (*ε*_{0}/[[$t]]_{0}) exp(−2[[$state]]), with [[$state]](0) = 0. [[$t]]_{0} and *ε*_{0} are constants. ${k === "t" ? "A larger [[$commonfactor]] moves the curve to shorter times by the factor 1/[[$commonfactor]]." : "Against [[$commonfactor]] [[$t]] the three curves coincide. They are drawn with different widths."}`
+    caption: ({ k }) => `Calculated for d[[$state]]/d[[$t]] = [[$commonfactor]] (1 − [[$state]])/[[$t]]_{0} and [[$rate]] = [[$commonfactor]] ([[$varepsilon]]_{0}/[[$t]]_{0}) exp(−2[[$state]]), with [[$state]](0) = 0. [[$t]]_{0} and [[$varepsilon]]_{0} are constants. ${k === "t" ? "A larger [[$commonfactor]] moves the curve to shorter times by the factor 1/[[$commonfactor]]." : "Against [[$commonfactor]] [[$t]] the three curves coincide. They are drawn with different widths."}`
   });
 
   // --- [[equal-state]] -----------------------------------------------------------------------------------

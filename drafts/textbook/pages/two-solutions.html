@@ -17,8 +17,6 @@ prescribed | It may vary with time
 displacement | Divided by a length of the structure, for example the elongation over the length of the bars | none
 lowercurve | $\lowercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
 uppercurve | $\uppercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
-pointrate
-t
 </symbols>
 <p>Creep strains are continuous in time, and creep rates may jump. A <em>material in the band</em> is any history that satisfies the three equations. It may harden or soften, and it may differ from point to point. The <em>slow solution</em> has $\pointrate_i=\lowercurve_i(\sigma_i,t)$ at every point, and the <em>fast solution</em> $\pointrate_i=\uppercurve_i(\sigma_i,t)$. Their quantities have the superscripts $-$ and $+$. Each solution has its own stresses, because the faster material relaxes more.</p>
 <figure data-figure="band-one"></figure>
@@ -33,7 +31,6 @@ t
 <symbols>
 $\pointstrain_i^{-},\ \pointstrain_i^{+}$ | creep strain at the point $i$ in the slow and in the fast solution | none
 $\displacement^{-},\ \displacement^{+}$ | displacement in the slow and in the fast solution, divided by the same length as $\displacement$ | none
-finaltime
 </symbols>
 <p>The load and the prescribed strains may vary and reverse. The stress is allowed to be negative. At a point in compression the upper curve then belongs to the creep rate of the smallest magnitude.</p>
 
@@ -78,10 +75,7 @@ $\pointrate_i^{-},\ \pointrate_i^{+}$ | creep rate at the point $i$ in the slow 
 <p>For the upper limit, $\sigma_i=E_i(b_i\displacement-\pointstrain_i-\prescribed_i)$ is at most $E_i(b_i\displacement^{+}-\pointstrain_i^{-}-\prescribed_i)$, and this is the right side. The range is wide if the two solutions differ by a large creep strain. In the graph the stress of bar 1 leaves the range between the two stresses if bar 1 lies at one limit of the band and the other bars at the other limit. Its creep strain remains between the two creep strains.</p>
 <figure data-figure="band-bars"></figure>
 <symbols>
-bandfactor
 n | Here the power of the stress in the creep law
-norton
-rate
 tred | Here at the mean stress, for the middle creep rate
 </symbols>
 <lean name="Part7.oneParameter_stress_mem"></lean>
@@ -127,22 +121,21 @@ $W_C$ | part of the stiffness $W$ from the points of $C$ | MPa
 <lean name="Part7.oneParameter_damage"></lean>
 
 <h2>Condition for two solutions</h2>
-<p>The next question is which structures other than those with one displacement allow the use of two solutions. In an elastic structure the creep strain $\pointstrain_j$ at the point $j$ causes the total strain $R_{ij}\,\pointstrain_j$ at the point $i$. The stresses are</p>
-<eq id="coupling">\sigma_i=\sigma_i^{\mathrm{el}}(t)+E_i\Bigl(\sum_j R_{ij}\,\pointstrain_j-\pointstrain_i\Bigr)</eq>
+<p>The next question is which structures other than those with one displacement allow the use of two solutions. In an elastic structure the creep strain $\pointstrain_j$ at the point $j$ causes the total strain $\redistribution_{ij}\,\pointstrain_j$ at the point $i$. The stresses are</p>
+<eq id="coupling">\sigma_i=\sigma_i^{\mathrm{el}}(t)+E_i\Bigl(\sum_j \redistribution_{ij}\,\pointstrain_j-\pointstrain_i\Bigr)</eq>
 <symbols>
 $\sigma_i^{\mathrm{el}}$ | stress at the point $i$ without creep | MPa
-$R_{ij}$ | redistribution matrix: total strain at the point $i$ for a unit creep strain at the point $j$ | none
 </symbols>
-<p>$R$ depends on the elastic stiffness and the geometry alone. It is a projection, $\sum_k R_{ik}R_{kj}=R_{ij}$, and symmetric in the elastic energy, $W_iR_{ij}=W_jR_{ji}$. If $R_{ij}$ is positive, creep at $j$ transfers stress to $i$. If it is negative, creep at $j$ unloads $i$. For a structure with one displacement, equation [[:move]] gives</p>
-<eq id="single">R_{ij}=\frac{b_i\,W_j\,b_j}{\sum_k W_k\,b_k^2}</eq>
+<p>$\redistribution$ depends on the elastic stiffness and the geometry alone. It is a projection, $\sum_k \redistribution_{ik}\redistribution_{kj}=\redistribution_{ij}$, and symmetric in the elastic energy, $W_i\redistribution_{ij}=W_j\redistribution_{ji}$. If $\redistribution_{ij}$ is positive, creep at $j$ transfers stress to $i$. If it is negative, creep at $j$ unloads $i$. For a structure with one displacement, equation [[:move]] gives</p>
+<eq id="single">\redistribution_{ij}=\frac{b_i\,W_j\,b_j}{\sum_k W_k\,b_k^2}</eq>
 <p>which is not negative if no $b_i$ is negative.</p>
 <div class="statement">
 <h3>Theorem 3. Necessary and sufficient condition</h3>
 <status kind="proved" by="Part7.twoRunsBound_iff Part7.exists_twoRunsBound_iff_splits"></status>
-<p>Let all $E_i$ and $W_i$ be positive, and let $R$ be a projection that is symmetric in the elastic energy. Let a positive direction $s_i=\pm1$ be chosen at each point. Stress, creep strain and creep rate at the point $i$ are counted in this direction, and the lower and the upper curve are those of the creep rate counted in this way.</p>
+<p>Let all $E_i$ and $W_i$ be positive, and let $\redistribution$ be a projection that is symmetric in the elastic energy. Let a positive direction $s_i=\pm1$ be chosen at each point. Stress, creep strain and creep rate at the point $i$ are counted in this direction, and the lower and the upper curve are those of the creep rate counted in this way.</p>
 <ol>
-<li>In these directions the slow and the fast solution bound the creep strain of every material in the band, for every stress history $\sigma^{\mathrm{el}}_i$ and every pair of curves that do not decrease with the stress, if and only if $s_is_jR_{ij}\ge0$ for all $i\ne j$.</li>
-<li>Directions with this property exist if and only if the points fall into groups, with $R_{ij}=b_iW_jb_j$ within a group for some numbers $b_i$, and $R_{ij}=0$ between groups. Each group then behaves as a structure with one displacement, independent of the others.</li>
+<li>In these directions the slow and the fast solution bound the creep strain of every material in the band, for every stress history $\sigma^{\mathrm{el}}_i$ and every pair of curves that do not decrease with the stress, if and only if $s_is_j\redistribution_{ij}\ge0$ for all $i\ne j$.</li>
+<li>Directions with this property exist if and only if the points fall into groups, with $\redistribution_{ij}=b_iW_jb_j$ within a group for some numbers $b_i$, and $\redistribution_{ij}=0$ between groups. Each group then behaves as a structure with one displacement, independent of the others.</li>
 </ol>
 <p>All histories start without creep strain.</p>
 </div>
@@ -153,19 +146,19 @@ $s_i$ | chosen positive direction at the point $i$: 1 or $-1$ | none
 <li><h4>The condition is sufficient</h4>
 <p>By part 2, the structure is then a set of structures with one displacement. The proof of Theorem 1 applies to each of them, with stresses and strains counted in the directions $s_i$.</p></li>
 <li><h4>The condition is necessary</h4>
-<p>Let $s_is_jR_{ij}\lt0$ for two points. Take one creep law that increases with the stress at all points, and a second material that differs from it only at $j$, where it creeps faster by a constant factor. Let a constant load give a stress at $j$ in the direction $s_j$. Both materials start with equal stresses. By [[:coupling]] the rates of the stress at $i$ differ at the start by $E_iR_{ij}$ times the difference of the creep rates at $j$, and in the direction $s_i$ this is negative. So just after loading the faster material has the lower stress and the lower creep strain at $i$. Its creep strain is that of the fast solution of a band that contains both materials, and the slower one exceeds it.</p></li>
+<p>Let $s_is_j\redistribution_{ij}\lt0$ for two points. Take one creep law that increases with the stress at all points, and a second material that differs from it only at $j$, where it creeps faster by a constant factor. Let a constant load give a stress at $j$ in the direction $s_j$. Both materials start with equal stresses. By [[:coupling]] the rates of the stress at $i$ differ at the start by $E_i\redistribution_{ij}$ times the difference of the creep rates at $j$, and in the direction $s_i$ this is negative. So just after loading the faster material has the lower stress and the lower creep strain at $i$. Its creep strain is that of the fast solution of a band that contains both materials, and the slower one exceeds it.</p></li>
 <li><h4>Groups</h4>
-<p>Let the directions be chosen so that no $R_{ij}$ is negative. Two points belong to one group if $R_{ij}\gt0$. This relation is symmetric by the symmetry of $R$, and it is transitive because $R_{ik}=\sum_eR_{ie}R_{ek}\ge R_{ij}R_{jk}$.</p></li>
+<p>Let the directions be chosen so that no $\redistribution_{ij}$ is negative. Two points belong to one group if $\redistribution_{ij}\gt0$. This relation is symmetric by the symmetry of $\redistribution$, and it is transitive because $\redistribution_{ik}=\sum_e\redistribution_{ie}\redistribution_{ek}\ge \redistribution_{ij}\redistribution_{jk}$.</p></li>
 <li><h4>One displacement in each group</h4>
-<p>Every column $x$ of $R$ satisfies $Rx=x$. Let $x$ and $y$ be two columns of one group. They are positive within the group and zero outside. Let $\lambda$ be the smallest ratio $x_k/y_k$ in the group. Then $z=x-\lambda y$ is not negative, and it is zero at one point $k$ of the group. From $0=z_k=\sum_eR_{ke}z_e$ and $R_{ke}\gt0$ it follows that $z=0$ in the whole group. So all columns of a group are multiples of one column $b$. A point with $R_{ii}=0$ has a column of zeros and forms a group of its own, with $b_i=0$. With the symmetry, $R_{ij}=b_iW_jb_j$ up to a constant that is included in $b$. This is a known property of projections without negative entries ([[@flor-1969]]). Conversely, a matrix of this form satisfies the condition with $s_i$ equal to the sign of $b_i$.</p></li>
+<p>Every column $x$ of $\redistribution$ satisfies $\redistribution x=x$. Let $x$ and $y$ be two columns of one group. They are positive within the group and zero outside. Let $\lambda$ be the smallest ratio $x_k/y_k$ in the group. Then $z=x-\lambda y$ is not negative, and it is zero at one point $k$ of the group. From $0=z_k=\sum_e\redistribution_{ke}z_e$ and $\redistribution_{ke}\gt0$ it follows that $z=0$ in the whole group. So all columns of a group are multiples of one column $b$. A point with $\redistribution_{ii}=0$ has a column of zeros and forms a group of its own, with $b_i=0$. With the symmetry, $\redistribution_{ij}=b_iW_jb_j$ up to a constant that is included in $b$. This is a known property of projections without negative entries ([[@flor-1969]]). Conversely, a matrix of this form satisfies the condition with $s_i$ equal to the sign of $b_i$.</p></li>
 </ol>
 <symbols>
-$x,\ y$ | two columns of $R$ in one group, with the entries $x_k$ and $y_k$ | none
+$x,\ y$ | two columns of $\redistribution$ in one group, with the entries $x_k$ and $y_k$ | none
 $\lambda$ | smallest ratio $x_k/y_k$ in the group | none
 $z$ | $x-\lambda y$ | none
 $e$ | index of a point | none
 </symbols>
-<p>The condition contains the elastic stiffness only, so that it can be tested before any creep calculation. A section of fibres at three or more depths that is free to extend and to bend does not satisfy it for any choice of directions (<code>Part7.section_not_twoRunsBound</code>). For a solid with several stress components at each point no such test is available. In Lean <code>TwoRunsBound</code> is the property in part 1, and <code>couplingOf</code> is the matrix $E_i(R_{ij}-\delta_{ij})$ of [[:coupling]], where $\delta_{ij}$ is 1 for $i=j$ and 0 otherwise.</p>
+<p>The condition contains the elastic stiffness only, so that it can be tested before any creep calculation. A section of fibres at three or more depths that is free to extend and to bend does not satisfy it for any choice of directions (<code>Part7.section_not_twoRunsBound</code>). For a solid with several stress components at each point no such test is available. In Lean <code>TwoRunsBound</code> is the property in part 1, and <code>couplingOf</code> is the matrix $E_i(\redistribution_{ij}-\delta_{ij})$ of [[:coupling]], where $\delta_{ij}$ is 1 for $i=j$ and 0 otherwise.</p>
 <symbols>
 $\delta_{ij}$ | 1 for $i=j$ and 0 otherwise | none
 </symbols>
@@ -198,10 +191,10 @@ $\gamma$ | $(2/(1+q))^{1/n}$ | none
 <p>The root of order $n$ of both sides gives $1+x=\gamma\,(1-2x)$, and hence [[:steadyfibres]]. Since $q\lt1$ and $n\gt0$, $\gamma\gt1$. So $x$ is positive, and $x\lt\tfrac12$ because $2(\gamma-1)\lt1+2\gamma$.</p></li>
 <li><h4>Time before the steady state for $n=1$</h4>
 <p>With the redistribution matrix of three equal fibres</p>
-<eq>R=\frac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix}</eq>
+<eq>\redistribution=\frac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix}</eq>
 <p>equation [[:coupling]] gives one equation for $x$, which starts from zero. In the unit $1/(E\norton)$ of time, in which a fibre with the creep rate $\norton\sigma$ creeps by its elastic strain, it is $6\,\dot x=(1-q)-(5+q)\,x$. Hence $x$ increases from 0 to $(1-q)/(5+q)$, and $1+x$ tends to $6/(5+q)$. The creep strain of fibre 1 is the integral of $1+x$, which is larger than that of 1.</p></li>
 </ol>
-<p>The entry $-\tfrac16$ of $R$ is the cause. Creep of fibre 3 unloads fibre 1, because the section rotates. A slow fibre 3 therefore restrains its side, and fibre 1 creeps faster.</p>
+<p>The entry $-\tfrac16$ of $\redistribution$ is the cause. Creep of fibre 3 unloads fibre 1, because the section rotates. A slow fibre 3 therefore restrains its side, and fibre 1 creeps faster.</p>
 <figure data-figure="band-fibres"></figure>
 <p>In Lean the mean stress and the factor $\norton$ are 1, <code>k</code> is $q$, <code>steadyExtra</code> is $x$ of [[:steadyfibres]], and <code>extraStrain</code> is the additional creep strain of fibre 1 for $n=1$.</p>
 <lean name="Part7.three_fibres_steady"></lean>
@@ -222,9 +215,9 @@ $\gamma$ | $(2/(1+q))^{1/n}$ | none
 <details class="more"><summary>Solution</summary>
 <p>With $q=0$ and $n=1$, $\gamma=2$ and $x=(2-1)/(1+4)=1/5$. Fibre 1 creeps 1.2 times as fast, so by 20 % faster. The stresses are 1.2, 0.6 and 1.2 times the mean stress. The creep rates are 1.2, 0.6 and 0 in the same unit, and lie on a straight line.</p></details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>Two parallel bars have equal moduli and equal areas. Write down $R$. Then show with [[:coupling]] that the stress of bar 1 increases if bar 2 creeps and bar 1 does not.</p>
+<p>Two parallel bars have equal moduli and equal areas. Write down $\redistribution$. Then show with [[:coupling]] that the stress of bar 1 increases if bar 2 creeps and bar 1 does not.</p>
 <details class="more"><summary>Solution</summary>
-<p>With $b_1=b_2=1$ and $W_1=W_2$, equation [[:single]] gives $R_{ij}=\tfrac12$ for all $i$ and $j$. With $\pointstrain_1=0$ the stress of bar 1 is $\sigma_1=\sigma_1^{\mathrm{el}}+\tfrac12E\,\pointstrain_2$. It increases with $\pointstrain_2$. No entry of $R$ is negative, so that the two solutions bound the creep strain of every material in the band.</p></details></div>
+<p>With $b_1=b_2=1$ and $W_1=W_2$, equation [[:single]] gives $\redistribution_{ij}=\tfrac12$ for all $i$ and $j$. With $\pointstrain_1=0$ the stress of bar 1 is $\sigma_1=\sigma_1^{\mathrm{el}}+\tfrac12E\,\pointstrain_2$. It increases with $\pointstrain_2$. No entry of $\redistribution$ is negative, so that the two solutions bound the creep strain of every material in the band.</p></details></div>
 
 <h2>References</h2>
 <references></references>

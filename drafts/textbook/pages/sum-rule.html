@@ -5,9 +5,6 @@
 <p>The creep rate is regarded as a function of the stress $\sigma$, of finitely many characteristic lengths $l_1,l_2,\dots$ and of finitely many characteristic strengths $\strength_1,\strength_2,\dots$. Each sensitivity is the slope of $\ln\rate$ against the logarithm of one quantity, with all others held constant:</p>
 <eq id="e1">\begin{aligned} n &= \frac{\pd\ln\rate}{\pd\ln\sigma},\quad \lengtheffect_i = \frac{\pd\ln\rate}{\pd\ln l_i},\\ \strengtheffect_j &= \frac{\pd\ln\rate}{\pd\ln \strength_j}\end{aligned}</eq>
 <symbols>
-rate
-sigma
-n
 l | $l_i$ are those of the material: dimensions of the microstructure or of a defect that the stress does not determine. The Burgers vector is not one of them
 strength | $\strength_j$ are those of the material. The shear modulus is not one of them
 lengtheffect | $\lengtheffect_i$ belongs to the length $l_i$. It is positive if a greater length increases the creep rate
@@ -23,7 +20,6 @@ strengtheffect | $\strengtheffect_j$ belongs to the strength $\strength_j$. It i
 <p>or, solved for the stress exponent,</p>
 <eq id="e3">n = \velocitypower+2 + \sum_i \lengtheffect_i - \sum_j \strengtheffect_j</eq></div>
 <symbols>
-n
 velocitypower | For $\velocitypower=1$, $\velocitypower+2=3$
 lengtheffect | $\lengtheffect_i$ belongs to the length $l_i$
 strengtheffect | $\strengtheffect_j$ belongs to the strength $\strength_j$
@@ -77,11 +73,8 @@ scale
 <lean name="StressExponentNotes.solved"></lean>
 <figure data-figure="sum-slopes"></figure>
 <symbols>
-n
 strengtheffect | Here that to the threshold stress
 strength | Here the threshold stress
-sigma
-rate
 </symbols>
 
 <h3>Role of the total derivative</h3>
@@ -130,17 +123,12 @@ $a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 <lean name="StressExponentNotes.sources"></lean>
 </div>
 <symbols>
-rate
-sigma
 $B$ | constant of the example | 1/(h MPa³)
 l
-G
-burgers
 lengtheffect
 strength | In the second example the threshold stress below which no creep occurs
 strengtheffect
 $N$ | number of dislocation sources per volume | 1/m³
-n
 </symbols>
 
 <h2>Sensitivities required for a given exponent</h2>
@@ -152,11 +140,9 @@ n
 <tr><td class="n">10</td><td class="n">7</td><td class="n">−7</td><td class="n">0.70</td><td class="n">128</td></tr>
 <tr><td class="n">15</td><td class="n">12</td><td class="n">−12</td><td class="n">0.80</td><td class="n">4,096</td></tr></tbody></table></div>
 <symbols>
-n
 lengtheffect | Here that to the single length
 strengtheffect | Here that to the single strength
 strength | In the fourth column the threshold stress
-sigma
 </symbols>
 <p><status kind="proved" by="StressExponentNotes.thresholdRatio StressExponentNotes.thresholdTable StressExponentNotes.thresholdHalved">Proved: the ratio $\strength/\sigma$ for $0\lt \strength\lt\sigma$, the last two columns, and the numbers for half the threshold</status></p>
 <lean name="StressExponentNotes.thresholdRatio"></lean>
@@ -169,10 +155,7 @@ sigma
 <p>A length $l$ and the strength $G\burgers/l$ describe the same obstacle. If the creep rate depends on $\strength=G\burgers/l$, then at constant modulus $\ln \strength = \ln(G\burgers)-\ln l$, and therefore $\strengtheffect=-\lengtheffect$. Both contribute $\lengtheffect$ to [[:e3]]. The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">[[^temperature-test]]</a> the creep rate is written with the ratios $\sigma/\strength_j$. The sensitivity to this ratio is $\ratioeffect_j=-\strengtheffect_j$, and [[:e3]] becomes $n = \velocitypower+2+\sum_j\ratioeffect_j$ if every length is written as a strength. <status kind="proved" by="StressExponentNotes.sameObstacle StressExponentNotes.ratio StressExponentNotes.solved"></status></p>
 <symbols>
 ratioeffect | $\ratioeffect_j$ belongs to the ratio $\sigma/\strength_j$
-l
 strength
-G
-burgers
 </symbols>
 <lean name="StressExponentNotes.sameObstacle"></lean>
 <lean name="StressExponentNotes.ratio"></lean>
@@ -192,10 +175,7 @@ strengtheffect | Here that to the friction stress
 <li><b>Examination of a creep model.</b> List all lengths and strengths of the model, without the modulus and the Burgers vector as a factor, and determine the sensitivities. If they do not satisfy [[:e2]] for the $\velocitypower$ of its velocity law, then at least one condition of the rule is not met. Examples are an incomplete list, a constant that hides a dependence on stress, and a fixed rate. A law $\rate=\norton\sigma^{10}$ with $\velocitypower=1$ and no length or strength is such a case. For example, $\norton$ can contain lengths and strengths whose contributions sum to 7, or a fixed rate. The form $(\sigma/G)^{10}$ has the same exponent and no entry of the list either.</li>
 <li><b>Thermally activated glide.</b> With a fixed velocity $\fixedglide$ and a drag of climb that is listed as a strength, $\velocitypower=0$. The contributions then sum to $n-2$.</li>
 <li><b>Examination of data.</b> If measured sensitivities do not satisfy [[:e2]], then a condition of the rule is not met, or the measured values are not the partial derivatives [[:e1]]. The list can be incomplete, $\velocitypower$ can have another value, a process can have a fixed rate, the creep may not be steady, or other quantities may have changed together with the one that was varied.</li></ul>
-<symbols>
-norton
-fixedglide
-</symbols>
+<symbols></symbols>
 
 <h2>Limits</h2>
 <ul>

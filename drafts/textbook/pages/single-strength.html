@@ -6,17 +6,10 @@
 <p>Within the range of the tests the creep rate and the life of the reference material are powers of the stress, $\referencerate=\norton\,\sigma^n$ and $\referencelife=B\,\sigma^{-\ruptureexponent}$. The casts differ in one property, the <em>strength</em> $\caststrength$: at the stress $\sigma$ a cast has the creep rate and the life that the reference material has at the stress $\sigma/\caststrength$. The ratios of [[damage-of-a-cast]] are then</p>
 <eq id="ratios">\liferatio=\caststrength^{\ruptureexponent},\qquad \ductilityratio=\caststrength^{\ruptureexponent-n}</eq>
 <symbols>
-referencerate
-referencelife
 norton | For the reference material
-rate
-sigma
 n | Here the constant power of the stress in the creep rate
 $B$ | factor of the life of the reference material | h MPa<sup>$\ruptureexponent$</sup>
 ruptureexponent | Here a constant
-caststrength
-liferatio
-ductilityratio
 </symbols>
 <p>If $0\lt\ruptureexponent\lt n$, as in the mean laws below, a strong cast has a long life and a low ductility.</p>
 <figure data-figure="casts-shift"></figure>
@@ -78,9 +71,7 @@ $v,\ L$ | creep rate and life of any cast at any one stress | 1/h, h
 <p>Under the conditions of one calculation for all casts ([[damage-of-a-cast]]), in particular steady loads and prescribed displacements, the damage of the cast at a point of a component follows from the ratios [[:ratios]]. These conditions apply to all results below that contain this damage:</p>
 <eq id="cast">\referencedamage_{\liferatio,\ductilityratio}(\finaltime)=\frac1{\ductilityratio}\,\referencedamage\!\left(\frac{\ductilityratio}{\liferatio}\finaltime\right)=\caststrength^{\,n-\ruptureexponent}\,\referencedamage\!\left(\caststrength^{-n}\finaltime\right)</eq>
 <symbols>
-referencedamage
 $\referencedamage_{\liferatio,\ductilityratio}$ | damage at the same point if the component is made of the cast with the ratios $\liferatio$ and $\ductilityratio$ | none
-finaltime
 </symbols>
 <div class="statement">
 <h3>Proposition 3. Sensitivity to strength</h3>
@@ -89,11 +80,7 @@ finaltime
 <eq id="sensitivity">\frac{\dd\ln\referencedamage_{\liferatio,\ductilityratio}(\finaltime)}{\dd\ln\caststrength}=n\left(1-\frac{\ruptureexponent}{n}-\lifeweight\right)</eq>
 <p>The derivative is negative if $\lifeweight\gt1-\ruptureexponent/n$ and positive if $\lifeweight\lt1-\ruptureexponent/n$.</p>
 </div>
-<symbols>
-lifeweight
-referencerateofdamage
-t
-</symbols>
+<symbols></symbols>
 <p><b>Proof.</b> In the relation of [[damage-of-a-cast]] for the weights of life and ductility, $\dd\ln\liferatio=\ruptureexponent\,\dd\ln\caststrength$ and $\dd\ln\ductilityratio=(\ruptureexponent-n)\,\dd\ln\caststrength$. The sum is $-\lifeweight\ruptureexponent-(1-\lifeweight)(\ruptureexponent-n)$.</p>
 <lean name="Part9.worst_strength"></lean>
 <p>If $0\lt\ruptureexponent\lt n$, the weakest cast is not the most damaged one in every component. Where the stress is maintained, a low strength is adverse because the life is short. Where the stress has relaxed almost completely, a high strength is adverse because the ductility is low. For the mean laws above the change occurs at $\lifeweight=0.22$. The statement concerns small differences in strength. A much stronger cast is read at an earlier time, at which the weight of life can be higher.</p>
@@ -138,7 +125,6 @@ $\gamma$ | factor of a damage that is a power of time | $1/\mathrm h^{\lifeweigh
 <symbols>
 $\sigma_0$ | stress of the bar at the start | MPa
 $x$ | relaxation variable: $(\sigma_0/\sigma)^{n-1}$ | none
-E
 </symbols>
 <h3>Proof</h3>
 <ol class="proof">
@@ -158,7 +144,6 @@ $p$ | final exponent of the damage as a power of time | none
 <lean name="Part9.held_bar"></lean>
 <figure data-figure="casts-held"></figure>
 <symbols>
-caststrength
 tred | For the reference material at the stress $\sigma_0$
 </symbols>
 <p>In the creep test the logarithm of the damage changes by $-\ruptureexponent$ times that of the strength, and in the held bar finally by $\ruptureexponent/(n-1)$ times. The sensitivity is lower by the factor $n-1$, which is 8.7 for the mean laws above, and has the opposite sign. A weak cast accumulates more creep strain early in the hold, but its stress also relaxes sooner. This explains, within the model, why creep damage under a controlled strain can scatter less than the life in creep tests.</p>
@@ -176,7 +161,6 @@ $d$ | damage of the reference material at the time considered, $\referencedamage
 </symbols>
 <figure data-figure="casts-strength"></figure>
 <symbols>
-caststrength
 n
 ruptureexponent
 tred | For the reference material at the reference stress of the component

@@ -3,9 +3,6 @@
 
 <figure data-figure="rupture-product"></figure>
 <symbols>
-minrate
-tr
-sigma
 G | At the test temperature
 </symbols>
 <p>If one factor multiplies all rates and the strength of the steel is proportional to the shear modulus $G$, the product $\minrate\,\tr$ depends on $\sigma/G$ only (statement A of [[common-factor]]). The points of all temperatures then lie on one curve, apart from scatter. In Type 304, heat 796, the product at equal $\sigma/G$ increases with temperature.</p>
@@ -17,9 +14,6 @@ G | At the test temperature
 <li><b>Contradiction:</b> it is below zero by more than two standard errors, or within two standard errors of zero with a standard error below 30 kJ/mol.</li>
 <li><b>Undecided:</b> all other cases.</li></ul>
 <symbols>
-Q | In the criterion and in the tables at constant $\sigma/G$
-ruptureenergy | In the criterion and in the tables at constant $\sigma/G$
-E
 G
 nu | $1+\nu\gt0$
 </symbols>
@@ -37,8 +31,6 @@ nu | $1+\nu\gt0$
 <symbols>
 $c_0$ | constant of the heat | none
 $\bar T$ | temperature at which $1/T$ has the mean value of the tests | K
-T
-R
 G | Linear in $T$ ([[@frost-1982]], Table 8.1)
 $Q-\ruptureenergy$ | difference of the activation energies at constant $\sigma/G$ | kJ/mol
 $n-\ruptureexponent$ | difference of the stress exponents of the minimum creep rate and of the reciprocal time to rupture | none
@@ -46,14 +38,9 @@ $n-\ruptureexponent$ | difference of the stress exponents of the minimum creep r
 <p>Types 304 and 316 have the modulus that the source gives for these steels. Grade 91 and 2.25Cr-1Mo have that of a 1 % Cr-Mo-V steel, because the source contains no closer steel. The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size.</p>
 <figure data-figure="rupture-plane"></figure>
 <symbols>
-minrate
-tr
 ruptureenergy | In this figure at constant $\sigma/G$
 Q | In this figure at constant $\sigma/G$
-sigma
 G
-R
-T
 </symbols>
 <div class="statement"><h3>Meaning of the coefficient</h3><status kind="proved" by="RuptureNotes.coefficient RuptureNotes.leastSquares"></status>
 <p>Let the values $y_i$ of the tests $i$ lie on a plane $c+a\,x_i+b\,z_i$, apart from a curvature $g_i$ and the scatter $\scatter_i$. Let weights $w_i$ satisfy $\sum w_i=0$, $\sum w_i x_i=0$ and $\sum w_i z_i=1$. Then</p>
@@ -75,12 +62,6 @@ $w_i$ | weights, which depend on $x_i$ and $z_i$ only | kJ/mol
 <figure data-figure="curved-plane"></figure>
 <symbols>
 $x$ | logarithm of the ratio of $\sigma/G$ to a reference value | none
-sigma
-G
-minrate
-tr
-Q | In this figure at constant $\sigma/G$
-ruptureenergy | In this figure at constant $\sigma/G$
 </symbols>
 
 <h2>Results for the heats</h2>
@@ -105,13 +86,7 @@ ruptureenergy | In this figure at constant $\sigma/G$
 <!-- end of heats -->
 </tbody></table></div>
 <p class="note">Energies in kJ/mol at constant $\sigma/G$, with one standard error.</p>
-<symbols>
-n
-ruptureexponent
-strengthdrop
-rate
-strength
-</symbols>
+<symbols></symbols>
 <ul>
 <li>The prediction is met by 11 of 15 heats. Three are undecided. One contradicts it: 2.25Cr-1Mo, heat 72768, with 55 ± 28 kJ/mol.</li>
 <li>Of the 10 heats whose results were not known before, 7 meet the prediction, 2 are undecided and 1 contradicts it.</li>
@@ -134,16 +109,7 @@ $p$ | probability of a difference at least as large as the one found, if both pr
 $F$ | ratio of variances in the test of Fisher | none
 </symbols>
 <figure data-figure="two-products"></figure>
-<symbols>
-minrate
-tr
-Q | In this figure at constant $\sigma/G$
-ruptureenergy | In this figure at constant $\sigma/G$
-sigma
-G
-R
-T
-</symbols>
+<symbols></symbols>
 <p>This weakens a count of heats that rests on the standard errors. A conclusion that does not use them is possible from the signs alone.</p>
 <div class="statement"><h3>Signs of several results</h3><status kind="proved" by="RuptureNotes.allPositive RuptureNotes.tenHeats"></status>
 <p>Let the results of $k$ heats be independent, and let none of them be positive with a probability above one half. Then all $k$ results are positive with a probability of at most</p>
@@ -193,15 +159,12 @@ $k$ | number of the heats | none
 <symbols>
 strengthdrop | 124 kJ/mol means a decrease by 1.8 % per kelvin at 646 °C
 $p$ | probability of a sum of squared deviations at least as large as the one found, in the $\chisquare$ distribution with 3 degrees of freedom | none
-chisquare
 </symbols>
 <lean name="RuptureNotes.perKelvin"></lean>
 
 <h2>Comparison with the Monkman-Grant relation</h2>
 <p>One relation $(\minrate)^\mgexponent\,\tr=\mgconstant$ for all stresses and temperatures needs equal ratios $\ruptureexponent/n$ and $Q_2/Q_1$ (statement D of [[common-factor]]). For heat 796 at constant $\sigma/G$ the regressions give $\ruptureexponent/n=0.83$ and $\ruptureenergy/Q=0.70$. The two ratios differ, so that one relation does not describe all tests of this heat. This is a separate result: with one factor and a strength in proportion to $G$, $\ruptureenergy/Q$ would be 1, and the ratios would also differ.</p>
 <symbols>
-mgexponent
-mgconstant
 $Q_1,\ Q_2$ | activation energies of the factor of the creep rate and of the factor of the changes up to rupture, here $Q$ and $\ruptureenergy$ at constant $\sigma/G$ | kJ/mol
 </symbols>
 

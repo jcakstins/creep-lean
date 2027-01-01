@@ -5,10 +5,6 @@
 <symbols>
 Q | Where stated at constant $\sigma/G$
 ruptureenergy | At constant stress, or at constant $\sigma/G$ where stated
-minrate
-tr
-sigma
-G
 </symbols>
 
 <h2>Question</h2>
@@ -24,22 +20,12 @@ G
 <eq id="e2">\tr = A_{\mathrm t}\,\euler^{\,\ruptureenergy/(RT)}\,\sigma^{-\ruptureexponent}</eq>
 <symbols>
 $A_0,\ A_{\mathrm t}$ | constants of the two relations | 1/(h MPa$^n$), h MPa$^{\ruptureexponent}$
-euler
-n
-ruptureexponent
-R
-T
-rate
 </symbols>
 <status kind="assumed">Assumed: equation [[:e1]] from [[creep-curve]], equation [[:e2]] from [[@swindeman-1979]], <work>equation (3)</work></status>
 <figure data-figure="two-energies"></figure>
 <symbols>
-minrate
-tr
 Q | In the figure constant
 ruptureenergy | In the figure constant
-R
-T
 </symbols>
 <p>The two relations contain two energies. If one process controls creep and rupture, if the stress acts only through its ratio to one strength of the steel, and if the initial state and the criterion of rupture are the same at all temperatures, the energies at a constant value of this ratio are equal. Those at constant stress, as in [[:e1]] and [[:e2]], are equal only if in addition the strength does not depend on temperature or $n=\ruptureexponent$ ([[common-factor]], statement B). A more general form of this hypothesis does not need the two power laws: one factor $\commonfactor(T)$ multiplies the creep rate and the rate of every change of the microstructure up to rupture.</p>
 <eq id="e3">\commonfactor(T) = \commonfactor_0\,\euler^{-\QD/(RT)}</eq>
@@ -59,11 +45,7 @@ QD | Here of this factor
 <tr><td>At equal $\sigma/G$, $Q$ is greater than $\ruptureenergy$ by more than two standard errors in 11 of 15 heats of Types 304 and 316, Grade 91 and 2.25Cr-1Mo (<a href="rupture-data.html">evaluation</a>)</td><td>Least squares with independent scatter of equal size. Two products of one heat differ by more than four standard errors, so that the errors do not contain the whole scatter</td><td><status kind="data">Data</status></td></tr>
 <tr><td>The difference is positive in all 15 heats. Its mean over the heats is 81 ± 10 kJ/mol (<a href="rupture-data.html">evaluation</a>)</td><td>The heats are weighted equally. The error is that of the mean and contains the scatter between heats</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
 <symbols>
-minrate
-tr
-strength
 strengthdrop | Positive if the strength decreases with temperature
-G
 commonfactor | Equation [[:e3]]
 </symbols>
 

@@ -13,19 +13,12 @@ $v$ | any displacement that the supports admit | m
 varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
 bandload | It may vary with time and reverse
 compliance | $\compliance_i$ belongs to the point $i$. In a solid it is Hooke's law
-E
-pointstrain
-pointrate
 prescribed | It may vary with time
-displacement
 band | $\band_i(t)$ is that of the point $i$ at the time $t$
-t
 </symbols>
 <p>The compliance is symmetric, and the elastic energy of every stress that is not zero is positive. Hooke's law has both properties if Young's modulus is positive and Poisson's ratio lies between $-1$ and $\tfrac12$. A material in the band is any history with [[:balance]] to [[:band]] whose creep strains are continuous in time. Its creep rate is their derivative from the right and may jump. Nothing is assumed about the cause of its creep rate: it may harden, soften, or differ from point to point. The creep rate of Norton's law with a scatter factor $\bandfactor$ gives the band $\norton\,\sigma^n/\bandfactor\le\rate\le\bandfactor\,\norton\,\sigma^n$.</p>
 <symbols>
-bandfactor
 norton | For the middle of the band
-rate
 n | Here the constant power of the stress
 </symbols>
 
@@ -53,15 +46,11 @@ $x',\ y'$ | stress and creep rate of a second pair in the band | MPa, 1/h
 <p>Let $\boundload(\displacement)$ be the quantity of interest: a linear function of the displacements, such as the mean strain of a region or the mean displacement of a loaded face. It is also applied as a load. Without creep and prescribed strains, this unit load causes the stress $\sigma_{P,i}$ and the displacement $\displacement_P$. The trial solution carries the load $\bandload+\trialfactor\boundload$. It may start with creep strains $\hat c_i(0)$, which cause the residual stress $\hat\rho_i$ in the unloaded structure. The elastic energy of a stress field is</p>
 <eq id="energy">\storedenergy(x)=\frac12\sum_i\share_i\,x_i:\compliance_i\,x_i</eq>
 <symbols>
-boundload
 $\sigma_{P,i}$ | elastic stress at the point $i$ under the unit load $\boundload$ | none
 $\displacement_P$ | elastic displacement under the unit load $\boundload$ | m/MPa
-trialfactor
-trialdisplacement
 $\hat c_i$ | creep strain of the trial solution at the point $i$, with the rate $\trialrate_i$ | none
 $\hat\rho_i$ | residual stress at the point $i$ that the creep strains $\hat c(0)$ leave in the structure without load | MPa
 storedenergy | $\storedenergy(x)$ is that of the stress field $x_i$
-finaltime
 </symbols>
 <div class="statement">
 <h3>Theorem 1. Displacement</h3>
@@ -149,10 +138,7 @@ regionweight | $\regionweight_i$ belongs to the point $i$
 <lean name="Part7.oneRun_damage"></lean>
 
 <figure data-figure="band-balance"></figure>
-<symbols>
-sigma | Here the mean stress
-tred | Here at the mean stress, for the middle creep rate
-</symbols>
+<symbols></symbols>
 
 <h2>Calculation of the gap</h2>
 <h3>Von Mises creep</h3><status kind="proved" by="Part7.Tensor.gapLE_mises"></status>
@@ -192,9 +178,7 @@ $\rho(b)$ | residual stress that the creep strain $b$ leaves in the structure wi
 </symbols>
 <p>In the graph the trial solution is simpler. It creeps at the rate of a material at a stress that is reduced in proportion to $\trialfactor$, as the exact choice for the bar does. For a small $\trialfactor$ the gap is divided by a small number, and for a large one the additional load distorts the solution.</p>
 <figure data-figure="band-factor"></figure>
-<symbols>
-tred | Here at the mean stress, for the middle creep rate
-</symbols>
+<symbols></symbols>
 
 <h2>Sharpness of the bound</h2><status kind="computed"></status>
 <p>The table gives results for a beam section of six equal fibres in tension with a small bending moment, $n=5$. Without creep the stresses at the two faces are 1.2 times the mean stress (high side) and 0.8 times (low side). The damage is that of the fibre on the low side. The time is that at which the mean stress, held constant, gives a creep strain equal to its elastic strain at the middle creep rate. All values are divided by those of the middle creep rate. The columns are the highest creep rate at all points, the most adverse material found, and the bound after step 3 of the last section and after the optimisation of step 4. In brackets is the distance of the bound from the most adverse material found. The largest value in the band lies between the most adverse material found and each bound.</p>

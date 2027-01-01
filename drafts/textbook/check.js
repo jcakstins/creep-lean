@@ -1,6 +1,6 @@
 // Checks the sources and the built pages: node check.js [slug ...]. The folder is site/, or $SITE.
 const fs = require("fs"), path = require("path");
-const { open } = require("./lib/model"), rules = require("./lib/rules"), { withTables } = require("./lib/page"), { onEachPage, errorsDuring } = require("./lib/browser");
+const { open } = require("./lib/model"), rules = require("./lib/rules"), { withTables } = require("./lib/page"), { nomenclature } = require("./lib/nomenclature"), { onEachPage, errorsDuring } = require("./lib/browser");
 
 const SITE = process.env.SITE || path.join(__dirname, "site"), WIDTHS = [1200, 390];
 const address = (slug) => `file://${SITE}/${slug}.html`;
@@ -56,8 +56,8 @@ function brokenLinks(links, slug, model, places) {
 }
 
 /** All faults of one page. */
-async function checkPage(tab, slug, model, places) {
-  const source = withTables(model, model.source(slug)), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.quantitiesAreNamed(source, model.symbols), ...rules.symbolsAreUnique(source, model.symbols), ...rules.statementsAreLabelled(source, (name) => model.declaration(name).kind === "theorem"), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
+async function checkPage(tab, slug, model, places, symbolsOf) {
+  const source = withTables(model, model.source(slug)), faults = [...rules.listsAreComplete(symbolsOf[slug], model.symbols), ...rules.quantitiesAreNamed(source, model.symbols), ...rules.symbolsAreUnique(symbolsOf[slug], model.symbols), ...rules.statementsAreLabelled(source, (name) => model.declaration(name).kind === "theorem"), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
   const errors = await errorsDuring(tab, async () => {
     for (const width of WIDTHS) {
       await tab.setViewportSize({ width, height: 900 });
@@ -73,19 +73,20 @@ async function checkPage(tab, slug, model, places) {
 
 async function main(asked) {
   const model = open(__dirname), faults = [...model.faults], slugs = asked.length ? asked : model.pages.map((p) => p.slug);
+  const symbolsOf = Object.fromEntries([...model.written].map((s) => [s, nomenclature(withTables(model, model.source(s)), model.symbols, model.graphWords)]));
   const text = Object.fromEntries(model.pages.map((p) => p.slug).filter((s) => fs.existsSync(path.join(SITE, `${s}.html`))).map((s) => [s, fs.readFileSync(path.join(SITE, `${s}.html`), "utf8")]));
   const places = Object.fromEntries(Object.entries(text).map(([s, html]) => [s, new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))]));
   for (const file of model.list("pages", ".html")) if (!model.bySlug[file.replace(/\.html$/, "")]) faults.push(`pages/${file} is not in book.json`);
   const others = [...model.list("graphs", ".js").map((f) => `graphs/${f}`), ...model.libraries()];
   for (const file of others) faults.push(...rules.numbersAreNotTyped(model.read(file)).map((t) => `${file}: ${t}`));
   for (const file of model.list("graphs", ".js")) faults.push(...rules.citationsAreNotTyped(model.read(`graphs/${file}`), model.works).map((t) => `graphs/${file}: ${t}`));
-  for (const file of model.list("graphs", ".js")) for (const { text, pages } of model.graphParts(file)) for (const page of pages) faults.push(...rules.graphsNameQuantities(text, model.source(page), model.symbols).map((t) => `graphs/${file}, ${page}: ${t}`));
-  faults.push(...rules.sharedQuantities(Object.fromEntries([...model.written].map((s) => [s, model.source(s)])), model.symbols));
+  for (const [name, { file, page }] of Object.entries(model.figures)) faults.push(...rules.graphsNameQuantities(model.graphWords(name), symbolsOf[page], model.symbols).map((t) => `graphs/${file}, ${name}: ${t}`));
+  faults.push(...rules.sharedQuantities(symbolsOf, model.symbols));
   faults.push(...slugs.filter((s) => !text[s]).map((s) => `${s}: the page is not built`));
 
   const built = slugs.filter((s) => text[s]);
   for (const slug of built) faults.push(...rules.pagesOpenQuickly(text[slug], (file) => fs.statSync(path.join(SITE, file)).size).map((t) => `${slug}: ${t}`));
-  const checked = await onEachPage(built, (b) => b.newPage(), (tab, slug) => checkPage(tab, slug, model, places));
+  const checked = await onEachPage(built, (b) => b.newPage(), (tab, slug) => checkPage(tab, slug, model, places, symbolsOf));
   const still = await onEachPage(built, async (b) => (await b.newContext({ javaScriptEnabled: false })).newPage(), async (tab, slug) => {
     await tab.goto(address(slug));
     return (await tab.$$eval("[data-figure]", emptyGraphs)).map((f) => `${slug}: ${f} is empty without script`);

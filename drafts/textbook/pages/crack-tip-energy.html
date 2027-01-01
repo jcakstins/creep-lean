@@ -5,7 +5,6 @@
 <p>New crack surface costs energy, because the bonds across it have to be separated. A criterion of fracture can therefore be written as a balance: the crack grows if the energy that arrives at the tip, per unit of new crack area, reaches a value that belongs to the material. In an elastic solid this energy is well defined. It flows through every circle around the tip in the same amount, under the conditions given with equation [[:e1]]. For the elastic field of a crack in anti-plane shear it is $K^2/(2G)$, as <a href="exponent-three-limit.html#eq-e7">[[^exponent-three-limit]]</a> computes.</p>
 <symbols>
 K | Here of the anti-plane shear mode
-G
 </symbols>
 <p>In a component at high temperature the material around the tip creeps. Creep dissipates mechanical energy. The energy that flows through a circle then depends on its radius, and the value at the tip is the limit for a small radius. If this limit is zero, a criterion that asks for a positive energy at the tip cannot be met.</p>
 
@@ -24,25 +23,13 @@ G
 <p><b>Conditions in the plane</b>, with $E\gt0$, in the same region: the stresses are differentiable and in equilibrium in both directions. The strains belong to a displacement with continuous second derivatives and are the sum of the elastic and the creep strain. The creep law holds for all components. Either $\sigma_{zz}=0$ or $\varepsilon_{zz}$ is constant. Outside every circle around the tip the stresses, $\pd \displacement_x/\pd \ahead$ and $\pd \displacement_y/\pd \ahead$ are bounded. Along every circle $\sigma_{yy}$ and $\sigma_{xy}$ tend to zero at both crack faces, and $\sigma_{yy}$, $\sigma_{xy}$, $\pd \displacement_x/\pd \ahead$ and $\pd \displacement_y/\pd \ahead$ do not jump ahead of the tip.</p>
 <p class="note">Theorems: <a href="#lean-CrackTipNotes.antiplane_balance"><code>antiplane_balance</code></a> for anti-plane shear and <a href="#lean-CrackTipNotes.plane_balance"><code>plane_balance</code></a> for loading in the plane. Each contains the equation and the inequality.</p></div>
 <symbols>
-flux
 r | $r_1$ and $r_2$ are the radii of two circles around the tip
-pointdistance
 disc | In the graphs half the width of the body
-ahead
-across
-speed
-dissipation
 norton | In anti-plane shear the constant of $\dot\creepshear=\norton\,\lvert\shear\rvert^{n-1}\,\shear$. For one material this constant is $3^{(n+1)/2}$ times that of uniaxial tension
-n
-areaelement
 $\shear_{xz},\ \shear_{yz}$ | the two shear stresses in anti-plane shear. $\lvert \shear\rvert=\sqrt{\shear_{xz}^2+\shear_{yz}^2}$ | MPa
 growthshear | $\creepshear_{xz}$ is its creep part
 $\sigma_{xx},\ \sigma_{yy},\ \sigma_{xy},\ \sigma_{zz}$ | stresses for loading in the plane, with $z$ along the crack front | MPa
-mises
-varepsilon | $\varepsilon_{zz}$ is that along the crack front
 displacement | $\displacement_x$ and $\displacement_y$ are those in the direction of growth and across the crack
-E
-G
 rate | In uniaxial tension
 sigma | In uniaxial tension
 </symbols>
@@ -58,14 +45,12 @@ sigma | In uniaxial tension
 <p>In Lean the integral over the ring is written in polar coordinates, with $\areaelement=\pointdistance\,\dd\pointdistance\,\dd\azimuth$. The divergence theorem is applied for the angles between $-\pi+h$ and $-h$ and between $h$ and $\pi-h$, and then $h\to0$.</p>
 <symbols>
 fluxvector | $\fluxvector_j$ is the component $j$. The indices $i$, $j$ stand for the directions, and a repeated index is summed
-energydensity
 kronecker | Here $\kronecker_{xj}$: 1 for $j=x$
 displacement | $\displacement_i$ is the component $i$
 $\ahead_j$ | coordinate in the direction $j$: $\ahead$ or $\across$ | m
 normal | Here of the circle
-azimuth
 $\sigma_{ij},\ s_{ij}$ | stress, and deviatoric stress: stress without its mean normal part | MPa
-$\varepsilon_{ij}$ | components of the total strain | none
+$\varepsilon_{ij}$ | components of the total strain. $\varepsilon_{zz}$ is that along the crack front | none
 elasticstrain | $\elasticstrain_{ij}$ are the components
 strain | $\strain_{ij}$ are the components
 $h$ | small angle at the crack faces and at the line ahead of the tip | rad
@@ -88,9 +73,7 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 <h2>Results</h2>
 <h3>Anti-plane shear</h3>
 <figure data-figure="admitted-stress"></figure>
-<symbols>
-singularity
-</symbols>
+<symbols></symbols>
 <div class="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $\speed\gt0$ in an elastic solid with the shear modulus $G\gt0$. Inertia is neglected, strains are small, and stress and strain are measurable functions. In a disc of radius $\disc$ around the tip, off the line $\across=0$, let</p>
 <ol>
@@ -104,16 +87,9 @@ singularity
 <p>For $1\lt n\lt3$, every $K$, and all $G$, $\speed$, $\disc\gt0$, $\norton\ge0$, there is a field that satisfies conditions 1 to 3 of T1 and has $\flux(r)\to K^2/(2G)$ for $r\to0$.</p></div>
 <lean name="GrowingCrack.energyFlux_tendsto_K"></lean>
 <symbols>
-shear
-creepshear
 norton | Here of the law in condition 1
-n
-envelope
 disc
 r
-flux
-G
-K | Here of the anti-plane shear mode
 </symbols>
 <p>T1 does not use equilibrium or compatibility. It therefore also holds for fields that satisfy them. The field of T2 need not be compatible, so that T2 says nothing about a real crack with $n\lt3$.</p>
 
@@ -143,9 +119,8 @@ K | Here of the anti-plane shear mode
 <symbols>
 $\sigma_{xx},\ \sigma_{yy},\ \sigma_{xy},\ \sigma_{zz}$ | stresses, with $\ahead$ in the direction of growth, $\across$ across the crack and $z$ along the crack front | MPa
 displacement | Here $\displacement_y$, across the crack
-E
 </symbols>
-<p>T3 is weaker than T1. T1 bounds the flux on every small circle. T3 (a) bounds a mean, and a mean can vanish although the function has no limit (<a href="opening-mode-proof.html#swing">[[^opening-mode-proof]]</a>). The energy balance supplies the condition of (c).</p>
+<p>T3 is weaker than T1. T1 bounds the flux on every small circle. T3 (a) bounds a mean, and a mean can vanish although the function has no limit (<a href="opening-mode-conditions.html#swing">[[^opening-mode-conditions]]</a>). The energy balance supplies the condition of (c).</p>
 <div class="statement" id="plane-flux"><h3>Flux under the conditions of T3 and of the energy balance</h3><status kind="proved" by="CrackTipNotes.planeFlux_tendsto_zero_of_balanced CrackTipNotes.plane_flux_monotone"></status>
 <p>Let $n\ge3$, $E\gt0$, $\speed\gt0$ and $\norton\ge0$. If a crack satisfies conditions 1 to 6 and also the conditions of [[:e1]] in the plane, its flux vanishes at the tip: $\flux(r)\to0$ for $r\to0$.</p>
 <p class="note">In Lean, <a href="#lean-CrackTipNotes.plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and statement (c) then gives the limit.</p></div>
@@ -153,10 +128,7 @@ E
 <lean name="CrackTipNotes.plane_flux_monotone"></lean>
 <div class="statement"><h3>The condition on the exponent is needed in T3</h3><status kind="proved" by="CrackTipNotes.opening_limit CrackTipNotes.opening_flux"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $\disc\gt0$, $\KI\gt0$ and any $\nu$. The elastic field of a crack in the opening mode in plane strain satisfies conditions 1 to 6 of T3 with $\norton=0$, and $\flux(r)=(1-\nu^2)\KI^2/E$ on every circle.</p></div>
-<symbols>
-KI
-nu
-</symbols>
+<symbols></symbols>
 <lean name="CrackTipNotes.opening_limit"></lean>
 <lean name="CrackTipNotes.opening_flux"></lean>
 <p>For $\norton\gt0$ the need for $n\ge3$ in T3 is not proved. In the computed cases with $n=2$ and $n=2.5$ the flux levels off at a positive value over the computed distances (<a href="flux-numbers.html">[[^flux-numbers]]</a>).</p>
@@ -195,7 +167,7 @@ nu
 <status kind="open"></status>
 <ul>
 <li><b>Condition 3 is an assumption.</b> Whether every crack with equilibrium, compatibility and finite dissipation satisfies it is not known here.</li>
-<li><b>T3 for the flux itself.</b> Whether $\flux(r)\to0$ follows from conditions 1 to 6 alone is not known. The condition of (c) does not follow from them: <a href="opening-mode-proof.html#monotone">[[^opening-mode-proof]]</a> gives a field for which it fails. The balance [[:e1]] supplies it under further conditions.</li>
+<li><b>T3 for the flux itself.</b> Whether $\flux(r)\to0$ follows from conditions 1 to 6 alone is not known. The condition of (c) does not follow from them: <a href="opening-mode-conditions.html#monotone">[[^opening-mode-conditions]]</a> gives a field for which it fails. The balance [[:e1]] supplies it under further conditions.</li>
 <li><b>T3 for $n\lt3$ with creep.</b> For $\norton=0$ the condition $n\ge3$ is needed. Whether it is needed for $\norton\gt0$ is not known.</li>
 <li><b>Conditions 4 and 5 of T3.</b> Whether the theorem holds without vertical equilibrium or without the conditions on the line $\across=0$ is not known.</li>
 <li><b>Mixed mode, in-plane shear and plane stress</b> are covered by T3 but were not computed.</li>

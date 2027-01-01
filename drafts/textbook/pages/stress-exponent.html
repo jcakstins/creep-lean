@@ -4,27 +4,14 @@
 <h2>Question</h2>
 <p>The minimum creep rate is often described by $\minrate=\norton\sigma^n$ ([[@webster-1994]], eq. 2.1, p. 15). At the same $\norton$ and $n=3$ twice the stress makes creep $2^3=8$ times as fast, and with $n=10$ it makes it $2^{10}=1{,}024$ times as fast. In the heats HEDL2990 and C of Type 316H steel the minimum creep rate has exponents of 10.1 to 10.7 between 538 and 650 °C at 157 to 372 MPa. Published fits for tubes, plates and pipe of Grade 91 steel at 600 °C have exponents of 5.5 to 7.2 at 70 MPa and 11.5 to 15.1 at 160 MPa (<a href="exponent-data.html">[[^exponent-data]]</a>). <status kind="data"></status></p>
 <p>Tests of an affordable duration are made at a higher stress than that of service. Whether the exponent remains the same at the lower stress depends on its cause: a threshold stress, a second mechanism and a strength that decreases during the test lead to different creep rates outside the range of the tests.</p>
-<symbols>
-minrate
-norton
-sigma
-n
-</symbols>
+<symbols></symbols>
 <p><status kind="proved" by="StressExponentNotes.multiple StressExponentNotes.multipleCase">Proved: the factors 8 and 1,024, for $\minrate=\norton\sigma^n$</status></p>
 <lean name="StressExponentNotes.multiple"></lean>
 <lean name="StressExponentNotes.multipleCase"></lean>
 
 <h2>Classical result</h2>
 <p><a href="dislocation-creep.html">[[^dislocation-creep]]</a> derives $\rate=\dfrac{\mobility}{\taylor^2G^2}\,\sigma^3$ for dislocations that move through a viscous medium and whose density adjusts to the stress. With the stress and the shear modulus in pascals the creep rate results in 1/s. In this model the stress is compared only with the shear modulus. No other length or strength of the material appears. From $\sigma=\taylor G\burgers\sqrt\density$ follows the mean distance $1/\sqrt\density=\taylor G\burgers/\sigma$ of the dislocations, so that all distances in the model change in proportion to $1/\sigma$. [[^scaling-law]] shows that this property fixes the exponent under conditions that do not contain the special form of the model.</p>
-<symbols>
-rate
-mobility
-taylor
-G
-burgers
-sigma
-density
-</symbols>
+<symbols></symbols>
 <p><status kind="proved" by="StressExponentNotes.spacing">Proved: the mean distance, for $\sigma=\taylor G\burgers\sqrt\density$ with positive $\sigma$ and $\density$</status></p>
 <lean name="StressExponentNotes.spacing"></lean>
 
@@ -33,13 +20,7 @@ density
 <p>A property of the material, or of its present microstructure, that has the dimension of stress and enters the equation of the creep rate only through the ratio $\sigma/\strength$ of the applied stress to this property. An increase of the strength does not increase the creep rate unless stated otherwise. The elastic modulus, the yield strength and the tensile strength are not meant.</p>
 <h3>Characteristic length</h3>
 <p>A dimension $l$ of the microstructure that enters the equation of the creep rate and is not determined by the applied stress. A length $l$ is equivalent to the strength $G\burgers/l$, because $\sigma l/(G\burgers)=\sigma/(G\burgers/l)$.</p></div>
-<symbols>
-strength
-l
-G
-burgers
-sigma
-</symbols>
+<symbols></symbols>
 <div class="scroll"><table class="stack"><thead><tr><th>Quantity</th><th>Class</th><th>Reason</th></tr></thead><tbody>
 <tr><td>Stress at which a dislocation passes a row of particles without thermal activation, about $G\burgers/l$</td><td>strength</td><td>compared with the applied stress</td></tr>
 <tr><td>Friction stress, stress at which a dislocation separates from its solute atmosphere</td><td>strength</td><td>compared with the applied stress</td></tr>
@@ -48,12 +29,7 @@ sigma
 <tr><td>Annihilation distance, radius of the dislocation core</td><td>length</td><td>atomic dimension, does not follow the stress</td></tr>
 <tr><td>Mean distance of dislocations $1/\sqrt\density$, if it adjusts in proportion to $G\burgers/\sigma$</td><td>neither</td><td>determined by the stress</td></tr>
 <tr><td>Shear modulus $G$, Burgers vector $\burgers$ as a factor</td><td>neither</td><td>already contained in the elastic forces</td></tr></tbody></table></div>
-<symbols>
-boltzmann
-T
-activationvolume
-density
-</symbols>
+<symbols></symbols>
 <p><status kind="assumed">Assumption: obstacles after [[@frost-1982]], <work>Chapter 2</work>, solute atmospheres after [[@sandstrom-2024]], <work>Section 6.3</work>, atomic lengths after [[@zaiser-2014]], <work>Section 4</work></status></p>
 <p><status kind="proved" by="StressExponentNotes.lengthAsStrength">Proved: the equality of the ratios $\sigma l/(G\burgers)$ and $\sigma/(G\burgers/l)$</status></p>
 <lean name="StressExponentNotes.lengthAsStrength"></lean>
@@ -61,13 +37,8 @@ density
 <h2>Line of argument</h2>
 <figure data-figure="exponent-argument"></figure>
 <symbols>
-velocitypower
 baseexponent | Under the conditions of [[^scaling-law]] and without a length on the list, $\baseexponent=\velocitypower+2$
-Q
-QD
 strengthdrop | A value of 30 kJ/mol means 0.47 % per kelvin at 600 °C
-modulusdrop
-R
 $\Delta Q,\ \Delta n$ | differences of $Q$ and $n$ between two stresses at the same temperature | kJ/mol, none
 </symbols>
 
@@ -82,19 +53,13 @@ $\Delta Q,\ \Delta n$ | differences of $Q$ and $n$ between two stresses at the s
 <tr><td><a href="forms-of-law.html">Forms</a>: the exponent decreases with stress for a threshold, and increases for thermal activation, for parallel power laws with different exponents and, at stresses below the highest strength, for a bounded distribution of strengths</td><td>constant temperature, given form of the law</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="exponent-data.html">Grade 91 tubes and plates</a>: $\Delta Q/\Delta n$ is far above $\modulusdrop$</td><td>minimum creep rates, tubes 575 to 675 °C, plates 575 and 625 °C, forms examined in the draft</td><td><status kind="data">Data</status></td></tr></tbody></table></div>
 <symbols>
-scale
 lengtheffect | $\lengtheffect_i$ belongs to the length $l_i$
 strengtheffect | $\strengtheffect_j$ belongs to the strength $\strength_j$
-ratefactor
 form | Positive
 </symbols>
 
 <figure data-figure="structure-gap"></figure>
 <symbols>
-rate
-sigma
-n
-velocitypower
 $\sigma_0$ | stress at the points A and C of the graph | MPa
 </symbols>
 <div class="statement"><h3>Necessary condition for an exponent other than 3</h3><status kind="proved" by="StressExponentNotes.necessary"></status>
@@ -106,11 +71,7 @@ $\sigma_0$ | stress at the points A and C of the graph | MPa
 <p>In a simulation of edge dislocations a single strength gives a high exponent in the cases computed. The mobility of the dislocations is smaller by a factor $\slowdown$ as long as the magnitude of the force on them does not exceed $\burgers\,\strength$. Without the strength the quotient $\rate/\sigma^3$ is constant. With it the quotient increases steeply where the stress approaches the strength. The exponent is 3 plus the slope of $\ln(\rate/\sigma^3)$ against $\ln\sigma$. <status kind="computed"></status></p>
 <figure data-figure="exponent-simulation"></figure>
 <symbols>
-slowdown
 cell | Here as a multiple of $G\burgers/[2\pi(1-\nu)\sigma]$ | none
-nu
-strength
-rate
 </symbols>
 <p><status kind="proved" by="StressExponentNotes.excess">Proved: the exponent as 3 plus the slope of $\ln(\rate/\sigma^3)$, for a positive creep rate that has an exponent at the stress considered</status></p>
 <lean name="StressExponentNotes.excess"></lean>

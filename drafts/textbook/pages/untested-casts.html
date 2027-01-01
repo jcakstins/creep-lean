@@ -4,11 +4,7 @@
 <h2>Scores and exchangeable casts</h2>
 <p>A <em>score</em> is a number that is assigned to each cast by a rule that is fixed before the tests. A higher score is less favourable. An example is the scatter factor of [[damage-of-a-cast]], which follows from the life ratio and the ductility ratio of a creep test:</p>
 <eq id="factor">\scatterfactor=\max\!\left(\frac1\liferatio,\frac1\ductilityratio\right)</eq>
-<symbols>
-scatterfactor
-liferatio
-ductilityratio
-</symbols>
+<symbols></symbols>
 <p>The scores of a group of casts are <em>exchangeable</em> if every order of the casts has the same joint distribution. The order in which they are taken then carries no information. This is an assumption on the selection of the casts. It is fulfilled if the casts are drawn independently from one population.</p>
 <h3>Independent casts</h3><status kind="proved" by="Part9.exchangeable_of_independent"></status>
 <p>The scores of finitely many casts that are drawn independently, with one common distribution, are exchangeable.</p>
@@ -96,17 +92,12 @@ $\scatterfactor_{(j)}$ | $j$-th highest scatter factor of the tested casts | non
 $c$ | number of the component | none
 referencedamage | $\referencedamage_c$ is that of the component $c$
 finaltime | $\finaltime_c$ is that of the component $c$
-t
 </symbols>
 <p><b>Proof.</b> By the theorem on two casts in [[damage-of-a-cast]], with the reference material as the first cast, the damage of the last cast is at most $\scatterfactor_{m+1}\,\referencedamage_c(\finaltime_c)$ in every component. If any component exceeds [[:bound]], then $\scatterfactor_{m+1}\gt\scatterfactor_{(j)}$. Equation [[:rank]] gives the probability of this one event.</p>
 <lean name="Part9.untested_cast"></lean>
 <p>The limit $j/(m+1)$ does not depend on the number of components. All exceedances have one cause: the new cast is less favourable than the tested ones. The assessment needs one calculation of each component with the reference material and one factor.</p>
 <figure data-figure="casts-components"></figure>
-<symbols>
-scatterfactor
-liferatio
-ductilityratio
-</symbols>
+<symbols></symbols>
 <h3>Example</h3><status kind="computed"></status>
 <p>Groups of 20 casts were drawn from a lognormal distribution of $\liferatio$ and $\ductilityratio$ with the means, the variances and the correlation of 83 creep tests on Type 304 steel at 593 °C ([[@sikka-1975]], [[@lee-2026]]). Casts that creep more than 100 times as fast as the reference material were excluded from the draws. The first 19 casts of each group were treated as tested. In 3.6 % of 20,000 groups the damage of the last cast exceeded [[:bound]] with $j=1$ in at least one of the four components of [[damage-of-a-cast]] after 1000 hours. The proved limit is 5 %. For the single components the share is 3.5 % in the bar under constant stress, 0.66 % in the tube, 0.86 % in the plate and 0.11 % in the bar at constant length.</p>
 

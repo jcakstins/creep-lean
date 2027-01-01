@@ -11,12 +11,8 @@ $L_1,\ L_2$ | lengths of the creeping and of the elastic bar | m
 $F_1,\ F_2$ | cross-sections of the two bars | m²
 $E_2$ | Young's modulus of the elastic bar | MPa
 E | Here of the creeping bar
-startstress
 sigma | Here in the creeping bar at the time $t$
 strain | Here accumulated since the start of the dwell
-t
-followup
-varepsilon
 </symbols>
 <div class="statement"><h3>Theorem: follow-up factor of two bars</h3><status kind="proved" by="DwellNotes.series_follow_up DwellNotes.total_strain"></status>
 <p>Let $L_1$, $F_2$, $E$ and $E_2$ be positive and let [[:e1]] hold. Then</p>
@@ -40,14 +36,7 @@ varepsilon
 <eq id="e4">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\creeplaw(\sigma),\qquad \sigma(0)=\startstress</eq>
 <p>for $0\le t\lt\dwelltime$.</p>
 <p>A <em>dwell</em> is a continuous function $\sigma(t)$ that satisfies [[:e4]], where the derivative is taken to the right. $\creeplaw$ is the creep rate as a function of the stress only. The creep law then has no strain hardening. For a multiaxial stress state $\sigma$ is the equivalent stress $\mises$, $\strain$ the equivalent creep strain and $E$ is replaced by $\equivalentmodulus=3E/(2(1+\nu))$, if the directions of the stress do not change ([[@ainsworth-2006]]).</p>
-<symbols>
-creeplaw
-rate
-dwelltime
-mises
-equivalentmodulus
-nu
-</symbols>
+<symbols></symbols>
 <p>The equation gives a slope at every stress. Three dwells that differ only in the stress at the start show what follows from it.</p>
 <figure data-figure="dwells-in-order"></figure>
 <div class="statement"><h3>Theorem: properties of a dwell</h3><status kind="proved" by="Part1.dwell_unique Part1.dwell_bounds Part1.creepStrain_eq"></status>
@@ -100,8 +89,6 @@ $s$ | time as the variable of integration | h
 <p>The stress has fallen to the part $\relaxationratio\gt0$ of its initial value at the time $t\ge0$ exactly if</p>
 <eq id="e6">\frac{t}{t_0}=\relaxationratio^{\,1-n}-1</eq></div>
 <symbols>
-norton
-n
 relaxationratio | Here for the time $t$ as the end of the dwell
 $t_0$ | characteristic time of the relaxation | h
 </symbols>
@@ -127,9 +114,7 @@ $t_0$ | characteristic time of the relaxation | h
 <p>A part $\primarystress$ of the stress balances the external load and does not relax. The equation becomes</p>
 <eq id="e7">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\bigl(\creeplaw(\sigma)-\creeplaw(\primarystress)\bigr),\qquad \sigma(0)=\startstress</eq>
 <p>This is the form in [[@hughes-2019()]] (Eqs 8 to 10). Here $\followup$ refers to the creep strain in excess of that of the primary stress alone.</p>
-<symbols>
-primarystress
-</symbols>
+<symbols></symbols>
 <p>Only the excess of the creep rate over that of the primary stress relaxes the stress.</p>
 <figure data-figure="primary-excess"></figure>
 <div class="statement"><h3>Theorem: relaxation to the primary stress</h3><status kind="proved" by="Part1.floor_bounds Part1.floor_tendsto Part1.floor_creepStrain_eq"></status>

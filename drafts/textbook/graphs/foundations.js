@@ -29,7 +29,7 @@
     },
     legend: ({ n }) => [["line", "blue", `selected exponent, [[$n]] = ${n}`], ["line", "gold", "[[$n]] = 5, upper value that models of glide and climb typically predict"], ["dash", "ink", "[[$n]] = 3, model on this page"], ["dot", "ink", "reference stress [[$sigma]]_{0}"]],
     values: ({ n }) => [[n < 14 ? Book.num(1.1 ** n, 1) : Book.num(1.1 ** n, 0), "factor on the creep rate for a stress that is higher by 10 %"]],
-    caption: () => "Norton law [[$rate]] = *A* [[$sigma]]^{[[$n]]} with logarithmic axes. The exponent [[$n]] is the slope."
+    caption: () => "Norton law [[$rate]] = [[$norton]] [[$sigma]]^{[[$n]]} with logarithmic axes. The exponent [[$n]] is the slope."
   });
 
   // 1 Foundations: the chapters as a diagram, and a pipe under internal pressure
@@ -46,17 +46,17 @@
       };
       const down = (c, k, s) => { const x = X[c] + bw / 2; g.arrow(x, Y(k) + bh + 3, x, Y(k + 1) - 3, { colour: "soft" }); g.text(x + 9, Y(k) + bh + (step - bh) / 2 + 5, s); };
       g.text(X[0], 15, "Cracks", { soft: true }); g.text(X[1], 15, "Creep law", { soft: true });
-      box(0, 0, "crack-tip-fields", ["[[#crack-tip-fields]] Fields at a", "crack tip"], "elastic field, creep zone, *C*^{∗}", "ink"); box(1, 0, "creep-curve", ["[[#creep-curve]], [[#dislocation-creep]] Creep law,", "dislocation creep"], "measured [[$n]] and [[$Q]], model with [[$n]] = 3", "ink");
+      box(0, 0, "crack-tip-fields", ["[[#crack-tip-fields]] Fields at a", "crack tip"], "elastic field, creep zone, [[$Cstar]]", "ink"); box(1, 0, "creep-curve", ["[[#creep-curve]], [[#dislocation-creep]] Creep law,", "dislocation creep"], "measured [[$n]] and [[$Q]], model with [[$n]] = 3", "ink");
       box(0, 1, "crack-life", ["[[#crack-life]] Guaranteed life", "with cracks"], "lower bound of the time for crack growth", "blue"); box(0, 2, "crack-tip-energy", ["[[#crack-tip-energy]] Energy at a", "growing crack tip"], "energy that arrives at the tip for [[$n]] ≥ 3", "blue");
       box(0, 3, "crack-tip-exponent", ["[[#crack-tip-exponent]] Exponent in the", "fracture zone"], "which [[$n]] applies at a crack tip", "blue"); box(1, 1, "heats", ["[[#heats]] Heats and", "composition"], "strength and exponent of single heats", "blue");
       box(1, 2, "stress-exponent", ["[[#stress-exponent]] Origin of the", "high exponent"], "why [[$n]] is larger than 3", "blue"); box(1, 3, "strength-evolution", ["[[#strength-evolution]] Change of", "strength"], "microstructure that depends on stress", "blue");
       box(1, 4, "rupture-time-scale", ["[[#rupture-time-scale]] Creep rate and", "rupture"], "temperature dependence of both", "blue"); box(0, 4, "open-questions", ["[[#open-questions]] Open questions", "[[#sources]] Sources"], "for all chapters", "ink");
-      down(0, 0, "*C*^{∗}"); down(0, 2, "field for [[$n]] > 3"); down(1, 0, "[[$n]], [[$tr]]"); down(1, 2, small ? "strength [[$strength]]" : "strength [[$strength]] not constant"); down(1, 3, "[[$Q]], [[$tr]]");
+      down(0, 0, "[[$Cstar]]"); down(0, 2, "field for [[$n]] > 3"); down(1, 0, "[[$n]], [[$tr]]"); down(1, 2, small ? "strength [[$strength]]" : "strength [[$strength]] not constant"); down(1, 3, "[[$Q]], [[$tr]]");
       const side = (c, s, at) => { const x = c ? X[1] + bw : X[0], d = c ? 1 : -1, e = x + d * (m - 5); g.raw(`<path d="M${x} ${Y(0) + bh / 2}H${e}V${Y(2) + bh / 2}H${x + d * 3}" fill="none" stroke="var(--soft)" stroke-width="2"/>`); g.arrow(e, Y(2) + bh / 2, x + d * 3, Y(2) + bh / 2, { colour: "soft", head: 7 }); g.text(e - d * 7, Y(1) + bh + (step - bh) / 2 + 5, s, { at }); };
       side(0, "[[$K]], [[$sigma]]([[$r]])", "start"); side(1, "[[$n]] = 3", "end"); g.arrow(X[1] - 3, Y(3) + bh / 2, X[0] + bw + 3, Y(3) + bh / 2, { colour: "soft" });
     },
     legend: () => [["area", "ink", "foundations and lists"], ["area", "blue", "chapters with results"], ["arrow", "soft", "quantity or result that is used in the next chapter"]],
-    caption: () => "Diagram of the chapters. Each box opens the chapter. *C*^{∗}: crack tip parameter of steady creep. [[$K]]: stress intensity factor. [[$sigma]]([[$r]]): stress at the distance [[$r]] from the crack tip. [[$n]]: stress exponent. [[$Q]]: apparent activation energy. [[$tr]]: time to rupture."
+    caption: () => "Diagram of the chapters. Each box opens the chapter. [[$Cstar]]: crack tip parameter of steady creep. [[$K]]: stress intensity factor. [[$sigma]]([[$r]]): stress at the distance [[$r]] from the crack tip. [[$n]]: stress exponent. [[$Q]]: apparent activation energy. [[$tr]]: time to rupture."
   });
   Book.figure("steam-pipe", {
     alt: "Upper half of a pipe under internal pressure with the hoop stress in the wall", height: 330,
@@ -197,7 +197,7 @@
       a.area([[0, 0], ...p.map(q => [q ** n, q]), [0, 1]], { colour: "blue", fade: 0.14 }); a.area([...p.map(q => [q ** n, q]), ...p.map(q => [1.3 * q ** n, q]).reverse()], { colour: "red", fade: 0.35 });
       a.line(p.map(q => [q ** n, q]), { colour: "blue" }); a.line(p.map(q => [1.3 * q ** n, q]), { colour: "red" }); a.across(1, { colour: "soft" }); a.point(1, 1, { colour: "blue" }); a.point(1.3, 1, { colour: "red" }); a.label(0.06, 1, "constant load [[$load]]_{1}", { dy: -9 });
     },
-    legend: () => [["line", "blue", "steady creep with the crack length [[$cracklength]]"], ["line", "red", "steady creep with the crack length [[$cracklength]] + d[[$cracklength]]"], ["area", "blue", "creep power *[[$creeppower]]* at the crack length [[$cracklength]]"], ["area", "red", "increase d*[[$creeppower]]* = *C*^{∗} *B* d[[$cracklength]]"]],
+    legend: () => [["line", "blue", "steady creep with the crack length [[$cracklength]]"], ["line", "red", "steady creep with the crack length [[$cracklength]] + d[[$cracklength]]"], ["area", "blue", "creep power *[[$creeppower]]* at the crack length [[$cracklength]]"], ["area", "red", "increase d*[[$creeppower]]* = [[$Cstar]] *B* d[[$cracklength]]"]],
     values: ({ n }) => [[Book.num(1 / (n + 1), 2), "*[[$creeppower]]* / ([[$load]]_{1} *u̇*_{1}) = 1/([[$n]] + 1)"]],
     caption: () => "Calculation for *u̇* proportional to [[$load]]^{[[$n]]}. The increase of the displacement rate by 30 % for the longer crack is assumed. *B*: thickness. *u̇*_{1}: displacement rate at the load [[$load]]_{1} and the crack length [[$cracklength]]."
   });

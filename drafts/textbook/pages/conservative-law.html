@@ -6,22 +6,7 @@
 <eq id="e1">\ductility=\ductilityfactor\;(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
 <p>The scatter of the creep rate is expressed by the creep coefficient $\norton$ alone. All other quantities are the same for the whole band. The damage rate is $\damagerate=\rate/\ductility$, and the damage $\dwelldamage$ of the dwell is its integral over the time ([[^damage-maximum]]).</p>
 <symbols>
-dwelltime
-startstress
-finalstress
-sigma
-t
-rate
-norton
-n
-followup
 ductility | Here at the present creep rate and stress
-ductilityfactor
-ductilityrate
-ductilitystress
-damagerate
-dwelldamage
-damagerateexponent
 E | For a multiaxial stress state the equivalent modulus
 </symbols>
 <div class="statement" id="sensitivity"><h3>Theorem: derivative with respect to the creep coefficient</h3><status kind="proved" by="Part1.nortonSmdeDamage_hasDerivAt_A"></status>
@@ -65,7 +50,6 @@ meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
 <li><b>Between the two</b>, $0\lt\ductilityrate\lt1$, with $\ductilitystress\ge0$ and $\dwelltime\gt0$. Let $\worstratio$ be the relaxation ratio of the greatest damage ([[^damage-maximum]]). In a band from $\norton_1\gt0$ to $\norton_2\gt\norton_1$ the greatest damage is at $\norton_2$ exactly if the dwell with $\norton_2$ ends at $\finalstress\ge\worstratio\startstress$. It is at $\norton_1$ exactly if the dwell with $\norton_1$ ends at $\finalstress\le\worstratio\startstress$. Otherwise it is inside the band.</li>
 </ol></div>
 <symbols>
-worstratio
 $\norton_1,\ \norton_2$ | lowest and highest creep coefficient of the band | 1/(h MPa$^n$)
 </symbols>
 <p><b>Idea.</b> The first two cases follow from the signs in [[:e2]]. The third follows from the only maximum of the damage.</p>
@@ -87,8 +71,6 @@ $\norton_1,\ \norton_2$ | lowest and highest creep coefficient of the band | 1/(
 </ul>
 <symbols>
 $k$ | factor of the creep rate, the same at all stresses | none
-creeplaw
-primarystress
 </symbols>
 <p>In Lean <code>h</code> is the damage rate as a function of the stress.</p>
 <lean name="Part1.dwellDamage_mono_creepRate_of_stressOnly"></lean>
@@ -125,14 +107,10 @@ $\ductilityrate',\ \ductilitystress'$ | exponents of the second ductility | none
 <eq id="e6">\begin{aligned}\ductility&=\ductilityfactor\,(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}\,\euler^{-\heldratio\,\startstress/\sigma},\\ \heldratio&=\Bigl(\alpha+\frac{3\beta}{2}\Bigr)\frac{\sigma_{\mathrm H}}{\startstress}\end{aligned}</eq>
 <p>with $\sigma$ for the equivalent stress. All constant factors of [[:e5]] are contained in $\ductilityfactor$. <status kind="proved" by="Part1.smde_mul_multiaxialFactor"></status></p>
 <symbols>
-mises
 $\sigma_{\mathrm I}$ | largest principal stress | MPa
 $\sigma_{\mathrm m}$ | mean stress: one third of the sum of the principal stresses | MPa
 $\sigma_{\mathrm H}$ | part of the mean stress that stays constant during the dwell | MPa
 $\alpha,\ \beta$ | constants of the multiaxial factor, material data | none
-heldratio
-criticalheld
-euler
 </symbols>
 <lean name="Part1.smde_mul_multiaxialFactor"></lean>
 <details class="more"><summary>Definitions in Lean: equivalent stress, multiaxial factor and ductility with a held mean stress</summary>
@@ -157,8 +135,6 @@ euler
 <li><h4>Third statement</h4><p>The damage never decreases exactly if $g\ge0$ for all $\relaxationratio$ between 0 and 1. Divide $g$ by $\euler^{\heldratio/\relaxationratio}$. The second term becomes the integral of $z^{\,\damagepower-1}\euler^{-\heldratio(1/\relaxationratio-1/z)}$, which does not increase with $\heldratio$. The values of $\heldratio$ with $g\ge0$ therefore form an interval without an upper end, and it is closed because the expression is continuous in $\heldratio$. It contains $1+\ductilitystress-\ductilityrate$ by the first statement. It does not contain 0, because without a held mean stress the damage has a maximum and decreases beyond it ([[^damage-maximum]]). Its lower end is $\criticalheld$.</p></li>
 </ol>
 <symbols>
-relaxationratio
-damagepower
 $z$ | stress divided by the stress at the start, as the variable of integration | none
 $C$ | factor of the damage without $\norton$: $\followup\startstress^{\,\damagepower}/(E\,\ductilityfactor)$ | (1/(h MPa$^n$))$^{\ductilityrate}$
 $J(\relaxationratio)$ | integral over the relative stress | none
@@ -174,7 +150,6 @@ $M$ | any positive number | MPa$^{\damagerateexponent}$
 <figure data-figure="held-stress"></figure>
 <symbols>
 refdamage | Here with the ductility [[:e6]], which contains the factor $\euler^{-\heldratio}$ at the start of the dwell
-mastermaximum
 </symbols>
 <h3>Size of the critical value</h3><status kind="computed"></status>
 <p>For $n=8.2$, $\ductilityrate=0.28$ and $\ductilitystress=0$ the critical held ratio is 0.198, and the theorem guarantees only that it is at most 0.72. With the constants that [[@spindler-2004()]] recommends where the ductility depends on the creep rate, $\alpha+3\beta/2=3.94$. The critical held mean stress is then 5 % of the stress at the start. In uniaxial tension the mean stress is one third of the stress. A small part of the mean stress that does not relax is thus sufficient to make the highest creep coefficient conservative for these exponents. For the stress-modified ductility of one cast of Type 316H steel, $\ductilityrate=0.8366$ and $\ductilitystress=4.334$ with $n=6.1$ (from data in [[@spindler-2006]]), the critical ratio is 3.1, and the corresponding held mean stress is 79 % of the stress at the start.</p>

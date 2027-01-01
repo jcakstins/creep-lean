@@ -1,7 +1,8 @@
 // The quantities of the book. symbols.json gives each its symbol, its meaning and its unit, once: {name: {symbol, meaning, unit}}.
 // A text refers to a quantity by its name, so that a change in symbols.json reaches every page:
 //   in a formula    \name, or the letter itself if the name is one letter
-//   in <symbols>    a line "name", "name | further words", or "name | further words | unit" if the unit is another one on this page
+//   in <symbols>    "name | further words", or "name | further words | unit" if the unit is another one on this page. A list has the
+//                   quantities above it by itself (lib/nomenclature.js), so that a line says only what symbols.json does not say
 //   in a graph      [[$name]]
 // A symbol can contain other quantities by their names, as in \rate_{\min}, and with the backslash also if the name is one letter: \Q_D.
 const LIST = /<symbols>([\s\S]*?)<\/symbols>/g;
@@ -12,7 +13,7 @@ const GREEK = {
 };
 const ACCENTS = { bar: "\u0304", hat: "\u0302", tilde: "\u0303", dot: "\u0307" }; // Unicode puts them behind their letter
 /** The pieces of a formula: a line break or a word as a whole, a command, a letter. */
-const PIECE = /\\\\(?:\[[^\]]*\])?|\\(?:mathrm|text|operatorname\*?|begin|end|hspace)\s*(?:\{[^{}]*\}|[A-Za-z])|\\[A-Za-z]+|[A-Za-z]/g;
+const PIECE = /\\\\(?:\[[^\]]*\])?|\\(?:mathrm|text|operatorname\*?|begin|end|hspace)\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}|[A-Za-z])|\\[A-Za-z]+|[A-Za-z]/g;
 
 /** A quantity as the source of a formula writes it. */
 const written = (name) => (name.length === 1 ? name : `\\${name}`);
@@ -45,7 +46,10 @@ const printed = (tex, symbols, inside = []) =>
 
 /** The symbol of a quantity in the markup of the graphs (lib/book.js). It follows from the formula, so that no symbol is written twice.
  * A backslash is left where the markup has no sign for it. */
-function markup(name, symbols) {
+const markup = (name, symbols) => markupOf(written(name), symbols);
+
+/** The same for a symbol that a page defines. */
+function markupOf(symbol, symbols) {
   const signs = (tex) =>
     tex
       .replace(/\\(bar|hat|tilde|dot)\s*(\{[^{}]*\}|\\[A-Za-z]+|\w)/g, (_, accent, letter) => letter + ACCENTS[accent])
@@ -54,7 +58,7 @@ function markup(name, symbols) {
       .replace(/[{}\s]/g, "");
   // Small letters and \varPi are slanted in a formula, capital Greek letters are upright.
   const slanted = (tex) => signs(tex.replace(/\\var(Gamma|Pi|Phi)/g, "*\\$1*")).replace(/ε\u0307/g, "@").replace(/[a-zA-Zα-ωϑϕϱϵℓ]\p{M}?/gu, "*$&*");
-  const parts = printed(written(name), symbols).split(/([_^]\s*(?:\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\\[A-Za-z]+|\S))/);
+  const parts = printed(symbol, symbols).split(/([_^]\s*(?:\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\\[A-Za-z]+|\S))/);
   return parts.map((part, i) => (i % 2 ? `${part[0]}{${signs(part.slice(1))}}` : slanted(part))).join("");
 }
 
@@ -93,12 +97,4 @@ function rows(list, symbols) {
 /** All lines of the lists of a page. */
 const listed = (source, symbols) => [...source.matchAll(LIST)].flatMap((m) => rows(m[1], symbols));
 
-/** A page whose lists of symbols give the meaning and the unit on every line. A review is of this text: a new meaning in
- * symbols.json ends it, and a new symbol does not. */
-const spelledOut = (source, symbols) =>
-  source.replace(LIST, (_, list) => {
-    const lines = rows(list, symbols).map(({ symbol, meaning, unit }) => [`$${symbol}$`, meaning, unit].filter(Boolean).join(" | "));
-    return `<symbols>\n${lines.join("\n")}\n</symbols>`;
-  });
-
-module.exports = { LIST, GREEK, PIECE, written, quantities, printed, markup, inGraph, rows, listed, spelledOut };
+module.exports = { LIST, GREEK, PIECE, written, quantities, printed, markup, markupOf, inGraph, rows, listed };

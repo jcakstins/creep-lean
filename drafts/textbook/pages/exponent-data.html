@@ -6,17 +6,11 @@
 <eq id="e1">\strengthdrop = -R\,T^2\,\frac{\dd\ln \strength}{\dd T}</eq>
 <symbols>
 strengthdrop | A value of 30 kJ/mol means 0.47 % per kelvin at 600 °C
-R
-T
-strength
 </symbols>
 <p>Two relations follow for one strength that depends on temperature only. <a href="temperature-test.html">[[^temperature-test]]</a> gives the proofs and all conditions.</p>
 <eq id="e2">Q - \QD = \strengthdrop\,(n-\baseexponent)</eq>
 <eq id="e3">Q_2 - Q_1 = \strengthdrop\,(n_2-n_1)</eq>
 <symbols>
-Q
-QD
-n
 baseexponent | For a velocity of the dislocations proportional to the force, $\baseexponent=3$ under the conditions of [[^scaling-law]] and without a length on the list
 $n_1,\ n_2$ | stress exponents at two stresses and the same temperature | none
 $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperature | kJ/mol
@@ -34,12 +28,9 @@ $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperat
 <eq id="e5">\modulusdrop = \frac{R\,T^2\,c/T_{\mathrm{M}}}{1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}}</eq></div>
 <symbols>
 modulusdrop | It holds for every strength that is proportional to the shear modulus
-G
 $G_{300}$ | shear modulus at 300 K | MPa
 $c$ | relative decrease of the modulus per $T_{\mathrm{M}}$ | none
 $T_{\mathrm{M}}$ | melting temperature of iron, used as the unit of temperature in the table | K
-R
-T
 </symbols>
 <ol class="proof"><li><h4>Logarithm and derivative</h4>
 <p>$\ln G=\ln G_{300}+\ln[1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}]$. The first term is constant. The chain rule gives</p>
@@ -65,9 +56,6 @@ T
 </tbody></table></div>
 <symbols>
 $p$ | probability of a result at least as extreme if the sign were a matter of chance | none
-sigma
-n
-Q
 strengthdrop
 modulusdrop
 </symbols>
@@ -102,13 +90,8 @@ modulusdrop
 <p>Descriptions (ii) and (iii) have the form</p>
 <eq id="e6">\ln\minrate = -\frac{Q'}{R\,T} + \Phi\bigl(\ln\sigma-\ln \strength(T)\bigr)</eq>
 <symbols>
-minrate
 $Q'$ | activation energy at a constant ratio $\sigma/\strength$, a free constant | kJ/mol
 $\Phi$ | common curve of all temperatures. In the fits it is a polynomial of the second or third degree. It contains the constant factor | none
-R
-T
-sigma
-strength
 </symbols>
 <figure data-figure="reduced-curve"></figure>
 <div class="statement"><h3>One curve for all temperatures</h3><status kind="proved" by="StrengthNotes.oneCurve"></status>
@@ -122,10 +105,6 @@ ratefactor | It is proportional to the coefficient of diffusion. Its activation 
 form | Positive
 baseexponent
 $T_{\mathrm{a}},\ T_{\mathrm{b}}$ | ends of the range of temperature | K
-QD
-strengthdrop
-rate
-strength
 </symbols>
 <ol class="proof">
 <li><h4>Integrate the definition of $\strengthdrop$</h4>
@@ -142,7 +121,6 @@ strength
 </ol>
 <symbols>
 $c_s,\ c_D$ | constants of integration | none
-logratio
 </symbols>
 <lean name="StrengthNotes.oneCurve"></lean>
 <lean name="StrengthNotes.strengthIntegral"></lean>
@@ -151,7 +129,6 @@ logratio
 <eq id="e9">\begin{aligned}\strengthdrop &= \frac{Q_{\mathrm{g}}-Q_{\mathrm{f}}}{m_2-m_1}\\ Q' &= Q_{\mathrm{f}}-m_1\,\strengthdrop\end{aligned}</eq>
 <p>The strength $\strength(T)$ is the stress at which both rates are equal.</p></div>
 <symbols>
-euler
 $m_1,\ m_2$ | stress exponents of the two power laws | none
 $Q_{\mathrm{f}},\ Q_{\mathrm{g}}$ | activation energies of the two power laws | kJ/mol
 $A_1,\ A_2$ | logarithms of the constant factors | none
@@ -174,19 +151,13 @@ $A_1,\ A_2$ | logarithms of the constant factors | none
 <h2>Grade 91 steel</h2>
 <figure data-figure="g91-rates"></figure>
 <symbols>
-minrate
-sigma
-n
-Q
 strengthdrop | Here in description (iii)
-modulusdrop
 </symbols>
 <datatable file="tables" name="grade-91"></datatable>
 <p class="note">Columns (i) to (iv): AICc above that of the best of the four descriptions.</p>
 <p>The next graph shows what the value of $\strengthdrop$ means. The stress of each test is divided by the strength at its temperature. For the correct $\strengthdrop$, the points of all temperatures fall on one curve.</p>
 <figure data-figure="g91-scale"></figure>
 <symbols>
-$T_{\mathrm{m}}$ | mean temperature of the tests of one product, used as the reference | K
 $\strength(T_{\mathrm{m}})/\strength(T)$ | ratio of the strengths at the reference temperature and at the temperature of the test | none
 $Q'$ | activation energy at constant ratio of stress and strength | kJ/mol
 $\Phi$ | common curve of equation [[:e6]] | none
@@ -210,8 +181,6 @@ $\Phi$ | common curve of equation [[:e6]] | none
 <symbols>
 rapidexponent | Here equal at both stresses
 rapidenergy | Here equal at both stresses
-changeenergy
-ratioeffect
 $Q_1,\ Q_2,\ n_1,\ n_2$ | activation energies and exponents of the minimum creep rate at two stresses | kJ/mol, none
 </symbols>
 <p><status kind="proved" by="StressExponent.twoStressesSoftening">Proved: relation [[:e10]], for the laws of statement 7 (e) of [[temperature-test]]</status></p>
@@ -222,21 +191,13 @@ $Q_1,\ Q_2,\ n_1,\ n_2$ | activation energies and exponents of the minimum creep
 <p>By equation [[:e8]], $\QD=Q'+\baseexponent\,\strengthdrop$. The value depends on the exponent $\baseexponent$, which these tests do not determine. For $\baseexponent=3$, description (iii) requires a rate-controlling process with these activation energies:</p>
 <datatable file="tables" name="activation-energies"></datatable>
 <symbols>
-QD
-$Q'$ | activation energy at constant ratio of stress and strength | kJ/mol
-baseexponent
 strengthdrop
 </symbols>
 <p><status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> Self-diffusion in ferrite has 251 kJ/mol. For $\baseexponent=3$ a strength that decreases rapidly with temperature therefore does not explain the whole activation energy of Grade 91. For a smaller $\baseexponent$ the conclusion can differ: for the tubes, $Q'=375-3\cdot47=234$ kJ/mol, and $\baseexponent\approx0.4$ gives 251 kJ/mol.</p>
 
 <h2>Two ranges of stress in published results</h2>
 <figure data-figure="two-ranges"></figure>
-<symbols>
-n
-Q
-$\Delta n,\ \Delta Q$ | differences of $n$ and $Q$ between the higher and the lower range of stress | none, kJ/mol
-modulusdrop
-</symbols>
+<symbols></symbols>
 <div class="box"><h3>Example: tubes of Grade 91 at 600 °C</h3>
 <p>The fits of the source give $n_1=5.53$ and $Q_1=528$ kJ/mol at 70 MPa, and $n_2=13.6$ and $Q_2=760$ kJ/mol at 160 MPa. Relation [[:e3]] gives</p>
 <eq>\strengthdrop = \frac{760-528}{13.6-5.53} = 29\ \mathrm{kJ/mol}</eq>
@@ -245,25 +206,15 @@ modulusdrop
 
 <h2>Type 316H steel</h2>
 <figure data-figure="h316-rates"></figure>
-<symbols>
-minrate
-sigma
-n
-</symbols>
+<symbols></symbols>
 <p>For each pair of neighbouring temperatures, $n$ and $Q$ are evaluated at the centre of the range of stress that both share. $Q$ is the finite difference</p>
 <eq id="e11">Q = R\,\frac{\ln\bigl[\minrate(\sigma,T_{\mathrm{b}})/\minrate(\sigma,T_{\mathrm{a}})\bigr]}{1/T_{\mathrm{a}}-1/T_{\mathrm{b}}}</eq>
 <symbols>
 $T_{\mathrm{a}},\ T_{\mathrm{b}}$ | lower and higher test temperature | K
-minrate
-sigma
-Q
-R
 </symbols>
 <p>In the present tests $n$ varies little with stress at one temperature, so that relation [[:e3]] has little to compare. Relation [[:e2]] remains, and it contains $\QD$.</p>
 <figure data-figure="h316-line"></figure>
 <symbols>
-QD
-strengthdrop
 baseexponent | Here 3
 </symbols>
 <div class="statement"><h3>Result for Type 316H, 538 to 650 °C</h3><status kind="data">Supported by data, for the two heats evaluated</status>
@@ -274,7 +225,6 @@ baseexponent | Here 3
 <li>thermally activated bypass of obstacles proportional to the modulus.</li>
 </ol></div>
 <symbols>
-chisquare
 $p$ | probability of a larger $\chisquare$ if one value holds for all pairs | none
 </symbols>
 <p>Two pairs of temperatures of heat USS 373 between 593 and 816 °C are left out because of their errors, which exceed 1 in $n$. The two pairs of one heat share the tests at one temperature, and the value above treats them as independent. With their covariance it is $464\pm10$ kJ/mol ($p=0.21$), and with the two other pairs in addition $460\pm10$ kJ/mol ($p=0.14$). The result does not depend on these choices.</p>
@@ -287,16 +237,11 @@ $p$ | probability of a larger $\chisquare$ if one value holds for all pairs | no
 <figure data-figure="theta-ranges"></figure>
 <symbols>
 strengthdrop | Here in description (iii)
-modulusdrop
 </symbols>
 
 <h2>Type 304 steel</h2>
 <figure data-figure="casts-304"></figure>
-<symbols>
-minrate
-sigma
-n
-</symbols>
+<symbols></symbols>
 <p>With one exponent for all casts and a separate level for each cast and condition, the exponent is $3.9\pm2.1$ at 69 to 117 MPa (4 casts, 9 tests) and $12.0\pm0.9$ at 207 to 241 MPa (33 combinations of cast and condition, 77 tests). The difference is $8.1\pm2.2$ ($p=0.01$). In the same four casts alone it is $7.1\pm4.1$ and not significant ($p=0.13$). The comparison was made after the data had been seen. A variation of the exponent with stress is therefore indicated but not established.</p>
 
 <h2>Explanations excluded and explanations that remain</h2>

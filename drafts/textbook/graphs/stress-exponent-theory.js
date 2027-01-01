@@ -319,10 +319,10 @@
   // ---------------------------------------------------------------- forms of the law
   const coth = y => cosh(y) / sinh(y);
   const forms = (b, S) => [
-    { c: "red", n: x => 3 * x / (x - 1), P: x => (1 - 1 / x) ** 3, from: 1.001, text: "threshold stress: ([[$sigma]] − [[$strength]])^{3}" },
-    { c: "gold", n: x => 3 + x * coth(x), P: x => sinh(x) / sinh(1), text: "[[$sigma]]^{3} sinh([[$sigma]]/[[$strength]])" },
-    { c: "blue", n: x => { const f = x ** b * (1 - 1 / S); return 3 + b * f / (f + 1 / S); }, P: x => x ** b * (1 - 1 / S) + 1 / S, to: 1, text: `bounded distribution with the highest strength [[$strength]], [[$ratioeffect]] = ${b}, *S* = ${S}` },
-    { c: "violet", n: x => 3 + b * x ** b / (1 + x ** b), P: x => (1 + x ** b) / 2, text: `two parallel power laws, exponents 3 and ${3 + b}, equal rates at [[$strength]]` }];
+    { c: "red", n: x => 3 * x / (x - 1), P: x => (1 - 1 / x) ** 3, from: 1.001, text: "threshold stress: ([[$sigma]] − *s*)^{3}" },
+    { c: "gold", n: x => 3 + x * coth(x), P: x => sinh(x) / sinh(1), text: "[[$sigma]]^{3} sinh([[$sigma]]/*s*)" },
+    { c: "blue", n: x => { const f = x ** b * (1 - 1 / S); return 3 + b * f / (f + 1 / S); }, P: x => x ** b * (1 - 1 / S) + 1 / S, to: 1, text: `bounded distribution with the highest strength *s*, [[$spread]] = ${b}, *S* = ${S}` },
+    { c: "violet", n: x => 3 + b * x ** b / (1 + x ** b), P: x => (1 + x ** b) / 2, text: `two parallel power laws, exponents 3 and ${3 + b}, equal rates at *s*` }];
   Book.figure("form-curves", {
     alt: "Stress exponent against the ratio of stress and strength for four forms of the creep law", height: 430,
     controls: { b: { label: "Exponent [[$spread]] of the distribution and excess of the second power law", min: 2, max: 12, step: 1, value: 7 }, q: { label: "Reduction factor *S* of the distribution", min: 1, max: 4, step: 0.5, value: 2, show: q => many(10 ** q) } },

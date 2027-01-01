@@ -7,13 +7,8 @@
 <symbols>
 sigma | Here in the wall without the crack, at the place of the crack
 t | Here since the start of the dwell
-startstress
-finalstress
-dwelltime
 E | For a multiaxial stress state the equivalent modulus
 followup | Here constant
-rate
-pointpower
 cracklength | Here the depth of a surface crack
 </symbols>
 <div class="statement" id="work"><h3>Theorem: creep work of a dwell</h3><status kind="proved" by="Part6.relaxation_work"></status>
@@ -32,7 +27,6 @@ strain | Here accumulated since the start of the dwell
 <eq id="e3">\growthload=\int_0^{\dwelltime}\pointpower^{\growthexponent}\,\dd t,\qquad \pointpower=\sigma\,\rate</eq>
 <symbols>
 growthload | Here of one dwell
-growthexponent
 </symbols>
 <div class="statement" id="anylaw"><h3>Theorem: bound on the growth load of a dwell</h3><status kind="proved" by="Part6.growthLoad_le_work Part6.dwell_growthLoad_le"></status>
 <p>Let $0\lt\growthexponent\le1$ and $\dwelltime\gt0$.</p>
@@ -65,19 +59,13 @@ $\bar\pointpower$ | mean of the creep power per volume over the dwell | MJ/(m³ 
 </ol>
 <figure data-figure="dwell-growth"></figure>
 <p>The creep rate can be changed in the graph by a factor of ten thousand. The growth load stays below the bound, for Norton creep and for primary creep. The table gives the growth load as a part of the bound for a published law with primary and secondary creep, for dwells from 300 MPa.</p>
-<symbols>
-relaxationratio
-</symbols>
+<symbols></symbols>
 <div class="scroll"><datatable file="load-history" name="dwells"></datatable></div>
 <p>In these cases the bound is too high by a factor of about two to three. It increases with the length of the dwell only as $\dwelltime^{\,1-\growthexponent}$, by a factor of 1.4 for a dwell ten times as long.</p>
 
 <h2>Dwell with a primary stress</h2><status kind="computed"></status>
 <p>The bound does not hold if a part $\primarystress$ of the stress balances an external load. This part does not relax, and the external load supplies work as long as the hold lasts. The stress follows equation [[elastic-follow-up:e7]] of [[elastic-follow-up]] in place of [[:e1]]. The table compares dwells of 10 000 h from 300 MPa with $\followup=1$ and Norton creep with $n=8.2$. The growth loads are in h (MJ/(m³ h))$^{0.85}$.</p>
-<symbols>
-primarystress
-n
-norton
-</symbols>
+<symbols></symbols>
 <div class="scroll"><datatable file="load-history" name="primary"></datatable></div>
 <p>The bound [[:e5]] is 1.2 for the first column of growth loads. Without a primary stress a hundred times the creep coefficient reduces the growth load. With a primary stress the same change increases it by a factor of 45, and every value exceeds the bound. Such a dwell needs the creep law.</p>
 
@@ -86,13 +74,8 @@ norton
 <p>After an elastic start the field at the tip is at first that of the elastic crack, and it is stronger than in steady creep. For a stationary crack in power-law creep its excess decreases as $1/t$. The parameter $\Ct$ is taken as the sum of the steady value and this term:</p>
 <eq id="e6">\Ct=\pointpower\,\drivinglength+\frac{\elasticlength\,\startstress^2}{(n+1)\,E\,t}</eq>
 <symbols>
-Ct
-Cstar
-drivinglength
 elasticlength | Here of the stress at the start of the dwell
-K
 ductility | Here at the tip of the crack, constant during the dwell
-ductilegrowth
 </symbols>
 <p>Here $\elasticlength\startstress^2=K^2$. In plane strain the elastic energy release rate contains a factor below 1 that is omitted, which makes the term slightly too large. The crack grows in the dwell by $\ductilegrowth/\ductility$ times the integral of $(\Ct)^{\growthexponent}$.</p>
 <div class="statement" id="transient"><h3>Theorem: bound with the transient</h3><status kind="proved" by="Part6.growthLoad_add_transient_le Part6.dwell_growthLoad_with_transient_le"></status>
@@ -142,7 +125,6 @@ ductilityrate | Here only the number $1-\growthexponent$
 ductilitystress | Here only the number $\growthexponent$
 mastercurve | Here the same function with the two exponents of [[:e9]]. It gives the growth load
 damagepower | Here $(n+1)\,\growthexponent-n+1$
-worstratio
 </symbols>
 <div class="statement" id="norton"><h3>Theorem: growth load of a dwell with Norton creep</h3><status kind="proved" by="Part6.norton_growthLoad_eq Part6.norton_growthLoad_eq_log Part6.norton_growthLoad_le_worst Part6.norton_relaxes_to"></status>
 <p>Let the creep law be $\rate=\norton\sigma^n$ with $n\gt1$, let $E$, $\norton$, $\followup$, $\startstress$ and $\dwelltime$ be positive, and let there be no primary stress and no transient. Let $\relaxationratio=\finalstress/\startstress$ and $\damagepower=(n+1)\,\growthexponent-n+1$.</p>

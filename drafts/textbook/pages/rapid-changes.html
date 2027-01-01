@@ -8,8 +8,6 @@
 <symbols>
 rapidexponent | From the creep rates before and after a small rapid change
 minexponent | From separate tests at several stresses
-rate
-minrate
 sigma | $\sigma_0$ is its value before the change
 </symbols>
 <div class="statement"><h3>Same microstructure at all stresses</h3><status kind="proved" by="StrengthNotes.sameMicrostructure"></status>
@@ -35,29 +33,19 @@ $z_0$ | common value of the microstructure near the stress considered | -
 <eq id="e3">\begin{aligned} L &= d(T) + \baseexponent\,\logstress\\ &\quad + F\Bigl(\logstress - \zeta(T) - \durationlaw\bigl(L+\tfrac{\changeenergy}{RT}\bigr)\Bigr)\end{aligned}</eq>
 <symbols>
 $L$ | logarithm of the minimum creep rate, $L=\ln\minrate$, a function of $\logstress$ and $T$ | none
-logstress | $\logstress=\ln\sigma$
-T
-R
 $d(T)$ | logarithm of the rate factor. Its activation energy is $\QD$: $\dd d/\dd T = \QD/(RT^2)$ | none
-QD
-baseexponent
 $F$ | logarithm of the dependence on the ratio of stress and strength, any function with a derivative at the state considered | none
 $\zeta(T)$ | part of the logarithm of the strength that depends on temperature only, with $\dd\zeta/\dd T=-\strengthdrop/(RT^2)$ | none
 strengthdrop | Here of this part of the strength
-durationlaw
-changeenergy
-strength
 </symbols>
 
 <figure data-figure="duration-solution"></figure>
 <symbols>
 $L_0$ | logarithm of the minimum creep rate before the increase of the stress | none
-minrate
 sigma
 minexponent
 rapidexponent
 ratioeffect | Here the derivative $F'$
-durationeffect
 </symbols>
 <div class="statement"><h3>Theorem 13 (a). Exponent and activation energy after a rapid change</h3><status kind="proved" by="StressExponent.rapidChange StressExponent.softening"></status>
 <p>Let $L$ satisfy equation [[:e3]] for all stresses near $\sigma$ at the temperature $T$, and for all temperatures near $T$ at the stress $\sigma$. Let $L$ have the exponent $\minexponent$ and the activation energy $\minenergy$ there. Let $F$ and $\durationlaw$ have the derivatives $\ratioeffect$ and $\durationeffect$ at this state, and let $d$ and $\zeta$ be differentiable at $T$.</p>
@@ -66,10 +54,6 @@ durationeffect
 <symbols>
 ratioeffect | Here the derivative $F'$: increase of $L$ per unit increase of the logarithm of stress over strength
 durationeffect | $\durationeffect=\durationlaw'$, per unit increase of $L$. Positive if slow tests have a lower strength
-minexponent
-minenergy
-rapidexponent
-rapidenergy
 </symbols>
 <p><b>Idea of the proof.</b> Equation [[:e3]] contains $L$ on both sides. Differentiation gives a linear equation for each of the two derivatives of $L$. The same is then done for the function in which $\durationlaw$ is frozen. Both results contain the same term, $\baseexponent+\ratioeffect$ or $\QD+\ratioeffect\strengthdrop$.</p>
 <ol class="proof">
@@ -92,7 +76,6 @@ rapidenergy
 <p>Insert the results of steps 1 and 2 for $\baseexponent+\ratioeffect$ and $\QD+\ratioeffect\strengthdrop$. Equation [[:e4]] follows.</p></li>
 </ol>
 <symbols>
-euler
 $z$ | logarithm of the change of strength, held constant during the rapid change | none
 $y$ | logarithm of the stress after the change | none
 $T'$ | temperature after the change | K
@@ -113,13 +96,8 @@ $M$ | logarithm of the creep rate after the change at constant microstructure | 
 <p>A different cause is a substructure of dislocations that depends on the ratio of the stress to a reference strength, not on the duration. The logarithm of the strength is then $\zeta(T)+g(\logratio)$ with $\logratio=\logstress-\zeta(T)$.</p>
 <figure data-figure="change-history"></figure>
 <symbols>
-rate
-sigma
 $\dot\varepsilon_0^{\mathrm c},\ \sigma_0$ | creep rate and stress before the change | 1/h, MPa
 $\gamma$ | part of a small change of $\ln\sigma$ that the logarithm of the strength follows after the adaptation | none
-rapidexponent
-minexponent
-baseexponent
 ratioeffect
 </symbols>
 <div class="statement"><h3>Theorem 14. Strength that follows the stress</h3><status kind="proved" by="StressExponent.substructure"></status>
@@ -135,8 +113,6 @@ $\gamma$ | derivative $g'$. $\gamma=0$: constant strength. $\gamma=1$: strength 
 logratio | Here of stress and reference strength
 strengthdrop | Here of the reference strength $\euler^{\zeta(T)}$, and not of the strength itself
 logstress
-baseexponent
-ratioeffect
 $d,\ F,\ \zeta$ | as above | none
 </symbols>
 <ol class="proof">
@@ -154,11 +130,7 @@ $d,\ F,\ \zeta$ | as above | none
 </ol>
 <symbols>
 $\logratio_0$ | value of $\logratio$ before the change | none
-$y$ | logarithm of the stress after the change | none
-minenergy
 QD | Here of the rate factor
-R
-T
 </symbols>
 <p>In Lean, steps 3 and 4 are an application of Theorem 3, with $F(\logratio-g(\logratio))$ as the function of the ratio. The sentence on the rapid change concerns the stress only. No statement on $\rapidenergy$ is proved for this law.</p>
 <lean name="StressExponent.substructure"></lean>
@@ -178,7 +150,6 @@ $\Delta Q,\ \Delta n$ | differences of $\minenergy$ and $\minexponent$ between t
 <symbols>
 $c_0$ | constant at the given temperature | none
 logstress | Here before the change
-$y$ | logarithm of the stress after the change | none
 $\zeta_0$ | logarithm of the strength, constant during the change | none
 ratioeffect | Here the derivative of $F$
 </symbols>
@@ -248,8 +219,6 @@ $L_1,\ L_2$ | logarithms of the two measured creep rates | none
 <lean name="StrengthNotes.internalStress"></lean>
 <symbols>
 $\sigma_{\mathrm{int}}$ | internal stress as defined by the tangent. Published values are between 0.83 and 0.96 of the stress | MPa
-sigma
-rate
 rapidexponent | Here after an increment of stress
 </symbols>
 <figure data-figure="increment-slopes"></figure>
@@ -258,9 +227,6 @@ rapidexponent | Here after an increment of stress
 strain | Here that at which the increment was made
 rapidexponent | Here after an increment of stress, equation [[:e10]]
 minexponent | Here of the lowest creep rate
-$\sigma_{\mathrm{int}}$ | internal stress, equation [[:e9]] | MPa
-sigma
-rate
 </symbols>
 <h3>Order of evaluation and data</h3>
 <ul>
@@ -293,8 +259,6 @@ rate
 <figure data-figure="exposure-ratio"></figure>
 <symbols>
 $\rate_{\mathrm{a}},\ \rate_0$ | minimum creep rate after exposure and without exposure, at the same stress and temperature | 1/h
-$T_{\mathrm{a}}$ | temperature of the exposure | °C
-sigma
 $C$ | product of the minimum creep rate and the time to the minimum in description (v) | none
 </symbols>
 <h3>Order of evaluation and data</h3>

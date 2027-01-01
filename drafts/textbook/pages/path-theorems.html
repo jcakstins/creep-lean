@@ -8,10 +8,8 @@
 <p>The creep rate changes for two reasons: because the stress changes at constant state, and because creep changes the state at constant stress. The equation of state of [[state-equation]] gives at constant temperature</p>
 <eq id="e1">\lograte' = \rapidexponent(t)\,\logstress' + \creepchange(t)</eq>
 <symbols>
-t
 sigma | Here the equivalent stress at the material point
 $\sigma_0$ | stress at the start of the path | MPa
-rate
 logstress | Here relative to the stress at the start of the path
 lograte | Here relative to a constant reference rate
 $\rate_{*}$ | reference rate, for example 1/h | 1/h
@@ -29,8 +27,6 @@ creepchange | $\creepchange(t)$ is that at the stress $\sigma(t)$ in the same st
 $\rate_{\mathrm a}$ | adapted creep rate at the stress $\sigma$ | 1/h
 $S$ | logarithm of the adapted rate as a function of $\logstress$ | none
 $S'(\logstress)$ | exponent of the adapted rate at the stress that belongs to $\logstress$ | none
-excess
-sigma | Here the equivalent stress at the material point
 </symbols>
 <p>The figure divides a path into steps. In each step the stress first increases at constant state, and creep at constant stress then changes the state. The two parts are the two terms of [[:e1]].</p>
 <figure data-figure="path-steps"></figure>
@@ -76,10 +72,8 @@ $u_1$ | last point of the interval at which $F$ is not negative | h
 <symbols>
 $N$ | upper limit of the exponent at constant state on the path | none
 $\rate(0)$ | creep rate at the start of the path | 1/h
-$\sigma_0$ | stress at the start of the path | MPa
 rapidexponent
 creepchange
-excess
 </symbols>
 <ol class="proof">
 <li><h4>Lower limit: choice of the function</h4><p>Take $F = \lograte - S(\logstress) = \excess$. Then $F(0)\ge 0$ is the condition at the start.</p></li>
@@ -100,10 +94,8 @@ excess
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$ and the creep strain $\strain$ be differentiable. At every point of the path let $\logstress'\ge 0$, let the exponent at constant state be at least $n_1$, and let creep at constant stress decrease $\lograte$ by at most $\hardening$ per unit of creep strain: $\creepchange\ge -\hardening\,(\strain)'$. Then</p>
 <eq id="e5">\begin{aligned}\rate \;\ge\;{}& \rate(0)\left(\frac{\sigma}{\sigma_0}\right)^{n_1}\\ &\times\exp\!\left[-\hardening\left(\strain-\strain(0)\right)\right]\end{aligned}</eq></div>
 <symbols>
-strain
 $\strain(0)$ | creep strain at the start of the path | none
 $n_1$ | lower limit of the exponent at constant state on the path | none
-hardening
 </symbols>
 <ol class="proof">
 <li><h4>Choice of the function</h4><eq>\begin{aligned}F ={}& \lograte - \lograte(0) - n_1\,\bigl(\logstress-\logstress(0)\bigr)\\ &+ \hardening\,\bigl(\strain-\strain(0)\bigr)\end{aligned}</eq><p>At the start $F(0)=0$.</p></li>
@@ -128,9 +120,7 @@ hardening
 <symbols>
 adaptation | The strain $1/\adaptation$ reduces the excess by the factor e at constant stress
 stressgain | Here the largest on the path
-exponentgap
 excesslimit | The smallest value that the theorem permits is the larger of $\excess(0)$, $\exponentgap\stressgain/\adaptation$ and 0
-excess
 </symbols>
 <ol class="proof">
 <li><h4>Choice of the function</h4><p>Take $F = \excesslimit - \excess$. Then $F(0)\ge 0$ by the condition at the start.</p></li>
@@ -149,10 +139,7 @@ excess
 $a$ | limit of the part of the excess at the start that lies above $\excesslimit$ | none
 excesslimit
 adaptation
-exponentgap
 stressgain
-excess
-$\strain(0)$ | creep strain at the start of the path | none
 </symbols>
 <ol class="proof">
 <li><h4>Choice of the function</h4><p>Let $q = a\,\exp[-\adaptation(\strain-\strain(0))]\ge0$ and $F = \excesslimit + q - \excess$. At the start $q=a$, so that $F(0)\ge0$.</p></li>
@@ -178,9 +165,7 @@ $\delta$ | permitted excess over $\excesslimit$ | none
 <p>Let the conditions of Theorem C on the path hold with a value of $\exponentgap\,\stressgain/\adaptation$ much smaller than 1. By [[:e7]] with $\excesslimit=\exponentgap\,\stressgain/\adaptation$, the creep rate is close to the adapted rate or below it once the creep strain has removed the excess at the start.</p>
 <p>Theorem A gives $\excess\ge 0$ under its own conditions. If all conditions of Theorems A and C hold, with $0\le \excess(0)\le \excesslimit$ at the start, the creep rate lies between $\rate_{\mathrm a}(\sigma)$ and $\euler^{\excesslimit}\,\rate_{\mathrm a}(\sigma)$.</p>
 <lean name="CrackTipExponentNotes.rates"></lean>
-<symbols>
-euler
-</symbols>
+<symbols></symbols>
 
 <h2>Creep strain ahead of a moving crack</h2>
 <p>Theorem C contains the increase of $\ln\sigma$ per unit of creep strain. Theorem D gives it for a material point in the path of a crack.</p>
@@ -192,10 +177,6 @@ n | Here of the creep law and of the field at the crack tip
 <p>Let the stress field move with the crack tip at the speed $\speed\gt 0$, and let the stress on the line ahead of the tip be $\sigma = \fieldconstant\,r^{-\fieldpower}$ with constants $\fieldconstant\gt 0$ and $\fieldpower\gt 0$. A material point has the distance $r = r_0 - \speed\,t\gt 0$ from the tip. Then</p>
 <eq id="e8">\frac{\dd\ln\sigma}{\dd t} = \frac{\fieldpower\,\speed}{r},\quad \frac{\rate}{\dd\ln\sigma/\dd t} = \frac{\rate\,r}{\fieldpower\,\speed}</eq></div>
 <symbols>
-fieldconstant
-fieldpower
-speed
-r
 $r_0$ | distance of the material point from the tip at $t=0$ | m
 </symbols>
 <ol class="proof">

@@ -6,11 +6,8 @@
 <figure data-figure="swept-area"></figure>
 <symbols>
 grownarea | $\grownarea(t)$ is that at the time $t$
-t
-growthtime
 speed | Normal to the front and in the crack plane. Never negative
 frontlength | At any time
-arc
 fronts | $\fronts(t)$ are those at the time $t$
 </symbols>
 <eq id="e1">\grownarea(t) = \int_0^{t}\!\!\int_{\fronts(t')} \speed\;\dd \arc\,\dd t'</eq>
@@ -38,13 +35,9 @@ Cstar | At a point of a front
 creeppower | $\creeppower(t)$ is that at the time $t$ (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>)
 powerrise | Between the times 0 and $\growthtime$
 growthfactor | Here an upper value
-growthexponent
 $t_1,\,t_2$ | any two times with $0\le t_1\le t_2\le \growthtime$ | h
-norton
-rate
 sigma | In a uniaxial test
 n | It does not enter the theorem
-mises
 </symbols>
 <p>The fronts may lengthen, join, disappear and appear, as long as the conditions hold. For cracks through a plate of the thickness 1, $\frontlength$ is the number of crack tips and $\grownarea$ the total new crack length. As in every statement with integrals, $\speed$ and $\Cstar \speed$ have to be integrable over the fronts and the time.</p>
 
@@ -60,7 +53,6 @@ mises
 $x$ | any number that is not negative. Later $x=\Cstar/p$ | none
 $\varphi(x)$ | left side of the inequality | none
 $p$ | free positive number with the unit of $\Cstar$ | MJ/(m² h)
-growthexponent
 </symbols>
 <figure data-figure="young-inequality"></figure>
 

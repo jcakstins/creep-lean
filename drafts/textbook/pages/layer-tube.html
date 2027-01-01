@@ -1,4 +1,4 @@
-<!-- known: d i j k -->
+<!-- known: d i j k r -->
 <p class="lead">The components that carburise are tubes and headers under internal pressure. Their stress is multiaxial, and the creep ductility depends on the stress state. This page derives the steady creep of a tube with a creep strength that varies through the wall, for the Norton law with one exponent. It then proves what a layer at the outer surface changes there in the steady state, the creep rate and the stress, and what it does not change, the triaxiality at the free surface.</p>
 
 <h2>Situation</h2>
@@ -15,13 +15,10 @@ $a,\,b$ | inner and outer radius, $0\lt a\lt b$ | mm
 $P$ | pressure in the bore, positive | MPa
 $\sigma_r,\,\sigma_\theta,\,\sigma_z$ | radial stress, hoop stress and axial stress, positive in tension. The radial stress is continuous | MPa
 $\sigma_{\mathrm m}$ | mean normal stress $(\sigma_r+\sigma_\theta+\sigma_z)/3$ | MPa
-mises
 triaxiality | $\triaxiality=\sigma_{\mathrm m}/\mises$
 rate | $\rate_r$, $\rate_\theta$ and $\rate_z$ are the rates in the three directions. Without an index: the equivalent creep rate $(\mises/\creepstrength)^n$, which is the creep rate of a tensile test at the stress $\mises$
 $v$ | radial velocity: increase of the radius per unit of time, continuous | mm/h
 creepstrength | Here a function of the radius, positive at every radius
-norton
-sigma
 n | One value for the whole wall, $n\gt0$
 </symbols>
 <p>The steady creep of pressurised cylinders is a classical subject. The creep rate in proportion to $1/\radius^2$, the axial force, and a wall whose creep rate varies with the radius through the temperature are given in [[@boyle-1983]], <work>Section 4.3</work>, and two concentric cylinders of unequal strength in [[@hyde-1996]], <work>Section 3.4</work>. In [[@cakstins-2020]] this solution was applied to rings that represent carburised Type 316H steel.</p>
@@ -139,7 +136,6 @@ $f$ | uniaxial creep ductility at the surface without a layer over that with one
 $t_{\mathrm{layer}},\,t_{\mathrm{plain}}$ | times to a given damage at the outer surface, with and without a layer | h
 damage | Here with the multiaxial factor: $\damage=\int\rate/(F\,\ductility)\,\dd t$
 ductility | Here at the depth considered
-t
 </symbols>
 <ol class="proof">
 <li><h4>Damage rate</h4>

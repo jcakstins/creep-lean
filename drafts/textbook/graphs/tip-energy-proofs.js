@@ -239,6 +239,7 @@
     caption: () => "Sketch of equation [[:e17]]. *D* is the part of the integrand with the rotation, and *P* the vector field of which *D* is the divergence. *h*: half the height of the cut, which is enlarged. The integral of the divergence over the two parts is equal to what crosses their edges. Nothing crosses the edge of the square. The faces contribute nothing in the limit, and the two edges ahead of the tip cancel. The part of the flux with the rotation therefore adds nothing to the mean. The sense of the arrows is an example."
   });
 
+  // --- [[opening-mode-conditions]]
   Book.figure("parallel-tension", {
     alt: "Body with a crack under tension parallel to the crack, and its energy flux with the mean flux against the radius", height: w => isWide(w) ? 330 : 590,
     draw(v, g) {
@@ -249,7 +250,7 @@
       const a = plot(g, { ...q, y: tall }, isWide(g.width) ? 320 : 330, "Energy flux", { from: 0, to: 1, ticks: [0, 0.5, 1].map(x => [x, String(x)]), label: "radius [[$r]] / [[$disc]]" }, { from: 0, to: 3.3, ticks: Book.ticks(0, 1, 2, 3), label: "energy flux and its mean" }), pts = Book.range(0, 50).map(i => i / 50);
       a.area([...pts.map(r => [r, pi * r * r]), ...pts.map(r => [r, pi * r * r / 4]).reverse()], { colour: "blue", fade: 0.14 }); for (const [k, look] of [[1, { colour: "blue", width: 3.5 }], [1 / 4, { colour: "blue", width: 2, dash: "2 4" }], [5 / 8, { colour: "ink", dash: "8 4", width: 2.5 }]]) a.curve(r => k * pi * r * r, { ...look, points: 50 });
     },
-    legend: () => [["arrow", "red", "tension [[$sigma]]_{xx} = 1 parallel to the crack"], ["area", "gold", "ring between two circles. Its area is the energy that creep consumes there per new crack area"], ["line", "blue", "flux *[[$flux]]*([[$r]]) = π[[$r]]^{2}"], ["dash", "ink", "weighted mean of the flux over the circles between [[$r]]/2 and [[$r]], (5/8) π[[$r]]^{2} for the weight *κ* of this section"], ["dash", "blue", "dotted: flux at the inner edge of the ring, *[[$flux]]*([[$r]]/2) = π[[$r]]^{2}/4"], ["area", "blue", "range between *[[$flux]]*([[$r]]/2) and *[[$flux]]*([[$r]]), which contains the mean by [[:e21]]"]],
+    legend: () => [["arrow", "red", "tension [[$sigma]]_{xx} = 1 parallel to the crack"], ["area", "gold", "ring between two circles. Its area is the energy that creep consumes there per new crack area"], ["line", "blue", "flux *[[$flux]]*([[$r]]) = π[[$r]]^{2}"], ["dash", "ink", "weighted mean of the flux over the circles between [[$r]]/2 and [[$r]], (5/8) π[[$r]]^{2} for the weight [[$ringweight]] of [[opening-mode-proof]]"], ["dash", "blue", "dotted: flux at the inner edge of the ring, *[[$flux]]*([[$r]]/2) = π[[$r]]^{2}/4"], ["area", "blue", "range between *[[$flux]]*([[$r]]/2) and *[[$flux]]*([[$r]]), which contains the mean by equation [[opening-mode-proof:e21]] of [[opening-mode-proof]]"]],
     caption: () => "Sketch of the body and calculation for the field [[:e23]], in its units. The crack does not disturb a tension parallel to it, so that the stress is finite at the tip. The flux falls to zero with the area of the circle, and the mean lies between its values at the two edges of the ring."
   });
 
@@ -264,7 +265,7 @@
       a.area([[-180, 0], ...Book.range(-180, 180, 4).map(d => [d, f(d)]), [180, 0]], { colour: "blue", fade: 0.2 }); a.curve(f, { colour: "blue", width: 3.5 });
     },
     legend: () => [["arrow", "blue", "energy that flows through an element of the circle towards the tip, per unit of angle. The length is proportional to sin^{2} [[$azimuth]], with one scale for both circles"], ["line", "blue", "the same as a graph, (1/π) sin^{2} [[$azimuth]], on every circle"], ["area", "blue", "flux through the circle: 1 on every circle"]],
-    caption: () => "Calculation from equations [[:e4]] and [[:e24]] for the elastic crack in plane strain, without creep. Most of the energy arrives from above and from below, and none from straight ahead. The stress grows towards the tip as [[$r]]^{−1/2} and the energy per length of the circle as 1/[[$r]], while the circle becomes shorter in proportion to [[$r]]. The flux [[:e25]] is therefore the same on both circles. Condition 3 admits this stress for [[$n]] &lt; 3 only."
+    caption: () => "Calculation from equations [[:flux]] and [[:e24]] for the elastic crack in plane strain, without creep. Most of the energy arrives from above and from below, and none from straight ahead. The stress grows towards the tip as [[$r]]^{−1/2} and the energy per length of the circle as 1/[[$r]], while the circle becomes shorter in proportion to [[$r]]. The flux [[:e25]] is therefore the same on both circles. Condition 3 admits this stress for [[$n]] &lt; 3 only."
   });
 
   // --- [[open-rates]]

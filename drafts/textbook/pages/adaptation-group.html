@@ -8,13 +8,7 @@
 <symbols>
 group | At the rates that hold at the distance $r$
 adaptation | The strain $1/\adaptation$ reduces the excess by the factor e at constant stress
-stressgain
-exponentgap
-rate
 sigma | Here the equivalent stress at the material point
-r
-fieldpower
-speed
 </symbols>
 <lean name="CrackTipExponentNotes.group"></lean>
 <h2>Linear adaptation</h2>
@@ -26,19 +20,13 @@ speed
 <p>The creep rate follows from $y = S + \excess$. For a start in the adapted state, $\excess_0=0$, the mean exponent between $\sigma_0$ and $\sigma_1$ is</p>
 <eq id="e4">\begin{aligned}&\frac{\ln(\rate_1/\rate_0)}{\ln(\sigma_1/\sigma_0)}\\ &\quad = \minexponent + (\rapidexponent-\minexponent)\,\frac{1-\euler^{-\group \stressrise}}{\group \stressrise}\end{aligned}</eq>
 <symbols>
-excess
 $\excess_0$ | excess at the start of the path | none
-creepchange
 $\logstress'$ | rate of change of $\ln\sigma$ | 1/h
 $S,\ y$ | logarithms of the adapted rate and of the creep rate | none
-rapidexponent
-minexponent
 logstress | Here $\ln(\sigma/\sigma_0)$
 stressrise | It is the value of $\logstress$ at the end, $\ln(\sigma_1/\sigma_0)$
 $\sigma_0,\ \rate_0$ | stress and creep rate at the start of the path | MPa, 1/h
 $\sigma_1,\ \rate_1$ | stress and creep rate at the end of the path | MPa, 1/h
-euler
-minrate
 </symbols>
 <details class="more"><summary>Solution of [[:e2]] and derivation of [[:e4]]</summary>
 <p>Multiply [[:e2]] by $\euler^{\group \logstress}$. The left side becomes a derivative:</p>
@@ -79,11 +67,7 @@ $w$ | product $\group \stressrise$ | none
 <p><status kind="proved" by="CrackTipExponentNotes.groupHRR">Proved: equation [[:e6]] from the HRR field, for positive $n$, $\norton$, $\Cstar$, $\hrr$, $r$, $\tilde\sigma$ and $\speed$</status></p>
 <p>At a given stress the group is proportional to $\Cstar/\speed$. For given $\Cstar$ and $\speed$ it is proportional to $1/\sigma$, that is, to $r^{1/(n+1)}$, so that it decreases slowly towards the tip.</p>
 <symbols>
-Cstar
-norton
-hrr
 $\tilde\sigma$ | angular function of the equivalent stress in the HRR field, on the line ahead of the tip | none
-n
 </symbols>
 <lean name="CrackTipExponentNotes.groupHRR"></lean>
 <h3>Zone at the tip of a growing crack</h3>
@@ -91,9 +75,7 @@ n
 <p>Close to the tip of a growing crack, the elastic and the creep strain rates are of the same size if $n\gt 3$. In the field $\sigma = \fieldconstant\,r^{-\fieldpower}$ the stress at the material point changes at the rate $\dot\sigma = \fieldpower\,\speed\,\sigma/r$, and the elastic strain rate is $\dot\sigma/E$. Let the creep rate be $\rateratio$ times this rate. Then</p>
 <eq id="e7">\frac{\rate\,r}{\fieldpower\,\speed} = \rateratio\,\frac{\sigma}{E},\qquad \group = \rateratio\,\adaptation\,\frac{\sigma}{E}</eq>
 <symbols>
-fieldconstant
 $\dot\sigma$ | rate of change of the stress at the material point | MPa/h
-E
 rateratio | Of the order of 1 in this zone
 </symbols>
 <p><status kind="proved" by="CrackTipExponentNotes.stressRate CrackTipExponentNotes.groupElastic">Proved: the rate $\dot\sigma$ ahead of the tip, and [[:e7]] for positive $r$, $\fieldpower$, $\speed$ and $E$</status></p>

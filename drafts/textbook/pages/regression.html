@@ -4,31 +4,12 @@
 <h2>Regression equation</h2>
 <eq id="e1">\begin{aligned}\ln\tr &= \commoncurve(\reducedstress) + \timeconstant + \energyconstant\,\temperaturevariable + \scatter\\ \reducedstress &= (1+\heatexponent)\,(\logstress-\strengthconstant)\end{aligned}</eq>
 <symbols>
-tr
-commoncurve
-reducedstress
 logstress | Here $\ln(\sigma/\sigma_0)$, with the reference stress $\sigma_0$, the geometric mean of the stresses of the group
-sigma
-timeconstant
-strengthconstant
-heatexponent
-energyconstant
-temperaturevariable
-T
-R
-scatter
-rate
-minrate
 </symbols>
 <p>For creep rates, $-\ln\minrate$ replaces $\ln\tr$, with the minimum creep rate $\minrate$ in 1/h. The average heat has $\timeconstant=\strengthconstant=\energyconstant=\heatexponent=0$. The model with $\strengthconstant$, $\energyconstant$ and $\heatexponent$ compares heats at equal life, the model with $\timeconstant$, $\energyconstant$ and $\heatexponent$ at equal stress. The model with all four constants serves for the test of both factors together. The constants of a heat are taken as jointly normally distributed over the heats of a group, with a covariance of any kind, so that they can be correlated. The covariance is estimated. The statements below hold at one temperature, where $\timeconstant + \energyconstant\,\temperaturevariable$ is one constant $c$.</p>
 <figure data-figure="heat-constants"></figure>
 <symbols>
-heatexponent
-strengthconstant
 n | Here from the times to rupture: $-\dd\ln\tr/\dd\ln\sigma$ at constant temperature
-averagelife
-sigma
-tr
 $\sigma_0$ | reference stress | MPa
 </symbols>
 
@@ -37,16 +18,8 @@ $\sigma_0$ | reference stress | MPa
 <eq id="e2">\begin{aligned}n(\logstress) &= -\frac{\dd}{\dd \logstress}\Bigl[\commoncurve\bigl((1+\heatexponent)(\logstress-\strengthconstant)\bigr) + c\Bigr]\\ &= (1+\heatexponent)\;\commonexponent(\reducedstress)\end{aligned}</eq>
 <symbols>
 n | Here that of the heat at the stress with the logarithm $\logstress$
-commonexponent
 $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
-timeconstant
-energyconstant
-temperaturevariable
 logstress
-heatexponent
-commoncurve
-reducedstress
-strengthconstant
 </symbols>
 <lean name="StatisticalInference.exponentOfHeat"></lean>
 
@@ -59,13 +32,9 @@ strengthconstant
 <li><h4>Exponents</h4><p>By [[:e2]], $n_A = (1+\heatexponent_A)\,\commonexponent(\reducedstress_A)$ and $n_B = (1+\heatexponent_B)\,\commonexponent(\reducedstress_B)$. With $\reducedstress_A = \reducedstress_B$ both contain the same $\commonexponent$. Multiplication of the second by $1+\heatexponent_A$ gives [[:e3]].</p></li>
 </ol>
 <symbols>
-reducedstress
 $\reducedstress_A, \reducedstress_B$ | reduced stresses of the tests of heats A and B | none
-heatexponent
 $\heatexponent_A, \heatexponent_B$ | constants $\heatexponent$ of heats A and B | none
 n | $n_A$ and $n_B$ are those of the two heats at equal life
-commonexponent
-commoncurve
 $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of a heat at the temperature considered | none
 </symbols>
 <p>The condition on $c$ matters. With different $\energyconstant$ the statement holds at the reference temperature only, where $\temperaturevariable = 0$.</p>
@@ -82,12 +51,7 @@ $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of a heat
 <li><h4>Dependence on life</h4><p>The right side is a straight line in $y$ with the slope $-\heatexponent/(1+\heatexponent)$. It is constant on an interval if and only if the slope is zero, which means $\heatexponent = 0$.</p></li>
 </ol>
 <symbols>
-heatstrength
 $y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stands for the life | none
-logstress
-heatexponent
-strengthconstant
-commoncurve
 $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
 $\sigma_0$ | reference stress of the group | MPa
 </symbols>
@@ -106,17 +70,11 @@ $\sigma_0$ | reference stress of the group | MPa
 <symbols>
 n | Here that of the heat at the stress with the logarithm $\logstress$
 commonexponent | $\commonexponent'$ is its derivative with respect to $\reducedstress$
-strengthconstant
 logstress | Here $\ln(\sigma/\sigma_0)$
-heatexponent
 </symbols>
 <p>The value $\heatexponent$ is the relative difference at the reference stress only, unless $\commonexponent$ is constant. Below the reference stress the factor [[:e5]] can be negative: for $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$ every heat with $\heatexponent \gt 0$ has the higher exponent at $\logstress = 0$ and the lower one at $\logstress = -2$.</p>
 <symbols>
-euler
 logstress
-heatexponent
-commoncurve
-reducedstress
 commonexponent
 </symbols>
 <lean name="StatisticalInference.equalStressSlope"></lean>
@@ -130,12 +88,6 @@ commonexponent
 <p>At equal life, equation [[:e3]] gives $n = 1.15\,\commonexponent$, which is higher by 15 %.</p></div>
 <symbols>
 n | Here that of the heat
-heatexponent
-commonexponent
-commoncurve
-reducedstress
-strengthconstant
-logstress
 </symbols>
 <p>A statement such as "vanadium lowers the exponent" has no meaning without the quantity that is held equal.</p>
 <lean name="StatisticalInference.signDependsOnBasis"></lean>
@@ -148,12 +100,6 @@ logstress
 <symbols>
 $a$ | value of the common curve at $\reducedstress = 0$ | none
 $n_0$ | constant exponent of the common curve | none
-heatexponent
-timeconstant
-strengthconstant
-reducedstress
-temperaturevariable
-commoncurve
 </symbols>
 <lean name="StatisticalInference.constantExponent"></lean>
 <lean name="StatisticalInference.strengthWithTemperature"></lean>
@@ -202,29 +148,17 @@ $B$ | number of simulated sets of data | none
 $j$ | number of simulated ratios that do not exceed the limit | none
 $c$ | $B-j+1$ in this proof | none
 $w$ | probability that the observed ratio exceeds the limit | none
-heatexponent
-timeconstant
-strengthconstant
-energyconstant
 </symbols>
 <lean name="StatisticalInference.simulatedLimit"></lean>
 <lean name="StatisticalInference.equalExponents"></lean>
 <figure data-figure="likelihood-ratios"></figure>
-<symbols>
-heatexponent
-timeconstant
-strengthconstant
-energyconstant
-</symbols>
+<symbols></symbols>
 <status kind="data"></status>
 <p>The degree of the polynomial was chosen with $\strengthconstant$ as the only constant of a heat. With this degree all three descriptions are rejected in each of the four groups. The conclusion that the exponents of the heats differ, and that both factors together are not sufficient, holds under the conditions of the statement. A ratio above the limit does not show which of them is not met. One of them is the form of the common curve. For Type 304 both factors together are not rejected with a polynomial of one degree more, so that this rejection is not used as a result. In the other groups the ratio remains far above the limit with one degree more. The constants of the simulation are estimated, so that the level is an approximation.</p>
 <p>The correlation between the constants of a heat matters. The next table compares the results with independent and with correlated constants.</p>
 <datatable file="heats-tables" name="constants"></datatable>
 <p class="note">The first three columns of numbers give AICc with one factor on strength minus AICc with one factor on time. AICc is twice the negative logarithm of the largest likelihood with a correction for the number of constants. The lower value is the better one, and a difference above 10 is taken as clear. The last two columns give the likelihood ratio of $\heatexponent$ beside both factors. Type 304 was tested at one temperature and has no $\energyconstant$.</p>
-<symbols>
-heatexponent
-energyconstant
-</symbols>
+<symbols></symbols>
 <p>For the 9Cr steels both results depend on this choice. With independent constants a factor on strength appears to be the better single factor, or the two are close, and both factors together appear sufficient. With correlated constants a factor on time is the better single factor, and both factors together are rejected.</p>
 
 <h2>Exact test in pairs of heats</h2>
@@ -246,15 +180,11 @@ energyconstant
 <li><h4>Rank</h4><p>The value on the right and its $B$ simulated counterparts are independent and equally distributed. By the statement on the rank its p value is at most $\alpha$ with a probability of at most $\alpha$. The observed ratio is not larger than this value, so that its p value is not smaller.</p></li>
 </ol>
 <symbols>
-tr
 $Q_0$ | sum of squares about a separate polynomial for each heat | none
 $Q_1$ | smallest sum of squares for pairs of heats with one polynomial, over the permitted strength ratios. Each pair has a weight, so that each heat counts once | none
 $Q_2$ | the same sum without the terms that contain the reduced stress | none
 $\varepsilon_0$ | scatter of the observed tests divided by $s$ | none
 $s$ | unknown factor of the scatter, the same for all tests | none
-logstress
-strengthconstant
-temperaturevariable
 pvalue
 $B$ | number of simulated sets of scatter | none
 $\alpha$ | level of the test | none
@@ -287,12 +217,10 @@ pvalue | Here that of the exact test
 $X$ | data: values of the compositions, their errors and their parameters | none
 $g_0, g_1, \dots, g_B$ | random permutations | none
 $B$ | number of drawn permutations, 5,000 in the program | none
-$\alpha$ | level of the test | none
 </symbols>
 <lean name="StatisticalInference.permutationTest"></lean>
 <figure data-figure="permutations"></figure>
 <symbols>
-tvalue
 pvalue | Equation [[:e6]]
 </symbols>
 
@@ -308,9 +236,6 @@ pvalue | Equation [[:e6]]
 </ol>
 <symbols>
 $N$ | set of parameters that are not related to the tests within the grades | none
-tvalue | Here within the grades
-pvalue | Equation [[:e6]]
-$\alpha$ | level of the test | none
 </symbols>
 <p>A parameter that is correlated within a grade with another one that determines the strength does not belong to $N$. It can be declared, although it has no effect of its own. The result of the test is an association.</p>
 <lean name="StatisticalInference.withinGrades"></lean>
@@ -375,7 +300,6 @@ $\bar v_h$ | reference: weighted mean of the other compositions | none
 $N$ | number of compositions | none
 $\bar v$ | mean of all compositions | none
 $\Phi$ | predicted fraction | none
-$v_h$ | value estimated from the tests of composition $h$ | none
 $\bar v_h$ | weighted mean of the other compositions | none
 </symbols>
 <details class="more"><summary>Proof of the second and third statement</summary><p>With equal weights, $\bar v_h = (N\bar v - v_h)/(N-1)$. Hence</p>
@@ -394,13 +318,6 @@ $\bar v_h$ | weighted mean of the other compositions | none
 <tr><td>The constants of the simulation are exact</td><td>Probability [[:e7]]</td><td>Approximation. They are estimated from the same data</td></tr>
 <tr><td>Within a grade, the compositions are exchangeable with respect to a parameter without a relation</td><td>Declared associations of single parameters</td><td>Assumed. Compositions of one grade can still fall into groups, for example by producer</td></tr></tbody></table></div>
 <symbols>
-sigma
-T
-heatexponent
-timeconstant
-strengthconstant
-energyconstant
-tr
 scatter
 </symbols>
 <p>No statement of this page concerns a cause. The results for the steels are in <a href="composition-results.html">[[composition-results]]</a>.</p>
@@ -410,7 +327,4 @@ scatter
 <symbols>
 heatstrength | Here at the given life
 $\sigma_0$ | reference stress | MPa
-heatexponent
-strengthconstant
-$y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stands for the life | none
 </symbols>

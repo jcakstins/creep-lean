@@ -10,10 +10,6 @@
 <tr><td>Bounded distribution of strengths, $\sigma\lt s_{\mathrm m}$</td><td>$\sigma^\baseexponent\left[f+\dfrac{1-f}{S}\right]$</td><td>$\baseexponent+\spread\,w$</td><td>increases, between $\baseexponent$ and $\baseexponent+\spread$</td></tr>
 <tr><td>Unbounded distribution of strengths, integral [[:e2]] finite and positive</td><td>$\sigma^{\baseexponent+\spread}$</td><td>$\baseexponent+\spread$</td><td>constant</td></tr></tbody></table></div>
 <symbols>
-rate
-sigma
-n
-baseexponent
 velocitypower | See condition 1 of [[^scaling-law]]
 $s$ | strength of the form: threshold stress, or stress parameter of thermal activation | MPa
 $n_a,\ n_b$ | exponents of two parallel mechanisms | none
@@ -21,7 +17,6 @@ $a$ | ratio of the constants of the two mechanisms | MPa$^{n_a-n_b}$
 $w$ | weight between 0 and 1, different for the two forms, see below | none
 $s_{\mathrm m}$ | highest strength of the distribution | MPa
 $f$ | volume fraction of the regions whose strength is below the stress, $f=(\sigma/s_{\mathrm m})^\spread$ | none
-spread
 $S$ | factor by which a region creeps slower below its strength | none
 </symbols>
 <p><status kind="assumed">Assumption: threshold law after [[@sandstrom-2024]], eq. 7.1, hyperbolic sine after [[@frost-1982]], eq. 2.25</status></p>
@@ -51,7 +46,6 @@ $S$ | factor by which a region creeps slower below its strength | none
 $P$ | creep rate divided by $\sigma^\baseexponent$ | 1/(h MPa$^\baseexponent$)
 $P_1,\ P_2$ | its values at the two stresses | 1/(h MPa$^\baseexponent$)
 $\sigma_1,\ \sigma_2$ | the two stresses | MPa
-baseexponent
 </symbols>
 <p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="StressExponentNotes.meanExponent StressExponentNotes.growthCase"></status></p>
 <lean name="StressExponentNotes.meanExponent"></lean>
@@ -68,8 +62,6 @@ $S$ | factor between the values of $P$ below and above the transition in the exa
 <figure data-figure="spread-integral"></figure>
 <symbols>
 $\sigma_1,\ \sigma_2$ | the two stresses in the graph | MPa
-baseexponent
-spread
 </symbols>
 <div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved" by="StressExponent.spread"></status>
 <p>Let the density of the regions be proportional to $s^{\spread-1}$ for all $s>0$, and let $\int_0^\infty y^{\spread-1}\varphi(y)\,\dd y$ be finite and positive. Then the sum of the rates is proportional to $\sigma^{\baseexponent+\spread}$:</p>
@@ -85,7 +77,6 @@ spread
 $\varphi$ | creep rate of a region divided by $\sigma^\baseexponent$, as a function of the ratio of its strength to the stress | 1/(h MPa$^\baseexponent$)
 $s$ | strength of a region | MPa
 $y$ | ratio $s/\sigma$, variable of the integral | none
-spread
 </symbols>
 <h3>Exponent of a single region</h3>
 <p>The exponent $\baseexponent+\spread$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $\baseexponent=3$ and $\spread=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$. <status kind="proved" by="StressExponent.factorial StressExponentNotes.regionExponent">Proved: the example</status></p>
@@ -122,7 +113,6 @@ spread
 $\rate_i$ | creep rate of mechanism $i$ alone | 1/h
 $n_i$ | stress exponent of mechanism $i$ | none
 $w_i$ | share of mechanism $i$ in the creep rate. The shares sum to 1 | none
-n
 </symbols>
 <h3>Sum of power laws</h3>
 <p>For power laws the $n_i$ are constant, and the first sum in [[:e4]] is zero. The second sum is the variance of the exponents, weighted by the shares. It is positive if at least two of the exponents differ, since every share is positive. The exponent of a sum of power laws of which at least two have different exponents therefore increases with stress. For two power laws the increase is largest where both contribute equally (exercise 2). In Lean [[:e4]] follows from the quotient rule for [[:e3]]. The steps above lead to the same expression. <status kind="proved" by="StressExponent.parallel StressExponentNotes.variancePositive StressExponentNotes.largestIncrease"></status></p>
@@ -174,9 +164,7 @@ $B$ | constant of the creep rate | 1/(h MPa$^\baseexponent$)
 $f$ | volume fraction with a strength below the stress | none
 $s_{\mathrm m}$ | highest strength | MPa
 $S$ | factor by which a region creeps slower below its strength | none
-spread
 $w$ | weight of the regions with a strength below the stress in the change of the exponent | none
-baseexponent
 </symbols>
 <div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved" by="StressExponentNotes.boundedIncrease StressExponentNotes.boundedTwo StressExponentNotes.twoBounded"></status>
 <p>Under the conditions of statement 4 the exponent increases with stress:</p>
@@ -204,11 +192,7 @@ $B$ | constant of the creep rate [[:e5]] | 1/(h MPa$^\baseexponent$)
 <h2>Threshold stress and thermal activation</h2>
 <figure data-figure="form-tangents"></figure>
 <symbols>
-rate
-n
-sigma
 $\sigma_1,\ \sigma_2$ | the two stresses in the graph, $\sigma_2=2\,\sigma_1$ | MPa
-baseexponent
 </symbols>
 <div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="StressExponent.threshold StressExponent.heat"></status>
 <p><b>Threshold.</b> Let $\rate=B(\sigma-s)^\baseexponent$ with $\baseexponent>0$ and $0\lt s\lt\sigma$. Then</p>
@@ -219,9 +203,6 @@ baseexponent
 $s$ | threshold stress in [[:e7]], stress parameter of thermal activation in [[:e8]]. With the activation volume $\activationvolume$ it is $\boltzmann T/\activationvolume$ | MPa
 $y$ | in [[:e8]]: ratio $\sigma/s$ | none
 $B$ | constant of the creep rate | depends on the form
-boltzmann
-activationvolume
-T
 </symbols>
 <h3>Proof for the threshold</h3>
 <ol class="proof">
@@ -255,7 +236,6 @@ T
 <p>The sign of $\dd n/\dd\ln\sigma$ at constant temperature would separate a single threshold from the forms of the table whose exponent increases. In the austenitic steels of the draft the sign is not determined: it is positive in 12 of 23 groups of tests at one temperature. In Type 304 steel at 593 °C the exponent is $3.9\pm2.1$ from 69 to 117 MPa (four casts) and $12.0\pm0.9$ from 207 to 241 MPa (33 combinations of cast and condition). In the four casts of the low range alone, the difference between the two ranges is not significant ($p=0.13$), so that an increase is indicated and not established. These data do not discriminate between a single strength and a distribution. <status kind="data"></status> <a href="exponent-data.html">[[^exponent-data]]</a> gives the evaluation.</p>
 <symbols>
 $p$ | probability of a difference at least as large if there is none | none
-n
 </symbols>
 
 <h2>Limits</h2>

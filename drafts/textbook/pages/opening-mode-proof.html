@@ -5,11 +5,7 @@
 <p>A crack grows at the steady speed $\speed$ on the line $\across=0$, $\ahead\lt0$ towards positive $\ahead$. The coordinates move with the tip. The displacements lie in the plane. The stresses are $\sigma_{xx}$, $\sigma_{yy}$, $\sigma_{xy}$ and the stress $\sigma_{zz}$ along the crack front. Plane strain and plane stress are both covered, because the theorem requires of $\sigma_{zz}$ no more than a bound of its size.</p>
 <figure data-figure="ring-path"></figure>
 <symbols>
-ahead
-across
 r | Here the radius of a circle around the tip
-azimuth
-speed
 $\sigma_{xx},\ \sigma_{yy},\ \sigma_{xy},\ \sigma_{zz}$ | stresses | MPa
 $a$ | half width of the square around the tip on which the point $(\ahead,\across)$ lies, $a=\max(\lvert \ahead\rvert,\lvert \across\rvert)$ | m
 $\psi$ | force function: vertical force per thickness that crosses a cut from the crack face to the point | MPa m
@@ -29,14 +25,6 @@ $\pd_x,\ \pd_y$ | partial derivatives with respect to $\ahead$ and $\across$ | 1
 varepsilon | $\varepsilon_{ij}$ are the components. The indices $i$, $j$ stand for $\ahead$, $\across$, and for $z$ where the component exists
 elasticstrain | $\elasticstrain_{ij}$ are the components
 strain | $\strain_{ij}$ are the components
-E
-nu
-energydensity
-norton
-n
-mises
-devstress
-kronecker
 sigma | In uniaxial tension
 rate | In uniaxial tension
 </symbols>
@@ -45,28 +33,24 @@ rate | In uniaxial tension
 <p>The energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack, is the elastic energy that the material carries plus the work of the tractions (<a href="crack-tip-energy.html#eq-e1">chapter page</a>):</p>
 <eq id="e4">\begin{aligned}\flux(r)&=\int_{-\pi}^{\pi}\big(\fluxvector_x\cos\azimuth+\fluxvector_y\sin\azimuth\big)\,r\,\dd\azimuth\\ \fluxvector_x&=\energydensity-\sigma_{xx}\,\pd_x\displacement_x-\sigma_{xy}\,\pd_x\displacement_y\\ \fluxvector_y&=-\sigma_{xy}\,\pd_x\displacement_x-\sigma_{yy}\,\pd_x\displacement_y\end{aligned}</eq>
 <symbols>
-flux
 fluxvector | $\fluxvector_x$ and $\fluxvector_y$ are the components
 </symbols>
 
 <h3>Mean flux</h3>
-<p>The mean of the flux over the circles between $r/2$ and $r$ is taken with a smooth weight $\kappa$:</p>
-<eq id="e5">\langle\flux\rangle_r=\int_0^r\frac{2\pointdistance}{r^2}\;\kappa\Big(\frac{\pointdistance^2}{r^2}\Big)\,\flux(\pointdistance)\,\dd\pointdistance</eq>
-<p>A weight is <b>admissible</b> if it is twice differentiable and zero outside $\frac14\lt s\lt1$. Its first derivative is then zero there as well, and both are bounded: $|\kappa|\le H$ and $|\kappa'|\le H$ for some $H$. With $s=\pointdistance^2/r^2$ the total of the weights in [[:e5]] is $\int_0^1\kappa\,\dd s$. Statement (a) below holds for every admissible weight, also for one that changes its sign. For (b) and (c) a weight is used that is nowhere negative and has the total 1.</p>
+<p>The mean of the flux over the circles between $r/2$ and $r$ is taken with a smooth weight $\ringweight$:</p>
+<eq id="e5">\meanflux=\int_0^r\frac{2\pointdistance}{r^2}\;\ringweight\Big(\frac{\pointdistance^2}{r^2}\Big)\,\flux(\pointdistance)\,\dd\pointdistance</eq>
+<p>A weight is <b>admissible</b> if it is twice differentiable and zero outside $\frac14\lt s\lt1$. Its first derivative is then zero there as well, and both are bounded: $|\ringweight|\le \weightbound$ and $|\ringweight'|\le \weightbound$ for some $\weightbound$. With $s=\pointdistance^2/r^2$ the total of the weights in [[:e5]] is $\int_0^1\ringweight\,\dd s$. Statement (a) below holds for every admissible weight, also for one that changes its sign. For (b) and (c) a weight is used that is nowhere negative and has the total 1.</p>
 <symbols>
-$\langle\flux\rangle_r$ | weighted mean of the flux over the circles between $r/2$ and $r$ | MJ/m²
 pointdistance | Also the radius of a circle in the ring
-$\kappa(s)$ | weight, a function of $s=\pointdistance^2/r^2$. $\kappa'$ is its derivative | none
-$H$ | bound of $\lvert \kappa\rvert$ and $\lvert \kappa'\rvert$ | none
 </symbols>
 <figure data-figure="ring-weight"></figure>
 <p>The weight of the graph is</p>
-<eq>\kappa(s)=c_\kappa\Big[\max\Big(\big(s-\tfrac14\big)(1-s),\,0\Big)\Big]^3</eq>
+<eq>\ringweight(s)=c_\ringweight\Big[\max\Big(\big(s-\tfrac14\big)(1-s),\,0\Big)\Big]^3</eq>
 <symbols>
-$c_\kappa$ | constant, $c_\kappa=140\,(4/3)^7=1048.8$, which makes the total weight 1 | none
+$c_\ringweight$ | constant, $c_\ringweight=140\,(4/3)^7=1048.8$, which makes the total weight 1 | none
 $s$ | square of the relative radius, $s=\pointdistance^2/r^2$ | none
 </symbols>
-<p>It is admissible with $H=c_\kappa$, nowhere negative, has the total 1, and the mean value of $s$ is $\int_0^1s\,\kappa\,\dd s=\frac58$. <status kind="proved" by="CrackTipNotes.cubic_weight CrackTipNotes.cubic_moments">Proved: these properties of the weight</status></p>
+<p>It is admissible with $\weightbound =c_\ringweight$, nowhere negative, has the total 1, and the mean value of $s$ is $\int_0^1s\,\ringweight\,\dd s=\frac58$. <status kind="proved" by="CrackTipNotes.cubic_weight CrackTipNotes.cubic_moments">Proved: these properties of the weight</status></p>
 <lean name="CrackTipNotes.cubic_weight"></lean>
 <lean name="CrackTipNotes.cubic_moments"></lean>
 
@@ -98,7 +82,7 @@ $\omega$ | rotation of the material element in the plane | rad
 </ol>
 <p>If $n\ge3$, then:</p>
 <ul>
-<li><b>(a)</b> for every admissible weight, $\langle\flux\rangle_r$ exists for small $r$ and $\langle\flux\rangle_r\to0$ for $r\to0$;</li>
+<li><b>(a)</b> for every admissible weight, $\meanflux$ exists for small $r$ and $\meanflux\to0$ for $r\to0$;</li>
 <li><b>(b)</b> $\flux(r)$ has no limit for $r\to0$ other than zero, neither another number nor $+\infty$ or $-\infty$;</li>
 <li><b>(c)</b> if $\flux(r_1)\le\flux(r_2)$ for all $0\lt r_1\lt r_2\lt \disc$, then $\flux(r)\to0$ for $r\to0$.</li>
 </ul>
@@ -110,8 +94,6 @@ $\omega$ | rotation of the material element in the plane | rad
 <lean name="GrowingCrack.IsPlaneCrack"></lean>
 <lean name="GrowingCrack.IsPlaneEnvelope"></lean>
 <symbols>
-disc
-entrystrain
 envelope | $\envelope(\pointdistance)$ is that of the four stresses at the distance $\pointdistance$
 r | $r_1$ and $r_2$ are the radii of two circles around the tip
 </symbols>
@@ -161,9 +143,9 @@ $h$ | position on the line ahead, close to the tip | m
 
 <li><h4>Mean flux as an integral over the area</h4>
 <p>With $\areaelement=\pointdistance\,\dd\pointdistance\,\dd\azimuth$, $\ahead=\pointdistance\cos\azimuth$ and $\across=\pointdistance\sin\azimuth$, equation [[:e5]] becomes an integral over the plane:</p>
-<eq id="e11">\begin{aligned}\langle\flux\rangle_r&=\int\big(w_x\fluxvector_x+w_y\fluxvector_y\big)\,\areaelement\\ w_x&=\frac{2\ahead}{r^2}\,\kappa\Big(\frac{\pointdistance^2}{r^2}\Big)\\ w_y&=\frac{2\across}{r^2}\,\kappa\Big(\frac{\pointdistance^2}{r^2}\Big)\end{aligned}</eq>
-<p>The functions $w_x$, $w_y$ are zero outside the ring $r/2\lt\pointdistance\lt r$. They form a gradient, because $w_x$ and $w_y$ are the derivatives of one function of $\pointdistance^2/r^2$ whose derivative is $\kappa$. Their own derivatives are</p>
-<eq id="e12">\begin{aligned}w_{xx}&=\frac{2}{r^2}\kappa+\frac{4\ahead^2}{r^4}\kappa'\\ w_{xy}&=\frac{4\ahead \across}{r^4}\kappa'\\ w_{yy}&=\frac{2}{r^2}\kappa+\frac{4\across^2}{r^4}\kappa'\end{aligned}</eq>
+<eq id="e11">\begin{aligned}\meanflux&=\int\big(w_x\fluxvector_x+w_y\fluxvector_y\big)\,\areaelement\\ w_x&=\frac{2\ahead}{r^2}\,\ringweight\Big(\frac{\pointdistance^2}{r^2}\Big)\\ w_y&=\frac{2\across}{r^2}\,\ringweight\Big(\frac{\pointdistance^2}{r^2}\Big)\end{aligned}</eq>
+<p>The functions $w_x$, $w_y$ are zero outside the ring $r/2\lt\pointdistance\lt r$. They form a gradient, because $w_x$ and $w_y$ are the derivatives of one function of $\pointdistance^2/r^2$ whose derivative is $\ringweight$. Their own derivatives are</p>
+<eq id="e12">\begin{aligned}w_{xx}&=\frac{2}{r^2}\ringweight+\frac{4\ahead^2}{r^4}\ringweight'\\ w_{xy}&=\frac{4\ahead \across}{r^4}\ringweight'\\ w_{yy}&=\frac{2}{r^2}\ringweight+\frac{4\across^2}{r^4}\ringweight'\end{aligned}</eq>
 <p>with $w_{xy}=\pd_yw_x=\pd_xw_y$. The step from [[:e5]] to [[:e11]] exchanges the order of integration. This is allowed because the integrand of [[:e11]] is integrable, which step 5 shows.</p>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.polar_link"><code>polar_link</code></a> for [[:e11]], <a href="#lean-GrowingCrack.cutoff_zero"><code>cutoff_zero</code></a> for the zero outside the ring, <a href="#lean-GrowingCrack.cutoff_deriv"><code>cutoff_deriv</code></a> for [[:e12]]</p></li>
 
@@ -184,7 +166,7 @@ $h$ | position on the line ahead, close to the tip | m
 <p>which is $w_x\fluxvector_x+w_y\fluxvector_y$ with [[:e4]].</p>
 <p><b>Equation [[:e16]].</b> Apply the product rule to $\pd_xP_x+\pd_yP_y$. The terms in which the displacements are differentiated are exactly the four terms of [[:e13]]. The terms with $\displacement_x$ itself have the factor</p>
 <eq>\begin{aligned}&\pd_x(w_{yy}\psi-w_y\sigma_{xy})\\&-\pd_y(w_{xy}\psi+w_y\sigma_{yy})\\&=(\pd_xw_{yy}-\pd_yw_{xy})\,\psi\\&\quad+w_{yy}\sigma_{yy}-w_{xy}\sigma_{xy}-w_y\,\pd_x\sigma_{xy}\\&\quad+w_{xy}\sigma_{xy}-w_{yy}\sigma_{yy}-w_y\,\pd_y\sigma_{yy}\\&=-w_y\,(\pd_x\sigma_{xy}+\pd_y\sigma_{yy})=0\end{aligned}</eq>
-<p>Here [[:e9]] was used for the derivatives of $\psi$, and $\pd_xw_{yy}=\pd_yw_{xy}$, because both are third derivatives of one function. This needs the second derivative of $\kappa$. The last line is vertical equilibrium, condition 4. The terms with $\displacement_y$ have the factor</p>
+<p>Here [[:e9]] was used for the derivatives of $\psi$, and $\pd_xw_{yy}=\pd_yw_{xy}$, because both are third derivatives of one function. This needs the second derivative of $\ringweight$. The last line is vertical equilibrium, condition 4. The terms with $\displacement_y$ have the factor</p>
 <eq>\begin{aligned}&-\pd_x(w_{xy}\psi-w_x\sigma_{xy})\\&+\pd_y(w_{xx}\psi+w_x\sigma_{yy})\\&=(\pd_yw_{xx}-\pd_xw_{xy})\,\psi\\&\quad-w_{xy}\sigma_{yy}+w_{xx}\sigma_{xy}+w_x\,\pd_x\sigma_{xy}\\&\quad-w_{xx}\sigma_{xy}+w_{xy}\sigma_{yy}+w_x\,\pd_y\sigma_{yy}\\&=w_x\,(\pd_x\sigma_{xy}+\pd_y\sigma_{yy})=0\end{aligned}</eq>
 </details>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.rotPart"><code>rotPart</code></a> is [[:e13]], <a href="#lean-GrowingCrack.strainPart"><code>strainPart</code></a> is [[:e14]], <a href="#lean-GrowingCrack.flux_split"><code>flux_split</code></a> for [[:e15]], <a href="#lean-GrowingCrack.hasFDerivAt_jacobian"><code>hasFDerivAt_jacobian</code></a> for [[:e16]]</p></li>
@@ -196,12 +178,12 @@ $h$ | position on the line ahead, close to the tip | m
 <p>For $h\to0$ the bracket tends to zero at every $\ahead\ne0$. On the faces this holds because $\psi\to0$ and $\sigma_{yy}\to0$ while the displacements are bounded. Ahead of the tip $\psi$, $\sigma_{yy}$ and $\displacement_y$ do not jump, and the factors of $\displacement_x$ vanish on the line. The bracket is bounded, so that the integral on the right tends to zero. The left side tends to the integral over the whole ring.</p>
 <figure data-figure="cut-ring"></figure>
 <details class="more"><summary>Bounds for the limit, and existence of the integrals</summary>
-<p>Let $b$ be the bound of $|\displacement_x|$ and $|\displacement_y|$ outside the circle of radius $r/2$ (condition 6), and $\hat \envelope=\envelope(r/4)$. By step 6 below, $|w_x|,|w_y|\le2H/r$ and $|w_{xx}|,|w_{xy}|,|w_{yy}|\le6H/r^2$.</p>
+<p>Let $b$ be the bound of $|\displacement_x|$ and $|\displacement_y|$ outside the circle of radius $r/2$ (condition 6), and $\hat \envelope=\envelope(r/4)$. By step 6 below, $|w_x|,|w_y|\le2\weightbound /r$ and $|w_{xx}|,|w_{xy}|,|w_{yy}|\le6\weightbound /r^2$.</p>
 <p><b>Faces.</b> For $\ahead\lt0$</p>
-<eq>|P_y|\le2b\Big(\frac{6H}{r^2}|\psi|+\frac{2H}{r}|\sigma_{yy}|\Big)\;\longrightarrow\;0</eq>
+<eq>|P_y|\le2b\Big(\frac{6\weightbound }{r^2}|\psi|+\frac{2\weightbound }{r}|\sigma_{yy}|\Big)\;\longrightarrow\;0</eq>
 <p>In the ring $|\psi|\le4r\hat \envelope$ and $|\sigma_{yy}|\le\hat \envelope$, so that this is also a bound for all $\ahead$ that does not depend on $h$.</p>
-<p><b>Ahead.</b> $w_x$ and $w_{xx}$ have the same value at $\across$ and $-\across$. $w_y$ and $w_{xy}$ contain the factor $\across$: $|w_y|\le2H|\across|/r^2$ and $|w_{xy}|\le4H|\across|/r^3$. Write $[g]$ for the difference $g(\ahead,\across)-g(\ahead,-\across)$. Then</p>
-<eq>\begin{aligned}|[P_y]|\le\;&\frac{6H}{r^2}\big(|[\psi]|\,b+4r\hat \envelope\,|[\displacement_y]|\big)\\&+\frac{2H}{r}\big(|[\sigma_{yy}]|\,b+\hat \envelope\,|[\displacement_y]|\big)\\&+2b\Big(\frac{4H|\across|}{r^3}\,4r\hat \envelope+\frac{2H|\across|}{r^2}\,\hat \envelope\Big)\end{aligned}</eq>
+<p><b>Ahead.</b> $w_x$ and $w_{xx}$ have the same value at $\across$ and $-\across$. $w_y$ and $w_{xy}$ contain the factor $\across$: $|w_y|\le2\weightbound |\across|/r^2$ and $|w_{xy}|\le4\weightbound |\across|/r^3$. Write $[g]$ for the difference $g(\ahead,\across)-g(\ahead,-\across)$. Then</p>
+<eq>\begin{aligned}|[P_y]|\le\;&\frac{6\weightbound }{r^2}\big(|[\psi]|\,b+4r\hat \envelope\,|[\displacement_y]|\big)\\&+\frac{2\weightbound }{r}\big(|[\sigma_{yy}]|\,b+\hat \envelope\,|[\displacement_y]|\big)\\&+2b\Big(\frac{4\weightbound |\across|}{r^3}\,4r\hat \envelope+\frac{2\weightbound |\across|}{r^2}\,\hat \envelope\Big)\end{aligned}</eq>
 <p>Each term tends to zero for $\across\to0$. A jump of $\displacement_x$ does no harm, because its factor vanishes.</p>
 <p><b>Existence.</b> $\mathcal S$ is measurable and by [[:e18]] below at most a function with a finite integral. $w_x\fluxvector_x+w_y\fluxvector_y$ contains strains, which are bounded in the same way, and the term $(w_x\sigma_{xy}+w_y\sigma_{yy})\,\pd_x\displacement_y$, a bounded function times one that is integrable by condition 6. So $\mathcal D$, the difference of both, is integrable.</p>
 <symbols>
@@ -212,12 +194,12 @@ $[g]$ | difference of a quantity $g$ between the points $(\ahead,\across)$ and $
 
 <li><h4>Bound of the remaining integrand</h4>
 <p>Let $r\lt \disc/2$ and $\hat \envelope=\envelope(r/4)$. In the ring the four stresses are at most $\hat \envelope$. The half width $a$ of step 2 lies between $r/4$ and $r$, so that $|\psi|\le4r\hat \envelope$. By [[:e2]] and [[:e8]] the strains $|\varepsilon_{xx}|$, $|\varepsilon_{yy}|$, $|\varepsilon_{xy}|$ are at most $C_r+|\across|^{\limitpower-1}$ with $C_r=c_E\hat \envelope+\boundedstrain$ and $c_E=(1+2|\nu|)/E$. The energy $\energydensity$ is at most $\frac52\hat \envelope\,C_r$. Then</p>
-<eq id="e18">|\mathcal S|\;\le\;113\,\frac{H\hat \envelope}{r}\,\big(C_r+|\across|^{\,\limitpower-1}\big)</eq>
+<eq id="e18">|\mathcal S|\;\le\;113\,\frac{\weightbound\hat \envelope}{r}\,\big(C_r+|\across|^{\,\limitpower-1}\big)</eq>
 <details class="more"><summary>The factor 113, term by term</summary>
-<p><b>Weights.</b> In the ring $|\ahead|,|\across|\le r$. From [[:e11]], $|w_x|,|w_y|\le(2r/r^2)H=2H/r$. From [[:e12]], $|w_{xx}|,|w_{yy}|\le2H/r^2+4H/r^2=6H/r^2$ and $|w_{xy}|\le4H/r^2$.</p>
+<p><b>Weights.</b> In the ring $|\ahead|,|\across|\le r$. From [[:e11]], $|w_x|,|w_y|\le(2r/r^2)\weightbound =2\weightbound /r$. From [[:e12]], $|w_{xx}|,|w_{yy}|\le2\weightbound /r^2+4\weightbound /r^2=6\weightbound /r^2$ and $|w_{xy}|\le4\weightbound /r^2$.</p>
 <p><b>Elastic strains.</b> $|\elasticstrain_{xx}|\le(\hat \envelope+2|\nu|\hat \envelope)/E=c_E\hat \envelope$, and the same for the other components. $\energydensity$ is half the sum of five products of a stress and a strain, $|\energydensity|\le\frac52\hat \envelope\cdot c_E\hat \envelope$.</p>
-<p><b>Force terms.</b> Each of the brackets such as $w_{xx}\psi+w_x\sigma_{yy}$ is at most $\frac{6H}{r^2}\cdot4r\hat \envelope+\frac{2H}{r}\hat \envelope=26\,\frac{H\hat \envelope}{r}$.</p>
-<p><b>Sum.</b> Let $\varepsilon_{\mathrm b}=C_r+|\across|^{\limitpower-1}$. The five terms of [[:e14]], in units of $(H\hat \envelope/r)\,\varepsilon_{\mathrm b}$, are at most</p>
+<p><b>Force terms.</b> Each of the brackets such as $w_{xx}\psi+w_x\sigma_{yy}$ is at most $\frac{6\weightbound }{r^2}\cdot4r\hat \envelope+\frac{2\weightbound }{r}\hat \envelope=26\,\frac{\weightbound\hat \envelope}{r}$.</p>
+<p><b>Sum.</b> Let $\varepsilon_{\mathrm b}=C_r+|\across|^{\limitpower-1}$. The five terms of [[:e14]], in units of $(\weightbound \hat \envelope/r)\,\varepsilon_{\mathrm b}$, are at most</p>
 <div class="scroll"><table><thead><tr><th>Term</th><th class="n">Bound</th></tr></thead><tbody>
 <tr><td>$w_x\energydensity$</td><td class="n">$2\cdot\frac52=5$</td></tr>
 <tr><td>$(w_x\sigma_{xx}+w_y\sigma_{xy})\,\varepsilon_{xx}$</td><td class="n">$4$</td></tr>
@@ -232,41 +214,37 @@ $\varepsilon_{\mathrm b}$ | bound of the strains in the ring, $\varepsilon_{\mat
 
 <li><h4>Integration and limit</h4>
 <p>The ring lies in the square $|\ahead|,|\across|\le r$. There $\int|\across|^{\limitpower-1}\areaelement=2r\cdot2r^\limitpower/\limitpower$ and $\int C_r\,\areaelement=4r^2C_r$. With steps 3 to 6,</p>
-<eq id="e19">\begin{aligned}|\langle\flux\rangle_r|&=\Big|\int\mathcal S\,\areaelement\Big|\\&\le452\,H\,\hat \envelope\Big(rC_r+\frac{r^\limitpower}{\limitpower}\Big)\\&=452\,H\Big(c_E\,r\hat \envelope^2+\boundedstrain\,r\hat \envelope\\&\qquad\qquad+\frac{r^\limitpower\hat \envelope}{\limitpower}\Big)\end{aligned}</eq>
+<eq id="e19">\begin{aligned}|\meanflux|&=\Big|\int\mathcal S\,\areaelement\Big|\\&\le452\,\weightbound \,\hat \envelope\Big(rC_r+\frac{r^\limitpower}{\limitpower}\Big)\\&=452\,\weightbound \Big(c_E\,r\hat \envelope^2+\boundedstrain\,r\hat \envelope\\&\qquad\qquad+\frac{r^\limitpower\hat \envelope}{\limitpower}\Big)\end{aligned}</eq>
 <p>By [[:e7]], for small $r$, $\hat \envelope=\envelope(r/4)\le\epsilon\,(r/4)^{-\limitpower}\le4\epsilon\,r^{-\limitpower}$. For $r\le1$ and $\epsilon\le1$ the three terms are</p>
 <eq id="e20">\begin{aligned}r\,\hat \envelope^2&\le16\,\epsilon^2\,r^{1-2\limitpower}\le16\,\epsilon\\ r\,\hat \envelope&\le4\,\epsilon\,r^{1-\limitpower}\le4\,\epsilon\\ r^\limitpower\,\hat \envelope&\le4\,\epsilon\end{aligned}</eq>
 <p><b>The condition $n\ge3$ is used in the first line only:</b> $1-2\limitpower=(n-3)/(n+1)\ge0$. The other two lines hold for every $n\gt1$. Hence</p>
-<eq>\begin{aligned}|\langle\flux\rangle_r|\le452\,H\Big(&16\,c_E+4\boundedstrain\\&+\frac4\limitpower\Big)\,\epsilon\end{aligned}</eq>
-<p>The bracket does not depend on $\epsilon$ or $r$. As $\epsilon$ is as small as desired, $\langle\flux\rangle_r\to0$. This is (a).</p>
+<eq>\begin{aligned}|\meanflux|\le452\,\weightbound \Big(&16\,c_E+4\boundedstrain\\&+\frac4\limitpower\Big)\,\epsilon\end{aligned}</eq>
+<p>The bracket does not depend on $\epsilon$ or $r$. As $\epsilon$ is as small as desired, $\meanflux\to0$. This is (a).</p>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.mean_flux_le"><code>mean_flux_le</code></a> for [[:e19]], <a href="#lean-GrowingCrack.mean_flux_small"><code>mean_flux_small</code></a> for [[:e20]] and the limit</p></li>
 </ol>
 <symbols>
-limitpower
 $\epsilon$ | positive number that can be chosen as small as desired. Not a strain | none
-boundedstrain
-areaelement
 $w_x,\ w_y$ | weight times the vector from the tip to the point, equation [[:e11]] | 1/m
 $w_{xx},\ w_{xy},\ w_{yy}$ | derivatives of $w_x$ and $w_y$ | 1/m²
 $\mathcal D$ | part of the weighted flux that contains the rotation. A divergence | MPa/m
 $\mathcal S$ | part of the weighted flux that contains strains only | MPa/m
 $P_x,\ P_y$ | vector field of which $\mathcal D$ is the divergence | MPa
-$h$ | half height of the strip around the line $\across=0$ that is cut out | m
 $\hat \envelope$ | bound of the stress in the ring, $\hat \envelope=\envelope(r/4)$ | MPa
 $C_r$ | bounded part of the strain in the ring, $C_r=c_E\hat \envelope+\boundedstrain$ | none
 $c_E$ | elastic compliance, $c_E=(1+2\lvert \nu\rvert)/E$ | 1/MPa
 </symbols>
 
 <h2>Proof of (b) and (c)</h2>
-<p>Choose an admissible weight that is nowhere negative and has the total 1, for example the one of the graph above. Then [[:e5]] is a true mean: if $\flux$ lies between two numbers on all circles of the ring, $\langle\flux\rangle_r$ lies between them too.</p>
+<p>Choose an admissible weight that is nowhere negative and has the total 1, for example the one of the graph above. Then [[:e5]] is a true mean: if $\flux$ lies between two numbers on all circles of the ring, $\meanflux$ lies between them too.</p>
 <ol class="proof">
 <li><h4>Limit of the flux, statement (b)</h4>
-<p><b>Finite limit.</b> Let $\flux(r)\to\flux_0$. For every $\eta\gt0$ the flux lies between $\flux_0-\eta$ and $\flux_0+\eta$ on all sufficiently small circles, and so does the mean. Hence $\langle\flux\rangle_r\to\flux_0$. By (a) the same mean tends to zero. Therefore $\flux_0=0$.</p>
+<p><b>Finite limit.</b> Let $\flux(r)\to\flux_0$. For every $\eta\gt0$ the flux lies between $\flux_0-\eta$ and $\flux_0+\eta$ on all sufficiently small circles, and so does the mean. Hence $\meanflux\to\flux_0$. By (a) the same mean tends to zero. Therefore $\flux_0=0$.</p>
 <p><b>Infinite limit.</b> Let $\flux(r)\to+\infty$. Then $\flux\ge1$ on all sufficiently small circles, in the unit of the flux, and the mean is at least 1 as well. This contradicts (a). For $\flux(r)\to-\infty$ the same argument holds for $-\flux$.</p>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.meanFlux_between"><code>meanFlux_between</code></a> and <a href="#lean-GrowingCrack.planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a> for a finite limit, <a href="#lean-CrackTipNotes.ringMean_ge"><code>ringMean_ge</code></a> and <a href="#lean-CrackTipNotes.no_infinite_limit"><code>no_infinite_limit</code></a> for an infinite one</p></li>
 <li><h4>Flux that does not increase towards the tip, statement (c)</h4>
 <p>On the ring between $r/2$ and $r$ the flux then lies between $\flux(r/2)$ and $\flux(r)$:</p>
-<eq id="e21">\flux(r/2)\le\langle\flux\rangle_r\le\flux(r)</eq>
-<p>The right half gives $\langle\flux\rangle_r\le\flux(r)$. The left half, with $2r$ in place of $r$, gives $\flux(r)\le\langle\flux\rangle_{2r}$. So $\flux(r)$ is enclosed between two quantities that tend to zero.</p>
+<eq id="e21">\flux(r/2)\le\meanflux\le\flux(r)</eq>
+<p>The right half gives $\meanflux\le\flux(r)$. The left half, with $2r$ in place of $r$, gives $\flux(r)\le\langle\flux\rangle_{2r}$. So $\flux(r)$ is enclosed between two quantities that tend to zero.</p>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.meanFlux_between"><code>meanFlux_between</code></a> for [[:e21]], <a href="#lean-GrowingCrack.planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c)</p></li>
 </ol>
 <symbols>
@@ -285,92 +263,6 @@ $\eta$ | arbitrary positive number | MJ/m²
 <tr><td>$n\gt1$</td><td>1, 2, 7</td><td>$\limitpower\lt1$</td></tr>
 <tr><td>$n\ge3$</td><td>7, first line of [[:e20]]</td><td>The elastic terms do not grow towards the tip</td></tr>
 </tbody></table>
-
-<h2>Comparison with the theorem for anti-plane shear</h2>
-<p>T1 bounds the flux on every small circle. T3 (a) bounds a mean. The following two functions show what a bound of the mean says about the function itself.</p>
-<div class="statement" id="swing"><h3>Mean and limit of a function of the distance</h3><status kind="proved" by="CrackTipNotes.ringMean_swing_length CrackTipNotes.ringMean_periodic"></status>
-<p>Let $\ell\gt0$.</p>
-<ul>
-<li>For every admissible weight, the mean [[:e5]] of $\sin(\ell/\pointdistance)$ is at most $5H\,r/\ell$ in size. It tends to zero for $r\to0$. The function itself takes the values $1$ and $-1$ at radii as small as desired and has no limit.</li>
-<li>Let a function $\varphi(\pointdistance)$ repeat itself when $\pointdistance$ is multiplied by a fixed factor between 0 and 1. Then its mean repeats itself with the same factor. It tends to zero only if it is zero at every radius.</li>
-</ul>
-<p class="note">Theorems: <a href="#lean-CrackTipNotes.ringMean_swing_length"><code>ringMean_swing_length</code></a> for the first statement, <a href="#lean-CrackTipNotes.ringMean_periodic"><code>ringMean_periodic</code></a> for the second.</p></div>
-<symbols>
-$\varphi(\pointdistance)$ | function in the graph, an example of analysis and not the flux of a crack | none
-$\ell$ | unit of length | m
-</symbols>
-<lean name="CrackTipNotes.ringMean_swing_length"></lean>
-<lean name="CrackTipNotes.ringMean_periodic"></lean>
-<lean name="CrackTipNotes.ringMean"></lean>
-<figure data-figure="mean-swing"></figure>
-<p>A flux of the first kind has a mean as T3 (a) requires it, although it has no limit. A flux of the second kind agrees with T3 (a) only if all its means are zero.</p>
-
-<h3 id="monotone">Energy balance and statement (c)</h3>
-<p>The condition of (c) does not follow from conditions 1 to 6. Take $n=3$, $E=\speed=\disc=1$, $\nu=\norton=0$ and the elastic field</p>
-<eq id="e22">\begin{aligned}&\displacement_x=\ahead+\tfrac{\ahead^2}2,\qquad \displacement_y=0\\ &\sigma_{xx}=1+\ahead\\ &\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\end{aligned}</eq>
-<p>It satisfies conditions 1 to 6 with the envelope $\envelope=2$. With $\energydensity=\frac12(1+\ahead)^2$ the flux vector is $\fluxvector_x=-\frac12(1+\ahead)^2$, $\fluxvector_y=0$, and the flux is $\flux(r)=-\pi r^2$. It increases towards the tip, from $-\pi \disc^2$ at the edge to zero. The field violates horizontal equilibrium: $\pd_x\sigma_{xx}+\pd_y\sigma_{xy}=1$ per unit of length.</p>
-<p><status kind="proved" by="CrackTipNotes.stretched_crack CrackTipNotes.stretched_envelope CrackTipNotes.stretched_flux CrackTipNotes.stretched_force">Proved: conditions 1 to 6, the flux and the missing equilibrium of the field [[:e22]]</status></p>
-<lean name="CrackTipNotes.stretched_crack"></lean>
-<lean name="CrackTipNotes.stretched_envelope"></lean>
-<lean name="CrackTipNotes.stretched_flux"></lean>
-<lean name="CrackTipNotes.stretched_force"></lean>
-<p>The energy balance of the <a href="crack-tip-energy.html#eq-e1">chapter page</a> supplies the condition of (c). It needs equilibrium in both directions, faces on which $\sigma_{yy}$ and $\sigma_{xy}$ vanish, no jump of $\sigma_{yy}$, $\sigma_{xy}$, $\pd_x\displacement_x$ and $\pd_x\displacement_y$ ahead of the tip, and the further conditions listed there.</p>
-<div class="statement"><h3>Flux under the conditions of T3 and of the energy balance</h3><status kind="proved" by="CrackTipNotes.planeFlux_tendsto_zero_of_balanced CrackTipNotes.plane_flux_monotone"></status>
-<p>Let $n\ge3$, $E\gt0$, $\speed\gt0$ and $\norton\ge0$. If a crack satisfies conditions 1 to 6 and also the conditions of the energy balance in the plane, its flux vanishes at the tip: $\flux(r)\to0$ for $r\to0$.</p>
-<p class="note">In Lean, <a href="#lean-CrackTipNotes.plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and statement (c) then gives the limit.</p></div>
-<lean name="CrackTipNotes.planeFlux_tendsto_zero_of_balanced"></lean>
-<lean name="CrackTipNotes.plane_flux_monotone"></lean>
-<lean name="CrackTipNotes.IsBalancedCrack"></lean>
-
-<h2>Worked example</h2>
-<p>A unit tension parallel to the crack satisfies all conditions. Take plane stress, $n=5$, $E=\norton=\speed=\disc=1$, $\nu=0.3$ and</p>
-<eq id="e23">\begin{aligned}&\sigma_{xx}=1,\quad\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\\ &\strain_{xx}=-\ahead,\quad\strain_{yy}=\strain_{zz}=\tfrac \ahead2,\quad\strain_{xy}=0\\ &\displacement_x=\ahead-\tfrac{\ahead^2}2-\tfrac{\across^2}4\\ &\displacement_y=\across\big(\tfrac \ahead2-0.3\big)\end{aligned}</eq>
-<p><b>Check of condition 1.</b> The von Mises stress is 1 and $s_{xx}=\frac23$, $s_{yy}=-\frac13$. Equation [[:e3]] gives $\pd_x\strain_{xx}=-\frac32\cdot\frac23=-1$ and $\pd_x\strain_{yy}=\frac12$. The displacements give $\pd_x\displacement_x=1-\ahead$, $\pd_y\displacement_y=\frac \ahead2-0.3$ and $\pd_y\displacement_x+\pd_x\displacement_y=-\frac \across2+\frac \across2=0$. These are the elastic strains $1$, $-0.3$, $0$ plus the creep strains.</p>
-<p><b>Flux.</b> With $\energydensity=\frac12$, $\fluxvector_x=\frac12-(1-\ahead)=\ahead-\frac12$ and $\fluxvector_y=0$:</p>
-<eq>\begin{aligned}\flux(r)&=\int_{-\pi}^{\pi}\big(r\cos\azimuth-\tfrac12\big)\cos\azimuth\;r\,\dd\azimuth\\&=\pi r^2\end{aligned}</eq>
-<p>The flux falls to zero, as (b) and (c) state. The energy balance can be read off: the dissipation per volume and time is $\norton\mises^{n+1}=1$. Its integral over the ring between two circles, divided by $\speed=1$, is the area of the ring, $\pi(r_2^2-r_1^2)$, which is $\flux(r_2)-\flux(r_1)$. For the weight of the graph the mean is $\langle\flux\rangle_r=\pi r^2\int_{1/4}^1s\,\kappa\,\dd s=\frac58\pi r^2$. It lies between $\flux(r/2)=\frac14\pi r^2$ and $\flux(r)$.</p>
-<p><status kind="proved" by="GrowingCrack.parallel_crack GrowingCrack.parallel_envelope GrowingCrack.parallel_flux CrackTipNotes.parallel_balanced CrackTipNotes.cubic_mean">Proved: the conditions of T3 and of the energy balance, the flux and its mean for the field [[:e23]]</status></p>
-<lean name="GrowingCrack.parallel_crack"></lean>
-<lean name="GrowingCrack.parallel_envelope"></lean>
-<lean name="GrowingCrack.parallel_flux"></lean>
-<lean name="CrackTipNotes.parallel_balanced"></lean>
-<lean name="CrackTipNotes.cubic_mean"></lean>
-<p>The example shows that the conditions of T3 do not contradict each other. Its stress is bounded. The elastic crack of the next section has an infinite stress at the tip, but it satisfies condition 3 for $n\lt3$ only and is therefore no example of T3. By calculation, the second field without creep in <a href="flux-numbers.html">[[^flux-numbers]]</a> is one: its stress is infinite at the tip, and it satisfies the conditions for $3\le n\lt17/3$.</p>
-<status kind="computed">Computed: conditions and flux of the second field without creep, [[^flux-numbers]]</status>
-
-<h3>Graph of the example</h3>
-<figure data-figure="parallel-tension"></figure>
-
-<h2 id="exponent">Need for the condition on the exponent</h2>
-<p>The conditions of T3 allow $\norton=0$, a crack without creep. The elastic field of a crack in the opening mode then decides whether the condition $n\ge3$ can be left out.</p>
-<figure data-figure="opening-inflow"></figure>
-<div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved" by="CrackTipNotes.opening_limit CrackTipNotes.opening_stress CrackTipNotes.opening_flux CrackTipNotes.opening_density"></status>
-<p>Let $1\lt n\lt3$, $E\gt0$, $\disc\gt0$, $\KI\gt0$ and any $\nu$. The elastic crack-tip field in plane strain,</p>
-<eq id="e24">\begin{aligned}\sigma_{xx}&=\frac{\KI}{\sqrt{2\pi r}}\cos\frac\azimuth2\Big(1-\sin\frac\azimuth2\sin\frac{3\azimuth}2\Big)\\ \sigma_{yy}&=\frac{\KI}{\sqrt{2\pi r}}\cos\frac\azimuth2\Big(1+\sin\frac\azimuth2\sin\frac{3\azimuth}2\Big)\\ \sigma_{xy}&=\frac{\KI}{\sqrt{2\pi r}}\sin\frac\azimuth2\cos\frac\azimuth2\cos\frac{3\azimuth}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
-<p>satisfies conditions 1 to 6 with $\norton=0$ and the envelope $\envelope(r)=2(1+|\nu|)\,\KI/\sqrt{2\pi r}$. Its flux is the same on every circle:</p>
-<eq id="e25">\flux(r)=\frac{(1-\nu^2)\,\KI^2}{E}</eq>
-<p class="note">Theorems: <a href="#lean-CrackTipNotes.opening_limit"><code>opening_limit</code></a> for the conditions and the envelope, <a href="#lean-CrackTipNotes.opening_stress"><code>opening_stress</code></a> for [[:e24]], <a href="#lean-CrackTipNotes.opening_flux"><code>opening_flux</code></a> for [[:e25]].</p></div>
-<symbols>
-KI
-</symbols>
-<lean name="CrackTipNotes.opening_limit"></lean>
-<lean name="CrackTipNotes.opening_stress"></lean>
-<lean name="CrackTipNotes.opening_flux"></lean>
-<lean name="CrackTipNotes.opening_density"></lean>
-<lean name="CrackTipNotes.openingField"></lean>
-<details class="more"><summary>Steps of the proof</summary>
-<p><b>Displacement.</b> Let $k=\KI/\sqrt{2\pi}$, $c=\sqrt r\cos\frac\azimuth2$ and $d=\sqrt r\sin\frac\azimuth2$. Then $\ahead=c^2-d^2$, $\across=2cd$, $r=c^2+d^2$, and</p>
-<eq>\begin{aligned}\displacement_x&=\frac{2(1+\nu)k}E\;c\,\Big(1-2\nu+\frac{d^2}r\Big)\\ \displacement_y&=\frac{2(1+\nu)k}E\;d\,\Big(2-2\nu-\frac{c^2}r\Big)\end{aligned}</eq>
-<p>Off the crack $c$ and $d$ have the derivatives $\pd_xc=\frac{c}{2r}$, $\pd_yc=\frac{d}{2r}$, $\pd_xd=-\frac{d}{2r}$ and $\pd_yd=\frac{c}{2r}$. The displacement gradient follows with the product rule, and Hooke's law gives [[:e24]]. Equilibrium in both directions follows in the same way.</p>
-<p><b>Conditions.</b> On the faces $c\to0$, so that $\sigma_{yy}\to0$. Ahead of the tip $d\to0$, so that $\displacement_y\to0$ from both sides and $\sigma_{yy}$ is continuous. The integral of condition 3 contains $r^{-(n+1)/2}\,r$. It is finite because $(1-n)/2\gt-1$ for $n\lt3$.</p>
-<p><b>Flux.</b> The integrand of [[:e4]] is free of the radius:</p>
-<eq>\big(\fluxvector_x\cos\azimuth+\fluxvector_y\sin\azimuth\big)\,r=\frac{2(1-\nu^2)k^2}{E}\,\sin^2\azimuth</eq>
-<p>The integral of $\sin^2\azimuth$ over the circle is $\pi$, and $2\pi k^2=\KI^2$.</p>
-<symbols>
-$k$ | $\KI/\sqrt{2\pi}$ | MPa$\,\sqrt{\mathrm{m}}$
-$c,\ d$ | $\sqrt r\cos\frac\azimuth2$ and $\sqrt r\sin\frac\azimuth2$ | $\sqrt{\mathrm m}$
-</symbols></details>
-<p>For $n\lt3$ the limit of the flux is therefore not always zero, and $n\ge3$ cannot be left out of T3. Whether it is needed when $\norton\gt0$ is not known.</p>
 
 <h2>Steps in Lean</h2>
 <p>The note at the end of each step of the proof names its theorems. Their statements follow in the order of the steps.</p>
@@ -404,7 +296,7 @@ $c,\ d$ | $\sqrt r\cos\frac\azimuth2$ and $\sqrt r\sin\frac\azimuth2$ | $\sqrt{\
 <lean name="CrackTipNotes.ringMean_ge"></lean>
 <lean name="GrowingCrack.planeDensity_integrable"></lean>
 </details>
-<p><b>Differences between this page and Lean.</b> Lean states the weight with its two derivatives and the bound $H$ as conditions. On this page $H$ follows from the properties of the weight. Lean proves the formula [[:e11]] after the estimate and not before it. $\mathcal D$ is <code>rotPart</code>, $\mathcal S$ is <code>strainPart</code> and $P_y$ is <code>potential</code>. In place of the explicit weight of the graph, Lean takes a smooth bump from its library. The theorem <code>planeDensity_integrable</code> adds that the integral [[:e4]] exists on almost every small circle. The theorems of the sections after the proof are in a second file, <code>CrackTipEnergyNotes.lean</code>, and stand with their statements above.</p>
+<p><b>Differences between this page and Lean.</b> Lean states the weight with its two derivatives and the bound $\weightbound $ as conditions. On this page $\weightbound $ follows from the properties of the weight. Lean proves the formula [[:e11]] after the estimate and not before it. $\mathcal D$ is <code>rotPart</code>, $\mathcal S$ is <code>strainPart</code> and $P_y$ is <code>potential</code>. In place of the explicit weight of the graph, Lean takes a smooth bump from its library. The theorem <code>planeDensity_integrable</code> adds that the integral [[:e4]] exists on almost every small circle. The theorems of [[opening-mode-conditions]] are in a second file, <code>CrackTipEnergyNotes.lean</code>.</p>
 
 <h2>Limits</h2>
 <ul>
@@ -418,10 +310,9 @@ $c,\ d$ | $\sqrt r\cos\frac\azimuth2$ and $\sqrt r\sin\frac\azimuth2$ | $\sqrt{\
 <p><b>1.</b> Show that the displacement $\displacement=(-\omega \across,\,\omega \ahead)$ with a constant $\omega$ has no strain, and that its rotation [[:e6]] is $\omega$. What follows for an estimate of $\pd_x\displacement_y$ from the stresses?</p>
 <details class="more"><summary>Solution</summary><p>$\pd_x\displacement_x=0$, $\pd_y\displacement_y=0$ and $\pd_y\displacement_x+\pd_x\displacement_y=-\omega+\omega=0$. The rotation is $\frac12(\omega+\omega)=\omega$. The displacement can be added to that of any crack without a change of the strains and the stresses, and $\pd_x\displacement_y$ then changes by $\omega$. No bound of $\pd_x\displacement_y$ at a point can therefore follow from the stresses and strains at that point.</p></details>
 <p><b>2.</b> Let $\flux(\pointdistance)=\cos(\alpha\ln\pointdistance)$ with $\alpha\gt0$, in some unit of the flux and of the distance. Show that the mean [[:e5]] repeats itself when the radius is multiplied by $\euler^{-2\pi/\alpha}$. What would T3 (a) require of such a flux?</p>
-<details class="more"><summary>Solution</summary><p>With $q=\euler^{-2\pi/\alpha}$, $\alpha\ln(q\pointdistance)=\alpha\ln\pointdistance-2\pi$, and $\flux(q\pointdistance)=\flux(\pointdistance)$. In [[:e5]] set $\pointdistance=q\pointdistance'$ for the radius $qr$. The factor $2\pointdistance\,\dd\pointdistance/(qr)^2$ becomes $2\pointdistance'\dd\pointdistance'/r^2$, and the argument of $\kappa$ becomes $\pointdistance'^2/r^2$. Hence $\langle\flux\rangle_{qr}=\langle\flux\rangle_r$, and the same value appears at the radii $r$, $qr$, $q^2r$ and so on. If the mean tends to zero, it is zero at every radius. T3 (a) would require this for every admissible weight.</p></details></div>
+<details class="more"><summary>Solution</summary><p>With $q=\euler^{-2\pi/\alpha}$, $\alpha\ln(q\pointdistance)=\alpha\ln\pointdistance-2\pi$, and $\flux(q\pointdistance)=\flux(\pointdistance)$. In [[:e5]] set $\pointdistance=q\pointdistance'$ for the radius $qr$. The factor $2\pointdistance\,\dd\pointdistance/(qr)^2$ becomes $2\pointdistance'\dd\pointdistance'/r^2$, and the argument of $\ringweight$ becomes $\pointdistance'^2/r^2$. Hence $\langle\flux\rangle_{qr}=\meanflux$, and the same value appears at the radii $r$, $qr$, $q^2r$ and so on. If the mean tends to zero, it is zero at every radius. T3 (a) would require this for every admissible weight.</p></details></div>
 <symbols>
 $\alpha$ | frequency of the assumed swing in the logarithm of the distance | none
-euler
 $q$ | factor between 0 and 1 after which the function repeats itself | none
 $\pointdistance'$ | variable of integration | m
 </symbols>

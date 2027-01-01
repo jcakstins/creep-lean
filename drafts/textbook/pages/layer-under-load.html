@@ -17,7 +17,6 @@ E | $E(t)$ is that at the time $t$
 t | Counted from the instant after loading
 sigma | Here the stress along the axis
 rate | On this page it includes the rate of plastic strain: it is the rate of all strain that is not elastic
-varepsilon
 </symbols>
 <p>Both forms agree for a constant modulus. For a growing modulus the total form has a defect.</p>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part8.total_form_gains"></status>
@@ -25,7 +24,6 @@ varepsilon
 <eq id="work">\begin{aligned}\int_0^{x}E\,\loadingstrain\,\dd\loadingstrain&+\int_{x}^{0}E'\,\loadingstrain\,\dd\loadingstrain\\&=-\frac{(E'-E)\,x^2}{2}\lt0\end{aligned}</eq></div>
 <symbols>
 $x$ | largest strain of the cycle | none
-loadingstrain
 $E'$ | modulus after the growth. On this page a prime marks the second of two moduli or sections | MPa
 </symbols>
 <ol class="proof">
@@ -51,7 +49,6 @@ $\rate_{\mathrm B},\,\rate_{\mathrm L}$ | rates of the strain of bulk and layer 
 varepsilon | Equal in bulk and layer, continuous in time
 meanstress | Constant in time
 $k$ | compliance of the layer together with the bulk beside it | 1/MPa
-holdend | All statements hold for $0\le t\le\holdend$. The rates are right derivatives
 </symbols>
 
 <h2 id="theorem-2">Limits of the stress</h2>
@@ -84,9 +81,7 @@ $\sigma_{\lim}$ | upper limit of the stress of the layer, usually its stress in 
 <eq id="steadylimit">\sigma_{\lim}=\frac{\strengthratio\,\meanstress}{1-\areafraction+\areafraction\,\strengthratio}</eq>
 <symbols>
 strengthratio | At least 1 here, so that $\sigma_{\lim}\ge\meanstress$
-creepstrength
 n | Equal for bulk and layer
-norton
 </symbols>
 <figure data-figure="stress-drift"></figure>
 <lean name="Part8.IsLayered.stress"></lean>
@@ -102,7 +97,6 @@ norton
 <symbols>
 strain | $\strain_{\mathrm L}$ is that of the layer since loading, continuous in time. On this page it includes plastic strain after loading
 damage | Here that of the layer, continuous in time
-ductility
 minductility | Here the least ductility of the layer during its formation and afterwards
 </symbols>
 <figure data-figure="layer-lag"></figure>

@@ -12,7 +12,6 @@
 <symbols>
 sigma | Here in the wall without the crack, at the place of the crack
 cracklength | Here the depth of a surface crack
-layerdepth
 </symbols>
 
 <h2>Growth by creep</h2>
@@ -25,38 +24,20 @@ layerdepth
 <eq id="e2">\frac{\dd\cracklength}{\dd t}=\frac{\ductilegrowth\,(\Cstar)^{\growthexponent}}{\ductility}</eq>
 <p>For many metallic materials $\growthexponent=0.85$ describes the tests. With the speed in mm/h and $\Cstar$ in MJ/(m² h), the constant is $\ductilegrowth=3$ in plane stress and 150 in plane strain ([[@webster-1994(Eqs 5.19 and 5.20, p. 147)]]; [[@nikbin-1986]]). Ductile materials in plane stress follow the lower value. The numbers of this chapter use it, together with a driving length for plane strain. The two are not consistent, which is an open point.</p>
 <symbols>
-Cstar
-t
-pointpower
-drivinglength
-K
-rate
-ductilegrowth
-growthexponent
 ductility | Here at the tip of the crack. It can depend on the depth, the stress and the creep rate
 </symbols>
 <figure data-figure="growth-law"></figure>
 <p>The tests to which the law was fitted cover values of $\Cstar$ from $10^{-6}$ to $10^{-1}$ MJ/(m² h) ([[@webster-1994(Fig. 5.18, p. 147)]]). A shallow crack at a moderate stress has a lower value: for 0.15 mm at 220 MPa it is $3\times10^{-7}$ in Type 316H steel at 550 °C, with the secondary creep of a published mean law ([[@coules-2020]]). For such cracks the growth law is assumed and not supported by these tests.</p>
 <h3>Load that varies</h3>
 <p>In a hold, or <em>dwell</em>, stresses that are caused by differences in temperature or by residual strains relax. The stress at the place of the crack falls, and with it the creep power. The creep strain in a dwell can exceed the loss of elastic strain by the elastic follow-up factor $\followup$ ([[elastic-follow-up]]). At start-up the tip is loaded elastically. Its stress is then higher than in steady creep, and the parameter $\Ct$ of the transient decreases towards $\Cstar$ ([[@riedel-1980]]). Stresses that balance an external load, the <em>primary</em> stresses, do not relax.</p>
-<symbols>
-followup
-Ct
-</symbols>
+<symbols></symbols>
 
 <h2>Fracture of a cracked wall</h2>
 <h3>Assessment diagram</h3><status kind="assumed">Assumption, with source: a procedure for the assessment of cracks</status>
 <p>A wall with a crack can fail in two ways. If the steel is brittle, it fractures when $K$ reaches the toughness $\toughness$. If it is ductile, the ligament yields when the load reaches the limit load $\limitload$. Procedures such as SINTAP/FITNET combine both cases in one diagram ([[@zerbst-2007]], <work>Chapter 6</work>). The state is acceptable while</p>
 <eq id="e3">\toughnessratio\le\assessmentcurve(\loadratio),\qquad \toughnessratio=\frac{K}{\toughness},\qquad \loadratio=\frac{\load}{\limitload}</eq>
 <p>The curve $\assessmentcurve$ starts near 1 and decreases with $\loadratio$. If hardening is not taken into account, it ends at $\loadratio=1$: no state beyond this value is acceptable. The R6 procedure has the same form ([[@webster-1994]], <work>Section 4.4</work>). Its text is not public and was not consulted.</p>
-<symbols>
-toughness
-limitload
-load
-toughnessratio
-loadratio
-assessmentcurve
-</symbols>
+<symbols></symbols>
 
 <h2>Question</h2>
 <p>A service life contains many holds of different stress and length, and the creep law of the cast is known only within a scatter band. Four questions follow. Does the sequence of the loads matter? How far can a crack grow in one hold if the creep law is not known? Does the crack stop where a brittle layer ends and a ductile bulk begins? And does a strong, brittle layer increase the danger of fracture after the crack has passed it?</p>
@@ -67,26 +48,11 @@ assessmentcurve
 <p>The growth function $\growthfunction$ contains the geometry and the material. The history of the load enters through one number, the <em>growth load</em> $\growthload$. The material opposes it with the <em>resistance</em> $\resistance$:</p>
 <eq id="e5">\growthload(t)=\int_0^{t}\pointpower^{\growthexponent}\,\dd t',\qquad \resistance(\initialcrack,\cracklength)=\int_{\initialcrack}^{\cracklength}\frac{\dd x}{\growthfunction(x)}</eq>
 <symbols>
-growthfunction
-growthload
-resistance
-initialcrack
 $t'$ | time as the variable of integration | h
 $x$ | depth as the variable of integration | m
 worstratio | Here the curve is that of the growth load of a dwell
-startstress
-dwelltime
 E | For a multiaxial stress state the equivalent modulus
-n
-norton
 geometryfactor | Here of a crack with the actual depth $\cracklength$
-equivalentdepth
-extralength
-plasticityfactor
-layerratio
-dynamicfactor
-arresttoughness
-stopdepth
 </symbols>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Result</th><th>Statement</th><th>Conditions</th><th>Status</th></tr></thead>
@@ -139,7 +105,6 @@ $m$ | greatest value of $\geometryfactor\,(1-\cracklength/\wall)\sqrt{\crackleng
 geometryfactor
 wall | Here in m | m
 walllimit | Here in m | m
-proofstress
 strain | Here accumulated since the start of the growth
 </symbols>
 <div class="scroll"><table class="stack">

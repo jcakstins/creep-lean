@@ -5,29 +5,17 @@
 <p>The state $\state$ contains all quantities of the microstructure that influence the creep rate: dislocation densities, subgrain size, sizes and spacings of particles. Two assumptions define it. The creep rate is a function of stress, temperature and state. The rate at which the state changes is a function of the same three quantities.</p>
 <eq id="e1">\begin{aligned}\ln\rate &= \ratelaw(\ln\sigma,\,T,\,\state)\\ \frac{\dd \state}{\dd t} &= \statelaw(\ln\sigma,\,T,\,\state)\end{aligned}</eq>
 <symbols>
-rate
-sigma
-T
-t
 state | The list can have any length. Only Theorem 4 and the page on equal states assume a single number
-ratelaw
-statelaw
 </symbols>
 <p>Quantities such as the elapsed time do not occur in [[:e1]]. If the material remembers something that is not in $\state$, the list was too short.</p>
 <p>A change of the stress at constant state defines an exponent, and a change of the temperature at constant state an activation energy.</p>
 <eq id="e2">\rapidexponent = \frac{\pd \ratelaw}{\pd\ln\sigma},\quad \rapidenergy = R\,T^2\,\frac{\pd \ratelaw}{\pd T}</eq>
-<symbols>
-rapidexponent
-rapidenergy
-R
-T
-</symbols>
+<symbols></symbols>
 <figure data-figure="state-step"></figure>
 <symbols>
 $\sigma_1,\ \sigma_2$ | stress before and after the step | MPa
 $\rate_1$ | creep rate before the step | 1/h
 $t_0$ | unit of time of the figure: time in which the distance of the state from its final value decreases by the factor $\euler$ | h
-euler
 state | In the figure a single number without unit
 </symbols>
 
@@ -37,14 +25,8 @@ state | In the figure a single number without unit
 <eq id="e3">\begin{aligned}\frac{\dd\ln\rate}{\dd t} &= \rapidexponent\,\frac{\dd\ln\sigma}{\dd t}+\frac{\rapidenergy}{R\,T^2}\,\frac{\dd T}{\dd t}\\ &\quad+\left(\frac{\dd\ln\rate}{\dd t}\right)_{\mathrm{c}}\end{aligned}</eq>
 <p>The last term is the rate of change of $\ln\rate$ in the creep test at that moment.</p></div>
 <symbols>
-$(\;)_{\mathrm{c}}$ | value in a creep test at constant stress and temperature, at the moment at which it has the same state | -
 rapidexponent | Equation [[:e2]]
 rapidenergy | Equation [[:e2]]
-rate
-sigma
-T
-t
-R
 </symbols>
 <p><b>Idea of the proof.</b> The creep rate changes for three reasons: stress, temperature and state. The first two are the partial derivatives. The third depends on the rate of change of the state, which by [[:e1]] is the same in every test that has the same stress, temperature and state.</p>
 <ol class="proof">
@@ -82,21 +64,12 @@ rapidexponent | In the figure 10
 
 <h2>Relaxation at constant total strain</h2>
 <figure data-figure="relaxation-strain"></figure>
-<symbols>
-sigma
-E
-strain
-rate
-t
-</symbols>
+<symbols></symbols>
 <h3>Rate of decrease of the stress</h3>
 <p>A bar is loaded and then held at constant length. Creep continues and replaces elastic strain. With a constant modulus and no anelastic strain (strain that returns with a delay after unloading), the sum of both strains is constant:</p>
 <eq id="e4">\frac{\sigma}{E}+\strain = \varepsilon_{\mathrm{t}}</eq>
 <symbols>
 $\varepsilon_{\mathrm{t}}$ | total strain, constant during the test | none
-strain
-sigma
-E
 </symbols>
 <div class="statement"><h3>Stress rate</h3><status kind="proved" by="StrengthNotes.stressRate"></status>
 <p>Let [[:e4]] hold in an interval of time around the moment considered, with constant $E\neq0$ and $\varepsilon_{\mathrm{t}}$. Let the creep strain have the derivative $\rate$ and let $\sigma>0$. Then the stress has a derivative, and</p>
@@ -126,11 +99,8 @@ followup | $\followup=1$ at constant total strain
 <p>Let equations [[:e1]] hold, let $\ratelaw$ be differentiable at the state considered, and let the temperature be constant. Let the stress decrease according to [[:e5]] with $E\neq0$. Then</p>
 <eq id="e6">\relaxexponent = \rapidexponent-\frac{\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq></div>
 <symbols>
-relaxexponent
 rapidexponent
 $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of the creep curve, plotted as $\ln\rate$ against creep strain, at the same stress, temperature and state. Negative during hardening | none
-sigma
-E
 </symbols>
 <ol class="proof">
 <li><h4>Theorem 1 at constant temperature</h4>
@@ -152,8 +122,6 @@ E
 $b$ | slope of the creep curve, $b=(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$. Not the Burgers vector | none
 $\sigma_0,\ \rate_0$ | stress and creep rate at the start of the relaxation | MPa, 1/h
 followup
-rapidexponent
-relaxexponent
 </symbols>
 <div class="box"><h3>Example</h3>
 <p>Let $\rapidexponent=10$, $\sigma=80$ MPa, $E/\followup=68{,}700$ MPa, and let the creep curve harden with $b=-600$. Then</p>
@@ -172,19 +140,11 @@ relaxexponent
 <li><h4>Divide by the creep rate</h4>
 <p>$\rate=\euler^\ratelaw$ is positive. Equation [[:e7]] follows.</p></li>
 </ol>
-<symbols>
-rapidexponent
-euler
-$\dd\ln\sigma/\dd\strain$ | relative increase of the stress per unit of creep strain in the test at constant creep rate | none
-rate
-strain
-sigma
-</symbols>
+<symbols></symbols>
 <lean name="StrengthEvolution.constantRate"></lean>
 <figure data-figure="constant-rate-triangle"></figure>
 <symbols>
 $\sigma_0,\ \rate_0$ | stress and creep rate at the common start of both tests | MPa, 1/h
-$\Delta$ | change from the start to the creep strain considered | -
 state | In the figure a single number that depends on the creep strain only
 </symbols>
 <p>Example: with $\rapidexponent=10$ and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-600$, $\ln\sigma$ rises by 60 per unit of strain, or the stress by 6 % for 0.1 % of strain.</p>
@@ -202,7 +162,6 @@ rapidexponent | Here $3\,\logstress^2$
 <p>In the triangle of the figure above, the slope of the line of constant state divides the decrease of $\ln\rate$. In this example the slope at the stress of the test is zero at one moment.</p>
 <figure data-figure="cube-root"></figure>
 <symbols>
-logstress | In units of $\sigma_0$
 rapidexponent | Here the slope of the line of constant state at the stress of the test
 </symbols>
 
@@ -212,7 +171,6 @@ rapidexponent | Here the slope of the line of constant state at the stress of th
 <symbols>
 state | Here a single number
 $h$ | rate of change of the state at constant stress and temperature, $h(\state)=\statelaw(\ln\sigma,T,\state)$. Any function, also a discontinuous one | unit of $\state$ per h
-t
 </symbols>
 <div class="statement"><h3>Theorem 4. One direction of change</h3><status kind="proved" by="StrengthEvolution.oneDirection StrengthEvolution.noMinimum"></status>
 <p>At constant true stress and constant temperature, let the state be one number that satisfies [[:e8]] at every time from $t_1$ to $t_2$. Then $\state$ does not decrease anywhere in this interval, or it does not increase anywhere.</p>
@@ -276,7 +234,6 @@ $N$ | upper bound of the exponent at the strength $\strength_1$ between the two 
 <figure data-figure="stress-increase"></figure>
 <symbols>
 $N$ | largest stress exponent | none
-strength
 $\sigma_1,\ \rate_1$ | stress and creep rate before the increase | MPa, 1/h
 </symbols>
 <p>Example: for $N=10$ and $\ln(\sigma_2/\sigma_1)=0.1$, the creep rate increases at most by the factor $\euler^1=2.7$. A larger increase shows that the strength has decreased, or that another condition is not met. A further state quantity that changes the rate is such a case.</p>
@@ -317,8 +274,6 @@ $V(t)$ | state of the first test at the time $\commonfactor\,t$ | as $\state$
 <symbols>
 commonfactor | In Theorem 6
 $t_0,\ \varepsilon_0$ | constants of the example: unit of time and unit of strain | h, none
-strain
-t
 </symbols>
 <p>For two temperatures, the theorem needs strengths that do not depend on temperature. If they do, equal ratios $\sigma/\strength$ have to be compared. <a href="rupture-time-scale.html">[[^rupture-time-scale]]</a> uses this case to test the temperature dependence of the time to rupture.</p>
 
@@ -329,13 +284,8 @@ t
 <p>Let $\ln \form$ be differentiable at the ratio considered, and let $n$ be the stress exponent there at constant $\initialstrength$. Then</p>
 <eq id="e12">\frac{\pd\ln\rate}{\pd\ln \initialstrength} = -(n-\baseexponent)</eq></div>
 <symbols>
-initialstrength
 ratefactor | In Theorem 7
-baseexponent
 form | Positive. Here of the ratio $\sigma/\strength_0$
-n
-rate
-sigma
 </symbols>
 <ol class="proof">
 <li><h4>Exponent</h4>
@@ -354,7 +304,6 @@ ratioeffect | Here the derivative of $\ln \form$ with respect to $\ln(\sigma/\st
 $\sigma_1,\ \rate_1$ | stress at which the creep rates are compared, and the creep rate there before the change | MPa, 1/h
 initialstrength | In the figure equal to $\sigma_1$ before the change
 n | Here at the stress $\sigma_1$ and constant $\initialstrength$
-baseexponent
 form
 </symbols>
 <p>Example: with $\baseexponent=3$ and $n=10$, a strength lower by 1 % gives a creep rate that is higher by about 7 %.</p>

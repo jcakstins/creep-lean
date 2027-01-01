@@ -3,12 +3,8 @@
 
 <figure data-figure="casts-scatter"></figure>
 <symbols>
-lifeweight
-t
 tred | Here at the reference stress of the component, for the reference material
 refstress | Here of the component without a crack
-sigma
-rate
 </symbols>
 
 <h2>Casts of one steel</h2>
@@ -29,18 +25,11 @@ rate
 <p>A cast is described by two ratios to a reference material: the life ratio $\liferatio$ and the ductility ratio $\ductilityratio$. Both are taken as independent of stress and strain. Loads, prescribed displacements, temperature and thermal strains are steady, and the damage is creep strain divided by ductility. One calculation with the reference material, with the damage $\referencedamage(t)$ at the point considered, then gives the damage of every cast ([[damage-of-a-cast]]):</p>
 <eq id="cast">\referencedamage_{\liferatio,\ductilityratio}(\finaltime)=\frac1{\ductilityratio}\,\referencedamage\!\left(\frac{\ductilityratio}{\liferatio}\,\finaltime\right)</eq>
 <symbols>
-liferatio
-ductilityratio
-referencedamage
 $\referencedamage_{\liferatio,\ductilityratio}$ | damage at the same point of the component if it is made of a cast with these two ratios | none
-finaltime
 </symbols>
 <p>The shape of the damage curve enters through the weight of life</p>
 <eq id="weight">\lifeweight(t)=\frac{t\,\referencerateofdamage(t)}{\referencedamage(t)}</eq>
-<symbols>
-lifeweight
-referencerateofdamage
-</symbols>
+<symbols></symbols>
 <p>If the damage is positive for $t\gt0$ and the mean damage rate $\referencedamage(t)/t$ does not increase with time, $\lifeweight$ lies between 0 and 1, and</p>
 <eq id="variance">\operatorname{Var}\ln\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\le\operatorname{Var}\ln\liferatio+\operatorname{Var}\ln\ductilityratio</eq>
 <symbols>

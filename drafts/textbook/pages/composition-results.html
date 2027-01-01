@@ -4,13 +4,7 @@
 
 <h2>Measured exponents</h2>
 <figure data-figure="exponents-of-heats"></figure>
-<symbols>
-n
-sigma
-tr
-rate
-minrate
-</symbols>
+<symbols></symbols>
 <p>Within each of the four groups the exponent varies strongly between tests. A cubic polynomial of stress and temperature accounts for most of the variance of $\ln n$, and so does one of life (or creep rate) and temperature:</p>
 <datatable file="heats-tables" name="exponents"></datatable>
 <p class="note">Exponent of the regression at the tests of each group. The heats were tested at different stresses, so that the shares can contain a part that is due to the heats.</p>
@@ -18,7 +12,6 @@ minrate
 <h2>Differences between heats</h2>
 <symbols>
 heatstrength | $\heatstrength_h$ is that of heat $h$ at the reference temperature of the group
-heatexponent | $\heatexponent_h$ is that of heat $h$. $\heatexponent_h = 0.1$: higher by 10 %
 $h$ | index of the heat | none
 </symbols>
 <datatable file="heats-tables" name="differences"></datatable>
@@ -27,9 +20,7 @@ $h$ | index of the heat | none
 <h2>Factor on strength and factor on time</h2>
 <p>Heats that differ only by a factor on strength have equal exponents at equal life. Heats that differ only by a factor on time have equal exponents at equal stress ([[two-heats]]). Two tests examine these descriptions and both factors together. [[^regression]] states their conditions.</p>
 <datatable file="heats-tables" name="tests"></datatable>
-<symbols>
-pvalue
-</symbols>
+<symbols></symbols>
 <p class="note">Level 1 % for each test by itself. Power: fraction of simulated groups in which the test rejects the description if the exponents of the heats differ with a standard deviation of 30 %. Each heat has an activation energy of its own where tests at several temperatures share a curve.</p>
 <ul>
 <li><strong>2.25Cr steels.</strong> Each factor alone is rejected by both tests. One factor on strength is rejected also if it can have another value at each temperature. Both factors together, with one value for all temperatures, are rejected by both tests.</li>
@@ -46,7 +37,6 @@ pvalue
 <h2>Prediction from composition</h2>
 <figure data-figure="left-out"></figure>
 <symbols>
-heatstrength | $\heatstrength_h$ is that of heat $h$ at the reference temperature of the group
 heatexponent | $\heatexponent_h$ is that of heat $h$, at equal stress or at equal life
 </symbols>
 <p>The predicted fraction is one minus the ratio of two sums of squares, those of the errors of prediction and those of the departures from the mean of the other compositions:</p>
@@ -61,9 +51,6 @@ heatexponent | $\heatexponent_h$ is that of heat $h$, at equal stress or at equa
 <figure data-figure="associations"></figure>
 <symbols>
 heatstrength
-n
-$\mathrm{Mo}+\mathrm{W}/2$ | molybdenum content plus half of the tungsten content | % by mass
-tvalue
 </symbols>
 <p>The nitrogen bound by V and Nb is the smaller of N/14.0 and V/50.9 + Nb/92.9, with the contents in % by mass. The tempering parameter is the product of the tempering temperature in K and 20 plus the decimal logarithm of the tempering time in hours.</p>
 <ul>

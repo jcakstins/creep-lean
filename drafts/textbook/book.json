@@ -340,7 +340,13 @@
        "slug": "opening-mode-proof",
        "title": "Opening mode: proof for the mean flux",
        "short": "Proof in the opening mode",
-       "about": "The rotation of the material, the force function, the divergence and the proof of T3. The elastic crack that shows the need for $n\\ge3$ for $\\norton=0$."
+       "about": "The rotation of the material, the force function, the divergence and the proof of T3."
+      },
+      {
+       "slug": "opening-mode-conditions",
+       "title": "Opening mode: examples and need for the conditions",
+       "short": "Conditions in the opening mode",
+       "about": "A mean without a limit, the energy balance, an example that satisfies all conditions, and the elastic crack that shows the need for $n\\ge3$ for $\\norton=0$."
       },
       {
        "slug": "flux-numbers",

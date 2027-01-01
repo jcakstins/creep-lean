@@ -8,8 +8,6 @@
 <eq id="e1">n = -\frac{\dd\ln\tr}{\dd\ln\sigma}</eq>
 <symbols>
 n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
-tr
-sigma
 $\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
 </symbols>
 <p>Read as a function of life, the same curve has the reciprocal slope:</p>
@@ -19,9 +17,6 @@ $\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
 <symbols>
 $A$ | constant of the life law at a given temperature, $A > 0$ | h MPa$^n$
 $\sigma'$ | stress for ten times the life | MPa
-sigma
-n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
-tr
 </symbols>
 <lean name="HeatsNotes.ruptureStressSlope"></lean>
 <lean name="HeatsNotes.decade"></lean>
@@ -34,7 +29,6 @@ tr
 <symbols>
 $\sigma_{\mathrm r,A}, \sigma_{\mathrm r,B}$ | rupture stresses of heats A and B for the same life | MPa
 n | Here that of the life, equation [[:e1]]. $n_A$ and $n_B$ are those of heats A and B at the same life
-tr
 </symbols>
 <ol class="proof">
 <li><h4>Logarithm of the ratio</h4><p>The logarithm of a quotient is a difference.</p><eq>\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \ln\sigma_{\mathrm r,B} - \ln\sigma_{\mathrm r,A}</eq></li>
@@ -44,7 +38,6 @@ tr
 <p>In Lean the theorem is written for the creep rate, where the variable is $\lograte = \ln\minrate$ and the right side is $1/n_B - 1/n_A$. For the life, $\lograte = -\ln\tr$, which changes the sign.</p>
 <symbols>
 lograte | Or minus the logarithm of the life
-minrate
 </symbols>
 <lean name="HeatFactors.strengthRatio"></lean>
 <p>For positive exponents the right side of [[:e3]] is positive if and only if $n_B \gt n_A$. The heat with the higher exponent gains in relative strength with increasing life.</p>
@@ -55,7 +48,6 @@ minrate
 <eq id="e4">\rate = \left(\frac{\sigma}{S}\right)^{12} + 10^{-3}\left(\frac{\sigma}{100\ \mathrm{MPa}}\right)^{2}</eq>
 <symbols>
 rate | Here divided by a reference rate | none
-sigma
 $S$ | characteristic strength of the heat in the first mechanism | MPa
 </symbols>
 <p>The rate is in relative units. Only $S$ differs between the heats, and it does not depend on time. The ratio of the two stresses for equal rate is nevertheless not constant.</p>
@@ -68,7 +60,6 @@ $S_A, S_B$ | strengths of heats A and B in the first mechanism | MPa
 $\rho$ | ratio of these strengths, $S_B/S_A$ | none
 $q$ | ratio of the stresses of heats B and A for the same creep rate | none
 $w$ | first term of [[:e4]] divided by the second, for heat A at the stress $\sigma$ | none
-sigma
 </symbols>
 <ol class="proof">
 <li><h4>Equal creep rates</h4><p>Let $c_1$ and $c_2$ be the two terms of heat A. In heat B the first term is $(q\sigma/(\rho S_A))^{12} = (q/\rho)^{12} c_1$ and the second $q^2 c_2$. Hence</p><eq>\left(\frac q\rho\right)^{12} c_1 + q^2 c_2 = c_1 + c_2</eq></li>
@@ -80,13 +71,11 @@ sigma
 $c_1, c_2$ | first and second term of [[:e4]] for heat A at the stress $\sigma$ | relative
 $S_A$ | strength of heat A in the first mechanism | MPa
 $q,\ \rho,\ w$ | as in the statement | none
-sigma
 </symbols>
 <lean name="HeatsNotes.ratioOfStresses"></lean>
 <figure data-figure="no-change"></figure>
 <symbols>
 n | $n_A$ and $n_B$ are those of the two heats at equal creep rate
-rate | Here divided by a reference rate | none
 </symbols>
 <div class="box"><h3>What can be concluded</h3><p>Different exponents at equal life and equal temperature show that one factor on strength, equal at all lives, does not describe the difference between the heats. They do not show which further quantity differs: a decrease of strength with time, a second mechanism, a threshold stress and damage remain possible.</p></div>
 

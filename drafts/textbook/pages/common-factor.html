@@ -7,13 +7,10 @@
 <eq id="e2">\rate = D_1(T)\,g\!\left(\frac{\sigma}{\strength(T)},\boldsymbol z\right)</eq>
 <symbols>
 $\boldsymbol z$ | state of the material | depends on the variable
-t
 $D_1(T)$ | factor of the creep rate | none
 $D_2(T)$ | factor of the changes of the state | none
 $\boldsymbol f$ | rate of change of the state for $D_2=1$ | unit of $\boldsymbol z$ per h
 $g$ | creep rate for $D_1=1$ | 1/h
-rate
-sigma
 strength | The stress enters all rates only through the ratio $\sigma/\strength$
 </symbols>
 <p>The following are definitions.</p>
@@ -28,7 +25,6 @@ strength | The stress enters all rates only through the ratio $\sigma/\strength$
 $y$ | reduced stress $\sigma/\strength(T)$ | none
 $S$ | set of the states that are possible before rupture | none
 lipschitz | Here of the law in the neighbourhood of a state
-euler
 $\boldsymbol z'$ | another state in this neighbourhood | as $\boldsymbol z$
 </symbols>
 <status kind="assumed">Assumptions about the steel, tested in [[rupture-data]]</status>
@@ -48,8 +44,6 @@ $t_0$ | unit of the time in the figures of this page | h
 <p>Let a set of creep tests on one steel follow [[:e1]] and [[:e2]] with one factor $D(T)\gt0$. Let the initial state and the criterion of rupture be the same at all temperatures, let the law be regular, and let each test reach rupture and have a minimum creep rate. Then two functions $\tau$ and $\rho$ of $\sigma/\strength(T)$ exist with $D\,\tr=\tau$ and $\minrate=D\,\rho$ in all tests of the set, and</p>
 <eq id="e3">\minrate\,\tr = \psi\!\left(\frac{\sigma}{\strength(T)}\right),\qquad \psi=\rho\,\tau</eq></div>
 <symbols>
-minrate
-tr
 $\tau$ | function of $\sigma/\strength$: time to rupture multiplied by $D$ | h
 $\rho$ | function of $\sigma/\strength$: minimum creep rate divided by $D$. Not a dislocation density | 1/h
 $\psi$ | product of the two functions | none
@@ -76,10 +70,7 @@ $t_{\mathrm r1},\ t_{\mathrm r2}$ | times to rupture of the two tests | h
 <p>The number of state variables and the forms of $\boldsymbol f$ and $g$ do not enter. The unknown factor $D(T)$ drops out of the product $\minrate\,\tr$.</p>
 <figure data-figure="product-line"></figure>
 <symbols>
-strain
 $\varepsilon_0$ | unit of the creep strain in the figure | none
-minrate
-tr
 $D_1,\ D_2$ | factors of the creep rate and of the changes of the state. With one factor $D=D_1=D_2$ | none
 </symbols>
 <h3>Need for a regular law</h3>
@@ -90,11 +81,7 @@ $D_1,\ D_2$ | factors of the creep rate and of the changes of the state. With on
 <p>At a given stress and temperature the apparent values are defined as</p>
 <eq id="e4">\begin{aligned} n &= \frac{\pd\ln\minrate}{\pd\ln\sigma}, & Q &= R\,T^2\,\frac{\pd\ln\minrate}{\pd T},\\ \ruptureexponent &= \frac{\pd\ln(1/\tr)}{\pd\ln\sigma}, & \ruptureenergy &= R\,T^2\,\frac{\pd\ln(1/\tr)}{\pd T}\end{aligned}</eq>
 <symbols>
-n
-ruptureexponent
-Q
 ruptureenergy | At constant stress
-R
 T
 </symbols>
 <div class="statement"><h3>Statement B (apparent values under one factor)</h3><status kind="proved" by="RuptureTimeScale.fromTests RuptureTimeScale.inTemperature RuptureTimeScale.difference RuptureTimeScale.constantModulusRatio"></status>
@@ -105,7 +92,6 @@ T
 strengthdrop | A value of 30 kJ/mol means 0.47 % per kelvin at 600 °C
 strength
 QD | Here that of the factor $D$: $R\,T^2\,\dd\ln D/\dd T$
-G
 </symbols>
 <ol class="proof">
 <li><h4>Logarithm of the creep rate</h4><p>Near the point, $\ln\minrate = \ln D(T)+\ln\rho(y)$ with $y=\sigma/\strength(T)$.</p></li>
@@ -123,8 +109,6 @@ $\rho'$ | derivative of $\rho$ with respect to $y$ | 1/h
 $\sigma_0$ | stress at which both rates of the figure are compared | MPa
 QD | Here that of the factor $D$
 strengthdrop
-n
-ruptureexponent
 </symbols>
 <p>The equations at the beginning of statement B follow from the model if every stress and temperature near the point is a creep test with the conditions of statement A, $\strength\gt0$ and a positive minimum creep rate.</p>
 <lean name="RuptureTimeScale.fromTests"></lean>
@@ -139,9 +123,6 @@ ruptureexponent
 <eq id="e6">(\minrate)^{\mgexponent}\,\tr = \mgconstant</eq>
 <symbols>
 mgexponent | The fit for one heat in [[creep-curve]] gives 0.73
-mgconstant
-minrate
-tr
 </symbols>
 <div class="statement"><h3>Statement C (one relation excludes one factor)</h3><status kind="proved" by="RuptureTimeScale.excluded"></status>
 <p>Let two tests on one steel at the temperatures $T_1$ and $T_2$ have <b>the same value of $\sigma/\strength(T)$</b>. Let the conditions of statement A hold, let $D(T_1)\ne D(T_2)$, and let the minimum creep rate of the first test be positive. If $\mgexponent\ne1$, no constant $\mgconstant$ exists for which [[:e6]] holds in both tests.</p></div>
@@ -159,8 +140,6 @@ $q$ | ratio of the factor $D$ at the two temperatures | none
 <symbols>
 $q$ | ratio of the factor $D$ of test 1 to that of test 2 | none
 mgexponent | Here a number that is chosen
-minrate
-tr
 </symbols>
 <h3>Thermally activated factor</h3>
 <p>A factor $D_0\,\euler^{-\QD/(RT)}$ with $D_0\ne0$ and $\QD\ne0$ has different values at different temperatures, as statement C requires. <status kind="proved" by="RuptureTimeScale.activated"></status></p>
@@ -171,10 +150,8 @@ tr
 <h3>Example of separate ranges</h3>
 <figure data-figure="separate-ranges"></figure>
 <symbols>
-$y$ | reduced stress $\sigma/\strength(T)$ | none
 $h(y)$ | function of the example: life multiplied by $D\,y^2$ | units of the example
 mgexponent
-mgconstant
 </symbols>
 
 <h2>Two factors</h2>
@@ -182,8 +159,6 @@ mgconstant
 <eq id="e7">\minrate = D_1(T)\;\rho\!\left(\frac{\sigma}{\strength(T)}\right)</eq>
 <eq id="e8">\frac1{\tr} = \frac{D_2(T)}{\tau(\sigma/\strength(T))}</eq>
 <symbols>
-$D_1(T)$ | factor of the creep rate | none
-$D_2(T)$ | factor of the changes of the state | none
 $\rho$ | function of $\sigma/\strength$: $\minrate/D_1$ | 1/h
 $\tau$ | function of $\sigma/\strength$: $D_2\,\tr$ | h
 </symbols>
@@ -195,7 +170,6 @@ $\tau$ | function of $\sigma/\strength$: $D_2\,\tr$ | h
 <p>Let rupture occur at the creep strain $\ductility\gt0$, and let the creep rate at the reduced stress considered be $D_1\,g$ with constant $g\gt0$ in all states before rupture. Then, for every factor $D_2$ and every law of the change of the state,</p>
 <eq>\tr = \frac{\ductility}{D_1(T)\,g}</eq></div>
 <symbols>
-ductility
 $g$ | creep rate for $D_1=1$ at the reduced stress considered | 1/h
 </symbols>
 <p>The creep strain is $D_1\,g\,t$, and it reaches $\ductility$ for the first time at this $\tr$. The reciprocal time to rupture then has the factor $D_1$ of the creep rate and not $D_2$, so that [[:e8]] fails if $D_1$ and $D_2$ change differently with temperature.</p>
@@ -209,8 +183,6 @@ $g$ | creep rate for $D_1=1$ at the reduced stress considered | 1/h
 <symbols>
 $Q_1,\ Q_2$ | activation energies of the two factors | kJ/mol
 n | Here of the minimum creep rate
-ruptureexponent
-mgexponent
 </symbols>
 <ol class="proof">
 <li><h4>Activation energies</h4><p>At constant $\sigma/\strength$ the functions $\rho$ and $\tau$ do not change. The derivatives of $\ln\minrate$ and $\ln(1/\tr)$ with respect to $T$, multiplied by $R\,T^2$, are $Q_1$ and $Q_2$.</p></li>

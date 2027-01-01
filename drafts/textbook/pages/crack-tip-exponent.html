@@ -3,23 +3,14 @@
 
 <figure data-figure="crack-path"></figure>
 <symbols>
-r
 $r_0$ | reference distance from the tip, at which the path of the material point begins | m
 $\sigma_0$ | stress at the distance $r_0$ | MPa
 sigma | Here the equivalent stress at the material point
-fieldpower
-speed
-n
-rate
 </symbols>
 
 <h2>Question</h2>
 <p>A material point ahead of a growing crack moves into higher and higher stress. At the same time it creeps, and creep changes its microstructure. If the stress rises fast, the microstructure stays as it was, and the creep rate rises with the exponent at constant microstructure. If the stress rises slowly, the microstructure follows, and the creep rate rises with the exponent of the minimum creep rate. Which of the two cases occurs at a crack tip?</p>
-<symbols>
-rapidexponent
-minexponent
-minrate
-</symbols>
+<symbols></symbols>
 
 <h2>Component and test</h2>
 <p>A pipe of a 9 % Cr steel at 600 °C contains a crack that grows by creep. The growth is calculated from the field at the tip, and this field depends on the exponent. The exponent is taken from creep tests at constant load, whose specimens have the time to change their microstructure. Whether the material at a crack tip has this time is not examined in such a calculation.</p>
@@ -30,17 +21,12 @@ minrate
 <p>Its exponent sets the power of the stress field. For a stationary crack in steady creep, and for the zone close to the tip of a growing crack with $n\gt3$, the power is</p>
 <eq id="e2">\fieldpower_{\mathrm{HRR}} = \frac1{n+1},\qquad \fieldpower_{\mathrm{HR}} = \frac1{n-1}</eq>
 <symbols>
-rate
-norton
-n
 $\fieldpower_{\mathrm{HRR}}$ | power of the field of a stationary crack (Hutchinson, Rice and Rosengren) | none
 $\fieldpower_{\mathrm{HR}}$ | power of the field of a growing crack (Hui and Riedel) | none
 </symbols>
 <status kind="assumed">Assumed: equation [[:e1]] from [[creep-curve]], equation [[:e2]] from [[@riedel-1980]] and [[@hui-1981]]</status>
 <p>The exponent also sets the constants of $\Cstar$ and the energy flux of [[crack-tip-energy]]. The theory does not say which exponent is meant if the steel has more than one.</p>
-<symbols>
-Cstar
-</symbols>
+<symbols></symbols>
 
 <p>The figure shows the two fields that result if the theory is used with the one or with the other exponent of such a steel.</p>
 <figure data-figure="field-by-exponent"></figure>
@@ -57,11 +43,6 @@ Cstar
 <eq id="e3">\group = \frac{\adaptation\,\rate\,r}{\fieldpower\,\speed}</eq>
 <symbols>
 group | At the rates that hold at the distance $r$
-adaptation
-rate
-r
-fieldpower
-speed
 </symbols>
 <figure data-figure="exponent-regimes"></figure>
 <p>For a law in which the microstructure adapts in proportion to its distance from the adapted state, with constant $\group\,$ and a start in the adapted state, the mean exponent changes from $\rapidexponent$ for small $\group\,$ to $\minexponent$ for large $\group$. With the values of the graph the transition extends over more than two decades.</p>
@@ -75,14 +56,8 @@ speed
 <tr><td>The mean exponent lies between $\rapidexponent-(\rapidexponent-\minexponent)\,\group \stressrise/2$ and the smaller of $\rapidexponent$ and $\minexponent+(\rapidexponent-\minexponent)/(\group \stressrise)$ (<a href="adaptation-group.html">adaptation group</a>)</td><td>Linear adaptation, constant exponents with $\rapidexponent\ge \minexponent$, constant $\group\gt0$ on the path, start in the adapted state</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td>Value of $\group\,$ for a crack in a steel</td><td></td><td><status kind="open">Open</status></td></tr></tbody></table></div>
 <symbols>
-strain
 $\Delta\strain$ | creep strain collected on the path | none
-hardening
-excesslimit
-exponentgap
 stressgain | Here the largest on the path
-stressrise
-euler
 </symbols>
 
 <h2>Evidence</h2>
