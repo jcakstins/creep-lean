@@ -32,6 +32,11 @@ l
 
 <h2>General form of the creep rate</h2>
 <p>The scaling of <a href="scaling-law.html">[[^scaling-law]]</a> is now combined with a second one, in which the lengths keep their values and the modulus changes with the stress.</p>
+<figure data-figure="form-conditions"></figure>
+<symbols>
+cell
+sigma
+</symbols>
 <div class="statement"><h3>Statement 1. General form</h3><status kind="proved" by="StressExponentNotes.formPositive StressExponentNotes.formConstant"></status>
 <p>Let the creep rate be a function of $\sigma>0$, $G>0$, positive lengths $l_i$ and positive strengths $\strength_j$, let $\burgers>0$ be constant, and let $\velocitypower$ be a real number. Suppose that for every $\scale>0$</p>
 <ul>
@@ -88,6 +93,15 @@ velocitypower
 <lean name="StressExponentNotes.commonFactor"></lean>
 
 <h2>Exponent and activation energy</h2>
+<figure data-figure="energy-steps"></figure>
+<symbols>
+n
+Q
+QD
+baseexponent
+ratioeffect | $\ratioeffect_1$ and $\ratioeffect_2$ belong to the two strengths of the example
+strengthdrop | $\strengthdrop_1$ and $\strengthdrop_2$ belong to the two strengths of the example
+</symbols>
 <div class="statement"><h3>Statement 2. Sensitivities</h3><status kind="proved" by="StressExponent.exponent StressExponent.energy"></status>
 <p>Let finitely many strengths act, and let</p>
 <eq id="e4">\begin{aligned}\rate ={}& \ratefactor(T)\,\sigma^{\baseexponent}\\ &\times \form\!\left(\frac{\sigma}{\strength_1(T)},\ \frac{\sigma}{\strength_2(T)},\ \dots\right)\end{aligned}</eq>
@@ -213,6 +227,13 @@ $z$ | logarithm of the ratio $\sigma/\hat \strength$ | none
 $g'$ | derivative of $g$ with respect to $z$. It is negative if $\Delta G$ decreases with stress | none
 </symbols>
 <lean name="StressExponent.barrier"></lean>
+<figure data-figure="bypass-barrier"></figure>
+<symbols>
+sigma
+T
+n
+$\hat{s}$ | obstacle strength $\hat \strength$ in the graph | MPa
+</symbols>
 <h3>Distance from the line of one strength</h3>
 <p>Under the conditions of statement 5 the activation energy lies above the line [[:e6]] by $\Delta G\,(1+\strengthdrop/(RT))$, which is positive for $\Delta G>0$ and $RT+\strengthdrop>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\strengthdrop$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat \strength/\hat \strength_0)(1-\sigma/\hat \strength)$ with $\hat \strength$ proportional to the modulus and $\hat \strength=\hat \strength_0=850$ MPa at 621 °C and $\strengthdrop=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $\baseexponent=3$ and $\QD=280$ kJ/mol. The ratio $(Q-\QD)/(n-\baseexponent)$ is 26 kJ/mol and thus far above $\strengthdrop$. In this example $Q$ decreases with stress. <status kind="proved" by="StressExponentNotes.bypassDifference StressExponentNotes.linearBypass StressExponentNotes.linearBypassCase"></status></p>
 <symbols>
@@ -312,6 +333,18 @@ $\Delta\ratioeffect_j$ | change of the sensitivity $\ratioeffect_j$ from $\sigma
 
 <h2>Strength that decreases with the duration of the test</h2>
 <p>If precipitates coarsen or subgrains grow during the test, a slow test ends with a weaker material. The duration is taken as inversely proportional to the creep rate, and the change of the microstructure as accelerated by diffusion with the activation energy $\changeenergy$.</p>
+<figure data-figure="duration-tests"></figure>
+<symbols>
+strength | Here at the end of the test
+sigma
+$\sigma_0$ | stress of the test shown in black | MPa
+n
+rapidexponent | Here that at the strength of one test
+baseexponent
+ratioeffect | It is the derivative of $\Phi$
+durationlaw
+durationeffect
+</symbols>
 <div class="statement"><h3>Statement 7 (e)</h3><status kind="proved" by="StressExponent.softening StressExponentNotes.durationForm StressExponent.twoStressesSoftening"></status>
 <p>Let the creep rate be a differentiable solution of</p>
 <eq id="e11">\begin{aligned}\ln\rate ={}& \ln \ratefactor(T)+\baseexponent\ln\sigma\\ &+\Phi(\ln\sigma-\ln \strength),\\ \ln \strength ={}& \ln \strength_0(T)\\ &+\durationlaw\!\left(\ln\rate+\frac{\changeenergy}{R\,T}\right)\end{aligned}</eq>

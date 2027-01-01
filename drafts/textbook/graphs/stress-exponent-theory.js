@@ -154,6 +154,21 @@
     caption: () => "Origin of the exponent [[$velocitypower]] + 2, for the scale factor [[$scale]] = 2 and a material without a length or a strength. Calculated velocities as in the first figure of this page. The same area contains four reduced copies of the cell. In equation [[:e3]] the number of dislocations contributes the factor 2^{2} and their velocity the factor 2^{[[$velocitypower]]}."
   });
 
+  Book.figure("form-conditions", {
+    alt: "Three cells with dislocations: the given one, one with reduced lengths and twice the stress, and one of the same size with twice the stress and twice the modulus", height: w => w < 600 ? 836 : (w - 48) / 3 * 0.9 + 92,
+    draw(_, g) {
+      const small = g.width < 600, a = small ? 224 : (g.width - 48) / 3 * 0.9, edge = 20 + a / 2, wide = g.width / 2 - edge, unit = small ? 11 : 13, states = [["given state", a, 1, speeds(SIDE, 1)], ["condition (a)", a / 2, 2, speeds(SIDE / 2, 2)], ["condition (b)", a, 2, speeds(SIDE, 2, 2)]];
+      let below = 46;
+      states.forEach(([name, side, k, v], i) => {
+        const mid = small ? g.width / 2 : edge + i * wide, x = mid - side / 2, y = small ? below : 46 + (a - side) / 2, head = small ? y : 46; below += side + 92;
+        cell(g, x, y, side, places, v, unit); g.text(mid, head - 31, name, { at: "middle", bold: true }); g.arrow(mid - 15 * k, y - 15, mid + 15 * k, y - 15, { colour: "red", width: 2.5 }); measure(g, x, y + side + 14, side, i === 1 ? "[[$cell]]/2" : "[[$cell]]");
+      });
+    },
+    legend: () => [["tee", "blue", "edge dislocation, seen along its line"], ["arrow", "soft", "velocity, to the same scale in the three cells"], ["arrow", "red", "applied stress: [[$sigma]] in the first cell, 2[[$sigma]] in the two others"]],
+    values: () => [["8 = 2^{[[$velocitypower]]+2}", "(a) creep rate / rate of the given state"], ["2 = 2^{[[$velocitypower]]}", "(b) creep rate / rate of the given state"]],
+    caption: () => "The two conditions of the next statement for [[$scale]] = 2 and [[$velocitypower]] = 1, calculated with the forces of [[scaling-law]]. (a): stress and strengths are doubled at the same modulus, and all lengths are halved. The velocities double, and four cells fit into the area of one. (b): stress, modulus and strengths are doubled, and the arrangement keeps its size. All forces and velocities double, and the number of dislocations per area does not change."
+  });
+
   Book.figure("scaling-history", {
     alt: "Creep strain against time for a history and for its scaled copy", height: 380,
     controls: { c: { label: "Scale factor [[$scale]]", min: 1, max: 2, step: 0.1, value: 1.5 }, t: { label: "Time [[$t]]_{1} of the marked point, [[$t]]_{1}/[[$t]]_{0}", min: 0.5, max: 4, step: 0.1, value: 3 } },

@@ -97,10 +97,58 @@
   // ---------------------------------------------------------------- [[temperature-test]]
   const START = [3, 280], THETA = [30, 4];
   const reached = (b1, b2) => [START[0] + b1 + b2, START[1] + b1 * THETA[0] + b2 * THETA[1]];
+  Book.figure("energy-steps", {
+    alt: "Plane of stress exponent and activation energy with one arrow for the contribution of each strength", height: 420,
+    controls: { b: { label: "Sensitivity to the first strength, [[$ratioeffect]]_{1}", min: 0, max: 7, step: 0.5, value: 5 }, d: { label: "Sensitivity to the second strength, [[$ratioeffect]]_{2}", min: 0, max: 7, step: 0.5, value: 3 } },
+    draw({ b, d }, g) {
+      const a = g.axes({ x: { from: 2, to: 17.5, ticks: ticks(3, 5, 10, 15), label: "stress exponent [[$n]]" }, y: { from: 200, to: 720, ticks: ticks(200, 300, 400, 500, 600, 700), label: "apparent activation energy [[$Q]], kJ/mol" } }), line = (t, n) => START[1] + t * (n - 3), end = reached(b, d), mid = reached(b, 0);
+      a.area([START, [17.5, line(30, 17.5)], [17.5, line(4, 17.5)]], { colour: "soft", fade: 0.14 });
+      const go = (p, q, c) => Math.hypot(a.X(q[0]) - a.X(p[0]), a.Y(q[1]) - a.Y(p[1])) > 4 && g.arrow(a.X(p[0]), a.Y(p[1]), a.X(q[0]), a.Y(q[1]), { colour: c, width: 3, head: 10 });
+      go(START, mid, "blue"); go(mid, end, "gold"); if (b && d) a.line([START, end], { colour: "red", dash: true, width: 2 });
+      a.point(...START, { colour: "ink", open: true }); a.point(...end, { colour: "red", size: 7 });
+      a.label(...START, "[[$baseexponent]], [[$QD]]", { dx: -6, dy: 24 }); if (end[0] > 3) a.label(...end, "[[$n]], [[$Q]]", { dy: -14, at: "middle" });
+    },
+    legend: () => [["open", "ink", "no influence of a strength: [[$n]] = [[$baseexponent]] = 3, [[$Q]] = [[$QD]] = 280 kJ/mol"], ["arrow", "blue", "first strength: [[$ratioeffect]]_{1} to the right, [[$ratioeffect]]_{1}[[$strengthdrop]]_{1} upwards, [[$strengthdrop]]_{1} = 30 kJ/mol"], ["arrow", "gold", "second strength: [[$ratioeffect]]_{2} to the right, [[$ratioeffect]]_{2}[[$strengthdrop]]_{2} upwards, [[$strengthdrop]]_{2} = 4 kJ/mol"], ["dot", "red", "exponent and activation energy of the creep rate"], ["area", "soft", "states that two strengths with these [[$strengthdrop]]_{j} and [[$ratioeffect]]_{j} ≥ 0 can reach"]],
+    values: ({ b, d }) => { const [n, Q] = reached(b, d); return [[num(n, 1), "[[$n]] = [[$baseexponent]] + [[$ratioeffect]]_{1} + [[$ratioeffect]]_{2}"], [num(Q, 0) + " kJ/mol", "[[$Q]] = [[$QD]] + [[$ratioeffect]]_{1}[[$strengthdrop]]_{1} + [[$ratioeffect]]_{2}[[$strengthdrop]]_{2}"], [n > 3 ? num((Q - 280) / (n - 3), 1) + " kJ/mol" : "−", "slope of the red line, ([[$Q]] − [[$QD]])/([[$n]] − [[$baseexponent]])"]]; },
+    caption: () => "Calculation with equation [[:e5]] for two strengths. The values of [[$baseexponent]], [[$QD]] and [[$strengthdrop]]_{j} are an assumed example. The slope of each arrow is the temperature dependence [[$strengthdrop]]_{j} of its strength, and its length to the right is the sensitivity [[$ratioeffect]]_{j}. A single strength moves the state along one line. The next two sections treat this line and the region between two lines."
+  });
+
   const BYPASS = { s: 850, work: 155, RT: RG * (621 + KELVIN) };
   const barrier = x => BYPASS.work * (1 - x / BYPASS.s), path = (x, r) => BYPASS.work * (min(max(x, 0), 1) - r * x);
+  Book.figure("bypass-barrier", {
+    alt: "Free energy of a dislocation on its path over an obstacle at several stresses, and the factor in the creep rate that follows", height: tall(2, 330),
+    controls: { s: { label: "Stress [[$sigma]] in MPa", min: 10, max: 850, step: 10, value: 300 } },
+    draw({ s }, g) {
+      const [l, r] = boxes(g, 2, 330), ratio = s / BYPASS.s, a = g.axes({ x: { from: -0.6, to: 1.7, ticks: [[0, "0"], [1, "1"]], label: "path / width of the obstacle" }, y: { from: -125, to: 175, ticks: ticks(-100, 0, 100), label: "free energy, kJ/mol" }, box: l });
+      a.area([[0, -125], [0, 175], [1, 175], [1, -125]], { colour: "soft", fade: 0.12 }); a.label(0.5, -125, "obstacle", { at: "middle", dy: -9, soft: true });
+      const draw = (k, s) => a.line([-0.6, 0, 1, 1.7].map(x => [x, path(x, k)]), s);
+      draw(0, { colour: "ink", dash: true, width: 1.5 }); draw(1, { colour: "gold", width: 1.8 }); draw(ratio, { colour: "blue", width: 3 });
+      if (ratio < 0.93) { a.line([[0, 0], [1, 0]], { colour: "red", width: 1, dash: "3 3" }); g.arrow(a.X(1), a.Y(0), a.X(1), a.Y(barrier(s)) + 2, { colour: "red", width: 2.5 }); a.label(1, barrier(s) / 2, "Δ[[$G]]", { dx: 8, dy: 5 }); }
+      const b = g.axes({ x: { from: 0, to: 850, ticks: ticks(0, 200, 400, 600, 850), label: "stress [[$sigma]], MPa" }, y: { from: 1e-10, to: 3, log: true, ticks: decades(-9, 0, 3), label: "factor exp(−Δ[[$G]]/([[$R]][[$T]]))" }, box: r });
+      b.curve(x => exp(-barrier(x) / BYPASS.RT), { colour: "blue", width: 3 }); b.point(s, exp(-barrier(s) / BYPASS.RT), { colour: "red", size: 7 });
+    },
+    legend: () => [["line", "blue", "first graph: free energy at the selected stress. Second graph: factor in the creep rate, equation [[:e8]]"], ["arrow", "red", "activation free energy Δ[[$G]] that thermal activation has to supply"], ["dash", "ink", "no stress: Δ[[$G]] = 155 kJ/mol"], ["line", "gold", "stress equal to the obstacle strength *ŝ* = 850 MPa: no barrier"], ["dot", "red", "selected stress"]],
+    values: ({ s }) => [[num(barrier(s), 0) + " kJ/mol", "Δ[[$G]] at the selected stress"], [tiny(exp(-barrier(s) / BYPASS.RT)), "factor exp(−Δ[[$G]]/([[$R]][[$T]]))"], [num(3 + BYPASS.work * s / BYPASS.s / BYPASS.RT, 1), "stress exponent [[$n]] for [[$baseexponent]] = 3, step 2"]],
+    caption: () => "Calculation for the example below: Δ[[$G]] = 155 kJ/mol · (1 − [[$sigma]]/*ŝ*) with *ŝ* = 850 MPa at 621 °C. The path in the first graph belongs to an assumed obstacle with a constant resistance over its width, which gives this form of Δ[[$G]]. The work of the stress inclines the curve and lowers the barrier. A small decrease of Δ[[$G]] increases the creep rate by a large factor, and the exponent is above [[$baseexponent]] although the strength of the obstacle does not change."
+  });
+
   const TESTS = [1.25, 1, 0.8, 0.64, 0.5], TONES = ["violet", "ink", "blue", "gold", "red"];
   const slow = (eta, k = 3, b = 7) => { const n = (k + b) / (1 + b * eta); return { n, rate: x => x ** n, strength: x => x ** (n * eta), held: (x, s) => x ** k * (x / s) ** b }; };
+  Book.figure("duration-tests", {
+    alt: "Strength at the end of tests of different duration, and the creep rates of the same tests with lines of constant strength", height: tall(2, 360),
+    controls: { h: { label: "Sensitivity of the strength to the duration, [[$durationeffect]]", min: 0, max: 0.3, step: 0.01, value: 0.14 } },
+    draw({ h }, g) {
+      const m = slow(h), [l, r] = boxes(g, 2, 360), a = g.axes({ x: { from: 0.05, to: 2e3, log: true, ticks: decades(-1, 3), label: "duration of the test, relative" }, y: { from: 0.4, to: 1.5, log: true, ticks: ticks(0.4, 0.6, 0.8, 1, 1.4), label: "strength [[$strength]] / [[$strength]]([[$sigma]]_{0})" }, box: l });
+      a.line(TESTS.map(x => [1 / m.rate(x), m.strength(x)]), { colour: "soft", width: 2 }); TESTS.forEach((x, i) => a.point(1 / m.rate(x), m.strength(x), { colour: TONES[i], title: `stress ${x} σ₀` }));
+      const b = g.axes({ x: { from: 0.42, to: 1.5, log: true, ticks: ticks(0.5, 0.64, 0.8, 1, 1.25), label: "stress [[$sigma]] / [[$sigma]]_{0}" }, y: { from: 3e-4, to: 30, log: true, ticks: decades(-3, 1), label: "minimum creep rate, relative" }, box: r });
+      b.curve(x => m.held(x, 1), { colour: "ink", dash: true, width: 2 }); b.line([...TESTS].map(x => [x, m.rate(x)]), { colour: "red", width: 3 });
+      TESTS.forEach((x, i) => { tangent(b, x, m.rate(x), 10, 1.1, { colour: TONES[i], width: 2 }); b.point(x, m.rate(x), { colour: TONES[i] }); });
+    },
+    legend: ({ h }) => [...TESTS.map((x, i) => ["dot", TONES[i], `test at ${x === 1 ? "" : `${x} `}[[$sigma]]_{0}`]), ["line", "ink", "short lines in the colours of the tests: constant strength of this test, slope [[$rapidexponent]] = 10"], ["line", "red", `minimum creep rates of the tests, slope [[$n]] = ${num(slow(h).n, 1)}`], ["dash", "ink", "creep rate for the strength of the test at [[$sigma]]_{0} at all stresses"]],
+    values: ({ h }) => [[num(slow(h).n, 1), "apparent exponent [[$n]] = [[$rapidexponent]]/(1 + [[$ratioeffect]][[$durationeffect]])"], [num(2 ** (10 - slow(h).n), 1), "creep rate at 0.5 [[$sigma]]_{0} / value for a constant strength"]],
+    caption: () => "Calculation with equation [[:e11]] at one temperature for [[$baseexponent]] = 3, a constant [[$ratioeffect]] = 7 and an assumed linear function [[$durationlaw]] with the slope [[$durationeffect]]. The duration is proportional to the reciprocal of the minimum creep rate. A test at low stress is long and ends with a lower strength. Its creep rate lies on another line of constant strength, and the line through the tests is less steep than these. [[$sigma]]_{0}: a reference stress."
+  });
+
   // ---------------------------------------------------------------- [[forms-of-law]]
   const share = (b, x, s) => s ** (b - 1) * x ** 3 * exp(-s / x); // contribution of the strength s to the creep rate at the stress x
   const FORMS = [["threshold", "threshold stress 100 MPa", "red", x => max(x - 100, 0) ** 3 / 1e6, x => 3 * x / (x - 100)], ["heat", "thermal activation, 20 MPa", "gold", x => (x / 200) ** 3 * sinh(x / 20) / sinh(10), x => 3 + x / 20 * cosh(x / 20) / sinh(x / 20)]];
