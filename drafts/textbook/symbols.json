@@ -1,0 +1,152 @@
+{
+ "rate": [
+  "\\rate",
+  "creep rate: increase of the creep strain per unit of time",
+  "1/h"
+ ],
+ "minrate": [
+  "\\minrate",
+  "minimum creep rate: smallest slope of the creep curve",
+  "1/h"
+ ],
+ "strain": [
+  "\\strain",
+  "creep strain: permanent elongation divided by the initial length",
+  "none"
+ ],
+ "sigma": [
+  "\\sigma",
+  "applied stress",
+  "MPa"
+ ],
+ "n": [
+  "n",
+  "stress exponent: slope of $\\ln\\rate$ against $\\ln\\sigma$ at constant temperature",
+  "none"
+ ],
+ "A.norton": [
+  "A",
+  "constant of the Norton law $\\rate=A\\sigma^n$ at a given temperature",
+  "1/(h MPa$^n$)"
+ ],
+ "t": [
+  "t",
+  "time under load",
+  "h"
+ ],
+ "tr": [
+  "\\tr",
+  "time to rupture",
+  "h"
+ ],
+ "T": [
+  "T",
+  "absolute temperature",
+  "K"
+ ],
+ "R.gas": [
+  "R",
+  "gas constant, 8.314 J/(mol K)",
+  "J/(mol K)"
+ ],
+ "Q": [
+  "Q",
+  "apparent activation energy of creep: dependence of the creep rate on temperature at constant stress",
+  "kJ/mol"
+ ],
+ "QD": [
+  "Q_D",
+  "activation energy of diffusion in the steel",
+  "kJ/mol"
+ ],
+ "D.diff": [
+  "D",
+  "coefficient of diffusion, which depends on temperature only",
+  "m²/s"
+ ],
+ "G": [
+  "G",
+  "shear modulus",
+  "MPa"
+ ],
+ "E": [
+  "E",
+  "Young's modulus",
+  "MPa"
+ ],
+ "nu": [
+  "\\nu",
+  "Poisson's ratio",
+  "none"
+ ],
+ "b": [
+  "b",
+  "Burgers vector: displacement produced by one dislocation, about 0.25 nm in steel",
+  "nm"
+ ],
+ "rho": [
+  "\\rho",
+  "dislocation density: length of moving dislocations per volume",
+  "1/m²"
+ ],
+ "v.disl": [
+  "v",
+  "mean velocity of the moving dislocations",
+  "m/s"
+ ],
+ "M.mob": [
+  "M",
+  "mobility of a dislocation: velocity per driving force",
+  "m²/(N s)"
+ ],
+ "alpha": [
+  "\\alpha",
+  "constant of the order of 1 in the relation between stress and dislocation density",
+  "none"
+ ],
+ "s": [
+  "s",
+  "characteristic strength: property of the material that enters the creep rate only through the ratio $\\sigma/s$. Not the yield strength or the tensile strength",
+  "MPa"
+ ],
+ "l": [
+  "l",
+  "characteristic length: dimension of the microstructure that the stress does not determine, such as the spacing of particles",
+  "nm"
+ ],
+ "K.sif": [
+  "K",
+  "stress intensity factor: strength of the elastic field at a crack tip",
+  "MPa$\\,\\sqrt{\\mathrm{m}}$"
+ ],
+ "Cstar": [
+  "\\Cstar",
+  "crack tip parameter for steady creep: creep power released per new crack area",
+  "W/m²"
+ ],
+ "a.crack": [
+  "a",
+  "crack length",
+  "m"
+ ],
+ "r": [
+  "r",
+  "distance from the crack tip",
+  "m"
+ ],
+ "theta.angle": [
+  "\\theta",
+  "angle around the crack tip, measured from the line ahead of the crack",
+  "rad"
+ ],
+ "x": [
+  "x",
+  "coordinate along the direction of crack growth",
+  "m"
+ ],
+ "y": [
+  "y",
+  "coordinate across the crack plane",
+  "m"
+ ]
+}

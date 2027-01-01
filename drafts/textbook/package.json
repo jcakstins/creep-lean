@@ -1,0 +1,1 @@
+{ "name": "creep-textbook", "private": true, "description": "Build of the textbook pages", "scripts": { "build": "node build.js", "check": "node check.js" }, "dependencies": { "katex": "0.16.22" } }

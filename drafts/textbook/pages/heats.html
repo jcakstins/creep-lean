@@ -1,0 +1,38 @@
+<!-- known: d A B h -->
+<p class="lead">A steel grade is delivered in heats. Heats of one grade differ in composition within the specification and in heat treatment, and they do not have the same life at one stress and temperature. This chapter asks which quantities describe the difference, and whether the composition determines the stress exponent.</p>
+
+<figure data-figure="heats-argument"></figure>
+<symbols>
+$S$ | factor on strength: stress on heat B divided by stress on heat A for the same creep rate or life | none
+$K$ | factor on time: creep rate of heat B divided by that of heat A at the same stress | none
+n
+tr
+$n_A, n_B$ | stress exponents of heats A and B at the same life | none
+</symbols>
+
+<h2>Question</h2>
+<p>A lower-bound curve of a grade can be drawn as the mean curve with a factor on stress or with a factor on time. Each choice assumes how heats differ. If the assumption is wrong, the margin of a weak heat changes with the life. The stress exponent can decide the matter, because the two assumptions lead to different statements on it.</p>
+
+<h2>Results</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Statement</th><th>Conditions</th><th>Status</th></tr></thead><tbody>
+<tr><td>Heats differ by one factor on time if and only if their exponents are equal at equal stress</td><td>Differentiable curves on an interval of stress, one temperature</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>Heats differ by one factor on strength if and only if their exponents are equal at equal creep rate or life</td><td>The stress is a continuous function of the rate, exponents not zero, on an interval that both heats reach</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>The ratio of the strengths of two heats changes with $\ln\tr$ at the rate $1/n_A - 1/n_B$, the exponents taken at equal life</td><td>The same</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>In the groups 2.25Cr, 9Cr, 12Cr and Type 304 one strength for each heat, constant in time, is not sufficient</td><td>Within the regression model and its assumptions on the scatter</td><td><status kind="data">Data</status></td></tr>
+<tr><td>Composition and heat treatment predict 73 % (9Cr), 88 % (12Cr) and 74 % (Type 304) of the variance of strength between heats</td><td>For a composition left out of the fit while other heats of its grade usually remain. With a grade left out: 57 % and 20 % for 9Cr and 12Cr</td><td><status kind="data">Data</status></td></tr>
+<tr><td>Which further quantity differs between heats</td><td></td><td><status kind="open">Unknown</status></td></tr></tbody></table></div>
+
+<h2>Pages of this chapter</h2>
+<ul class="subpages">
+<li><a href="two-heats.html">Factor on strength and factor on time</a><br>Four theorems on two heats, with proofs</li>
+<li><a href="equal-life.html">Meaning of the exponent at equal life</a><br>Why different exponents mean a changing ratio of strengths, and why this is no evidence of a change of the material</li>
+<li><a href="regression.html">Regression model and statistical tests</a><br>The equation for many heats, the tests, and the assumptions from which each conclusion follows</li>
+<li><a href="composition-results.html">Effects of composition and heat treatment</a><br>Results for 122 heats and 2,138 tests, with graphs</li>
+</ul>
+
+<h2>Unknown</h2>
+<ul>
+<li>The further quantity that differs between heats. Candidates are a decrease of strength with time, a second mechanism of deformation, a threshold stress and damage.</li>
+<li>Whether composition itself or the grade, which composition identifies, determines the exponent. The parameters are correlated.</li>
+<li>Whether the result holds for heats with a measured microstructure. No such data were evaluated.</li>
+</ul>

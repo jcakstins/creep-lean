@@ -1,0 +1,106 @@
+// Builds the textbook: node build.js [slug ...]. Without names, all pages. Writes the folder site/.
+// Needs katex (npm install) and Playwright with Chromium. See lib/guide.md for the form of a page.
+const fs = require("fs"), path = require("path"), katex = require("katex"), { chromium } = require("playwright");
+const HERE = __dirname, SITE = process.env.SITE || path.join(HERE, "site"), DRAFTS = path.dirname(HERE);
+const SOURCE = "https://github.com/jcakstins/creep-lean/blob/claude/optimistic-galileo-i2lvy1/drafts/";
+const read = f => fs.readFileSync(path.join(HERE, f), "utf8"), book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json"));
+const macros = { "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}", "\\minrate": "\\dot{\\varepsilon}^{\\mathrm{c}}_{\\min}", "\\strain": "\\varepsilon^{\\mathrm{c}}", "\\tr": "t_{\\mathrm{r}}", "\\Cstar": "C^{*}", "\\dd": "\\mathrm{d}", "\\pd": "\\partial" };
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), plain = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const order = book.chapters.flatMap(c => [{ ...c, chapter: c }, ...(c.pages || []).map(p => ({ ...p, chapter: c }))]);
+const KINDS = { proved: "Proved in Lean 4", computed: "Computed", data: "Supported by data", assumed: "Assumption", open: "Open question", withdrawn: "Withdrawn", derived: "Derived by hand, not checked in Lean" };
+
+function math(tex, block, where) {
+  try { return katex.renderToString(plain(tex).trim(), { displayMode: block, macros: { ...macros }, strict: "error", throwOnError: true }); }
+  catch (e) { throw new Error(`${where}: ${e.message}\n${tex.trim().slice(0, 200)}`); }
+}
+function lean(file, name, where) {
+  const full = path.join(DRAFTS, file), lines = fs.readFileSync(full, "utf8").split("\n"), last = name.split(".").pop();
+  const at = lines.findIndex(l => new RegExp(`^\\s*(?:@\\[[^\\]]*\\]\\s*)?(?:private |protected |noncomputable )*(theorem|lemma|def|structure|abbrev|class|instance)\\s+(?:[\\w.']+\\.)?${last.replace(/'/g, "\\'")}(?![\\w'.])`).test(l));
+  if (at < 0) throw new Error(`${where}: no ${name} in ${file}`);
+  let from = at; if (/-\/\s*$/.test(lines[at - 1] || "")) { from = at - 1; while (from > 0 && !/^\s*\/--/.test(lines[from])) from--; }
+  const isProof = /theorem|lemma/.test(lines[at]); let to = at;
+  while (to < lines.length - 1 && !(isProof ? /:=\s*(by\b.*)?$|:= by\b/.test(lines[to]) : lines[to + 1].trim() === "")) to++;
+  const code = lines.slice(from, to + 1).join("\n").replace(/\s*:=\s*by\b[\s\S]*$|\s*:=\s*$/, isProof ? "" : "$&");
+  return `<details class="more"><summary>Statement in Lean: <code>${esc(name)}</code></summary><pre>${esc(code)}</pre><p class="note">The full proof is in <a href="${SOURCE}${file}#L${at + 1}">${esc(file)}, line ${at + 1}</a>.</p></details>`;
+}
+function symbolList(body, where) {
+  const rows = body.trim().split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    if (l.startsWith("$")) { const m = l.match(/^\$(.+?)\$\s*\|\s*([^|]+?)\s*(?:\|\s*(.+))?$/); if (!m) throw new Error(`${where}: symbol line ${l}`); return [m[1], m[2], m[3]]; }
+    if (!symbols[l]) throw new Error(`${where}: unknown symbol ${l}`); return symbols[l];
+  });
+  return `<div class="symbols${rows.length > 5 ? " wide" : ""}"><p>Symbols</p><dl>${rows.map(([t, x, u]) => `<dt>$${t}$</dt><dd>${x}${u ? (u === "none" ? " (no dimension)" : ` [${u}]`) : ""}</dd>`).join("")}</dl></div>`;
+}
+function body(slug) {
+  let s = read(`pages/${slug}.html`); const where = `pages/${slug}.html`, kept = [];
+  const keep = x => `\u0001${kept.push(x) - 1}\u0002`;
+  s = s.replace(/<!--[\s\S]*?-->/g, "");
+  s = s.replace(/<lean file="([^"]+)" name="([^"]+)"\s*>\s*<\/lean>/g, (_, f, n) => keep(lean(f, n, where)));
+  s = s.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, keep);
+  s = s.replace(/<symbols>([\s\S]*?)<\/symbols>/g, (_, b) => symbolList(b, where));
+  s = s.replace(/<status kind="(\w+)"\s*>([\s\S]*?)<\/status>/g, (_, k, t) => { if (!KINDS[k]) throw new Error(`${where}: status ${k}`); return `<span class="status ${k}">${t.trim() || KINDS[k]}</span>`; });
+  s = s.replace(/<eq(?: n="([^"]+)")?>([\s\S]*?)<\/eq>/g, (_, n, t) => `<div class="eq"${n ? ` id="eq-${n}"` : ""}>${keep(math(t, true, where))}${n ? `<span class="no">(${n})</span>` : ""}</div>`);
+  s = s.replace(/\$([^$]+)\$/g, (_, t) => keep(math(t, false, where)));
+  if (s.includes("$")) throw new Error(`${where}: single $`);
+  for (let i = 0; i < 3; i++) s = s.replace(/\u0001(\d+)\u0002/g, (_, n) => kept[n]);
+  return s;
+}
+function contents(slug) {
+  const item = (p, sub = "") => `<li><a href="${p.slug}.html"${p.slug === slug ? ' aria-current="page"' : ""}>${p.short || p.title}</a>${sub}</li>`;
+  return `<ol>${book.chapters.map(c => item(c, c.pages && (slug === "index" || c.slug === slug || c.pages.some(p => p.slug === slug)) ? `<ol>${c.pages.map(p => item(p)).join("")}</ol>` : "")).join("")}</ol>`;
+}
+function page(p) {
+  const i = order.findIndex(q => q.slug === p.slug), before = order[i - 1], after = order[i + 1], inner = body(p.slug);
+  const figures = [...inner.matchAll(/data-figure="([^"]+)"/g)].map(m => m[1]), files = fs.readdirSync(path.join(HERE, "graphs")).filter(f => f.endsWith(".js"));
+  const scripts = [...new Set(figures.map(n => { const f = files.find(f => read("graphs/" + f).includes(`Book.figure("${n}"`)); if (!f) throw new Error(`${p.slug}: no figure ${n} in graphs/`); return f; }))];
+  const data = [...new Set(scripts.flatMap(f => [...read("graphs/" + f).matchAll(/Book\.data\("([^"]+)"\)/g)].map(m => m[1])))];
+  const title = p.slug === "index" ? book.title : p.title, here = p.chapter.slug !== p.slug ? `<p class="path"><a href="index.html">Contents</a> / <a href="${p.chapter.slug}.html">${p.chapter.title}</a></p>` : p.slug === "index" ? "" : '<p class="path"><a href="index.html">Contents</a></p>';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="claude:search" content="${esc(p.about || book.about)}">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css"><link rel="stylesheet" href="style.css">
+</head>
+<body><div class="frame">
+<nav class="contents"><details id="contents"><summary>Contents</summary>${contents(p.slug)}</details></nav>
+<main>${here}
+<h1>${title}</h1>
+${inner}
+<div class="turn">${before ? `<a href="${before.slug}.html"><small>Previous</small>${before.title}</a>` : ""}${after ? `<a href="${after.slug}.html"><small>Next</small>${after.title}</a>` : ""}</div>
+</main></div>
+${data.map(n => `<script type="application/json" id="data-${n}">${read(`data/${n}.json`).replace(/</g, "\\u003c")}</script>`).join("\n")}
+<script>{const c=document.getElementById("contents");if(innerWidth>900)c.open=true}</script>
+${figures.length ? `<script src="book.js"></script>\n${scripts.map(f => `<script src="graphs/${f}"></script>`).join("\n")}\n<script>Book.start()</script>` : ""}
+</body></html>`;
+}
+async function drawn(names) { // the finished graphs become part of the page, so that they are visible without a script
+  const browser = await chromium.launch(), tab = await browser.newPage({ viewport: { width: 1200, height: 900 } }), faults = [];
+  for (const n of names) {
+    const file = path.join(SITE, n + ".html"); let s = fs.readFileSync(file, "utf8"); if (!s.includes("data-figure=")) continue;
+    const note = t => t.includes("Failed to load resource") || faults.push(`${n}: ${t}`), a = e => note(e.message), b = m => m.type() === "error" && note(m.text()); tab.on("pageerror", a); tab.on("console", b);
+    await tab.goto("file://" + file); await tab.waitForTimeout(500);
+    for (const [name, inner] of await tab.evaluate(() => [...document.querySelectorAll("[data-figure]")].map(f => [f.dataset.figure, f.innerHTML])))
+      s = s.replace(new RegExp(`(<figure[^>]*data-figure="${name}"[^>]*>)\\s*</figure>`), (_, t) => `${t}${inner}</figure>`);
+    fs.writeFileSync(file, s); tab.off("pageerror", a); tab.off("console", b);
+  }
+  await browser.close(); return faults;
+}
+(async () => {
+  const asked = process.argv.slice(2), faults = [], done = [];
+  fs.mkdirSync(path.join(SITE, "katex/fonts"), { recursive: true }); fs.mkdirSync(path.join(SITE, "graphs"), { recursive: true });
+  const dist = path.dirname(require.resolve("katex/package.json")) + "/dist";
+  fs.writeFileSync(path.join(SITE, "katex/katex.min.css"), fs.readFileSync(dist + "/katex.min.css", "utf8").replace(/,url\(fonts\/[^)]*\.(woff|ttf)\) format\("[a-z]+"\)/g, ""));
+  for (const f of fs.readdirSync(dist + "/fonts")) if (f.endsWith(".woff2")) fs.copyFileSync(`${dist}/fonts/${f}`, path.join(SITE, "katex/fonts", f));
+  fs.copyFileSync(path.join(HERE, "lib/style.css"), path.join(SITE, "style.css")); fs.copyFileSync(path.join(HERE, "lib/book.js"), path.join(SITE, "book.js"));
+  for (const f of fs.readdirSync(path.join(HERE, "graphs"))) fs.copyFileSync(path.join(HERE, "graphs", f), path.join(SITE, "graphs", f));
+  for (const p of order) {
+    if (asked.length && !asked.includes(p.slug)) continue;
+    if (!fs.existsSync(path.join(HERE, "pages", p.slug + ".html"))) { faults.push(`missing page ${p.slug}`); continue; }
+    try { fs.writeFileSync(path.join(SITE, p.slug + ".html"), page(p)); done.push(p.slug); } catch (e) { faults.push(e.message); }
+  }
+  faults.push(...await drawn(done)); console.log(`${done.length} pages built`);
+  if (faults.length) { console.error(faults.join("\n")); process.exit(1); }
+})();

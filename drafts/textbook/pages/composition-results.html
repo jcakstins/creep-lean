@@ -1,0 +1,58 @@
+<!-- known: d h -->
+<p class="lead">The regression divides the tests of 122 heats into the strength and the exponent of each heat, and relates both to composition and heat treatment. For 9Cr and 12Cr steels and Type 304, composition predicts most of the differences in strength, provided that other heats of the same grade are in the fit. It predicts the differences in exponent in part.</p>
+<status kind="data"></status>
+
+<h2>Measured exponents</h2>
+<figure data-figure="exponents-of-heats"></figure>
+<symbols>
+n
+sigma
+tr
+minrate
+</symbols>
+<p>Within each of the four larger groups the exponent varies between tests by a factor of 2 to 8 (5 % to 95 % quantiles). Stress and temperature alone determine 63 to 78 % of the variance of $\ln n$. Life (or creep rate) and temperature determine 62 to 82 %. The remainder belongs to differences between heats, to the scatter and to the form of the regression.</p>
+
+<h2>Differences between heats</h2>
+<symbols>
+$S_h$ | strength of heat $h$: stress at which it has a given life, divided by the stress at which the average heat of the group has the same life | none
+$d_h$ | relative difference of the exponent of heat $h$ from that of the average heat. $d_h = 0.1$: higher by 10 % | none
+$h$ | index of the heat | none
+</symbols>
+<div class="scroll"><table><thead><tr><th>Group</th><th class="n">Heats</th><th class="n">Tests</th><th class="n">Strength</th><th class="n">Exponent, equal stress</th><th class="n">Exponent, equal life or rate</th></tr></thead><tbody>
+<tr><td>2.25Cr, life</td><td class="n">15</td><td class="n">410</td><td class="n">6 %</td><td class="n">10 %</td><td class="n">9 %</td></tr>
+<tr><td>9Cr, life</td><td class="n">46</td><td class="n">709</td><td class="n">37 %</td><td class="n">13 %</td><td class="n">21 %</td></tr>
+<tr><td>12Cr, life</td><td class="n">27</td><td class="n">509</td><td class="n">43 %</td><td class="n">19 %</td><td class="n">30 %</td></tr>
+<tr><td>Type 304 at 593 °C, rate</td><td class="n">17</td><td class="n">175</td><td class="n">12 %</td><td class="n">14 %</td><td class="n">15 %</td></tr></tbody></table></div>
+<p class="note">Standard deviation between heats, without the error of the estimates. Source: results of the program, tables "Data" and "Differences between heats" of the draft.</p>
+
+<h2>Prediction from composition</h2>
+<figure data-figure="left-out"></figure>
+<symbols>
+$S_h$ | strength of heat $h$ relative to the average heat of the group | none
+$d_h$ | relative difference of the exponent of heat $h$ from the average heat, at equal stress or at equal life | none
+</symbols>
+<p>The 9Cr and 12Cr groups consist of several grades. The mean strength of the other heats of the same grade predicts nearly as much as the composition. If a whole grade is left out, the prediction is poorer. The composition therefore serves mainly to identify the grade. For the 15 compositions of 2.25Cr steels no predictive value was found.</p>
+
+<h2>Single parameters</h2>
+<figure data-figure="effects"></figure>
+<symbols>
+$S$ | strength of a heat relative to the average heat of the group | none
+n
+$\mathrm{Mo}+\mathrm{W}/2$ | molybdenum content plus half of the tungsten content | % by mass
+</symbols>
+<p>The nitrogen bound by V and Nb is the smaller of N/14.0 and V/50.9 + Nb/92.9, with the contents in % by mass. The tempering parameter is the product of the tempering temperature in K and 20 plus the decimal logarithm of the tempering time in hours.</p>
+<ul>
+<li><strong>Vanadium, bound nitrogen and normalising temperature</strong> are associated with a higher strength in the 9Cr and 12Cr groups. Among the steels with at least 0.1 % V these effects are not established. They describe, at least in part, the difference between grades.</li>
+<li><strong>Tungsten</strong> is associated with a higher exponent at equal life among the 9Cr steels with at least 0.1 % V. This comparison was added after the data were seen. Tungsten is correlated there with silicon and molybdenum (coefficients −0.70 to −0.69).</li>
+<li><strong>Tensile strength and residual niobium</strong> are associated with a higher strength of Type 304 heats. Both are known from earlier work (Sikka et al. 1977, 1979) and serve as a check.</li>
+<li><strong>Basis of comparison.</strong> In the 12Cr steels the estimate for one standard deviation of vanadium is −12 % for the exponent at equal stress and +15 % at equal life. Neither is established in every variant. A statement on the effect of an element on the exponent has to name the quantity that is held equal.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>The study is observational. The parameters are correlated, and the regression cannot assign an effect to one of them.</li>
+<li>The groups contain 15 to 46 heats and 15 to 22 parameters. Effects below about 10 to 40 % per standard deviation, depending on the group, can remain undetected.</li>
+<li>The heats were tested in different ranges of stress and life. The microstructure was not evaluated.</li>
+<li>No value is predicted outside the range of the tests.</li>
+</ul>
+<p>Lives: F. Brun and T. Yoshida, MAP_DATA_CREEP_RUPTURE, University of Cambridge. Creep rates: ORNL-5285 and further reports listed in <a href="sources.html">chapter 10</a>.</p>
