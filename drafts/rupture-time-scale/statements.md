@@ -1,8 +1,8 @@
 # Statements on the time scales of creep and of rupture
 
-Every statement below is proved in [`RuptureTimeScale.lean`](RuptureTimeScale.lean), namespace `RuptureTimeScale`, without `sorry` and with the
-axioms `propext`, `Classical.choice` and `Quot.sound` only. The conditions are those of Lean. Each numbered statement is applied in the same file
-to a case with numbers. Statements that say that something exists (A4, A6, C4 and the condition of D1) are such cases themselves.
+Every statement below is proved in the library [`RuptureTimeScale`](RuptureTimeScale.lean), whose files are in the folder
+[`RuptureTimeScale`](RuptureTimeScale), without `sorry` and with the axioms `propext`, `Classical.choice` and `Quot.sound` only. The conditions are
+those of Lean. Each numbered statement is applied to a case with numbers in [`Example.lean`](RuptureTimeScale/Example.lean). Statements that say that something exists (A4, A6, C4 and the condition of D1) are such cases themselves.
 
 **Not proved and not tested here:** that a steel obeys the equations. That the change of the microstructure has one factor $D(T)$, that the
 stress enters only through $\sigma/s(T)$, and that the initial state and the criterion of rupture do not depend on temperature are assumptions
