@@ -39,7 +39,7 @@ $V(\boldsymbol u)$ | rate at which the points of application of the load part in
 <h2>Minimum principle</h2>
 <div class="statement"><h3>Theorem 3, part 1</h3><status kind="proved" by="creepPower_le"></status>
 <p>Let $A\ge0$ and $n\gt0$. Let $\Omega$ be the least creep power of all stress fields in equilibrium with the load, that is, of all fields that fulfil [[:e2]] and have a finite creep power:</p>
-<eq id="e3">\Omega=\inf_{\boldsymbol\sigma\text{ with (2)}}\;\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V</eq>
+<eq id="e3">\Omega=\inf_{\boldsymbol\sigma\text{ in equilibrium}}\;\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V</eq>
 <p>Then every stress field that fulfils [[:e2]] and has a finite creep power gives an upper bound of $\Omega$. Let further $\boldsymbol\sigma$ be the real stress field of steady creep: it fulfils [[:e2]], its creep power is finite, and its creep rate is at every point the strain rate of a motion that the body can make. Then the creep power of $\boldsymbol\sigma$ is $\Omega$, and $P\,V=(n+1)\,\Omega$.</p></div>
 <symbols>
 $\Omega$ | creep power of the body with its present cracks | MJ/h
@@ -189,7 +189,7 @@ $\sigma'_{xx},\sigma'_{yy},\sigma'_{zz}$ | normal components of the deviator | M
 <li><h4>Real field</h4>
 <p>The creep rate of this stress is a uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$. This is a motion of the bar. By part 1 the field is the real one, and its creep power is $\Omega$.</p></li>
 </ol>
-<p>The factor is 0.56 for $n=3$ and 0.21 for $n=10$. With $U_0=U(F)$ in Theorem 2 the rise of the creep power would be taken too small. The time could then be too long. For this reason part 4 and Theorem 4 contain the condition of free lateral contraction.</p>
+<p>The factor is 0.56 for $n=3$ and 0.21 for $n=10$. So $U(F)$ is not a lower estimate of the creep power at the start, which Theorem 2 needs. For this reason part 4 and Theorem 4 contain the condition of free lateral contraction.</p>
 <lean file="textbook/CrackLifeNotes.lean" name="plane_strain"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="plane_strain_lower"></lean>
 
@@ -254,6 +254,15 @@ $S$ | upper limit of the total length of all crack fronts | m
 <lean file="textbook/CrackLifeNotes.lean" name="first_slope_example"></lean>
 <figure data-figure="bar-guarantee"></figure>
 
+<h3 id="one-direction">Contraction hindered in one direction</h3><status kind="proved"></status>
+<p>Let a bar fulfil all conditions of Theorem 4 except that of free lateral contraction. Let $y$ be one transverse direction, and $x$ the other. Let the uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$ be a motion that the supports allow at the start, so that the bar can contract freely along $x$.</p>
+<ul>
+<li>If at no time a motion of the bar has a strain along $y$, as in plane strain, [[:e10]] holds with the factor $(\sqrt3/2)^{n+1}$ on $U_0$ and on all $U_i$. It also holds without this factor. Then all slopes are higher, and the least time is shorter by the factor $(\sqrt3/2)^{(n+1)q}$.</li>
+<li>If motions with a strain along $y$ are possible too, $U_0=U(F)$ can be too high. Then [[:e10]] holds with $U_0=(\sqrt3/2)^{n+1}\,U(F)$ and the values $U_i$ of Theorem 4 for $i\ge1$, if the slopes with this $U_0$ are positive and do not fall.</li>
+</ul>
+<p>The constants $D$ and $q$ are those of the growth law for the state of strain in the bar. The proof and the statements with the factor are in [[open-life]]. Here Lean states the first case for the estimates without the factor.</p>
+<lean file="crack-life-bound/CrackLife.lean" name="walled_life_free"></lean>
+
 <h2>Example</h2>
 <p>This is the case to which the Lean file applies Theorem 4. The numbers are without units, in one consistent set: $F=1$, $L=1$, $P=1$, $A=1$, $n=3$, $D=1$, $S=1$, $q=0.85$. The cracks cover $F_{\mathrm c}=0.1$ at the start and grow by $0.4$. With these numbers $U(F_{\mathrm u})=1/(4F_{\mathrm u}^3).$ Two steps are used.</p>
 <div class="scroll" style="position:relative"><table><thead><tr><th class="n">$i$</th><th class="n">$\alpha_i$</th><th class="n">Uncracked area for $U_i$</th><th class="n">$U_i$</th><th class="n">$p_i$</th><th class="n">$p_i^{-q}$</th><th class="n">$0.2\,p_i^{-q}$</th></tr></thead><tbody>
@@ -270,7 +279,7 @@ $S$ | upper limit of the total length of all crack fronts | m
 
 <h2>Limits</h2>
 <ul>
-<li>Theorem 4 does not cover plane strain, for which [[:e7]] is false, and bars with clamped ends, for which [[:e7]] is not proved.</li>
+<li>Theorem 4 itself needs free lateral contraction. Contraction hindered in one transverse direction is covered under the conditions <a href="#one-direction">above</a>. Contraction hindered in both transverse directions, and clamped ends, are not covered.</li>
 <li>For many cracks the bound is very short. It does not know where the cracks are, and $F_{\mathrm c}$ contains all area that is cut when they join. In the cases computed with five small cracks the least time was 0.05 of the computed time for $n=3$ and 0.01 for $n=10$.</li>
 <li>Condition 3 of Theorem 1, the energy balance, is an assumption here too. For the bundle of wires with the numbers of the example it is proved in Lean.</li>
 <li>Early creep is not included (<a href="early-creep.html">[[^early-creep]]</a>).</li>
@@ -278,8 +287,8 @@ $S$ | upper limit of the total length of all crack fronts | m
 
 <h2>Sources</h2>
 <ul>
-<li>G. A. Webster, R. A. Ainsworth, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">High Temperature Component Life Assessment</a>, chapters [[#crack-tip-energy]] and [[#strength-evolution]].</li>
-<li>J. Cakstins, 2020, Effect of a Pressurised CO<sub>2</sub> Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions, PhD thesis, The University of Manchester, eq. 5.1 and [[life-tests]].</li>
+<li>G. A. Webster, R. A. Ainsworth, <a href="https://doi.org/10.1007/978-94-017-1771-7">High Temperature Component Life Assessment</a>, 1994, chapters 2 and 5.</li>
+<li>J. Cakstins, Effect of a Pressurised CO<sub>2</sub> Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions, PhD thesis, The University of Manchester, 2020, eq. 5.1 and section 3.5.</li>
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>

@@ -16,7 +16,8 @@ import Mathlib
 * `Transient.life`: Theorem 6, the same for the formula of R5 for `C(t)`.
 * `Transient.sharp`: Theorem 6 cannot be improved. It is applied there.
 * `walled_life`, `partly_walled_life`: Theorem 4 for a bar whose contraction is hindered in one direction,
-  fully or in part. Both are applied to the wires.
+  fully or in part. `walled_life_free`: the estimates for free contraction are safe if it is hindered fully. All are applied to
+  the wires.
 -/
 open MeasureTheory Set
 noncomputable section
@@ -1809,6 +1810,40 @@ theorem wall_gain {q : ℝ} (k : ℕ) (δ p : ℕ → ℝ) (hp : ∀ i < k, 0 �
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [Real.mul_rpow (wallFactor_pos n).le (hp i (Finset.mem_range.1 hi))]; ring
 
+/-- The factor of hindered contraction is at most 1. -/
+theorem wallFactor_le_one (hn : 0 ≤ n) : wallFactor n ≤ 1 :=
+  Real.rpow_le_one (by positivity) (by rw [div_le_one (by norm_num), Real.sqrt_le_left (by norm_num)]; norm_num) (by linarith)
+
+/-- **Theorem 4 with the estimates for free contraction is on the safe side if no motion has a strain along the second axis.** The
+conditions are those of `walled_life`, and the estimates are those of Theorem 4 without the factor. The factor `c ≤ 1` is missing in
+all slopes, which only makes the sum shorter. -/
+theorem walled_life_free {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Growth X D q S T)
+    (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)
+    (hP : 0 ≤ P) (Z : ℝ → Set Y) (K : ℝ → Set (Motion (Y × ℝ) Tensor))
+    (hZ : ∀ t ∈ Icc 0 T, MeasurableSet (Z t))
+    (hK : ∀ t ∈ Icc 0 T, ∀ m ∈ K t, IsAxial F H P (Z t) m ∧ ∀ x, m.rate x (1, 1) = 0)
+    (hstretch : wallMotion F H P A n ∅ ∈ K 0)
+    (hΩ : ∀ t ∈ Icc 0 T, g.Ω t = creepPower (bar F H) (norton A n) (K t))
+    (harea : ∀ t ∈ Icc 0 T, F.real (Z t) ≤ a₀ + g.area t)
+    (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ g.area T)
+    (room : ∀ i ≤ k, 0 < F.real univ - a₀ - α i)
+    (hp : ∀ i < k, 0 < p i) (pm : ∀ i, i + 1 < k → p i ≤ p (i + 1))
+    (first : 0 < k → p 0 * (α 1 - α 0)
+      = barPower H P A n (F.real univ - a₀ - α 1) - barPower H P A n (F.real univ))
+    (slope : ∀ i, i + 1 < k → p (i + 1) * (α (i + 2) - α (i + 1))
+      = barPower H P A n (F.real univ - a₀ - α (i + 2)) - barPower H P A n (F.real univ - a₀ - α (i + 1))) :
+    ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T := by
+  have c := wallFactor_pos n
+  have b : ∀ a, barPower H P (wallFactor n * A) n a = wallFactor n * barPower H P A n a := fun a => by
+    unfold barPower; ring
+  have h := walled_life g hD hq hS hT hA hn hH hP Z K hZ hK hstretch hΩ harea k α (fun i => wallFactor n * p i) α0 αm reached room
+    (fun i hi => mul_pos c (hp i hi)) (fun i hi => mul_le_mul_of_nonneg_left (pm i hi) c.le)
+    (fun h => by rw [b, b, ← mul_sub, ← first h]; ring) (fun i hi => by rw [b, b, ← mul_sub, ← slope i hi]; ring)
+  rw [wall_gain k (fun i => α (i + 1) - α i) p fun i hi => (hp i hi).le] at h
+  refine le_trans (le_mul_of_one_le_left (Finset.sum_nonneg fun i hi => ?_) ?_) h
+  · exact mul_nonneg (sub_nonneg.2 (αm (Nat.lt_succ_self i)).le) (Real.rpow_nonneg (hp i (Finset.mem_range.1 hi)).le _)
+  · exact Real.one_le_rpow_of_pos_of_le_one_of_nonpos c (wallFactor_le_one hn.le) (by linarith)
+
 /-- For `n = 3` the factor is 9/16. -/
 theorem wallFactor_three : wallFactor 3 = 9 / 16 := by
   rw [wallFactor, show (3 : ℝ) + 1 = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, div_pow,
@@ -1883,6 +1918,40 @@ example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     have : i = 0 := by omega
     subst this
     rw [F_univ, wall_power _ (by norm_num), wall_power _ (by norm_num)]; norm_num
+
+/-- `walled_life_free` applied to the same wires with hindered contraction. -/
+example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+    * (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4) else
+        5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
+      ≤ 1 * (9 / 16) ^ (-(17 / 20 : ℝ)) * 1 * (4 / 5) := by
+  have c : (0 : ℝ) < 9 / 16 := by norm_num
+  refine walled_life_free (F := F) (H := 1 / 2) (P := 1) (A := 1) (n := 3) (a₀ := 1 / 10) (growth.scale c) (by positivity)
+    (by norm_num) zero_le_one (by norm_num) one_pos (by norm_num) (by norm_num) zero_le_one cut
+    (fun t => {m | IsAxial F (1 / 2) 1 (cut t) m ∧ ∀ x, m.rate x (1, 1) = 0}) (fun t _ => measurableSet_Iic)
+    (fun t _ m hm => hm) ?_ ?_ ?_ 2 (fun i => (i : ℝ) / 5) _ (by simp) ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · exact ⟨wall_axial _, fun x => by simp [wallMotion, squeeze]⟩
+  · intro t ht
+    have h := F_rest ht.1 ht.2
+    have hr := rest_pos ht.2
+    rw [creepPower_walled_bundle one_pos (by norm_num) (by norm_num) zero_le_one
+      (by unfold cut; exact measurableSet_Iic) (by rw [h]; exact hr), h, wall_power _ hr]
+    rfl
+  · intro t ht; rw [F_cut ht.1 ht.2]; exact le_of_eq (by rw [← area_eq ht.1]; rfl)
+  · intro a b h; change (a : ℝ) / 5 < b / 5; gcongr
+  · change _ ≤ growth.area (4 / 5); rw [area_eq (by norm_num)]; norm_num
+  · intro i hi
+    have : (i : ℝ) ≤ 2 := by exact_mod_cast hi
+    rw [F_univ]; linarith
+  · intro i hi; interval_cases i <;> norm_num
+  · intro i hi
+    have : i = 0 := by omega
+    subst this; norm_num
+  · intro _
+    rw [F_univ, power_eq (by norm_num), power_eq (by norm_num)]; norm_num
+  · intro i hi
+    have : i = 0 := by omega
+    subst this
+    rw [F_univ, power_eq (by norm_num), power_eq (by norm_num)]; norm_num
 
 /-- `partly_walled_life` applied to the same wires with free contraction, for which the smaller estimate at the start is also
 true. -/

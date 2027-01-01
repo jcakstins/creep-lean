@@ -89,6 +89,32 @@ def test_a_bar_has_its_exact_power(tmp_path, kind, n):
     assert found.imbalance < 1e-10
 
 
+@pytest.mark.parametrize(("n", "crack"), [(3, 0.4), (10, 0.2)])
+def test_a_cracked_bar_in_plane_strain_lies_between_its_estimates(tmp_path, n, crack):
+    """`le_creepPower_walled` and `creepPower_walled_le`: the estimates of Theorem 4 times c."""
+    c = (3**0.5 / 2) ** (n + 1)
+    found = read(tmp_path, plate("CPE8", crack, n)).bounds()
+    start, cracked = (c * 0.5 / ((n + 1) * area**n) for area in (1, 1 - crack))
+    assert start <= found.upper
+    assert found.lower <= cracked
+
+
+def test_the_start_needs_the_factor_if_a_part_of_the_bar_is_hindered():
+    """A bundle of wires with A = D = S = n = q = 1, section, length and load 1. A tenth of the
+    wires lies between walls and is cut. At the same rate such a wire carries 4/3 of the stress."""
+
+    def power(area):
+        return 1 / (2 * area)
+
+    def reserve(cut):
+        return 0.9 + 4 / 3 * (0.1 - cut)
+
+    true = quad(lambda cut: 1 / (4 / 3 / (2 * reserve(cut) ** 2)), 0, 0.1)[0]
+    without = 0.1**2 / (power(0.9) - power(1))
+    with_factor = 0.1**2 / (power(0.9) - 3 / 4 * power(1))
+    assert (round(without, 3), round(true, 3), round(with_factor, 3)) == (0.18, 0.14, 0.055)
+
+
 @pytest.mark.parametrize("n", [3, 10])
 def test_a_tube_under_pressure_has_its_exact_power(tmp_path, n):
     found = read(tmp_path, tube("CAX8R", n, 1.0, np.pi)).bounds(

@@ -30,4 +30,15 @@ random cases. Corrected were:
 49. rounded numbers. The table of the pipe named τ = 2,900,000 h, and its times were computed with 2,850,000 h. The middle value of the random components is 0.575 and
     not 0.57.
 
-No reviewer has read corrections 39 to 49.
+**Contraction hindered in one direction.** `walled_life` and `partly_walled_life` were added to `CrackLife.lean` by another author. The author of corrections
+39 to 49 compared them with the text and tried to break them, with 4832 random bundles of wires and with plates in plane strain. They held.
+
+50. "Cracks in plane strain and in bars with hindered contraction. Theorem 4 does not hold for them as it stands." This was too wide. In plane strain the estimate
+    U₀ of Theorem 4 is above Ω at the start, but all other estimates are too high by the same factor. So the time of Theorem 4 is still a lower bound
+    (`walled_life_free`). It can fail if the strain along y is hindered only in a
+    part of the bar. For a bundle of wires with n = q = 1, of which a tenth lies between walls and is cut, the estimates without c give 0.18 and the true time is 0.14. With
+    c in U₀ they give 0.055 (`test_the_start_needs_the_factor_if_a_part_of_the_bar_is_hindered`);
+51. the two values of the tool, called proved "for bodies of revolution". The theorem (`Mesh.two_sides_ring`) needs a radius above zero in every triangle, so the
+    body must not reach the axis. This text and `theory.html` left that out. The tool refuses a body that reaches the axis.
+
+No reviewer has read corrections 39 to 51.

@@ -70,7 +70,8 @@ equilibrium with the loads.
 ```
 
 - Ω is at least this value for a = F, the bar without cracks, if **nothing hinders the lateral contraction**.
-  This excludes plane strain and clamped ends. In plane strain Ω of the bar without cracks is smaller.
+  This excludes plane strain and clamped ends. In plane strain Ω of the bar without cracks is smaller by the factor
+  (√3/2)^(n+1).
 - For a bundle of separate wires, of which the cracks cut some, the bound is Ω itself.
 
 **Theorem 4 (guaranteed life of the bar).** Take the bar of Theorem 3 under conditions 1 to 4, with nothing
@@ -79,6 +80,19 @@ area comes from fronts that grow. Area that is cut when cracks join has to be co
 F − a₀ − α_k > 0 is left. Then the time in Theorem 2 holds with U₀ for a = F and U_i for a = F − a₀ − α_i, if
 these slopes are positive and do not fall. It needs the load, the size of the bar, the creep law, the growth
 law with D and q, a₀ and S. It needs neither C\* nor a calculation of the cracked bar.
+
+**Contraction hindered in one direction.** Let y be one of the two transverse directions of the bar. Let all conditions of Theorem 4
+hold except the free contraction. In its place, let the bar be able at the start to extend uniformly without any strain along y. It then
+contracts only along the other transverse direction, which must be free. Let c = (√3/2)^(n+1).
+
+- If at no time a motion of the bar has a strain along y, as in plane strain, the time in Theorem 2 holds with c times the estimates of
+  Theorem 4, both U₀ and all U_i (`walled_life`). For the same growth law the least time is then c^(−q) times as long as with free contraction, for
+  example 1.63 times for n = 3 and q = 0.85. The estimates without c give a shorter time and are safe too (`walled_life_free`).
+- If motions with a strain along y are possible too, as for a bar between two walls with cracks that do not go through the whole thickness, only U₀
+  gets the factor c (`partly_walled_life`). The slopes have to be positive and must not fall with this U₀.
+
+In plane strain the growth law is another one. In Webster and Ainsworth [10] its constant D is 50 times that for plane stress. Contraction hindered in
+both transverse directions, and clamped ends, are not covered.
 
 ### Early creep
 
@@ -154,7 +168,7 @@ is highest if ε_c/ε_e is only H/τ and if m is only 1/(1 − q). Also h^q ≤ 
 
 `CrackLife.lean` contains the proofs, with an example with numbers for Theorem 4 (`Wires`). Theorem 6 is applied in the proof
 that it cannot be improved (`Transient.sharp`), without primary creep. They use only the
-standard axioms of Lean. Condition 3 is an assumption there. In the example it is proved. Three things differ
+standard axioms of Lean. The three theorems on hindered contraction are applied to the same wires, without strain along y or with it. Condition 3 is an assumption there. In the example it is proved. Three things differ
 from the text. The Lean bar only restricts the motion on lines along the bar that meet no crack, so its cracks may
 also lie at different heights. The statement that a crack never lowers Ω needs a body that can still carry the
 load. That Ω is the load times the displacement rate over n + 1 is not in `CrackLife.lean`.
@@ -326,7 +340,7 @@ the mesh of the file, from both sides:
 
 The integrals are taken on the safe side, and the triangles are halved where the two fields differ until the two
 values are 1 % apart. Without rounding, both values are safe for every set of triangles, so the refinement may stop anywhere. This is proved for
-plane bodies (`Mesh.two_sides_plane` in `CrackLifeNotes.lean`) and for bodies of revolution (`Mesh.two_sides_ring`). The conditions are that the
+plane bodies (`Mesh.two_sides_plane` in `CrackLifeNotes.lean`) and for bodies of revolution that do not reach the axis (`Mesh.two_sides_ring`). The conditions are that the
 triangles cover the body, that the stresses are in balance across every side and with the loads, and that the velocities are continuous, allowed by the
 supports and, where this is required, keep the volume. That the code meets them, and its rounding, are tested and not proved. What rounding leaves of the
 balance and of the volume is checked in each run.
@@ -445,7 +459,8 @@ triangle is at most the mean of its corner values) are in `CrackLifeNotes.lean`.
 
 `test_calculix_life.py` compares the tool with exact solutions (bars, a tube under pressure), with fields far from the
 best ones, with other meshes, other units and CalculiX, and tries files that it must refuse. It also plants the errors in reading
-that are listed at the end.
+that are listed at the end. For two cracked plates in plane strain it checks that Ω lies between the two estimates with the factor
+(√3/2)^(n+1).
 
 ## What it could be used for
 
@@ -491,7 +506,8 @@ This rests on a limited search. The papers that are closest were mostly read as 
 - **The time before a crack starts to grow** is not counted. This is on the safe side.
 - **Loads that change**, and loads from imposed displacement.
 - **Front length.** S has to be bounded from elsewhere. For cracks of irregular shape this can be hard.
-- **Cracks in plane strain** and in bars with hindered contraction. Theorem 4 does not hold for them as it stands.
+- **Bars whose contraction is hindered in both transverse directions**, and clamped ends. Theorem 4 is not proved for them. Hindrance in one
+  direction is covered by the theorems after Theorem 4.
 - **Growth law.** It is a fit to tests with scatter. D has to be an upper value.
 - **Condition 3 for a real crack** is the usual energy meaning of C\*. It was not derived here for fronts of any
   shape.
