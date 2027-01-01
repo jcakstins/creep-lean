@@ -255,7 +255,7 @@
   const conjecture = (q, ni, nm) => x => { const edge = 1 / q, outer = r => (r / 1000) ** (-1 / (ni - 1)); return x > edge ? outer(x) : outer(edge) * (x / edge) ** (-1 / (nm - 1)); };
   const NI = 10, NM = 5;
   Book.figure("conjectured-field", {
-    alt: "Sketch of the conjecture: stress against distance with the power of the minimum exponent close to the tip and that of the exponent at constant state farther away", height: 420,
+    alt: "Sketch, not to scale: stress against distance with the conjectured power of the minimum exponent close to the tip, joined to an assumed outer field with the power of the exponent at constant state", height: 420,
     controls: { q: { label: "Size of a grain divided by the radius of the inner field", min: -2, max: 2, step: 0.1, value: -1, show: v => ratio(10 ** v) } },
     draw({ q }, g) {
       const a = g.axes({ x: { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "distance [[$r]] / size of a grain" }, y: { from: 0.8, to: 60, log: true, ticks: Book.ticks(1, 2, 5, 10, 20, 50), label: "stress [[$sigma]], relative to that at the right end" } }), f = conjecture(10 ** q, NI, NM), edge = 10 ** -q;
