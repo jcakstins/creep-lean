@@ -20,8 +20,9 @@ def section(paper: Context) -> list:
         text(
             "Type 316H stainless steel components of the UK's advanced gas-cooled reactors",
             "(AGRs) carburise in the carbon dioxide coolant. The carburised layer is harder than",
-            "the bulk material, has a lower creep rate and a lower creep ductility, and cracks",
-            "initiate in it [@hughes2019]. The R5 procedure evaluates creep damage by ductility",
+            "the bulk material, has a lower creep rate at equal stress and a lower creep",
+            "ductility, and cracks initiate in it [@hughes2019]. The R5 procedure evaluates creep",
+            "damage by ductility",
             "exhaustion [@ainsworth2006], so that an assessment requires the creep strain and the",
             "creep ductility at the surface. Both are obtained from tests on specimens that were",
             "carburised without load and loaded afterwards, referred to below as",

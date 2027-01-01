@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from paperkit import (
@@ -27,6 +28,12 @@ def span(values, digits: int = 2) -> str:
     """The range of `values` in words: "1.4 to 2.3"."""
     low, high = signed(min(values), digits), signed(max(values), digits)
     return low if low == high else f"{low} to {high}"
+
+
+def upper(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded up: for "within"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / unit) * unit, digits)
 
 
 @dataclass(frozen=True)
@@ -58,6 +65,8 @@ class Facts:
     deepest_strain: list[float]  # % creep strain of the first test with a crack beyond it
     extrapolated: tuple[str, float]  # the treatment whose strain is beyond its tests, and their end
     reference_stress: float
+    solver_depth: float  # mm, of the layer in the solver runs
+    solver_strengths: list[float]  # of that layer, over the strength of the bulk
     ductility_reduction: float
 
     @property
@@ -205,5 +214,7 @@ def facts(paper: Context) -> Facts:
         deepest_strain=_deepest(paper.sources.earlier(3), conditions),
         extrapolated=_extrapolated(paper.sources.earlier(3), conditions),
         reference_stress=results["before_the_steady_state"]["reference_stress"],
+        solver_depth=results["before_the_steady_state"]["depth"],
+        solver_strengths=[r["strength_ratio"] for r in runs if r["strength_ratio"] > 1.0],
         ductility_reduction=steady["ductility_reduction"],
     )

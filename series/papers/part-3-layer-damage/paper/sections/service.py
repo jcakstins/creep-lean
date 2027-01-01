@@ -238,7 +238,7 @@ def section(paper: Context) -> list:
             "above its steady-state stress, the difference between the two sequences at equal",
             "section strain therefore remains between zero and the right side of @eq:kinds, and in",
             "the steady state it is not lower than $(sigma_S (0) - P) \\/ E_L$. The values above",
-            "are then upper limits, and the difference in the steady state is not lower than",
+            "are then upper limits, and the lower limit in the steady state is",
             f"{span([value / ratio for value in f.more])} % strain in the {len(f.more)} cases. In",
             "the cases in which the layer starts below its steady-state stress, the difference in",
             f"the steady state is {span(f.more_when_steady_stiffer)} % strain.",

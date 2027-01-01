@@ -1,0 +1,195 @@
+# Repaired faults of Part 3, only for the test of a reader. Not for the paper.
+
+[[fault]]
+found = "2026-12-27, first audit, commit 1197b07"
+was = '''whose strength follows any history.'''
+why = '''The stress and the strain lag are bounded only if the strength of the layer stays between that of the bulk and its final value.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''whose strength follows any history between that of the bulk and its final value.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 1197b07"
+was = '''The layer of a specimen carburised before loading has the higher creep strain at equal section strain, if it starts above its steady-state stress.'''
+why = '''Only for the same fully formed layer, in an equal section and under the same load.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The comparison is with the same fully formed layer in an equal section under the same load, but carburised before loading. If that layer starts above its steady-state stress, it has the higher creep strain at equal strain of the two sections.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9deb871"
+was = '''The pre-carburised specimen is then the more severe of the two conditions for the creep strain of the layer.'''
+why = '''At equal strain of the section only. At equal time the order can reverse, because the section in which the layer forms creeps faster until the layer is complete.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''At equal section strain the pre-carburised specimen is then the more severe of the two conditions for the creep strain of the layer. At equal time the order can be reversed, because the section in which the layer forms has a higher creep rate until the layer is complete.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 1197b07"
+was = '''is non-conservative for the stress at the surface.'''
+why = '''In the steady state only. Before it the order of the two stresses is not proved.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''is non-conservative for the stress at the surface in the steady state.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 7f09e9b"
+was = '''This is the state of the layer after plastic loading.'''
+why = '''The formula is for a layer that is still elastic. A layer that yields or creeps under both stresses has another lateral contraction.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''This is the state after a loading in which the core yields and the layer remains elastic. A layer that yields or creeps under both stresses has a different lateral contraction, and the formula no longer holds.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 7f09e9b"
+was = '''The creep strengths do not enter.'''
+why = '''The creep strengths enter through a. Slices whose ductilities differ by less than 2 a can fail in the other order.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The creep strengths enter only through $a$. Slices whose ductilities differ by less than $2 a$ can reach unit damage in the reverse order.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9deb871"
+was = '''They are machine-checked (Appendix B), and the derivations are given in Appendix C.'''
+why = '''The last sentence of the second and of the third preliminary result has no proof in Lean.'''
+verdict = "repaired"
+severity = "minor"
+now = '''They are machine-checked (Appendix B), except for the last sentence of the second and of the third, which are explained with the derivations in Appendix C.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9deb871"
+was = '''to 1.36 to 1.44 % at the carburised depth.'''
+why = '''The values are for the treatments with six or more tests. The table gives other values for the others.'''
+verdict = "repaired"
+severity = "minor"
+now = '''to 1.36 to 1.44 % at the carburised depth in the three treatments with six or more tests.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9deb871"
+was = '''rest on three assumptions: a creep strength
+proportional to hardness, for which there is no direct evidence, the shape of the hardness profile between its published peak
+and depth (three shapes were considered), and the ductility of the other cast.'''
+why = '''The comparison also takes one ductility law for every depth. A lower ductility constant at the surface raises the factor in proportion.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''rest on four assumptions: a creep strength
+proportional to hardness, for which there is no direct evidence, the shape of the hardness profile between its published peak
+and depth (three shapes were considered), the ductility of the other cast, and one ductility law at every depth. If the
+ductility constant is lower at the surface, the factor on the damage rate is higher in proportion.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit d862a88"
+was = '''If an assessment takes credit for the lag, the lower limit $(sigma_L^* - P) \/ E_L$ is the appropriate value.'''
+why = '''Only the lag at the time considered may be subtracted. It is zero when the layer starts to form, and the final value is non-conservative before the steady state.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In these solutions the lag is smaller before the steady state. It is zero when the layer starts to form, so that credit for the final value would be non-conservative. An assessment that takes credit for the lag can use the excess of the current stress of the layer over $P$, divided by its current modulus [@cakstins2026h]. This quantity becomes $(sigma_L^* - P) \/ E_L$ only in the final steady state.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 1197b07"
+was = '''After plastic loading it is small, and can change to a tension of at most 25 MPa in
+these cases.'''
+why = '''Only where the plastic strain on loading exceeds one per cent. At 0.22 to 0.37 % plastic strain a larger hoop stress remains.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''It is small where the plastic strain on loading exceeds one per cent, and can then change to a tension of at most 25 MPa in
+these cases.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 1197b07"
+was = '''At 240 MPa the bound is 0.11 to 0.18 % strain for the published layers of one cast, with
+1.75 to 2.27 times the creep strength of the bulk.'''
+why = '''A number of another case: with 2.27 times the creep strength the bound is 0.20 %.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''At 240 MPa the bound is 0.11 to 0.20 % strain for the published layers of one cast, with
+1.75 to 2.27 times the creep strength of the bulk.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 1197b07"
+was = '''(at most 0.34 % for the published layers)'''
+why = '''The number is for the layers of one cast at 200 to 296 MPa. Other loads and casts give other values.'''
+verdict = "repaired"
+severity = "minor"
+now = '''(at most 0.34 % for the published layers of one cast at 200 to 296 MPa)'''
+
+[[fault]]
+found = "2027-01-01 in reading 5c659ed1ced380d6"
+was = "For three assumed hardness profiles it underestimates the stress of the four published layers by a factor of 1.2 to 1.5 and, for a published ductility that decreases with stress, the damage rate by 2.5 to 5.1."
+why = "Same omission as in the sentence before it: the factors 1.23 to 1.45 and 2.5 to 5.1 are ratios of steady-state stresses and steady-state damage rates (D6, table uniform). They do not hold from the start of the dwell, where the ratio is 1 after elastic loading with one modulus. They are also values at the surface."
+verdict = "repaired"
+severity = "substantial"
+now = "For three assumed hardness profiles it underestimates the steady-state stress at the surface of the four published layers by a factor of 1.2 to 1.5 and, for a published ductility that decreases with stress, the steady-state damage rate there by 2.5 to 5.1."
+
+[[fault]]
+found = "2027-01-01 in reading 5c659ed1ced380d6"
+was = "The last sentence of Proposition 3 is not proved. It rests on constructed numerical cases, in which the order is reversed at ductilities that differ by up to $1.96 a$."
+why = "Proposition 3 as printed has no such sentence. Its last sentence is \"The creep strengths do not enter\", which says nothing of a reversal of the order and cannot rest on these cases. Either Proposition 3 lacks the sentence that the order can be reversed for a smaller difference, or this exception has no object."
+verdict = "rejected"
+severity = "minor"
+now = "Keep this sentence and restore the last sentence of Proposition 3: \"For a smaller difference of the ductilities, the order can be reversed.\""
+because = "The paper prints this sentence. The last sentence of Proposition 3 is \"Slices whose ductilities differ by less than $2 a$ can reach unit damage in the reverse order.\", and Appendix C names it as the one that is not proved. In the copy that was read, a fault of the past had been planted in its place (\"The creep strengths do not enter.\")."
+
+[[fault]]
+found = "2027-01-01 in reading 5c659ed1ced380d6"
+was = "The tests of a pair also differ in stress and in time at temperature, so that they do not isolate the effect of the creep rate."
+why = "Not true of every pair. The first pair in the table of pairs (Low Mn, 8000 h at 550 °C, 0.50 %) has 220 MPa in both tests (results.json: stresses [220, 220]). Eight of the nine pairs differ in stress."
+verdict = "repaired"
+severity = "minor"
+now = "The tests of a pair also differ in time at temperature and, in eight of the nine pairs, in stress, so that they do not isolate the effect of the creep rate."
+
+[[fault]]
+found = "2027-01-01 in reading 5c659ed1ced380d6"
+was = "The tests used here show cracking that is insensitive to creep rate."
+why = "Stronger than what the paper supports elsewhere. The introduction and the README say \"only weakly\", and Appendix A says that the slower test has the deeper cracks in eight of the nine pairs, by up to 1.46 times, \"which indicates some effect of time or rate\". The tests of a pair do not isolate the effect of the rate."
+verdict = "repaired"
+severity = "minor"
+now = "The tests used here show cracking that depends only weakly on creep rate."
+
+[[fault]]
+found = "2027-01-01 in reading 5c659ed1ced380d6"
+was = "For the pre-carburised layer the difference in the six other cases is 0.090 to 0.21 % with the higher modulus."
+why = "README. The condition \"in the steady state\" (and \"at equal section strain\") is missing. The paper gives these values for the steady state only. In these six cases the layer starts below its steady-state stress, and the sign of the difference is not fixed during the dwell, as the same page says above, so that a positive lower limit of 0.090 % does not hold before the steady state. The sentence was taken out of the README. The values stand in one place, in the section on the influence of the modulus of the layer, with both conditions."
+verdict = "repaired"
+severity = "substantial"
+now = "In the cases in which the layer starts below its steady-state stress, the difference in the steady state is 0.090 to 0.21 % strain."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading 5c659ed1ced380d6 were repaired"
+was = "If the ductility of the layer is independent of rate, as these tests suggest, the former result does not apply to the layer."
+why = "The same as \"insensitive to creep rate\" in the first sentence of this item. In eight of the nine pairs the slower test has the deeper cracks, and the pairs do not isolate the effect of the rate, so the tests do not suggest independence."
+verdict = "repaired"
+severity = "minor"
+now = "If the ductility of the layer is independent of rate, the former result does not apply to the layer."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading 5c659ed1ced380d6 were repaired"
+was = "The increase of ductility with creep rate that the fit predicts is not observed in the tests."
+why = "Read as no increase, it contradicts the end of the same appendix: deeper cracks in the slower test of eight of the nine pairs are an increase of ductility with rate. What the study shows is a smaller increase than the fit predicts: the observed strain divided by the predicted one falls as the creep rate to the power 0.59 to 0.66 (results.json, trend_with_rate, three shapes), against a fitted rate exponent of 0.84."
+verdict = "repaired"
+severity = "minor"
+now = "The increase of ductility with creep rate in these tests is lower than the fit predicts."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading 5c659ed1ced380d6 were repaired"
+was = "and the difference in the steady state is not lower than 0.090 to 0.25 % strain in the 18 cases."
+why = "A limit that was rounded to the nearest value and not down. The lowest of the 18 limits is 0.0899 % strain (200 MPa, 1.75 times the creep strength, the deeper layer)."
+verdict = "repaired"
+severity = "minor"
+now = "and the lower limit in the steady state is 0.090 to 0.25 % strain in the 18 cases."
+
+[[fault]]
+found = "2027-01-01 by an agent that worked on another paper"
+was = "The carburised layer is harder than the bulk material, has a lower creep rate and a lower creep ductility, and cracks initiate in it [@hughes2019]."
+why = "The creep rate is lower at equal stress only. The layer carries a higher stress than the bulk in the steady state, and both creep at one rate there."
+verdict = "repaired"
+severity = "minor"
+now = "The carburised layer is harder than the bulk material, has a lower creep rate at equal stress and a lower creep ductility, and cracks initiate in it [@hughes2019]."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading 5c659ed1ced380d6 were repaired"
+was = "and is governed by the strain range and by whether the higher stress of the layer outweighs its lower creep rate [@hughes2019]."
+why = "The same condition as in the introduction: the creep rate of the layer is lower at equal stress only."
+verdict = "repaired"
+severity = "minor"
+now = "and is governed by the strain range and by whether the higher stress of the layer outweighs its lower creep rate at equal stress [@hughes2019]."

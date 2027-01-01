@@ -30,8 +30,9 @@ def section(paper: Context) -> list:
             f"{span(f.rate_ratios)} and the mean crack depths by factors of",
             f"{span(f.depth_ratios)} (@tbl:pairs). This is consistent with strain-controlled",
             "cavitation [@hales1994; @hesandstrom2016], and the authors reported that the depth",
-            "increases with strain. The tests of a pair also differ in stress and in time at",
-            "temperature, so that they do not isolate the effect of the creep rate.",
+            "increases with strain. The tests of a pair also differ in time at temperature and,",
+            f"in {count(f.pairs_at_two_stresses)} of the {count(f.pairs)} pairs, in stress, so",
+            "that they do not isolate the effect of the creep rate.",
         ),
         "### Ductility profile through the layer",
         text(

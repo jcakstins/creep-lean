@@ -38,8 +38,7 @@ def section(paper: Context) -> list:
             "creep strain at interruption to within a median factor of",
             f"{span([shape['observed_over_predicted_median'] for shape in shapes])} and a",
             f"scatter factor of about {sig(max(s['scatter_factor'] for s in shapes), 1)}. The",
-            "increase of ductility with creep rate that the fit predicts is not observed in the",
-            "tests.",
+            "increase of ductility with creep rate in these tests is lower than the fit predicts.",
         ),
         tables.pairs(results),
         text(

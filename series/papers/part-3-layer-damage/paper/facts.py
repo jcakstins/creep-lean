@@ -33,6 +33,7 @@ class Facts:
     tests: int
     pairs: int
     pairs_deeper_when_slower: int
+    pairs_at_two_stresses: int  # the two tests of a pair were at different stresses
     rate_ratios: list[float]  # faster over slower, for pairs interrupted at one strain
     depth_ratios: list[float]  # slower over faster
     full: list[dict]  # the treatments with six or more tests
@@ -100,6 +101,7 @@ def facts(paper: Context) -> Facts:
         tests=results["tests"],
         pairs=len(pairs),
         pairs_deeper_when_slower=sum(pair["depth_ratio"] > 1.0 for pair in pairs),
+        pairs_at_two_stresses=sum(len(set(pair["stresses"])) == 2 for pair in pairs),
         rate_ratios=[pair["rate_ratio"] for pair in pairs],
         depth_ratios=[pair["depth_ratio"] for pair in pairs],
         full=[row for row in rows if len(row["tests"]) >= 6],

@@ -19,7 +19,8 @@ def section(paper: Context) -> list:
         bullets(
             "**Constant load.** The concern with carburisation in assessment is cyclic loading, "
             "and is governed by the strain range and by whether the higher stress of the layer "
-            "outweighs its lower creep rate [@hughes2019]. Cyclic loading is not addressed.",
+            "outweighs its lower creep rate at equal stress [@hughes2019]. Cyclic loading is not "
+            "addressed.",
             "**Laboratory layers.** The data are from layers formed without load in thousands of "
             "hours. Layers in plant form under load over years, are deeper, and vary widely in "
             "severity [@hughes2019].",
@@ -49,14 +50,13 @@ def section(paper: Context) -> list:
             "**Uniaxial model without cracks.** A cracked slice continues to carry its load, and "
             "the increase of stress ahead of a crack is not represented. The model is uniaxial. "
             "Pressurised cylinders are treated in [@cakstins2026d].",
-            "**Rate dependence of the ductility.** The tests used here show cracking that is "
-            "insensitive to creep rate. In [@cakstins2026] it was shown for a relaxation dwell "
+            "**Rate dependence of the ductility.** The tests used here show cracking that depends "
+            "only weakly on creep rate. In [@cakstins2026] it was shown for a relaxation dwell "
             "that the fastest creep law of a scatter band is not in every case the most damaging. "
             "That result requires a ductility that increases with strain rate. For a ductility "
             "that does not depend on strain rate the same work shows that the fastest law is the "
             "most damaging. If the ductility of the layer is "
-            "independent of rate, as these tests suggest, the former result does not apply to the "
-            "layer.",
+            "independent of rate, the former result does not apply to the layer.",
             "**Source of the crack depths.** The crack depths are from one set of tests in one "
             "laboratory. They were read from the authors' accepted manuscript by the AI model and "
             "were not checked against the journal by a person.",

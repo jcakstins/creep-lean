@@ -53,7 +53,7 @@ layer whose modulus increases as it forms, with the new stiffness free of stress
 [Part VIII](../part-8-growing-layer) proves that its creep strain does not exceed that of the section and that the bound
 above remains an upper limit. In the final steady state the lag is lower than the bound by a factor of at most 1.31: the
 computed final lag at 240 MPa is 0.082 to 0.17 % strain. In these solutions it is smaller before that, and it is zero
-when the layer starts to form. For the pre-carburised layer the difference in the six other cases is 0.090 to 0.21 % with the higher modulus.
+when the layer starts to form.
 
 **Evidence.** The bounds are proved in Lean for a layer that is uniform through its depth, for any history of hardening within
 the limits above. The magnitudes are computed from published tensile data.

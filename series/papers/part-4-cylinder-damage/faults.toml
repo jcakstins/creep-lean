@@ -1,0 +1,132 @@
+# Repaired faults of Part 4, only for the test of a reader. Not for the paper.
+
+[[fault]]
+found = "2026-12-27, first audit, commit a7fd1fd"
+was = '''A layer whose strength increases towards the surface does not raise the triaxiality within itself above that of a wall of uniform strength (Proposition 5 and Proposition 6, proved in Lean).'''
+why = '''In the steady state only. Before it the axial stress is in general not the mean of the other two, and nothing is proved.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In the steady state a layer whose strength increases towards the surface does not raise the triaxiality within itself above that of a wall of uniform strength (Proposition 5 and Proposition 6, proved in Lean).'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit a814b25"
+was = '''The layer therefore changes its own damage rate only through the creep rate of the wall and the uniaxial ductility.'''
+why = '''Only at the free surface, where the triaxiality is fixed. Below it the layer also changes the triaxiality.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The layer therefore changes the damage rate at its surface only through the creep rate of the wall and the uniaxial ductility.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit a814b25"
+was = '''This holds for any creep law that follows the von Mises stress and for any variation of the law through the wall.'''
+why = '''The wall has to creep at every radius. Where it does not, the direction of the stress is not given by the flow rule.'''
+verdict = "repaired"
+severity = "minor"
+now = '''This holds for any creep law that follows the von Mises stress, if the wall creeps at every radius, and for any variation of the law through the wall.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit 2493126"
+was = '''A ring of higher strength carries a higher von Mises stress. Within a ring the von Mises stress decreases with the radius.'''
+why = '''The reduced stress is higher, not the von Mises stress. In a thick wall a stronger ring may carry a lower von Mises stress than the bore.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''A ring of higher strength carries a higher reduced stress. Within a ring the von Mises stress decreases with the radius, so that in a thick wall a ring of higher strength may carry a lower von Mises stress than the bore.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit a7fd1fd"
+was = '''If a published factor holds in the layer, a carburised tube under internal pressure'''
+why = '''The prediction is for closed ends and for a tube in its steady state from the start.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''If a published factor holds in the layer, and the tube has closed ends and is in its steady state from the start, a carburised tube under internal pressure'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9b21a1b"
+was = '''a carburised tube of Type 316H with closed ends under internal pressure'''
+why = '''The strains were computed for the sizes, the carburisation and the temperature of the tests.'''
+verdict = "repaired"
+severity = "minor"
+now = '''a tube of Type 316H of the sizes of @sec:damage, carburised as in these tests and tested at 550 °C, with closed ends under internal pressure'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9b21a1b"
+was = '''The difference in the hoop creep strain is due to the lag of the creep strain of the layer behind the strain that is inferred from the diameter.'''
+why = '''About 90 % of the lag is elastic strain. The difference comes from the ductility factor at the depth, and is small with one factor in both calculations.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The difference in the hoop creep strain is mainly due to the factor at the carburised depth, which exceeds $F_0$. With $F_0$ in both calculations it is up to about 0.89 % of the value.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9b21a1b"
+was = '''would test the prediction and would discriminate between the factors: the two pairs'''
+why = '''The ranges of the factors overlap. Only those that differ most could be told apart, and only with a small scatter of the crack depth.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''would test the prediction. It could also discriminate between the factors that differ most, if the scatter of the crack depth is small enough: the two pairs'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit a814b25"
+was = '''In the steady state, and for a creep exponent $n > 1/2$, none
+of the eight published factors considered is lower than at the surface at any radius.'''
+why = '''Only where the triaxiality is positive. Towards the bore the wall can be in triaxial compression, and some factors then fall.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In the steady state, and for a creep exponent $n > 1/2$, none
+of the eight published factors considered is lower than at the surface at any radius where the triaxiality is
+positive.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 9b21a1b"
+was = '''is not lower than $F_0$, so that the prediction with $F_0$ does not exceed that with the actual factor.'''
+why = '''The triaxiality has to be positive in the whole layer, which needs an external pressure below about 1/sqrt(3) of the von Mises stress.'''
+verdict = "repaired"
+severity = "minor"
+now = '''is not lower than $F_0$. For the published forms this holds as long as the triaxiality is positive throughout the layer. At the surface this requires an external pressure below $1 \/ sqrt(3)$ of the von Mises stress, and at the carburised depth a slightly lower one. The prediction with $F_0$ then does not exceed that with the actual factor.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 764a0e3"
+was = '''A layer that consists of the rings from some radius to the outer surface can be replaced'''
+why = '''In the steady state only. Just after loading the creep rates in the rings can differ by a factor of seven.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In the steady state, a layer that consists of the rings from some radius to the outer surface can be replaced'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit a814b25"
+was = '''The measured rate of increase of the diameter therefore determines the creep strain rate at every depth, and the hoop creep strain of the outer surface determines'''
+why = '''The accumulated strain is determined only in a tube that is in its steady state from the start.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''The measured rate of increase of the diameter therefore determines the creep strain rate at every depth. In a tube that is in its steady state from the start, the hoop creep strain of the outer surface also determines'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit a7fd1fd"
+was = '''A layer on the outer surface changes the damage rate of that surface only through'''
+why = '''In the steady state only. Before it the stress ratios at the surface, and with them the factor, are not fixed.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In the steady state, a layer on the outer surface changes the damage rate of that surface only through'''
+
+[[fault]]
+found = "2027-01-01 in reading 138ca8064e60da2b"
+was = "In the computed solutions the creep rate of the layer before the steady state was lower than that given by @eq:record for the total hoop strain rate of the outer surface. At a reference stress of 100 MPa, which is the von Mises stress at the surface of the same tube without a layer in the steady state, the creep strain of the layer at the end of the analysis was lower by 0.034 to 0.098 % strain than that inferred from the diameter, for a pre-carburised layer and for a layer formed under load with 1.31 times the modulus of the bulk [@cakstins2020], and by 0.067 to 0.13 % with the modulus of the bulk."
+why = "The ranges hold only for the strengths computed, 1.75, 2.0 and 2.27 times the bulk, and for radius ratios 1.1, 1.25 and 1.5 (results.json, before_the_steady_state), and the sentence names neither. The lag depends strongly on the strength: with the modulus and the strength of the bulk it is 0.007 to 0.027 %, outside the stated 0.067 to 0.13 %. The depth of the layer enters as well: with 0.034 mm, the least of the four published depths, in place of 0.138 mm the two ranges are 0.036 to 0.103 % and 0.071 to 0.135 %."
+verdict = "repaired"
+severity = "minor"
+now = "Solutions were computed for the tubes of @sec:damage and a uniform layer 0.138 mm deep with 1.75 to 2.27 times the creep strength of the bulk. In these solutions the creep rate of the layer before the steady state was lower than that given by @eq:record for the total hoop strain rate of the outer surface. At a reference stress of 100 MPa, which is the von Mises stress at the surface of the same tube without a layer in the steady state, the creep strain at the surface of the layer at the end of the analysis was lower by 0.034 to 0.098 % strain than that inferred from the diameter, for a pre-carburised layer and for a layer formed under load with 1.31 times the modulus of the bulk [@cakstins2020], and by 0.067 to 0.13 % with the modulus of the bulk."
+
+[[fault]]
+found = "2027-01-01 by the author, while the findings of reading 138ca8064e60da2b were repaired"
+was = "For a uniform pre-carburised layer, with 2.27 times the strength and 1.31 times the modulus of the bulk,"
+why = "The ranges that follow cover three tubes and the carburised depths of three treatments (results.json, reading_from_loading), and the sentence names neither. With the depth of 0.138 mm of the solutions before it, the range of the hoop creep strain is 0.57 to 0.59 % and not 0.57 to 0.63 %."
+verdict = "repaired"
+severity = "minor"
+now = "For the same tubes and a uniform pre-carburised layer of the carburised depth of each of the three treatments, with 2.27 times the strength and 1.31 times the modulus of the bulk,"
+
+[[fault]]
+found = "2027-01-01 by an agent that worked on another paper"
+was = "Its von Mises stress agrees with Lamé's solution within 0.006 % at the start and with @eq:steady within 0.003 % at the end."
+why = "The largest difference from Lamé's solution is 0.00622 % (results.json, elastic_stress_error, ratio of the radii 1.5). The limit was rounded to the nearest value and not up. The largest difference from @eq:steady is 0.00280 %, so that 0.003 % is right."
+verdict = "repaired"
+severity = "minor"
+now = "Its von Mises stress agrees with Lamé's solution within 0.007 % at the start and with @eq:steady within 0.003 % at the end."

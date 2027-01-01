@@ -10,6 +10,7 @@ from paperkit import (
 )
 
 import tables
+from facts import upper
 
 
 def section(paper: Context) -> list:
@@ -53,7 +54,7 @@ def section(paper: Context) -> list:
             "used. The solver for the transient before the steady state was written for the",
             f"present work (@tbl:versions), with a Poisson's ratio of {sig(before['poisson'], 1)}",
             "(assumed). Its von Mises stress agrees with Lamé's solution within",
-            f"{sig(start, 1)} % at the start and with @eq:steady within {sig(end, 1)} % at the",
+            f"{upper(start, 1)} % at the start and with @eq:steady within {upper(end, 1)} % at the",
             "end. No number in the text or the tables",
             "is typed by hand, except the published test data and the constants of the",
             "ductility factors, which are entered once in the code with their sources, and",
