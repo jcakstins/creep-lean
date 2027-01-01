@@ -67,7 +67,6 @@ srcDir = "../drafts/crack-tip-energy"
 [[lean_lib]]
 name = "CrackTipExponent"
 srcDir = "../drafts/crack-tip-exponent"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "CreepExponent"
