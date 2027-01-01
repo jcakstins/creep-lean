@@ -220,11 +220,61 @@
 
   // ---------------------------------------------------------------- [[rapid-changes]]
   const changed = (h, q) => { const B = 10 * log(1 + q / 100); return { B, C: B / (1 + h) }; }; // logarithms of the creep rates after an increase of the stress by q %, relative to A, for the product h
+  Book.figure("duration-solution", {
+    alt: "Graphical solution of the equation that contains the creep rate on both sides, before and after an increase of the stress", height: 420,
+    controls: { h: { label: "Product [[$ratioeffect]][[$durationeffect]]", min: 0, max: 3, step: 0.1, value: 1 }, q: { label: "Increase of the stress in %", min: 5, max: 30, step: 1, value: 20 } },
+    draw({ h, q }, g) {
+      const { B, C } = changed(h, q), a = g.axes({ x: { from: -0.5, to: 3, ticks: ticks(0, 1, 2, 3), label: "value of *L* inserted in the strength, minus *L*_{0}" }, y: { from: -1, to: 3, ticks: ticks(-1, 0, 1, 2, 3), label: "right side of equation [[:e3]], minus *L*_{0}" } });
+      a.line([[-0.5, -0.5], [3, 3]], { colour: "ink", width: 1.5 }); a.curve(x => -h * x, { colour: "soft", width: 2.5 }); a.curve(x => B - h * x, { colour: "blue", width: 3 });
+      if (B > 0.35) g.arrow(a.X(0), a.Y(0) - 8, a.X(0), a.Y(B) + 9, { colour: "gold", width: 2.5 }); if (C < B - 0.15) g.arrow(a.X(0) + 9, a.Y(B) + 9 * h * (a.Y(0) - a.Y(1)) / (a.X(1) - a.X(0)), a.X(C) - 8, a.Y(C) - 8 * h * (a.Y(0) - a.Y(1)) / (a.X(1) - a.X(0)), { colour: "red", width: 2.5 });
+      a.point(0, 0, { colour: "ink" }).point(0, B, { colour: "gold" }).point(C, C, { colour: "red" });
+      a.label(0, 0, "A", { dy: 24, at: "middle", bold: true }); a.label(0, B, "B", { dx: 11, dy: -9, bold: true }); a.label(C, C, "C", { dy: 24, at: "middle", bold: true });
+    },
+    legend: () => [["line", "ink", "both sides equal: solutions of equation [[:e3]]"], ["line", "soft", "right side before the increase, slope −[[$ratioeffect]][[$durationeffect]]. A: minimum creep rate *L*_{0}"], ["line", "blue", "right side at the higher stress"], ["arrow", "gold", "A to B: rapid change, the strength is that of A. Height [[$rapidexponent]] Δ[[$logstress]]"], ["arrow", "red", "B to C: the strength is that of a test at the higher stress. Height of C: [[$minexponent]] Δ[[$logstress]]"]],
+    values: ({ h, q }) => { const { B, C } = changed(h, q); return [["10", "[[$rapidexponent]] = [[$baseexponent]] + [[$ratioeffect]]"], [num(10 / (1 + h), 1), "[[$minexponent]] = [[$rapidexponent]]/(1 + [[$ratioeffect]][[$durationeffect]])"], [num(exp(B - C), 2), "creep rate at B / creep rate at C"]]; },
+    caption: () => "Calculation with equation [[:e3]] at one temperature for [[$baseexponent]] + [[$ratioeffect]] = 10 and linear functions *F* and [[$durationlaw]], an assumed example. *L* = ln [[$minrate]], and Δ[[$logstress]] is the increase of ln [[$sigma]]. A faster test leaves less time for the decrease of the strength. Its strength is higher, and the creep rate that follows is lower than at B. For [[$ratioeffect]][[$durationeffect]] > 0 the line of the right side therefore falls, and C lies below B."
+  });
+
   const SLOWLY = (x, c, late) => { // logarithms of strength and creep rate at the time x after the stress has increased by 25 %, time in units of the adaptation time
     const d = log(1.25), on = x >= 0 ? 1 : 0, part = on * (1 - exp(-max(x, 0))), s = c * d * part;
     return { stress: on * d, strength: s, rate: (late ? on * d + 2 * d * part : 3 * on * d) + 7 * (on * d - s) };
   };
+  Book.figure("change-history", {
+    alt: "Stress, strength and creep rate against time for a rapid increase of the stress in a creep test", height: 560,
+    controls: { c: { label: "Part of the change of the stress that the strength follows, *γ*", min: 0, max: 1, step: 0.05, value: 0.5 } },
+    choices: { r: { label: "Density of the mobile dislocations", options: [["now", "density follows the stress at once"], ["late", "density follows with the strength"]], value: "now" } },
+    draw({ c, r }, g) {
+      const late = r === "late", T = { from: -1.5, to: 5 }, times = [...range(0, 29).map(i => -1.5 + i * 0.05), -1e-9, 0, ...range(1, 200).map(i => i * 0.025)], f = times.map(x => [x, SLOWLY(x, c, late)]), wide = g.width >= NARROW, right = g.width - (wide ? 120 : 62);
+      const strip = (top, h, y, label) => g.axes({ x: { ...T, ticks: ticks(-1, 0, 1, 2, 3, 4), label }, y, box: [54, top, right, top + h] });
+      const a = strip(34, 62, { from: 0.9, to: 1.35, ticks: ticks(1, 1.25), label: "stress [[$sigma]]/[[$sigma]]_{0}" }, " "), b = strip(164, 62, { from: 0.9, to: 1.35, ticks: ticks(1, 1.25), label: "strength / strength before the change" }, " ");
+      a.line(f.map(([x, v]) => [x, exp(v.stress)]), { colour: "ink", width: 2.5 }); b.line(f.map(([x, v]) => [x, exp(v.strength)]), { colour: "gold", width: 2.5 });
+      const m = strip(294, 210, { from: 0.7, to: 12, log: true, ticks: ticks(1, 2, 5, 10), label: "creep rate [[$rate]] / [[$rate]]_{0}" }, "time after the change / adaptation time"), B = exp(SLOWLY(0, c, late).rate), C = 1.25 ** (3 + 7 * (1 - c));
+      m.line([[0, C], [5, C]], { colour: "red", dash: true, width: 1.5 }); m.line([[0, B], [5, B]], { colour: "blue", dash: true, width: 1.5 }); m.line(f.map(([x, v]) => [x, exp(v.rate)]), { colour: "ink", width: 3 });
+      m.point(0, B, { colour: "blue" }); m.point(5, C, { colour: "red" }); const near = Math.abs(log(B / C)) < 0.24, t = wide ? ["B, exponent [[$rapidexponent]]", "C, exponent [[$minexponent]]"] : ["B, [[$rapidexponent]]", "C, [[$minexponent]]"];
+      m.label(5, B, t[0], { dx: 10, dy: near ? (B >= C ? -6 : 17) : 5 }); m.label(5, C, t[1], { dx: 10, dy: near ? (B >= C ? 17 : -6) : 5 });
+    },
+    legend: () => [["line", "ink", "stress, and creep rate that follows from it"], ["line", "gold", "strength, which adapts with a delay"], ["dash", "blue", "B: creep rate directly after the change, exponent [[$rapidexponent]]"], ["dash", "red", "C: minimum creep rate at the higher stress, exponent [[$minexponent]]"]],
+    values: ({ c, r }) => [[r === "late" ? "8" : "10", r === "late" ? "[[$rapidexponent]] = 1 + [[$ratioeffect]], constant density and strength" : "[[$rapidexponent]] = [[$baseexponent]] + [[$ratioeffect]], constant strength"], [num(3 + 7 * (1 - c), 1), "[[$minexponent]] = [[$baseexponent]] + [[$ratioeffect]] (1 − *γ*)"], [num(1.25 ** ((r === "late" ? 8 : 10) - 3 - 7 * (1 - c)), 2), "creep rate at B / creep rate at C"]],
+    caption: ({ r }) => `Calculation with equations [[:e5]] to [[:e7]] for [[$baseexponent]] = 3, [[$ratioeffect]] = 7 and an increase of the stress from [[$sigma]]_{0} to 1.25 [[$sigma]]_{0}. *F* and *g* are linear, an assumed example, so that the exponents of a small change also hold for this one. The theorem gives B and C. The exponential approach between them is an assumption. ${r === "late" ? "Here the density also keeps its value during the change, as in the last statement of this section, and only the velocity responds at once." : "A test with separate specimens at both stresses measures C, and a rapid change measures B."}`
+  });
+
   const exposed = (x, e) => 5 * x + 1.5 * x * x + 0.5 * log(e), HIGHER = log(1.78), steady = exposed(HIGHER, 1) / HIGHER; // logarithm of the creep rate at the exposure e w_1, and its mean slope at w_1
+  Book.figure("exposure-chord", {
+    alt: "Creep rates of two tests with different exposure, and the slope at constant exposure", height: 400,
+    controls: { w: { label: "Exposure of the second test / exposure of the first, *w*_{2}/*w*_{1}", min: 1, max: 20, step: 1, value: 5 } },
+    draw({ w }, g) {
+      const N = exposed, x2 = HIGHER, a = g.axes({ x: { from: -0.12, to: 0.72, ticks: [], label: "logarithm of the stress, [[$logstress]]" }, y: { from: -1, to: 6, ticks: ticks(0, 2, 4, 6), label: "*N*([[$logstress]], *w*) − *L*_{1}" } });
+      a.curve(x => N(x, 1), { colour: "blue", width: 3 }); a.curve(x => N(x, w), { colour: "gold", width: 2.5 }); 
+      a.line([[0, 0], [x2, N(x2, w)]], { colour: "red", width: 2.5 }); a.line([[0, 0], [x2, N(x2, 1)]], { colour: "ink", dash: true, width: 1.5 });
+      const at = (steady - 5) / 3, tip = e => [at + e, N(at, 1) + steady * e]; a.line([tip(-0.09), tip(0.09)], { colour: "violet", width: 4 }); a.point(at, N(at, 1), { colour: "violet", size: 5 });
+      a.point(0, 0, { colour: "red" }).point(x2, N(x2, w), { colour: "red" }); if (w > 1) a.point(x2, N(x2, 1), { colour: "ink", open: true });
+      a.label(0, 0, "*L*_{1}", { dx: 9, dy: 18 }); a.label(x2, N(x2, w), "*L*_{2}", { dx: -2, dy: -13, at: "middle" }); a.label(0, -1, "[[$logstress]]_{1}", { at: "middle", dy: 20 }); a.label(x2, -1, "[[$logstress]]_{2}", { at: "middle", dy: 20 });
+    },
+    legend: () => [["dot", "red", "the two measured creep rates: *L*_{1} after the exposure *w*_{1}, *L*_{2} after *w*_{2}"], ["line", "blue", "creep rate at the exposure *w*_{1}"], ["line", "gold", "creep rate at the longer exposure *w*_{2}"], ["open", "ink", "creep rate at [[$logstress]]_{2} and *w*_{1}, not measured. It is not above *L*_{2}"], ["line", "red", "measured slope, right side of equation [[:e8]]"], ["dash", "ink", "chord between the two stresses at the exposure *w*_{1}"], ["line", "violet", "tangent to the blue curve that is parallel to this chord (mean value theorem)"]],
+    values: ({ w }) => [[num(exposed(HIGHER, w) / HIGHER, 1), "measured slope between the two tests"], [num(steady, 1), "exponent at the exposure *w*_{1}, slope of the violet tangent"]],
+    caption: () => "Calculation for the assumed function *N* = 5[[$logstress]] + 1.5[[$logstress]]^{2} + 0.5 ln(*w*/*w*_{1}), with [[$logstress]] = 0 at the lower stress and a ratio of the stresses of 1.78. The longer exposure of the test at the higher stress raises *L*_{2} and steepens the measured slope. The slope is therefore an upper bound of the exponent at constant exposure at one stress between the two."
+  });
+
   // ---------------------------------------------------------------- open questions
   const ORDER = [1.17, 0.89, 1.41, 1.02, 1.33, 0.75, 1.25, 0.96, 1.49, 1.09], after = { threshold: (x, n = 11) => max((x - (1 - 3 / n)) / (3 / n), 0) ** 3, spread: (x, n = 11) => x ** n, bypass: (x, n = 11) => x ** 3 * exp((n - 3) * (x - 1)) };
   const THREE = ["boundary", "inside", "primary"];

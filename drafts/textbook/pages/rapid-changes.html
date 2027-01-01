@@ -49,6 +49,16 @@ changeenergy
 strength
 </symbols>
 
+<figure data-figure="duration-solution"></figure>
+<symbols>
+$L_0$ | logarithm of the minimum creep rate before the increase of the stress | none
+minrate
+sigma
+minexponent
+rapidexponent
+ratioeffect | Here the derivative $F'$
+durationeffect
+</symbols>
 <div class="statement"><h3>Theorem 13 (a). Exponent and activation energy after a rapid change</h3><status kind="proved" by="StressExponent.rapidChange StressExponent.softening"></status>
 <p>Let $L$ satisfy equation [[:e3]] for all stresses near $\sigma$ at the temperature $T$, and for all temperatures near $T$ at the stress $\sigma$. Let $L$ have the exponent $\minexponent$ and the activation energy $\minenergy$ there. Let $F$ and $\durationlaw$ have the derivatives $\ratioeffect$ and $\durationeffect$ at this state, and let $d$ and $\zeta$ be differentiable at $T$.</p>
 <p>During a small change of the stress or the temperature, let $\durationlaw$ keep the value that it had before, and let $d(T)$ and $\baseexponent\,\logstress$ respond without delay. In the limit of a small change, the creep rates before and after the change give</p>
@@ -101,6 +111,17 @@ $M$ | logarithm of the creep rate after the change at constant microstructure | 
 
 <h2>Strength that follows the stress</h2>
 <p>A different cause is a substructure of dislocations that depends on the ratio of the stress to a reference strength, not on the duration. The logarithm of the strength is then $\zeta(T)+g(\logratio)$ with $\logratio=\logstress-\zeta(T)$.</p>
+<figure data-figure="change-history"></figure>
+<symbols>
+rate
+sigma
+$\dot\varepsilon_0^{\mathrm c},\ \sigma_0$ | creep rate and stress before the change | 1/h, MPa
+$\gamma$ | part of a small change of $\ln\sigma$ that the logarithm of the strength follows after the adaptation | none
+rapidexponent
+minexponent
+baseexponent
+ratioeffect
+</symbols>
 <div class="statement"><h3>Theorem 14. Strength that follows the stress</h3><status kind="proved" by="StressExponent.substructure"></status>
 <p>Let the minimum creep rate be</p>
 <eq id="e5">\begin{aligned}\ln\minrate &= d(T)+\baseexponent\,\logstress\\ &\quad+F\bigl(\logratio-g(\logratio)\bigr)\\ \logratio&=\logstress-\zeta(T)\end{aligned}</eq>
@@ -189,6 +210,7 @@ $L_0,\ L_{\mathrm{a}}$ | logarithm of the minimum creep rate without and with pr
 </ol>
 <lean name="StressExponent.exposure"></lean>
 
+<figure data-figure="exposure-chord"></figure>
 <div class="statement"><h3>Theorem 13 (c). Bound of the exponent without a fit</h3><status kind="proved" by="StressExponent.bound"></status>
 <p>At one temperature, let $N(\logstress,w)$ be the logarithm of the minimum creep rate at the stress $\euler^{\logstress}$ and the exposure $w$. Let $\logstress_1\lt \logstress_2$ and $w_1\le w_2$. Let $N(\logstress_2,w)$ not decrease with $w$ from $w_1$ to $w_2$, and let $N(\logstress,w_1)$ be differentiable in $\logstress$ from $\logstress_1$ to $\logstress_2$. Let $L_1=N(\logstress_1,w_1)$ and $L_2=N(\logstress_2,w_2)$. Then there is a stress between the two at which</p>
 <eq id="e8">\frac{\pd N}{\pd \logstress}(\logstress,w_1)\le\frac{L_2-L_1}{\logstress_2-\logstress_1}</eq></div>
