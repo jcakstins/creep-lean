@@ -21,6 +21,14 @@ strain
 t
 $\varphi,\ \psi$ | functions that are fitted to creep curves at constant stress | 1/h
 </symbols>
+<p>Both extensions can be fitted to the same creep curves at constant stress. The figure shows a case in which they differ after a change of the stress.</p>
+<figure data-figure="hardening-laws"></figure>
+<symbols>
+strain
+$\varepsilon_0,\ t_0$ | units of the creep strain and of the time in the figure | none, h
+$\sigma_1,\ \sigma_2$ | the lower and the higher stress of the figure | MPa
+$t^*$ | time at which the stress changes | h
+</symbols>
 <p>In strain hardening the creep strain is the state of the material. In time hardening it is the time. A general description leaves open what the state is. It requires only that the creep rate and the rate of change of the state are functions of stress, temperature and the present state:</p>
 <eq id="e2">\begin{aligned}\ln\rate &= \ratelaw(\ln\sigma,\,T,\,\state)\\ \frac{\dd \state}{\dd t} &= \statelaw(\ln\sigma,\,T,\,\state)\end{aligned}</eq>
 <symbols>
