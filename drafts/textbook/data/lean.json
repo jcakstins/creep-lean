@@ -23,7 +23,8 @@
   "rests": [],
   "needs": [],
   "traps": [
-   "integral"
+   "integral",
+   "zero for a negative number"
   ],
   "example": "CrackLife.Example.front_area"
  },
@@ -60,7 +61,7 @@
  "CrackLife.Early.Example.life_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 393,
+  "line": 404,
   "doc": "A front of the length 1 with `C* = 1` and the growth constant `D = 1`, which grows `1 + 1 / √t`\ntimes as fast as in steady creep. In the time 4 it grows by 8, in two steps of 4, and the integral\nof the factor is also 8: the bound is reached. In steady creep the time would be 8.",
   "statement": "CrackLife.Early.Example.life_applied :\n  ∑ i ∈ Finset.range 2, (↑(i + 1) * 4 - ↑i * 4) * 1 ^ (-(17 / 20)) ≤\n      1 * 1 * ∫ (t : ℝ) in 0..4, 1 + 1 / √t ∧\n    ∫ (t : ℝ) in 0..4, 1 + 1 / √t = 8",
   "rests": [],
@@ -110,7 +111,7 @@
  "CrackLife.Example.front_area": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 384,
+  "line": 395,
   "doc": "",
   "statement": "CrackLife.Example.front_area {k T t : ℝ} (hk : 0 ≤ k) (hT : 0 ≤ T) (ht : 0 ≤ t) :\n  (CrackLife.Example.front k T hk hT).area t = k * CrackLife.Example.fastStrain t",
   "rests": [
@@ -139,9 +140,10 @@
   "needs": [],
   "traps": [
    "integral",
+   "zero for a negative number",
    "real power"
   ],
-  "example": "CrackLife.Wires.Example.bar_life_applied"
+  "example": "CrackLife.Wires.Example.one_step_applied"
  },
  "CrackLife.Growth.area": {
   "kind": "def",
@@ -156,7 +158,7 @@
   "traps": [
    "integral"
   ],
-  "example": "CrackLife.Wires.Example.bar_life_applied"
+  "example": "CrackLife.Wires.Example.one_step_applied"
  },
  "CrackLife.Growth.interval": {
   "kind": "theorem",
@@ -180,7 +182,7 @@
   "traps": [
    "real power"
   ],
-  "example": "CrackLife.Wires.Example.bar_life_applied"
+  "example": "CrackLife.Wires.Example.one_step_applied"
  },
  "CrackLife.Growth.life": {
   "kind": "theorem",
@@ -230,7 +232,7 @@
   "traps": [
    "real power"
   ],
-  "example": ""
+  "example": "CrackLife.Wires.Example.one_step_applied"
  },
  "CrackLife.IsAxial": {
   "kind": "def",
@@ -261,7 +263,7 @@
  "CrackLife.Tensor": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 85,
+  "line": 86,
   "doc": "Stresses and strain rates in three dimensions.",
   "statement": "CrackLife.Tensor : Type :=\n  EuclideanSpace ℝ (Fin 3 × Fin 3)",
   "rests": [],
@@ -272,7 +274,7 @@
  "CrackLife.Transient": {
   "kind": "structure",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 148,
+  "line": 149,
   "doc": "Cracks that grow by the law of R5 from the time of loading.",
   "statement": "CrackLife.Transient.{u_1} (X : Type u_1) [MeasurableSpace X] (D q S T m τ : ℝ) (h H : ℝ → ℝ) :\n  Type u_1 where\n  toCracks : CrackLife.Cracks X S T\n  r : ℝ × X → ℝ\n  ratio : ∀ (z : ℝ × X), z.1 ∈ Set.Ioc 0 T → H z.1 / τ ≤ r z\n  law : ∀ (z : ℝ × X), z.1 ∈ Set.Ioc 0 T → toCracks.v z ≤ D * (h z.1 * CrackLife.tip m (r z) * toCracks.C z) ^ q",
   "rests": [
@@ -289,7 +291,7 @@
  "CrackLife.Transient.Example.life_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 430,
+  "line": 441,
   "doc": "The law of R5 with `q = 1/2`, `D = 1` and the redistribution time 3, for a front of the length 1\nwith `C* = 1`. Primary creep has the factor `h = 1 + 1 / √t`. The speed of the front is `4/5 h`,\nwhich the law allows. In the time 9/4 the front grows by more than 4, and steady creep needs the\ntime 4 for a growth of 4. The integral of `h` is at least 2 by the theorem. Its value is 21/4.",
   "statement": "CrackLife.Transient.Example.life_applied :\n  CrackLife.least (1 / (1 - 1 / 2)) 3 4 ≤ 9 / 4 + 2 * √(9 / 4) ∧\n    4 - 3 ≤ CrackLife.least (1 / (1 - 1 / 2)) 3 4",
   "rests": [
@@ -305,7 +307,7 @@
  "CrackLife.Transient.flat": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 297,
+  "line": 298,
   "doc": "One front of the length `S` at one `C*`, which is `c`, that grows by the law of R5.",
   "statement": "CrackLife.Transient.flat (D S T q τ c : ℝ) (hD : 0 ≤ D) (hS : 0 ≤ S) (hT : 0 ≤ T) (hq : 0 < q)\n  (q1 : q < 1) (hτ : 0 < τ) (hc : 0 < c) :\n  CrackLife.Transient Unit D q S T (1 / (1 - q)) τ (fun x => 1) id :=\n  { ν := CrackLife.Transient.line S, C := fun x => c,\n  v := fun z => (Set.Ioc 0 T).indicator (fun t => D * c ^ q * CrackLife.r5 q τ (fun x => 1) id t) z.1,\n  Ω := fun t => S * (c * (D * c ^ q * CrackLife.longer (1 / (1 - q)) τ t)), C_nonneg := ⋯, v_nonneg := ⋯,\n  length_le := ⋯, v_int := ⋯, power_int := ⋯, balance := ⋯, r := fun z => z.1 / τ, ratio := ⋯, law := ⋯ }",
   "rests": [
@@ -326,7 +328,7 @@
  "CrackLife.Transient.life": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 226,
+  "line": 227,
   "doc": "**Theorem 6 (early creep by the law of R5).** `s` is the least time of Theorem 2, for steady\ncreep from the start. With early creep the cracks need a time `T` with `H T ≥ least (1/(1-q)) τ s`,\nand so with `H T ≥ s - τ`. Without primary creep, `H T = T`.",
   "statement": "CrackLife.Transient.life.{u_1} {X : Type u_1} [MeasurableSpace X] {D q S T m τ : ℝ} {h H : ℝ → ℝ}\n  (e : CrackLife.Transient X D q S T m τ h H) (hD : 0 < D) (hq : 0 < q) (q1 : q < 1)\n  (qm : 1 / (1 - q) ≤ m) (hS : 0 < S) (hT : 0 ≤ T) (hτ : 0 < τ) (hm : Measurable h)\n  (hi : MeasureTheory.IntegrableOn h (Set.Ioc 0 T) MeasureTheory.volume)\n  (h1 : ∀ t ∈ Set.Ioc 0 T, 1 ≤ h t) (Hm : Measurable H)\n  (HI : ∀ t ∈ Set.Icc 0 T, H t = ∫ (s : ℝ) in 0..t, h s) (k : ℕ) (α U p : ℕ → ℝ) (α0 : α 0 = 0)\n  (αm : StrictMono α) (reached : α k ≤ e.area T) (U0 : U 0 ≤ e.Ω 0)\n  (hU : ∀ i < k, ∀ t ∈ Set.Icc 0 T, e.area t = α (i + 1) → e.Ω t ≤ U (i + 1))\n  (hp : ∀ i < k, 0 < p i) (pm : ∀ (i : ℕ), i + 1 < k → p i ≤ p (i + 1))\n  (slope : ∀ i < k, p i * (α (i + 1) - α i) = U (i + 1) - U i) :\n  have s := (∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q)) / (D * S);\n  CrackLife.least (1 / (1 - q)) τ s ≤ H T ∧ s - τ ≤ CrackLife.least (1 / (1 - q)) τ s",
   "rests": [
@@ -368,18 +370,20 @@
  "CrackLife.Transient.line": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 277,
+  "line": 278,
   "doc": "time × length of one front of the constant length `S`",
   "statement": "CrackLife.Transient.line (S : ℝ) : MeasureTheory.Measure (ℝ × Unit) :=\n  (ENNReal.ofReal S • MeasureTheory.volume).prod (MeasureTheory.Measure.dirac ())",
   "rests": [],
   "needs": [],
-  "traps": [],
+  "traps": [
+   "zero for a negative number"
+  ],
   "example": "CrackLife.Example.front_area"
  },
  "CrackLife.Transient.r5_int": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 204,
+  "line": 205,
   "doc": "The integral of the factor with primary creep. Only the creep strain at the end counts.",
   "statement": "CrackLife.Transient.r5_int {q T τ : ℝ} {h H : ℝ → ℝ} (hq : 0 < q) (q1 : q < 1) (hτ : 0 < τ)\n  (hT : 0 ≤ T) (hm : Measurable h)\n  (hi : MeasureTheory.IntegrableOn h (Set.Ioc 0 T) MeasureTheory.volume)\n  (h1 : ∀ t ∈ Set.Ioc 0 T, 1 ≤ h t) (HI : ∀ t ∈ Set.Icc 0 T, H t = ∫ (s : ℝ) in 0..t, h s) :\n  MeasureTheory.IntegrableOn (CrackLife.r5 q τ h H) (Set.Ioc 0 T) MeasureTheory.volume ∧\n    ∫ (t : ℝ) in 0..T, CrackLife.r5 q τ h H t = CrackLife.longer (1 / (1 - q)) τ (H T)",
   "rests": [
@@ -406,7 +410,7 @@
  "CrackLife.Transient.sharp": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 344,
+  "line": 345,
   "doc": "**Theorem 6 cannot be improved**: it is applied here in one step to a front at a constant `C*`\nthat grows by the law of R5, and gives exactly the time `T` that the front has needed.",
   "statement": "CrackLife.Transient.sharp {q T τ D S c : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0 < T) (hq : 0 < q)\n  (q1 : q < 1) (hτ : 0 < τ) (hc : 0 < c) :\n  have e := CrackLife.Transient.flat D S T q τ c ⋯ ⋯ ⋯ hq q1 hτ hc;\n  have s := e.area T * c ^ (-q) / (D * S);\n  CrackLife.least (1 / (1 - q)) τ s ≤ T ∧ CrackLife.least (1 / (1 - q)) τ s = T",
   "rests": [
@@ -438,7 +442,7 @@
  "CrackLife.Wires.Example.bar_life_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 171,
+  "line": 182,
   "doc": "Theorem 4 applied: two steps of 1/5, from a cut share of 1/10 to 1/2.",
   "statement": "CrackLife.Wires.Example.bar_life_applied :\n  ∑ i ∈ Finset.range 2,\n      (↑(i + 1) / 5 - ↑i / 5) *\n        (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4)\n          else 5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3))) ^\n          (-(17 / 20)) ≤\n    1 * 1 * (4 / 5)",
   "rests": [],
@@ -452,7 +456,7 @@
  "CrackLife.Wires.Example.creepPower_mono_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 195,
+  "line": 206,
   "doc": "The bundle with the share 1/10 of its section cut, and with the share 1/2 cut. In the second\ncase more wires are free to part, and the creep power is not lower. It is `1 / (4 · 0.9 ^ 3) = 0.34`\nin the first case and 2 in the second.",
   "statement": "CrackLife.Wires.Example.creepPower_mono_applied :\n  CrackLife.creepPower (CrackLife.bar CrackLife.Wires.F (1 / 2)) (CrackLife.norton 1 3)\n        {m | CrackLife.IsAxial CrackLife.Wires.F (1 / 2) 1 (CrackLife.Wires.cut 0) m} ≤\n      CrackLife.creepPower (CrackLife.bar CrackLife.Wires.F (1 / 2)) (CrackLife.norton 1 3)\n        {m | CrackLife.IsAxial CrackLife.Wires.F (1 / 2) 1 (CrackLife.Wires.cut (4 / 5)) m} ∧\n    CrackLife.creepPower (CrackLife.bar CrackLife.Wires.F (1 / 2)) (CrackLife.norton 1 3)\n          {m | CrackLife.IsAxial CrackLife.Wires.F (1 / 2) 1 (CrackLife.Wires.cut 0) m} =\n        1 / (4 * 0.9 ^ 3) ∧\n      CrackLife.creepPower (CrackLife.bar CrackLife.Wires.F (1 / 2)) (CrackLife.norton 1 3)\n          {m | CrackLife.IsAxial CrackLife.Wires.F (1 / 2) 1 (CrackLife.Wires.cut (4 / 5)) m} =\n        2",
   "rests": [
@@ -476,10 +480,24 @@
   ],
   "example": ""
  },
+ "CrackLife.Wires.Example.one_step_applied": {
+  "kind": "theorem",
+  "file": "drafts/crack-life-bound/CrackLife/Example.lean",
+  "line": 123,
+  "doc": "Theorem 1 for this front. In the time 4/5 it grows by the area 2/5, and the creep power rises\nfrom 250/729 to 2. The left side is 0.18 and the right side 1.23.",
+  "statement": "CrackLife.Wires.Example.one_step_applied :\n  (2 / 5) ^ (1 + 17 / 20) ≤ 4 / 5 * (2 - 250 / 729) ^ (17 / 20)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
  "CrackLife.Wires.Example.partly_walled_life_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 293,
+  "line": 304,
   "doc": "`partly_walled_life` applied to the same wires with free contraction, for which the smaller\nestimate at the start is also true.",
   "statement": "CrackLife.Wires.Example.partly_walled_life_applied :\n  ∑ i ∈ Finset.range 2,\n      (↑(i + 1) / 5 - ↑i / 5) *\n        (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 9 / 64)\n          else 5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3))) ^\n          (-(17 / 20)) ≤\n    1 * 1 * (4 / 5)",
   "rests": [],
@@ -493,7 +511,7 @@
  "CrackLife.Wires.Example.walled_life_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 240,
+  "line": 251,
   "doc": "`walled_life` applied to the wires of the example above, now with hindered contraction and\n`n = 3`: two steps of 1/5, from a cut share of 1/10 to 1/2. The creep power is 9/16 of the one with\nfree contraction.",
   "statement": "CrackLife.Wires.Example.walled_life_applied :\n  ∑ i ∈ Finset.range 2,\n      (↑(i + 1) / 5 - ↑i / 5) *\n        (9 / 16 *\n            if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4)\n            else 5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3))) ^\n          (-(17 / 20)) ≤\n    1 * (9 / 16) ^ (-(17 / 20)) * 1 * (4 / 5)",
   "rests": [],
@@ -507,7 +525,7 @@
  "CrackLife.Wires.Example.walled_life_free_applied": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Example.lean",
-  "line": 267,
+  "line": 278,
   "doc": "`walled_life_free` applied to the same wires with hindered contraction.",
   "statement": "CrackLife.Wires.Example.walled_life_free_applied :\n  ∑ i ∈ Finset.range 2,\n      (↑(i + 1) / 5 - ↑i / 5) *\n        (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4)\n          else 5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3))) ^\n          (-(17 / 20)) ≤\n    1 * (9 / 16) ^ (-(17 / 20)) * 1 * (4 / 5)",
   "rests": [],
@@ -683,7 +701,7 @@
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Bar.lean",
   "line": 248,
-  "doc": "**Theorem 3c.** For a bundle of wires, of which the cracks cut some, the bound of Theorem 3a is\nthe creep power itself.",
+  "doc": "**Theorem 3c.** For a bundle of wires that are free to contract, of which the cracks cut some,\nthe bound of Theorem 3a is the creep power itself. All axial motions are admitted.",
   "statement": "CrackLife.creepPower_bundle.{u_1} {Y : Type u_1} [MeasurableSpace Y] {F : MeasureTheory.Measure Y}\n  [MeasureTheory.IsFiniteMeasure F] {H P A n : ℝ} (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)\n  (hP : 0 ≤ P) {Z : Set Y} (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) :\n  CrackLife.creepPower (CrackLife.bar F H) (CrackLife.norton A n)\n      {m | CrackLife.IsAxial F H P Z m} =\n    CrackLife.barPower H P A n (F.real Zᶜ)",
   "rests": [
    "CrackLife.bar",
@@ -737,7 +755,7 @@
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
   "line": 64,
-  "doc": "A crack, a longer crack or cracks that join allow more motions, and never lower the power.",
+  "doc": "A crack, a longer crack or cracks that join allow more motions. If a stress field with finite\npower is in equilibrium with the new cracks, they never lower the power.",
   "statement": "CrackLife.creepPower_mono.{u_1, u_2} {B : Type u_1} {E : Type u_2} [MeasurableSpace B]\n  [NormedAddCommGroup E] [InnerProductSpace ℝ E] {vol : MeasureTheory.Measure B} {w : E → ℝ}\n  {K K' : Set (CrackLife.Motion B E)} (hw : ∀ (s : E), 0 ≤ w s) (h : K ⊆ K')\n  (hne : (CrackLife.powers vol w K').Nonempty) :\n  CrackLife.creepPower vol w K ≤ CrackLife.creepPower vol w K'",
   "rests": [
    "CrackLife.Motion",
@@ -823,7 +841,7 @@
  "CrackLife.dev": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 91,
+  "line": 92,
   "doc": "The deviator.",
   "statement": "CrackLife.dev (s : CrackLife.Tensor) : CrackLife.Tensor :=\n  WithLp.toLp 2 fun i => s.ofLp i - if i.1 = i.2 then CrackLife.trace s / 3 else 0",
   "rests": [
@@ -1041,7 +1059,7 @@
  "CrackLife.mises": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 94,
+  "line": 95,
   "doc": "The equivalent stress of von Mises.",
   "statement": "CrackLife.mises (s : CrackLife.Tensor) : ℝ :=\n  √(3 / 2) * ‖CrackLife.dev s‖",
   "rests": [
@@ -1059,7 +1077,7 @@
  "CrackLife.norton": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 97,
+  "line": 98,
   "doc": "Complementary creep power per volume in Norton creep, `rate = A (stress)^n`.",
   "statement": "CrackLife.norton (A n : ℝ) (s : CrackLife.Tensor) : ℝ :=\n  A * CrackLife.mises s ^ (n + 1) / (n + 1)",
   "rests": [
@@ -1078,7 +1096,7 @@
  "CrackLife.norton_young": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 190,
+  "line": 191,
   "doc": "`σ : ε ≤ w(σ) + (n/(n+1)) s₀ e` for a stretching at the rate `e = A s₀^n`.",
   "statement": "CrackLife.norton_young {A n s₀ : ℝ} (hA : 0 < A) (hn : 0 < n) (hs : 0 ≤ s₀)\n  (s : CrackLife.Tensor) :\n  inner ℝ s (CrackLife.stretch (A * s₀ ^ n)) ≤\n    CrackLife.norton A n s + n / (n + 1) * (A * s₀ ^ (n + 1))",
   "rests": [
@@ -1173,7 +1191,7 @@
   "traps": [
    "real power"
   ],
-  "example": "CrackLife.Wires.Example.bar_life_applied"
+  "example": "CrackLife.Wires.Example.one_step_applied"
  },
  "CrackLife.powers": {
   "kind": "def",
@@ -1194,7 +1212,7 @@
  "CrackLife.r5": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
-  "line": 144,
+  "line": 145,
   "doc": "The factor on the growth law. `h` is the creep rate over the rate of secondary creep, at the\nsame stress, and `H` its integral from time `0`. `h` need not be continuous.",
   "statement": "CrackLife.r5 (q τ : ℝ) (h H : ℝ → ℝ) (t : ℝ) : ℝ :=\n  h t * CrackLife.tip (1 / (1 - q)) (H t / τ) ^ q",
   "rests": [
@@ -1257,6 +1275,7 @@
   ],
   "needs": [],
   "traps": [
+   "zero for a negative number",
    "real power"
   ],
   "example": ""
@@ -1286,7 +1305,7 @@
  "CrackLife.stretch": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 103,
+  "line": 104,
   "doc": "Uniaxial stretching at constant volume.",
   "statement": "CrackLife.stretch (e : ℝ) : CrackLife.Tensor :=\n  WithLp.toLp 2 fun i => if i = (2, 2) then e else if i = (0, 0) ∨ i = (1, 1) then -(e / 2) else 0",
   "rests": [
@@ -1302,7 +1321,7 @@
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/Transient.lean",
   "line": 131,
-  "doc": "Early creep costs at most the redistribution time.",
+  "doc": "Without primary creep, early creep costs at most the redistribution time: the first bound of\nTheorem 6 is at least `s - τ`.",
   "statement": "CrackLife.sub_le_least {m τ : ℝ} (hm : 1 < m) (hτ : 0 < τ) {s : ℝ} (hs : 0 ≤ s) :\n  s - τ ≤ CrackLife.least m τ s",
   "rests": [
    "CrackLife.least"
@@ -1318,7 +1337,7 @@
  "CrackLife.tension": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 100,
+  "line": 101,
   "doc": "Uniaxial tension along the third axis.",
   "statement": "CrackLife.tension (s : ℝ) : CrackLife.Tensor :=\n  WithLp.toLp 2 fun i => if i = (2, 2) then s else 0",
   "rests": [
@@ -1363,7 +1382,7 @@
  "CrackLife.trace": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
-  "line": 88,
+  "line": 89,
   "doc": "The sum of the three normal components.",
   "statement": "CrackLife.trace (s : CrackLife.Tensor) : ℝ :=\n  s.ofLp (0, 0) + s.ofLp (1, 1) + s.ofLp (2, 2)",
   "rests": [
@@ -1574,7 +1593,7 @@
   "traps": [
    "real power"
   ],
-  "example": "CrackLife.Wires.Example.bar_life_applied"
+  "example": "CrackLife.Wires.Example.one_step_applied"
  },
  "CrackLifeNotes.Example.best_multiple_applied": {
   "kind": "theorem",
@@ -2486,7 +2505,9 @@
    "CrackLifeNotes.aff"
   ],
   "needs": [],
-  "traps": [],
+  "traps": [
+   "zero for a negative number"
+  ],
   "example": "CrackLifeNotes.Example.two_sides_plane_applied"
  },
  "CrackLifeNotes.Side": {
@@ -2609,7 +2630,9 @@
   "statement": "CrackLifeNotes.bars (L F₁ F₂ : ℝ) : MeasureTheory.Measure (Fin 2) :=\n  ENNReal.ofReal (L * F₁) • MeasureTheory.Measure.dirac 0 + ENNReal.ofReal (L * F₂) • MeasureTheory.Measure.dirac 1",
   "rests": [],
   "needs": [],
-  "traps": [],
+  "traps": [
+   "zero for a negative number"
+  ],
   "example": "CrackLifeNotes.Example.norton_applied_2"
  },
  "CrackLifeNotes.best_multiple": {
@@ -3114,7 +3137,7 @@
   "kind": "theorem",
   "file": "drafts/textbook/CrackLifeNotes/EarlyCreep.lean",
   "line": 106,
-  "doc": "If the least time in steady creep is equal to the redistribution time, the share `2^(1-q) - 1`\nof it is left.",
+  "doc": "If the least time in steady creep is equal to the redistribution time, the first bound of\nTheorem 6 is the share `2^(1-q) - 1` of it. It is a bound of the time only without primary creep.",
   "statement": "CrackLifeNotes.least_self {q τ : ℝ} (q1 : q < 1) (hτ : 0 < τ) :\n  CrackLife.least (1 / (1 - q)) τ τ = (2 ^ (1 - q) - 1) * τ",
   "rests": [
    "CrackLife.least"
@@ -6687,6 +6710,7 @@
   ],
   "needs": [],
   "traps": [
+   "zero for a negative number",
    "real power",
    "division"
   ],
@@ -6874,7 +6898,7 @@
    "0 < c"
   ],
   "traps": [],
-  "example": "CreepExponent.Wall.Example.sum_rule_applied"
+  "example": ""
  },
  "CreepExponent.friction": {
   "kind": "def",
@@ -6996,7 +7020,7 @@
   "traps": [
    "division"
   ],
-  "example": "CreepExponent.Wall.Example.sum_rule_applied"
+  "example": ""
  },
  "CreepExponent.quick": {
   "kind": "def",

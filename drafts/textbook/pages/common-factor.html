@@ -80,7 +80,7 @@ $Q_{\mathrm t}$ | apparent activation energy of rupture at constant stress | kJ/
 R.gas
 T
 </symbols>
-<div class="statement"><h3>Statement B (apparent values under one factor)</h3><status kind="proved" by="RuptureTimeScale.fromTests RuptureTimeScale.difference RuptureTimeScale.constantModulusRatio"></status>
+<div class="statement"><h3>Statement B (apparent values under one factor)</h3><status kind="proved" by="RuptureTimeScale.fromTests RuptureTimeScale.inTemperature RuptureTimeScale.difference RuptureTimeScale.constantModulusRatio"></status>
 <p>Let $\sigma\gt0$. For all stresses and temperatures near the point considered let $\minrate = D\,\rho(\sigma/s)$ and $1/\tr = D/\tau(\sigma/s)$ with positive $D$, $s$, $\rho$ and $\tau$. Let $D$ and $s$ be differentiable functions of temperature, and $\rho$ and $\tau$ differentiable at $\sigma/s$. Then</p>
 <eq id="e5">\begin{aligned}Q - Q_{\mathrm t} &= \theta\,(n-n_{\mathrm t}),\\ \theta &= -R\,T^2\,\frac{\dd\ln s}{\dd T}\end{aligned}</eq>
 <p>At constant $\sigma/s$, and for $s$ proportional to $G$ at constant $\sigma/G$, the minimum creep rate and the reciprocal time to rupture have the same activation energy, that of $D$. This needs no differentiability of $\rho$, $\tau$ and $s$, only continuity of $s$ and of $G$.</p></div>
@@ -133,7 +133,7 @@ $q$ | ratio of the factor $D$ at the two temperatures | none
 <p>A factor $D_0\,e^{-Q_D/(RT)}$ with $D_0\ne0$ and $Q_D\ne0$ has different values at different temperatures.</p>
 <lean name="RuptureTimeScale.activated"></lean>
 <h3>Need for equal reduced stress</h3>
-<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. In the tests of [[rupture-data]] the stresses are on average lower at the higher temperature, but the ranges of $\sigma/G$ at neighbouring temperatures overlap in part. Statement C applies only to tests with the same $\sigma/s$. The Lean file contains a steel with one factor for which [[:e6]] holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$.</p>
+<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. In the tests of [[rupture-data]] the stresses are on average lower at the higher temperature. The ranges of $\sigma/G$ at neighbouring temperatures overlap in heat 796 of Type 304, and do not overlap in heat F4 of Grade 91. Statement C applies only to tests with the same $\sigma/s$. The Lean file contains a steel with one factor for which [[:e6]] holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$.</p>
 <lean name="RuptureTimeScale.overlapNeeded"></lean>
 
 <h2>Two factors</h2>
@@ -160,7 +160,7 @@ $g$ | creep rate for $D_1=1$ at the reduced stress considered | 1/h
 <p>The creep strain is $D_1\,g\,t$, and it reaches $\varepsilon_{\mathrm f}$ for the first time at this $\tr$. The reciprocal time to rupture then has the factor $D_1$ of the creep rate and not $D_2$, so that [[:e8]] fails if $D_1$ and $D_2$ change differently with temperature.</p>
 <lean name="RuptureTimeScale.givenStrain"></lean>
 
-<div class="statement"><h3>Statement D (two factors)</h3><status kind="proved" by="RuptureTimeScale.constantRatio RuptureTimeScale.slopeStress RuptureTimeScale.slopeTemperature RuptureTimeScale.oneExponent"></status>
+<div class="statement"><h3>Statement D (two factors)</h3><status kind="proved" by="RuptureTimeScale.constantRatio RuptureTimeScale.slopeStress RuptureTimeScale.slopeTemperature RuptureTimeScale.inTemperature RuptureTimeScale.oneExponent"></status>
 <p>Let [[:e7]] and [[:e8]] hold near the point considered with positive $D_1$, $D_2$, $s$, $\rho$ and $\tau$, let $D_1$ and $D_2$ be differentiable and $s$ continuous. Then at constant $\sigma/s$ the minimum creep rate and the reciprocal time to rupture have the activation energies</p>
 <eq id="e9">\begin{aligned}Q_1 &= R\,T^2\,\frac{\dd\ln D_1}{\dd T},\\[6pt] Q_2 &= R\,T^2\,\frac{\dd\ln D_2}{\dd T}\end{aligned}</eq>
 <p>In a diagram of $\ln\tr$ against $\ln\minrate$ the slope is $-n_{\mathrm t}/n$ for a change of the stress at constant temperature, if $n$ and $n_{\mathrm t}$ exist and $n\ne0$. It is $-Q_2/Q_1$ for a change of the temperature at constant $\sigma/s$, if $Q_1\ne0$. If [[:e6]] holds with one $m$ and one $C$ for the tests in both directions near the point, and $n$ and $n_{\mathrm t}$ exist, then</p>

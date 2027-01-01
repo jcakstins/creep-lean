@@ -27,6 +27,8 @@ citation, the list of each page and the full list with the citing pages are comp
 | `lib/page.js`, `lib/style.css`, `lib/book.js` | form of a page, style, graphs |
 | `lib/rules.js` | rules for the text that need no browser |
 | `lib/guide.md` | rules and forms for authors |
+| `reviews.toml` | the review of each statement with the label "proved", sealed to its words and its Lean statements |
+| `corrections.md` | what was wrong in the text, and what the checks did not see |
 
 ## Commands
 
