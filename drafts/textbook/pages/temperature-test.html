@@ -45,7 +45,7 @@ velocitypower
 scale
 l | $l_i$ are those of the material
 strength | $\strength_j$ are those of the material
-form | In statement 1 a function of the ratios of the applied stress to all strengths of the material, which contains the constant factors, such as the mobility | MPa$^{-\velocitypower}$/h in statement 1, else none
+form | In statement 1 of the ratios $\sigma\,l_i/(G\,\burgers)$ and $\sigma/\strength_j$. It contains the constant factors, such as the mobility | MPa$^{-\velocitypower}$/h
 burgers
 </symbols>
 <p>Condition (a) is the scaling law of [[^scaling-law]], with its conditions. Condition (b) is the second hypothesis of the statement. The section after the proof shows when it holds in the model of [[^scaling-law]].</p>
@@ -97,7 +97,7 @@ velocitypower
 ratefactor | For instance through the coefficient of diffusion, $1/G^2$ and $1/T$
 baseexponent | $\baseexponent=\velocitypower+2$ by statement 1
 $\strength_j(T)$ | strengths of the material. A length $l$ enters as the strength $G\burgers/l$ | MPa
-form | Here a function of the ratios $\sigma/\strength_j$
+form | Positive. Here of the ratios $\sigma/\strength_j$
 ratioeffect | $\ratioeffect_j=\pd\ln \form/\pd\ln(\sigma/\strength_j)$ belongs to the ratio $\sigma/\strength_j$
 $\strengthdrop_j$ | temperature dependence [[:e2]] of the strength $\strength_j$ | kJ/mol
 QD | $\QD=RT^2\,\dd\ln \ratefactor/\dd T$. For diffusion it is the activation energy of diffusion, apart from small contributions of $G$ and $1/T$
@@ -135,7 +135,7 @@ modulusdrop
 QD
 baseexponent
 ratioeffect
-form
+form | Positive
 </symbols>
 <div class="box"><h3>Example with numbers</h3>
 <p>Let $\baseexponent=3$, $\form=(\sigma/\strength)^7$, $\strengthdrop=30$ kJ/mol and $\QD=280$ kJ/mol. Then $n=3+7=10$ and $Q=280+30\cdot7=490$ kJ/mol. A strength that follows the modulus with $\modulusdrop=6$ kJ/mol would give $Q=322$ kJ/mol at the same exponent.</p>

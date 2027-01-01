@@ -36,21 +36,21 @@
   Book.figure("exponent-path", {
     alt: "Creep rate against stress along the path of a material point, between the line of the adapted rate and the line at constant state", height: 440, controls: { ...CONTROL, L0: { label: "Excess at the start [[$excess]]_{0}", min: 0, max: 2, step: 0.1, value: 0 } },
     draw({ P, ni, nm, L0 }, g) {
-      const k = 10 ** P, d = ni - nm, L = excess(k, d, L0), top = 2 * Math.ceil((ni * Math.log10(3) + L0 * Math.LOG10E) / 2), a = g.axes({ x: { from: 1, to: 3, log: true, ticks: Book.ticks(1, 1.5, 2, 2.5, 3), label: "stress *σ* / *σ*_{0}" }, y: { from: 1, to: 10 ** top, log: true, ticks: Book.decades(0, top, 2), label: "creep rate [[$rate]] / [[$rate]]_{a}(*σ*_{0})" } });
+      const k = 10 ** P, d = ni - nm, L = excess(k, d, L0), top = 2 * Math.ceil((ni * Math.log10(3) + L0 * Math.LOG10E) / 2), a = g.axes({ x: { from: 1, to: 3, log: true, ticks: Book.ticks(1, 1.5, 2, 2.5, 3), label: "stress [[$sigma]] / [[$sigma]]_{0}" }, y: { from: 1, to: 10 ** top, log: true, ticks: Book.decades(0, top, 2), label: "creep rate [[$rate]] / [[$rate]]_{a}([[$sigma]]_{0})" } });
       const s = Book.range(0, 80).map(i => 3 ** (i / 80)), cap = v => Math.min(v, 10 ** top);
       a.area([...s.map(q => [q, q ** nm]), ...s.slice().reverse().map(q => [q, cap(Math.exp(L0) * q ** ni)])], { colour: "gold", fade: 0.18 });
       a.curve(q => q ** nm, { colour: "blue", dash: true }); a.curve(q => Math.exp(L0) * q ** ni, { colour: "red", dash: true }); a.curve(q => q ** nm * Math.exp(L(Math.log(q))), { colour: "ink", width: 3 }); a.point(1, Math.exp(L0), { colour: "ink" });
     },
-    legend: ({ ni, nm }) => [["line", "ink", "creep rate along the path, equation [[:e3]] of [[adaptation-group]]"], ["dash", "blue", `adapted rate [[$rate]]_{a}(*σ*), exponent [[$minexponent]] = ${nm}`], ["dash", "red", `constant state, exponent [[$rapidexponent]] = ${ni}`], ["area", "gold", "range that Theorem A of [[path-theorems]] permits"], ["dot", "ink", "start of the path"]],
-    values: ({ P, ni, nm, L0 }) => { const k = 10 ** P, d = ni - nm, L = excess(k, d, L0)(Math.log(3)); return [[Book.num(ni - k * L, 1), "exponent d ln [[$rate]] / d ln *σ* at *σ* = 3 *σ*_{0}"], [Book.num(L, 2), "excess [[$excess]] at *σ* = 3 *σ*_{0}"], [Book.num(Math.max(L0, d / k), 2), "upper limit of [[$excess]] in Theorem C"]]; },
+    legend: ({ ni, nm }) => [["line", "ink", "creep rate along the path, equation [[:e3]] of [[adaptation-group]]"], ["dash", "blue", `adapted rate [[$rate]]_{a}([[$sigma]]), exponent [[$minexponent]] = ${nm}`], ["dash", "red", `constant state, exponent [[$rapidexponent]] = ${ni}`], ["area", "gold", "range that Theorem A of [[path-theorems]] permits"], ["dot", "ink", "start of the path"]],
+    values: ({ P, ni, nm, L0 }) => { const k = 10 ** P, d = ni - nm, L = excess(k, d, L0)(Math.log(3)); return [[Book.num(ni - k * L, 1), "exponent d ln [[$rate]] / d ln [[$sigma]] at [[$sigma]] = 3 [[$sigma]]_{0}"], [Book.num(L, 2), "excess [[$excess]] at [[$sigma]] = 3 [[$sigma]]_{0}"], [Book.num(Math.max(L0, d / k), 2), "upper limit of [[$excess]] in Theorem C"]]; },
     caption: () => "Calculation for the law of linear adaptation, equation [[:e2]] of [[adaptation-group]], with a constant group [[$group]] and invented exponents. [[$rate]]_{a}: adapted creep rate. [[$excess]]: logarithm of the creep rate divided by the adapted rate at the same stress."
   });
   const late = (P, d, k, L0) => { const out = [[0, L0]]; let L = L0, z = L0; for (let i = 1; i <= 800; i++) { const e = 0.0025, f = (u, v) => [d - P * v, k * (u - v)], [a, b] = f(L, z), [c, q] = f(L + a * e / 2, z + b * e / 2); L += c * e; z += q * e; out.push([i * e, L]); } return out; };
   Book.figure("exponent-overshoot", {
     alt: "Excess of the creep rate against the logarithm of the stress for a law that satisfies Theorem A and for a law with delay that violates its conditions", height: 380,
-    controls: { k: { label: "Rate *k* of the delayed variable per unit of ln *σ*", min: 1, max: 40, step: 1, value: 3 } },
+    controls: { k: { label: "Rate *k* of the delayed variable per unit of ln [[$sigma]]", min: 1, max: 40, step: 1, value: 3 } },
     draw({ k }, g) {
-      const a = g.axes({ x: { from: 0, to: 2, ticks: [[0, "0"], [0.5, "0.5"], [1, "1.0"], [1.5, "1.5"], [2, "2.0"]], label: "ln(*σ*/*σ*_{0}) along the path" }, y: { from: -1.5, to: 2, ticks: Book.ticks(-1, 0, 1, 2), label: "excess [[$excess]] = ln([[$rate]]/[[$rate]]_{a})" } });
+      const a = g.axes({ x: { from: 0, to: 2, ticks: [[0, "0"], [0.5, "0.5"], [1, "1.0"], [1.5, "1.5"], [2, "2.0"]], label: "ln([[$sigma]]/[[$sigma]]_{0}) along the path" }, y: { from: -1.5, to: 2, ticks: Book.ticks(-1, 0, 1, 2), label: "excess [[$excess]] = ln([[$rate]]/[[$rate]]_{a})" } });
       a.area([[0, 0], [2, 0], [2, -1.5], [0, -1.5]], { colour: "red", fade: 0.1 }); a.across(0, { colour: "blue" }); a.curve(excess(8, 2, 2), { colour: "ink" }); a.line(late(8, 2, k, 2), { colour: "red" });
     },
     legend: () => [["line", "ink", "linear adaptation: all conditions of Theorem A hold"], ["line", "red", "adaptation through a second variable with delay"], ["dash", "blue", "adapted rate, [[$excess]] = 0"], ["area", "red", "creep rate below the adapted rate, which Theorem A excludes under its conditions"]],
