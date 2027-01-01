@@ -775,6 +775,12 @@ theorem inside (a : ℝ) (h : 0 < a) : 0 < a ∧ ∀ b c : ℝ, 0 < b → b < c 
   ⟨h, fun _ _ hb hc => hb.trans hc⟩
 theorem Example.planted : (0 : ℝ) ≤ 0 ^ 2 := sound (fun x => x ^ 2) fun x => sq_nonneg x
 end Part1
+def Elsewhere.factor : ℕ := 2
+inductive Elsewhere.Small : ℕ → Prop
+  | zero : Elsewhere.Small 0
+private def Elsewhere.hidden : ℕ := 5
+/-- **X9.** It rests on definitions outside the namespace of the paper. -/
+theorem Part1.outside (h : Elsewhere.Small Elsewhere.factor) : Elsewhere.hidden = 5 := rfl
 """
 
     def test_what_a_statement_rests_on(self):
@@ -785,12 +791,17 @@ end Part1
         self.assertEqual({key for key in rests if rests[key]}, {"X1", "X2", "X3", "X4"})
         self.assertEqual((rests["X2"], rests["X4"]), (["sorryAx"], ["Part1.assumed"]))
         never = {k for k, s in planted.items() if s.conditions and s.name not in record.examples}
-        self.assertEqual(never, {"X5"})
+        self.assertEqual(never, {"X5", "X9"})
         self.assertIn("(hidden : n < 0)", planted["X6"].statement)
         self.assertIn("whole-number division", planted["X6"].traps)
         self.assertEqual(record.examples["Part1.sound"], "Part1.Example.planted")
         self.assertEqual(list(planted["X6"].needs), ["n < 0"])
         self.assertEqual(list(planted["X8"].needs), ["0 < a", "0 < b", "b < c"])
+        below = {d.name.rpartition(".")[2]: d.statement for d in record.definitions(planted["X9"])}
+        self.assertEqual(set(below), {"factor", "Small", "hidden"})
+        self.assertIn(":=\n  2", below["factor"])
+        self.assertIn("zero : Elsewhere.Small 0", below["Small"])
+        self.assertIn(":=\n  5", below["hidden"])
 
     def test_a_false_declaration_that_lean_was_told_not_to_check(self):
         """`planted` claims `False` and gives `True.intro` as its proof."""

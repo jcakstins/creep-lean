@@ -57,6 +57,12 @@ class Paper:
         return f"Part{self.number}"
 
 
+def lean_modules() -> list[str]:
+    """The root modules of every Lean library of the project, the drafts among them."""
+    libraries = tomllib.loads(LAKEFILE.read_text(encoding="utf-8"))["lean_lib"]
+    return [root for library in libraries for root in library.get("roots", [library["name"]])]
+
+
 def papers() -> list[Paper]:
     found = []
     for path in PAPERS.glob("*/paper.toml"):

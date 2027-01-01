@@ -42,7 +42,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from papers import ROOT, Paper, papers
+from papers import ROOT, Paper, lean_modules, papers
 
 READER = Path(__file__).parent / "declarations.lean"
 AXIOMS, DECLARATION = "axioms|", "json|"  # how its lines begin
@@ -56,10 +56,10 @@ class Declaration:
     the projections of a structure, have no `kind` and no text."""
 
     name: str  # "Part7.Solid.exists_history"
+    module: str  # "Part7.Existence". Empty for what a test has planted
     conditions: bool  # a hypothesis could contradict another one unseen
     uses: tuple[str, ...]  # declarations of the series, and axioms beyond Lean's three, it names
-    kind: str = ""  # "theorem", "def" or "structure"
-    module: str = ""  # "Part7.Existence"
+    kind: str = ""  # "theorem", "def", "structure" or "inductive"
     line: int = 0
     doc: str = ""
     statement: str = ""  # as Lean reads it, without a proof
@@ -68,8 +68,14 @@ class Declaration:
     traps: tuple[str, ...] = ()  # functions that have a value in Lean where mathematics has none
 
     @property
-    def library(self) -> str:
-        return self.name.partition(".")[0]
+    def root(self) -> str:
+        """The root module of its library."""
+        return self.module.partition(".")[0]
+
+    @property
+    def applies(self) -> bool:
+        """Whether it stands in an `Example` namespace, where the cases with numbers are."""
+        return "Example" in self.name.split(".")[:-1]
 
     @property
     def id(self) -> str | None:
@@ -119,7 +125,7 @@ class Record:
         own = [
             d
             for d in self.declarations.values()
-            if d.kind == "theorem" and d.library == self.paper.library
+            if d.kind == "theorem" and d.root in (self.paper.library, "")
         ]
         return sorted(own, key=lambda d: (d.module, d.line))
 
@@ -131,7 +137,7 @@ class Record:
         """Every declaration that an example of the paper uses, with the first such example."""
         found = {}
         for example in self.theorems:
-            if not example.name.startswith(f"{self.paper.library}.Example.") or example.conditions:
+            if not example.applies or example.conditions:
                 continue
             ahead = [example.name]
             while ahead:
@@ -145,11 +151,14 @@ class Record:
         """Every definition of the series that a statement rests on, in the order of the files."""
         found, ahead = {}, [statement]
         while ahead:
-            for name in ahead.pop().mentions:
+            for mentioned in ahead.pop().mentions:
                 # a constructor or a projection stands for its structure
+                name = mentioned
                 while name and not (name in self.declarations and self.declarations[name].kind):
                     name = name.rpartition(".")[0]
-                if name and name not in found and self.declarations[name].kind != "theorem":
+                if not name:
+                    sys.exit(f"{statement.name} rests on {mentioned}, which has no text")
+                if name not in found and self.declarations[name].kind != "theorem":
                     found[name] = self.declarations[name]
                     ahead.append(found[name])
         return sorted(found.values(), key=lambda d: (d.module, d.line))
@@ -183,7 +192,7 @@ class Record:
             definitions |= {d.name: d for d in used}
             lines += [*self._entry(statement, used), ""]
         lines += ["## Definitions", ""]
-        for definition in sorted(definitions.values(), key=lambda d: (d.library, d.module, d.line)):
+        for definition in sorted(definitions.values(), key=lambda d: (d.module, d.line)):
             lines += [f"### `{definition.name}`", ""]
             lines += [definition.doc.strip(), ""] if definition.doc else []
             lines += _look_at(definition)
@@ -210,7 +219,10 @@ def _look_at(declaration: Declaration) -> list[str]:
 
 def read(paper: Paper, planted: str = "") -> Record:
     """Ask Lean about a paper. `planted` is Lean code to add to it, for the tests of this script."""
-    source = f"import {paper.library}\n{planted}\n{READER.read_text(encoding='utf-8')}"
+    names = ", ".join(f"`{module}" for module in lean_modules())
+    modules = f"def Reader.modules : List Lean.Name := [{names}]"
+    reader = READER.read_text(encoding="utf-8")
+    source = f"import {paper.library}\n{planted}\n{modules}\n{reader}"
     with tempfile.NamedTemporaryFile("w", suffix=".lean", encoding="utf-8") as query:
         query.write(source)
         query.flush()

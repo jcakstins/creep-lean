@@ -3,19 +3,28 @@ rest on, and then one line for every declaration of the series: which of these a
 declarations of the series it names, and whether it has a hypothesis that could contradict another
 one unseen. If it is written by hand, the line also says where it stands, its description, its
 statement as Lean reads it, every condition in it, what the statement names, and the functions in it
-to which Lean gives a value where mathematics has none. `statements.py` puts the import of a paper in front. -/
+to which Lean gives a value where mathematics has none. `statements.py` puts the imports in front, and
+`modules`, the names of the modules of this project. -/
+namespace Reader
 open Lean Meta
 
-/-- A name of this series: `Part1.dwell`, but not Mathlib's `Part` or `PartialOrder`. -/
-def ours (n : Name) : Bool :=
-  let number := n.getRoot.toString.dropPrefix "Part"
-  n.getRoot.toString.startsWith "Part" && !number.isEmpty && number.all Char.isDigit
+/-- The module in which a declaration stands. `none` for one in this file. -/
+def home (env : Environment) (n : Name) : Option Name :=
+  (env.getModuleIdxFor? n).map fun k => env.header.moduleNames[k.toNat]!
+
+/-- Is a declaration one of this project? The module decides, and not the name. What stands in this file
+in front of `Reader` was planted by a test. -/
+def ours (env : Environment) (n : Name) : Bool :=
+  match home env n with
+  | some m => modules.any (·.isPrefixOf m)
+  | none => env.contains n && !(`Reader).isPrefixOf n
 
 /-- Does a proposition speak of all values of something, or name a condition of this series? -/
 def speaksOfAll (type : Expr) : MetaM Bool := do
   if (type.find? (·.isForall)).isSome then return true
+  let env ← getEnv
   type.getUsedConstants.anyM fun c => do
-    if ours c then forallTelescope (← getConstInfo c).type fun _ t => pure t.isProp
+    if ours env c then forallTelescope (← getConstInfo c).type fun _ t => pure t.isProp
     else return false
 
 /-- Does a proposition speak of a function that is not given? -/
@@ -80,7 +89,8 @@ def traps (e : Expr) : Array String := Id.run do
     found := found.push "natural-number subtraction"
   return found
 
-/-- A definition as Lean reads it: its value, or the fields of a structure. -/
+/-- A definition as Lean reads it: its value, the fields of a structure, or the cases of an inductive
+type. -/
 def body (n : Name) (i : ConstantInfo) : MetaM (Expr × String) := do
   if let some s := getStructureInfo? (← getEnv) n then
     let constructor ← getConstInfo (getStructureCtor (← getEnv) n).name
@@ -89,6 +99,10 @@ def body (n : Name) (i : ConstantInfo) : MetaM (Expr × String) := do
       let lines ← fields.mapM fun x => do
         return s!"  {← x.fvarId!.getUserName} : {← ppExpr (← inferType x)}"
       return (constructor.type, " where\n" ++ "\n".intercalate lines)
+  else if let .inductInfo type := i then
+    let cases ← type.ctors.mapM fun c => do return (c, (← getConstInfo c).type)
+    let lines ← cases.mapM fun (c, t) => do return s!"  | {c.getString!} : {← ppExpr t}"
+    return (mkAppN i.type (cases.map (·.2)).toArray, " where\n" ++ "\n".intercalate lines)
   else if let some value := i.value? then
     lambdaTelescope value fun _ v => do
       return (mkApp value i.type, s!" :=\n  {← ppExpr v}")
@@ -98,22 +112,23 @@ def body (n : Name) (i : ConstantInfo) : MetaM (Expr × String) := do
 recursor of a structure. -/
 def written (n : Name) (i : ConstantInfo) : MetaM Bool := do
   let env ← getEnv
-  return (← findDeclarationRanges? n).isSome && !n.isInternal && !env.isProjectionFn n &&
-    !isAuxRecursor env n && !isNoConfusion env n && (i.isTheorem || i.isDefinition || isStructure env n)
+  return (← findDeclarationRanges? n).isSome && !(privateToUserName n).isInternal &&
+    !env.isProjectionFn n && !isAuxRecursor env n && !isNoConfusion env n &&
+    (i.isTheorem || i.isDefinition || i matches .inductInfo _)
 
 /-- Everything to say of a declaration that is written by hand. -/
 def reading (n : Name) (i : ConstantInfo) : MetaM (List (String × Json)) := do
   let env ← getEnv
-  let kind := if i.isTheorem then "theorem" else if isStructure env n then "structure" else "def"
+  let kind := if i.isTheorem then "theorem" else if isStructure env n then "structure"
+    else if i matches .inductInfo _ then "inductive" else "def"
   let (whole, value) ← if i.isTheorem then pure (i.type, "") else body n i
   let signature ← PrettyPrinter.ppSignature n
-  let file := (env.getModuleIdxFor? n).map fun k => env.header.moduleNames[k.toNat]!.toString
   let line := (← findDeclarationRanges? n).map (·.range.pos.line)
   let conditions ← if i.isTheorem then needs i.type else pure #[]
-  return [("kind", kind), ("needs", toJson conditions), ("module", toJson (file.getD "")), ("line", toJson (line.getD 0)),
+  return [("kind", kind), ("needs", toJson conditions), ("line", toJson (line.getD 0)),
     ("doc", toJson ((← findDocString? env n).getD "")),
     ("statement", (signature.fmt.pretty 98) ++ value),
-    ("mentions", toJson ((whole.getUsedConstants.filter ours).map toString)),
+    ("mentions", toJson ((whole.getUsedConstants.filter (ours env)).map toString)),
     ("traps", toJson (traps whole))]
 
 /-- The axioms beyond Lean's own three that some theorems rest on: `sorryAx` for a missing proof.
@@ -129,14 +144,21 @@ def beyond (theorems : List (Name × ConstantInfo)) : MetaM (Array Name) :=
       !(a == ``propext || a == ``Classical.choice || a == ``Quot.sound)
 
 set_option maxHeartbeats 0 in
+-- a printed statement leaves nothing out
+set_option pp.deepTerms true in
+set_option pp.maxSteps 1000000 in
 run_meta do
-  let series := (← getEnv).constants.toList.filter (ours ·.1)
+  let env ← getEnv
+  let series := env.constants.toList.filter (ours env ·.1)
   let axioms ← beyond (series.filter (·.2.isTheorem))
   IO.println <| "axioms|" ++ (toJson (axioms.map toString)).compress
   for (n, i) in series do
     let conditions ← if i.isTheorem then hasConditions i.type else pure false
     let value := ((i.value? (allowOpaque := true)).map (·.getUsedConstants)).getD #[]
-    let uses := (i.type.getUsedConstants ++ value).filter fun c => ours c || axioms.contains c
+    let uses := (i.type.getUsedConstants ++ value).filter fun c => ours env c || axioms.contains c
     let rest ← if ← written n i then reading n i else pure []
     IO.println <| "json|" ++ (Json.mkObj <| [("name", toJson (toString n)),
-      ("conditions", toJson conditions), ("uses", toJson (uses.map toString))] ++ rest).compress
+      ("module", toJson (((home env n).map toString).getD "")), ("conditions", toJson conditions),
+      ("uses", toJson (uses.map toString))] ++ rest).compress
+
+end Reader
