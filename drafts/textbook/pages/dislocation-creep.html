@@ -46,6 +46,7 @@ sigma
 <div class="statement"><h3>Natural creep law</h3><status kind="proved" by="Foundations.cubic"></status>
 <p>If relations [[:e1]] to [[:e3]] hold at every stress $\sigma>0$ with positive $M$, $G$, $\alpha$ and $b$ that do not depend on stress, and with a density $\rho\ge0$, then at every stress $\sigma>0$</p>
 <eq id="e4">\rate = \frac{M}{\alpha^2 G^2}\,\sigma^3, \qquad n = 3</eq></div>
+<p>With the stress and the shear modulus in pascals (1 MPa = $10^6$ N/m²) and $M$ in m²/(N s), the creep rate results in 1/s.</p>
 <ol class="proof">
 <li><h4>Solve [[:e2]] for the density</h4>
 <p>Square both sides and divide by $\alpha^2G^2b^2$. As $\rho\ge0$, the square of its root is $\rho$.</p>
@@ -73,10 +74,10 @@ n
 <lean name="Foundations.cubic"></lean>
 <h3>More general statement</h3>
 <div class="statement"><h3>Creep rate from a change of scale</h3><status kind="proved" by="CreepExponent.natural"></status>
-<p>Straight dislocations move, appear and vanish by rules. Let the following hold for every $c>0$: if all stresses are multiplied by $c$ and all lengths are divided by $c$, every velocity is multiplied by $c^m$, and the same events happen in the smaller picture. Let a steady creep rate exist in large volumes at every stress $\sigma>0$, and let it not depend on a further length or strength. Then it is proportional to $\sigma^{m+2}$.</p></div>
+<p>Straight, parallel dislocations move, appear and vanish by rules. The creep strain is the Burgers vector times the area that they sweep, divided by the volume. In a change of scale with the factor $c$, the applied stress and all strengths of the material are multiplied by $c$. The distances of the dislocations, also those at the start, the size of the volume and all other lengths of the material are divided by $c$. The Burgers vector and the shear modulus keep their values. Let the following hold for every $c>0$: every velocity is multiplied by $c^m$, and the same events happen in the smaller picture. Let a steady creep rate exist in large volumes at every stress $\sigma>0$, and let it not depend on a further length or strength. Then it is proportional to $\sigma^{m+2}$.</p></div>
 <div class="statement"><h3>Exponent of this creep rate</h3><status kind="proved" by="Foundations.scalingExponent"></status>
 <p>If the creep rate at every stress $\sigma>0$ is proportional to $\sigma^{m+2}$ and is not zero, its stress exponent is $m+2$ at every stress.</p></div>
-<p>The relations [[:e1]] and [[:e2]] are not needed here. The velocity [[:e3]] has $m=1$. <a href="scaling-law.html">[[^scaling-law]]</a> gives the full conditions and the proof.</p>
+<p>The relation [[:e2]] is not needed here. The relation [[:e1]] is contained in the definition of the creep strain. The velocity [[:e3]] has $m=1$. <a href="scaling-law.html">[[^scaling-law]]</a> gives the full conditions and the proof.</p>
 <symbols>
 $m$ | power by which the velocity increases with the stress under this change of scale | none
 $c$ | factor of the change of scale, positive | none

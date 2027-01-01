@@ -76,7 +76,7 @@ $\Phi_{\mathrm e},\ \Phi_{\mathrm c}$ | elastic part of the flux, and part with 
 
 <h2>Flux at a finite distance</h2>
 <p>The creep part of the flux can be given in closed form up to one number. The material then has to arrive with the creep strain that it would have if the same field extended ahead of the disc without an end, <a href="antiplane-proof.html#eq-e13">equation [[antiplane-proof:e13]] of [[^antiplane-proof]]</a>, in place of [[:e3]]. Equation [[antiplane-proof:e14]] of that section with $k=K/\sqrt{2\pi}$ and the power $\frac12$ of the stress gives the following.</p>
-<div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved" by="CrackTipNotes.crack_flux_creep"></status>
+<div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved" by="CrackTipNotes.crack_flux_creep CrackTipNotes.creep_length CrackTipNotes.crack_flux_cases"></status>
 <p>Let $K\gt0$, $G\gt0$, $v\gt0$, $A\gt0$ and $2\lt n\lt4$, $n\ne3$. Then on every circle</p>
 <eq id="e9">\frac{\Phi(r)}{K^2/(2G)}=1+\frac{C(n/2)}{\pi}\Big(\frac r\ell\Big)^{(3-n)/2}</eq>
 <eq id="e10">\ell=\Big(\frac{v}{A\,G\,k^{n-1}}\Big)^{2/(3-n)}</eq>
@@ -95,7 +95,7 @@ $C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[ant
 
 <h2>Creep strain and elastic strain</h2>
 <p>The same field shows which strain dominates at the tip. Near the tip the stress is high, and the material creeps fast. It also passes the tip in a shorter time. The ratio of the two strains combines both effects.</p>
-<div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved" by="CrackTipNotes.strain_ratio"></status>
+<div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved" by="CrackTipNotes.strain_ratio CrackTipNotes.ratio_power CrackTipNotes.unitCreep_pos CrackTipNotes.strain_ratio_cases"></status>
 <p>Let $k$, $G$, $v$, $A\gt0$ and $n\gt2$. At a point at the distance $r$ in a fixed direction $\theta$ with $\sin\theta\ne0$,</p>
 <eq id="e11">\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{(3-n)/2}</eq>
 <p>with $|g(\theta)|\gt0$.</p>
@@ -117,7 +117,7 @@ $g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, equation [[antipl
 
 <h2 id="weak">Finite dissipation without an envelope</h2>
 <p>Condition 3 of T1 speaks of an envelope: one function of the distance that lies above the stress at every angle and does not increase with the distance. A weaker condition would be that the dissipation of the field itself is finite. This is not enough, as long as equilibrium and compatibility are not used.</p>
-<div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved" by="CrackTipNotes.finite_dissipation_not_enough"></status>
+<div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved" by="CrackTipNotes.finite_dissipation_not_enough CrackTipNotes.exists_strip"></status>
 <p>Let $n\gt1$, $G=v=A=R=1$, and let the powers $a$ and $b$ satisfy</p>
 <eq id="e12">\begin{aligned}&\frac1n\lt a\lt\frac2{n+1},\qquad b\lt\frac1{n+1}\\ &a+n\,b\gt1\end{aligned}</eq>
 <p>The stress is $\tau_{yz}=0$ and</p>

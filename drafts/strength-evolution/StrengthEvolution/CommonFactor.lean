@@ -26,7 +26,7 @@ theorem scaled {G : V → V} {X : ℝ → V} {ρ : V → ℝ} {D : ℝ} (hX : �
 
 /-- **Theorem 6 (common factor).** `X` and `Y` are the states of two creep tests, creep strain
 included, with the same stress and the same initial state. All rates of change are proportional to
-one factor, which is 1 for `X` and `D ≥ 0` for `Y`, and the law `G` is Lipschitz continuous. Then
+one factor, which is 1 for `X` and `D` for `Y`, and the law `G` is Lipschitz continuous. Then
 `Y` has at the time `t` the state that `X` has at the time `D t`, and the product of any rate `D ρ`
 and the time is the same. -/
 theorem commonFactor {G : V → V} {X Y : ℝ → V} {ρ : V → ℝ} {D U : ℝ} {K : NNReal}

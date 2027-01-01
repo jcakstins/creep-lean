@@ -121,7 +121,7 @@
  ],
  "Cstar": [
   "\\Cstar",
-  "crack tip parameter for steady creep: creep power released per new crack area",
+  "crack tip parameter for steady creep: increase of the creep power per new crack area at constant load",
   "W/m²"
  ],
  "a.crack": [

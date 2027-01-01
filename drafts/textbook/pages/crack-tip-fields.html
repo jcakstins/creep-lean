@@ -47,6 +47,7 @@ $z$ | coordinate along the crack front | m
 <p>Near a crack tip the stress acts in several directions. The Norton law is extended by the equivalent stress of von Mises:</p>
 <eq id="e2">\begin{aligned} \rate_{ij} &= \tfrac32\,A\,\sigma_{\mathrm{e}}^{\,n-1}\,s_{ij} \\ s_{ij} &= \sigma_{ij}-\tfrac13\,\sigma_{kk}\,\delta_{ij} \\ \sigma_{\mathrm{e}} &= \sqrt{\tfrac32\,s_{ij}s_{ij}} \end{aligned}</eq>
 <p><status kind="assumed">Assumption: flow rule and equivalent stress of von Mises, [[@webster-1994]], eqs 2.35 to 2.37, p. 32, with the Norton law</status></p>
+<p>In the creep law and in the density of the creep power $i$, $j$ and $k$ stand for $x$, $y$ and $z$.</p>
 <symbols>
 $\rate_{ij}$ | components of the creep rate | 1/h
 $\sigma_{\mathrm{e}}$ | equivalent stress of von Mises | MPa
@@ -56,7 +57,7 @@ $\delta_{ij}$ | 1 for $i=j$, otherwise 0 | none
 A.norton
 n
 </symbols>
-<div class="statement"><h3>Powers of the creep law</h3><status kind="proved" by="Foundations.creepRate_smul"></status>
+<div class="statement"><h3>Powers of the creep law</h3><status kind="proved" by="Foundations.creepRate_smul Foundations.creepRate_tension"></status>
 <p>If every stress component is multiplied by a number $\lambda>0$, every component of the creep rate [[:e2]] is multiplied by $\lambda^n$. In tension with the stress $\sigma>0$ the creep rate in the direction of the stress is $A\,\sigma^n$.</p></div>
 <p><b>Proof.</b> $s_{ij}$ and $\sigma_{\mathrm{e}}$ are multiplied by $\lambda$. The creep rate is multiplied by $\lambda^{n-1}\cdot\lambda=\lambda^n$. In tension $s_{xx}=\tfrac23\sigma$ and the two other normal components are $-\tfrac13\sigma$. This gives $\sigma_{\mathrm{e}} = \sigma$ and $\tfrac32A\,\sigma^{n-1}\cdot\tfrac23\sigma = A\,\sigma^n$.</p>
 <symbols>
@@ -95,13 +96,14 @@ $\Cstar$ | crack tip parameter of steady creep: increase of the creep power per 
 <li>The stress is in equilibrium with the load $P$. The equations of equilibrium are linear.</li>
 <li>The strain rate follows from the velocities by linear equations and is the creep rate. The elastic strain rate is negligible.</li>
 <li>The creep law multiplies the creep rate by $\lambda^n$ if the stress is multiplied by $\lambda>0$, as equation [[:e2]] does.</li>
+<li>The displacement rate $\dot u$ is a linear function of the velocities.</li>
 <li>The equations have a solution for the load 1, and all solutions for the same load have the same displacement rate $\dot u$.</li>
 </ul>
 <p>Then, for every load $P>0$, with a number $c$ that does not depend on the load,</p>
 <eq>\dot u = c\,P^{\,n}</eq></div>
 <p><b>Proof.</b> Take the solution for the load 1 and multiply its stress by $P$ and its velocities by $P^n$. The stress is in equilibrium with the load $P$. The velocities give $P^n$ times the strain rate, and the creep law gives the same for $P$ times the stress. All equations are satisfied. The displacement rate is $P^n$ times that for the load 1, which is the number $c$.</p>
 <lean name="Foundations.displacementRate"></lean>
-<div class="statement"><h3>C* from the displacement rate</h3><status kind="proved" by="Foundations.cStar"></status>
+<div class="statement"><h3>C* from the displacement rate</h3><status kind="proved" by="Foundations.cStar Foundations.creepPower"></status>
 <p>Let $n>-1$ and $P>0$, and let the displacement rate at the crack length $a$ be $\dot u = c(a)\,P^{\,n}$. If $\dot u$ has a derivative with respect to $a$, then</p>
 <eq id="e5">\begin{aligned} \Omega &= \frac{P\,\dot u}{n+1} \\ \Cstar &= \frac{P}{(n+1)\,B}\left(\frac{\pd\dot u}{\pd a}\right)_{P} \end{aligned}</eq></div>
 <ol class="proof">
@@ -130,7 +132,7 @@ $\dot u_i$ | velocity of the material in the direction $i$ | m/h
 $\ell$ | length along the path | m
 $J$ | integral of Rice, with strain in the place of strain rate | J/m²
 </symbols>
-<p>Two parts of this assumption are proved here for the creep law [[:e2]]. The density $W^{*}$ does not depend on the intermediate states through which the strain rate is reached, and the integral around a rectangle that does not contain the tip is zero.</p>
+<p>Two parts of this assumption are proved here for the creep law [[:e2]]. The density $W^{*}$ does not depend on the intermediate states through which the strain rate is reached, and in plane strain and in plane stress the integral around a rectangle that does not contain the tip is zero, under the conditions stated below.</p>
 <div class="statement"><h3>Density for a proportional increase</h3><status kind="proved" by="Foundations.powerDensity"></status>
 <p>For the creep law [[:e2]] with $n>0$, let the strain rate grow in proportion from zero to $\rate_{ij}$. For $0\lt\tau\le1$ the stress $\tau^{1/n}\sigma_{ij}$ gives the strain rate $\tau\,\rate_{ij}$, and</p>
 <eq>\begin{aligned} W^{*} &= \int_0^1\tau^{1/n}\,\sigma_{ij}\,\rate_{ij}\,\dd\tau \\ &= \frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij} \end{aligned}</eq></div>
@@ -161,7 +163,7 @@ $\tau$ | fraction of the final strain rate | none
 <p>where $i$ and $j$ stand for $x$, $y$ and $z$.</p></div>
 <p>The proof is step 2 above, with the derivative with respect to $x$ in the place of the change. In plane strain $\rate_{zz}=0$ and in plane stress $\sigma_{zz}=0$, so that in both cases only the components in the plane contribute.</p>
 <lean name="Foundations.densityOfLaw"></lean>
-<div class="statement"><h3>Integral around a rectangle</h3><status kind="proved" by="Foundations.rectangleOfLaw"></status>
+<div class="statement"><h3>Integral around a rectangle</h3><status kind="proved" by="Foundations.rectangleOfLaw Foundations.rectangle"></status>
 <p>Let an open region contain a rectangle with sides along $x$ and $y$, but not the tip. In this region let the following conditions hold.</p>
 <ul>
 <li>The creep law is [[:e2]] with $n>0$, and the creep rate is the whole strain rate, $\rate_{ij} = \frac12\big(\frac{\pd\dot u_i}{\pd x_j}+\frac{\pd\dot u_j}{\pd x_i}\big)$ for the directions $x$ and $y$.</li>
@@ -192,14 +194,14 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 <lean name="Foundations.rectangle"></lean>
 <lean name="Foundations.rectangleOfLaw"></lean>
 <h2 id="hrr">Stationary crack in steady creep</h2>
-<p>The exponent of the stress at a stationary tip follows from the creep law [[:e2]] and from the condition that $\Cstar$ has the same value on every small circle around the tip.</p>
+<p>The exponent of the stress at a stationary tip follows from the creep law [[:e2]] if stress and velocities near the tip are powers of the distance, and if $\Cstar$ is not zero and has the same value on every small circle around the tip.</p>
 <div class="statement"><h3>Integral on a circle</h3><status kind="proved" by="Foundations.circle"></status>
 <p>Let $\Gamma$ be the circle of the radius $r>0$ around the tip, from $\theta=-\pi$ to $\theta=\pi$. The integral [[:e6]] on it is</p>
 <eq id="e8">\begin{aligned} \Cstar &= r\,F(r) \\ F(r) &= \int_{-\pi}^{\pi}\left( W^{*}\cos\theta - t_i\frac{\pd\dot u_i}{\pd x}\right)\dd\theta \end{aligned}</eq></div>
 <p><b>Proof.</b> On the circle $x=r\cos\theta$ and $y=r\sin\theta$. Then $\dd y=r\cos\theta\,\dd\theta$ and $\dd\ell=\sqrt{\dd x^2+\dd y^2}=r\,\dd\theta$. The factor $r$ is the same at every angle.</p>
 <lean name="Foundations.circle"></lean>
 <div class="statement"><h3>Order of the integral</h3><status kind="proved" by="Foundations.orderOfField"></status>
-<p>Let the creep law [[:e2]] hold with the density $W^{*}=\frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij}$. Let the stress components be $r^{-p}h_{ij}(\theta)$ and the velocities $r^{1-np}\,\hat u_i(\theta)$, which means that they are multiplied by $\lambda^{-p}$ and by $\lambda^{1-np}$ when both coordinates are multiplied by any $\lambda>0$. Let the velocities have derivatives with respect to $x$ on the circles, and let the integral $F(r)$ exist. Then for every $r>0$</p>
+<p>Let the creep law [[:e2]] hold with the density $W^{*}=\frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij}$. Let all stress components, also those with the index $z$, be $r^{-p}h_{ij}(\theta)$ and the velocities $r^{1-np}\,\hat u_i(\theta)$, which means that they are multiplied by $\lambda^{-p}$ and by $\lambda^{1-np}$ when both coordinates are multiplied by any $\lambda>0$. Let the velocities have derivatives with respect to $x$ on the circles, and let the integral $F(r)$ exist. Then for every $r>0$</p>
 <eq>F(r) = I\,r^{-(n+1)p}</eq>
 <p>with a number $I$ that does not depend on $r$.</p></div>
 <p>The velocities have the power $1-np$, because their derivatives are strain rates and the creep law [[:e2]] gives strain rates of the power $-np$.</p>
@@ -241,8 +243,8 @@ $\lambda$ | factor on both coordinates | none
 <p>With $F(r)=\Cstar/r$ the second condition is $\Cstar\,r^{(n+1)p-1}\to I$. If $(n+1)p-1>0$, the left side tends to zero, and $I=0$, which is excluded. If $(n+1)p-1\lt0$, the left side increases without limit in magnitude, because $\Cstar\ne0$, and has no finite limit. Therefore $(n+1)p-1=0$.</p></details>
 <lean name="Foundations.stationaryExponent"></lean>
 <p><status kind="assumed">Assumption: the value of C* is the same on all small circles, because the elastic strain rate is negligible. [[@webster-1994]], <work>section 4.4.1</work>, pp. 101 and 102</status></p>
-<div class="statement"><h3>Product of stress and creep rate</h3><status kind="proved" by="Foundations.stationaryStress"></status>
-<p>If the stress is $h\,r^{-p}$, the creep rate $g\,r^{-np}$ and $p=1/(n+1)$ with $n>0$, their product is $h\,g/r$. If a stress $\sigma>0$ and the creep rate $A\,\sigma^n$ have the product $q/r$, then</p>
+<div class="statement"><h3>Product of stress and creep rate</h3><status kind="proved" by="Foundations.stationaryStress Foundations.productOfPowers"></status>
+<p>If the stress is $h\,r^{-p}$, the creep rate $g\,r^{-np}$ and $p=1/(n+1)$ with $n>0$, their product is $h\,g/r$. If $A>0$, and if a stress $\sigma>0$ and the creep rate $A\,\sigma^n$ have the product $q/r$ at the distance $r>0$, then</p>
 <eq id="e10">\sigma = \left(\frac{q}{A\,r}\right)^{\frac{1}{n+1}}</eq></div>
 <p><b>Proof.</b> The powers of $r$ add up to $-(n+1)p=-1$. From $A\,\sigma^{n+1}=q/r$ the root gives equation [[:e10]].</p>
 <symbols>
@@ -328,7 +330,7 @@ $I_n$ | number in equation [[:e11]] | none
 <figure data-figure="moving-tip"></figure>
 <h3>Rate of change at a fixed point</h3>
 <p>The coordinates $x$ and $y$ move with the tip at the speed $v$. In steady growth the field looks the same at every time if it is seen from the tip. A material point has the coordinate $x = X - v\,t$. Its stress changes only because $x$ changes.</p>
-<div class="statement"><h3>Elastic strain rate at a growing tip</h3><status kind="proved" by="Foundations.fixedPoint"></status>
+<div class="statement"><h3>Rate of the stress at a growing tip</h3><status kind="proved" by="Foundations.fixedPoint Foundations.slopeOfField"></status>
 <p>If the stress has a derivative with respect to $x$ at the position of the point, then</p>
 <eq id="e15">\dot\sigma_{ij} = -v\,\frac{\pd\sigma_{ij}}{\pd x}</eq>
 <p>If a stress component is multiplied by $\lambda^{-p}$ when both coordinates are multiplied by any $\lambda>0$, as $r^{-p}h_{ij}(\theta)$ is, its derivative with respect to $x$ is multiplied by $\lambda^{-p-1}$.</p></div>
@@ -342,7 +344,7 @@ $\dot\sigma_{ij}$ | rate of change of the stress at the material point | MPa/h
 <lean name="Foundations.fixedPoint"></lean>
 <lean name="Foundations.slopeOfField"></lean>
 <h3>Exponent of the stress</h3>
-<p>For $\sigma_{ij}=r^{-p}h_{ij}(\theta)$ the elastic strain rate is therefore of the order $r^{-p-1}$, and by the creep law [[:e2]] the creep rate is of the order $r^{-np}$. The elastic energy per volume is of the order $\sigma^2/E$, and $(\sigma^2/E)\,r$ is used as a measure of the energy per new area that the field carries through a circle of the radius $r$.</p>
+<p>The elastic strain is a linear function of the stress components with constant coefficients. The elastic strain rate is the same linear function of $\dot\sigma_{ij}$ and is also multiplied by $\lambda^{-p-1}$. For $\sigma_{ij}=r^{-p}h_{ij}(\theta)$ it is therefore $r^{-p-1}$ times a function of the angle, and by the creep law [[:e2]] the creep rate is of the order $r^{-np}$. The elastic energy per volume is of the order $\sigma^2/E$, and $(\sigma^2/E)\,r$ is used as a measure of the energy per new area that the field carries through a circle of the radius $r$.</p>
 <div class="statement"><h3>Exponent of the field at a growing tip</h3><status kind="proved" by="Foundations.growingExponent"></status>
 <p>Let the following conditions hold with $n>1$ in a direction in which neither strain rate is zero.</p>
 <ul>
@@ -376,7 +378,7 @@ $\dot\sigma_{ij}$ | rate of change of the stress at the material point | MPa/h
 $e_1,\ c_1,\ w_1$ | amplitudes of the elastic strain rate, of the creep rate and of the energy | m$^{p+1}$/h, m$^{np}$/h, MPa m$^{2p}$
 </symbols>
 <lean name="Foundations.growingExponent"></lean>
-<div class="statement"><h3>Stress near the growing tip</h3><status kind="proved" by="Foundations.growingStress"></status>
+<div class="statement"><h3>Stress near the growing tip</h3><status kind="proved" by="Foundations.growingStress Foundations.growingEnergy"></status>
 <p>Let $n>1$ and let $A$, $E$, $r$ and $\sigma$ be positive. If the elastic strain rate $\frac{v}{E}\frac{\sigma}{r}$ equals the creep rate $A\,\sigma^n$, then</p>
 <eq id="e17">\sigma = \left(\frac{v}{E\,A\,r}\right)^{\frac{1}{n-1}}</eq>
 <p>For $n>3$ and the stress $\sigma=h\,r^{-1/(n-1)}$, $\sigma^2 r = h^2\,r^{(n-3)/(n-1)}$ tends to zero at the tip.</p></div>
@@ -416,7 +418,7 @@ $r_1$ | in the graph: boundary of the creep zone as the distance at which the el
 
 <h2>Estimate of C* by the reference stress</h2>
 <p>A reference stress $\sigma_{\mathrm{ref}}$ is a stress proportional to the load that represents the cracked section, usually the load divided by the plastic limit load and multiplied by the yield strength.</p>
-<div class="statement"><h3>C* and the load</h3><status kind="proved" by="Foundations.referenceLength"></status>
+<div class="statement"><h3>C* and the load</h3><status kind="proved" by="Foundations.referenceLength Foundations.higherLoad"></status>
 <p>Let $\Cstar$ be that of equation [[:e5]] with $\pd\dot u/\pd a = c'P^{\,n}$, where $c'$ does not depend on the load. Let $\sigma_{\mathrm{ref}}=\kappa P$ with $\kappa>0$, and let $\rate(\sigma_{\mathrm{ref}})=A\,\sigma_{\mathrm{ref}}^{\,n}$ with $A>0$. Then for every load $P>0$</p>
 <eq id="e19">\begin{aligned} \Cstar &= \sigma_{\mathrm{ref}}\;\rate(\sigma_{\mathrm{ref}})\;L_n \\ L_n &= \frac{c'}{(n+1)\,B\,A\,\kappa^{n+1}} \end{aligned}</eq>
 <p>and the length $L_n$ does not depend on the load. If the load is multiplied by $\lambda>0$, $\Cstar$ is multiplied by $\lambda^{n+1}$.</p></div>

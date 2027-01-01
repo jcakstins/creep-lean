@@ -6,7 +6,7 @@
 <ul>
 <li><b>Proved.</b> Under constant load and steady creep the time for a given crack growth has a lower bound $T_{\mathrm s}$ that follows from the creep power of the body ([[crack-life]]).</li>
 <li><b>Proved.</b> If the growth law has a factor $g(t)$, the bound holds for $\int g\,\dd t$ in place of the time ([[early-creep]]).</li>
-<li><b>Proved.</b> If walls prevent every strain in one transverse direction, the creep power of the bar without cracks is $(\sqrt3/2)^{n+1}$ times that with free contraction ([[creep-power-bound]]). The estimate for free contraction at the start is then too high. The least time that it gives is nevertheless a lower bound, because all its estimates are too high by the same factor (<code>walled_life_free</code>).</li></ul>
+<li><b>Proved.</b> If walls prevent every strain in one transverse direction, if the bar contracts freely in the other, and if its ends stay plane and parallel, the creep power of the bar without cracks is $(\sqrt3/2)^{n+1}$ times that with free contraction ([[creep-power-bound]]). The estimate for free contraction at the start is then too high. The least time that it gives is nevertheless a lower bound, because all its estimates are too high by the same factor (<code>walled_life_free</code>).</li></ul>
 
 <h2>Contraction hindered in one direction</h2>
 <p>Let $z$ be the axis of the bar, $y$ the transverse direction in which the strain is prevented, and $x$ the other transverse direction. Under the tension $\sigma$ without strain along $y$, the stress along $y$ is $\sigma/2$ at constant volume. The equivalent stress is smaller than the tension:</p>
@@ -18,7 +18,7 @@ $x,\ y,\ z$ | directions: free transverse direction, hindered transverse directi
 </symbols>
 <status kind="proved" by="OpenNotes.hindered">Proved: equation [[:e1]]</status>
 <lean name="OpenNotes.hindered"></lean>
-<div class="statement" id="hindered"><h3>Guaranteed life with hindered contraction</h3><status kind="proved" by="CrackLife.walled_life CrackLife.partly_walled_life"></status>
+<div class="statement" id="hindered"><h3>Guaranteed life with hindered contraction</h3><status kind="proved" by="CrackLife.walled_life CrackLife.partly_walled_life CrackLife.walled_life_free"></status>
 <p>Let a bar fulfil the conditions of Theorem 4 of [[creep-power-bound]], except that its contraction may be hindered along $y$. In the place of the free contraction, let the uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$ be a motion that the supports allow at the start. The other transverse direction $x$ is then free. Let</p>
 <eq id="e2">\begin{aligned}&c=\Big(\frac{\sqrt3}{2}\Big)^{n+1},\\ &U(F_{\mathrm u})=\frac{A\,L\,P^{\,n+1}}{(n+1)\,F_{\mathrm u}^{\,n}}\end{aligned}</eq>
 <ul>
@@ -99,7 +99,7 @@ $\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions 
 <lean name="CrackLife.creepPower_walled_bundle"></lean>
 
 <h2>Varying load with steady creep at each moment</h2>
-<p>Let all loads change by one factor $\lambda(t)\gt0$, and let the stress at each moment be that of steady power-law creep. The creep power and $\Cstar$ are then $\lambda^{n+1}$ times their values at the reference load, and the growth law has the factor $g=\lambda^{(n+1)q}$:</p>
+<p>Let all loads change by one factor $\lambda(t)\gt0$, and let the stress at each moment be that of steady power-law creep. The creep power and $\Cstar$ are then $\lambda^{n+1}$ times their values at the reference load, and the growth law has the factor $g=\lambda^{(n+1)q}$. Let the other conditions of Theorem 5 of [[early-creep]] hold with $\Cstar_0$ and the creep power at the reference load, let $g$ be measurable and integrable up to $T$, and let $T_{\mathrm s}\gt0$. Then</p>
 <eq id="e9">\begin{aligned}&\Cstar = \lambda^{n+1}\,\Cstar_0,\\ &\int_0^T\lambda(t)^{(n+1)q}\,\dd t\;\ge\;T_{\mathrm s}\end{aligned}</eq>
 <p>For loads $\lambda_i$ during the times $t_i$, with the least life $T_i=T_{\mathrm s}/\lambda_i^{(n+1)q}$ at each load, this is a sum of life fractions:</p>
 <eq id="e10">\sum_i\frac{t_i}{T_i}\;\ge\;1</eq>
@@ -130,7 +130,7 @@ $D$ | constant of the growth law | m/h per (MJ/(m² h))$^q$
 <lean name="OpenNotes.lifeFractions"></lean>
 <h2>Blocks of load with redistribution</h2>
 <p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of [[early-creep]] without primary creep, with the time counted from the change and with the redistribution time $\tau_i$ of the load in this block.</p>
-<div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved" by="OpenNotes.loadBlocks"></status>
+<div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved" by="OpenNotes.loadBlocks OpenNotes.blockTime"></status>
 <p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value [[early-creep:e9]] of [[early-creep]] for the times $\tau_i\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
 <eq id="e11">\sum_i\frac{t_i+\tau_i}{T_i}\;\ge\;1</eq></div>
 <symbols>

@@ -1,5 +1,5 @@
 <!-- known: d i j -->
-<p class="lead">The exponent at constant microstructure is needed for the response of a component to a change of the stress. It cannot be read directly from a creep curve or a relaxation curve. If the microstructure has one state variable, two tests that reach the same stress with the same creep rate are in the same state, and the exponent follows from two measured slopes. This page proves the relation and shows how it fails for two variables.</p>
+<p class="lead">The exponent at constant microstructure is needed for the response of a component to a change of the stress. It cannot be read directly from a creep curve or a relaxation curve. If the microstructure has one state variable and different states have different creep rates, two tests of one material that reach the same stress with the same creep rate at the same temperature are in the same state, and the exponent follows from two measured slopes. This page proves the relation and shows how it fails for two variables.</p>
 
 <div class="box"><h3>Known principle</h3>
 <p>The use of relaxation tests to define and test a mechanical state of one variable is due to [[@hart-1970()]]. The hypothesis is disputed. [[@alden-1977()]] tested it on aluminium and rejected it, because recovery occurs during the relaxation. In Grade 91 steel [[@guguloth-2017()]] obtained a lower exponent and a lower activation energy from relaxation tests than from creep tests, and give the different microstructures as the main reason. Theorems 8 and 9 show what follows if the hypothesis holds. The pages here add the written conditions, the slope of the creep curve in Theorem 8, and the proofs in Lean.</p></div>
@@ -29,7 +29,7 @@ T
 <ol>
 <li>The state is one number, and both tests obey equations [[:e1]] with the same functions $f$ and $g$.</li>
 <li>At the stress $\sigma$ and the temperature $T$, different states have different creep rates.</li>
-<li>The creep test has the constant stress $\sigma$ and the temperature of the relaxation test.</li>
+<li>The temperature $T$ is constant during the relaxation test. The creep test has this temperature and the constant stress $\sigma$.</li>
 <li>The creep rate of the creep test at $t_{\mathrm{c}}$ equals that of the relaxation test at $t$.</li>
 <li>The stress of the relaxation test decreases at the rate $E\,\rate$ with $E\neq0$, and $f$ is differentiable at the state considered.</li>
 </ol>
@@ -238,7 +238,7 @@ R.gas
 <lean name="StrengthNotes.strengthError"></lean>
 <p>For $n_{\mathrm{i}}=10$, $\ln(s_1/s_2)=0.05$ and the temperatures 500 and 550 °C,</p>
 <eq>\begin{aligned}\Delta Q_{\mathrm{r}} &= \frac{0.008314\cdot10\cdot0.05}{7.86\cdot10^{-5}}\\ &= 53\ \mathrm{kJ/mol}\end{aligned}</eq>
-<p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of 1 % Cr-Mo-V steel, used here for this steel, decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>
+<p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> For Grade 91 steel, to which [[relaxation-data]] applies the theorem, the shear modulus of 1 % Cr-Mo-V steel is used. It decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>
 
 <h2>Limits</h2>
 <ul>

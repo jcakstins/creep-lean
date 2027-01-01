@@ -187,14 +187,14 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <figure data-figure="early-bound"></figure>
 <ol>
 <li><b>Long steady life.</b> Let $T_{\mathrm s}=100\,000$ h and $\tau=10\,000$ h, without primary creep. Then the cracks need at least $90\,000$ h.</li>
-<li><b>Steady life equal to the redistribution time.</b> For $T_{\mathrm s}=\tau$ and $q\lt1$ the second bound is 0. The first gives $T\ge(2^{1-q}-1)\,T_{\mathrm s}$ (<code>least_self</code>). This is 62 % of $T_{\mathrm s}$ for $q=0.3$, 41 % for $q=0.5$, 23 % for $q=0.7$ and 11 % for $q=0.85$.</li>
+<li><b>Steady life equal to the redistribution time.</b> For $T_{\mathrm s}=\tau$ and $0\lt q\lt1$ the second bound is 0. Without primary creep the first gives $T\ge(2^{1-q}-1)\,T_{\mathrm s}$ (<code>least_self</code>). This is 62 % of $T_{\mathrm s}$ for $q=0.3$, 41 % for $q=0.5$, 23 % for $q=0.7$ and 11 % for $q=0.85$.</li>
 <li><b>Numbers of the Lean example.</b> $q=\tfrac12$ gives $\mu=2$. With $\tau=3$ and $T_{\mathrm s}=4$ the first bound is $\sqrt{9+16}-3=2$. The second is 1.</li>
 </ol>
 <lean name="CrackLifeNotes.least_self"></lean>
 
 <h2>Warnings</h2>
 <h3>Primary creep</h3>
-<p>With primary creep [[:e7]] is a bound of $H(T)$ and not of the time. $H(T)$ is the time in which secondary creep gives as much creep strain.</p>
+<p>With primary creep [[:e7]] is a bound of $H(T)$ and not of the time. At a constant reference stress, $H(T)$ is the time in which secondary creep alone gives the same creep strain.</p>
 <div class="statement"><h3>Loss with a constant factor of primary creep</h3><status kind="proved" by="CrackLifeNotes.primary_loss"></status>
 <p>Let one front of constant length with a constant $\Cstar$ grow exactly by the formula of R5, with $m=\mu=1/(1-q)$, $0\lt q\lt1$, $\xi=H(t)/\tau$ and a constant $h\gt0$, so that $H(t)=h\,t.$ Let $T_{\mathrm s}$ be the time that the same growth takes in steady creep. Then the time $T$ of the growth fulfils</p>
 <eq id="e10">\begin{aligned}h^{q-1}\left[(\tau+hT)^{\mu}-\tau^{\mu}\right]^{1/\mu}&=T_{\mathrm s}\\T&\le\frac{T_{\mathrm s}}{h^{q}}\end{aligned}</eq></div>

@@ -13,7 +13,7 @@ minrate
 $\sigma,\ \sigma_0$ | applied stress, and its value before the change | MPa
 </symbols>
 <div class="statement"><h3>Same microstructure at all stresses</h3><status kind="proved" by="StrengthNotes.sameMicrostructure"></status>
-<p>Let the logarithm of the creep rate be a function $M(x,z)$ of $x=\ln\sigma$ and of the microstructure $z$, a quantity of any kind. Let $z$ at the minimum creep rate be the same at all stresses near the stress considered. If both exponents exist there, they are equal:</p>
+<p>Let the logarithm of the creep rate be a function $M(x,z)$ of $x=\ln\sigma$ and of the microstructure $z$, a quantity of any kind. Let $z$ at the minimum creep rate be the same at all stresses near the stress considered, and let $n_{\mathrm{i}}$ be the exponent at this microstructure, that is, for a rapid change at the minimum creep rate. If both exponents exist there, they are equal:</p>
 <eq id="e2">n_{\mathrm{i}}=n_{\mathrm{m}}</eq></div>
 <symbols>
 $M(x,z)$ | logarithm of the creep rate as a function of stress and microstructure | none
@@ -28,7 +28,7 @@ $z$ | microstructure at the minimum creep rate: a number, several numbers or a d
 $z_0$ | common value of the microstructure near the stress considered | -
 </symbols>
 <lean name="StrengthNotes.sameMicrostructure"></lean>
-<p>A measured difference between the exponents therefore shows that the microstructure changes with the stress. It does not show which quantity changes, nor by which law. The two theorems below treat two different laws.</p>
+<p>A difference between $n_{\mathrm{m}}$ and the exponent $n_{\mathrm{i}}$ of a rapid change at the minimum creep rate therefore shows that the microstructure at the minimum creep rate changes with the stress. It does not show which quantity changes, nor by which law. The two theorems below treat two different laws.</p>
 
 <h2>Strength that decreases with the duration of the test</h2>
 <p>In a slow test, particles coarsen and dislocations rearrange for a longer time. The duration of a test is taken as inversely proportional to the minimum creep rate. The change of the microstructure has its own activation energy $Q_{\mathrm{c}}$. The strength is then a function of the temperature and of the quantity $L+Q_{\mathrm{c}}/(RT)$, where $L$ is the logarithm of the creep rate. This quantity is large in fast tests and at low temperature, when little change has occurred.</p>
@@ -48,7 +48,7 @@ $H$ | change of the logarithm of the strength with the duration of the test | no
 $Q_{\mathrm{c}}$ | activation energy of the change of the microstructure | kJ/mol
 </symbols>
 
-<div class="statement"><h3>Theorem 13 (a). Exponent and activation energy after a rapid change</h3><status kind="proved" by="StressExponent.rapidChange"></status>
+<div class="statement"><h3>Theorem 13 (a). Exponent and activation energy after a rapid change</h3><status kind="proved" by="StressExponent.rapidChange StressExponent.softening"></status>
 <p>Let $L$ satisfy equation [[:e3]] for all stresses near $\sigma$ at the temperature $T$, and for all temperatures near $T$ at the stress $\sigma$. Let $L$ have the exponent $n_{\mathrm{m}}$ and the activation energy $Q_{\mathrm{m}}$ there. Let $F$ and $H$ have the derivatives $\beta$ and $\eta$ at this state, and let $d$ and $\zeta$ be differentiable at $T$.</p>
 <p>During a small change of the stress or the temperature, let $H$ keep the value that it had before, and let $d(T)$ and $k\,x$ respond without delay. In the limit of a small change, the creep rates before and after the change give</p>
 <eq id="e4">\begin{aligned} n_{\mathrm{i}} &= (1+\beta\eta)\,n_{\mathrm{m}} = k+\beta\\ Q_{\mathrm{i}} &= (1+\beta\eta)\,Q_{\mathrm{m}} - \beta\eta\,Q_{\mathrm{c}}\\ &= Q_D+\beta\,\theta\end{aligned}</eq></div>
@@ -134,7 +134,7 @@ T
 <lean name="StressExponent.substructure"></lean>
 <div class="box"><h3>Example</h3>
 <p>Let $k=3$, $\beta=7$ and $\gamma=1/2$: half of a change of the stress is followed by the strength. Then $n_{\mathrm{m}}=3+7/2=6.5$ and $n_{\mathrm{i}}=10$. With $\theta=30$ and $Q_D=280$ kJ/mol, $Q_{\mathrm{m}}=280+30\cdot3.5=385$ kJ/mol.</p></div>
-<p>The law [[:e5]] has one reference strength that depends on temperature only. As a law of the minimum creep rate it therefore obeys $\Delta Q/\Delta n=\theta$, as in <a href="exponent-data.html#eq-e3">[[exponent-data]]</a>, and still gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\gamma>0$ for $\beta\gamma>0$. The second part of the Lean statement <code>largerAfterChange</code> above contains this.</p>
+<p>The law [[:e5]] has one reference strength that depends on temperature only. As a law of the minimum creep rate it therefore obeys $\Delta Q=\theta\,\Delta n$, as in <a href="exponent-data.html#eq-e3">[[exponent-data]]</a>, and still gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\gamma>0$ for $\beta\gamma>0$. The second part of the Lean statement <code>largerAfterChange</code> above contains this.</p>
 <symbols>
 $\Delta Q,\ \Delta n$ | differences of $Q_{\mathrm{m}}$ and $n_{\mathrm{m}}$ between two stresses at one temperature | kJ/mol, none
 </symbols>
@@ -232,7 +232,7 @@ rate
 <h3>Order of evaluation and data</h3>
 <ul>
 <li><b>Written before the source was read:</b> criterion P10a with its limit, a difference between $n_{\mathrm{i}}$ and $n_{\mathrm{m}}$ of more than two standard errors. In its written form it rejects all laws whose strengths depend on temperature only. These laws do not require equal exponents: Theorem 14 is a counterexample.</li>
-<li><b>Stated after the evaluation:</b> the present meaning of P10a, that a microstructure which is the same at all stresses is rejected. It follows from the first statement of this page.</li>
+<li><b>Stated after the evaluation:</b> the present meaning of P10a, that a microstructure which is the same at all stresses is rejected. For increments at the minimum creep rate it follows from the first statement of this page.</li>
 <li><b>Chosen after the values had been read:</b> the mean of $n_{\mathrm{i}}$ over all strains of a specimen, the lowest creep rate of these strains as the minimum creep rate, and the error of $n_{\mathrm{m}}$. This error is derived from the scatter of single tests on other tubes, 0.29 in $\ln\minrate$, because three stresses do not determine it.</li>
 <li><b>Not used for the comparison:</b> the seventh specimen, at 640 °C and 98 MPa. Only one stress was tested at this temperature, so that $n_{\mathrm{m}}$ is not known.</li>
 </ul>
@@ -240,7 +240,7 @@ rate
 <datatable file="tables" name="strains"></datatable>
 <p class="note">Difference: $n_{\mathrm{i}}-n_{\mathrm{m}}$ in standard errors, with $n_{\mathrm{m}}=7.5\pm0.8$ at 665 °C and $5.6\pm0.7$ at 700 °C. Both: sum of the two differences divided by $\sqrt2$, for independent specimens. One value of $\ln n_{\mathrm{i}}$ has the standard deviation 0.36 within the specimens. If the scatter of each specimen is used instead, the first row gives 3.5 and 5.1.</p>
 <div class="statement"><h3>Result for the T91 tube</h3><status kind="data">Supported by data, one tube and six specimens</status>
-<p>At 665 and 700 °C the exponent after small increments of stress is larger than that of the lowest creep rates in each of the five choices. The difference is 1.7 to 5.1 standard errors at one temperature, and at least 2.8 for both temperatures together. By the first statement of this page, a microstructure that is the same at all stresses would require equal exponents. The data therefore speak against such a microstructure in this tube.</p>
+<p>At 665 and 700 °C the exponent after small increments of stress is larger than that of the lowest creep rates in each of the five choices. The difference is 1.7 to 5.1 standard errors at one temperature, and at least 2.8 for both temperatures together. By the first statement of this page, a microstructure at the minimum creep rate that is the same at all stresses would require equal exponents for increments at the minimum creep rate. For these the difference is 2.0 and 1.9 standard errors. The statement does not cover the other choices of the strains.</p>
 <p><status kind="assumed">Assumption: [[@hayakawa-2003()]]</status> The microstructure is constant during the increment and the transient of about 100 s.</p></div>
 <p>The verdict on criterion P10a depends on the choice. With the mean over all strains, the limit of two standard errors is exceeded at both temperatures. The statement on equal exponents refers to the microstructure at the minimum creep rate. For the increments at the lowest creep rate alone, the difference is about two standard errors at each temperature, because each specimen then contributes one value.</p>
 <p>The exponent at constant microstructure shows no significant trend with stress between 58 and 98 MPa at 665 °C and between 39 and 72 MPa at 700 °C. Its mean over all strains is 10 to 14 in the six specimens. It is measured and not derived.</p>

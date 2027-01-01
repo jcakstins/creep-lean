@@ -101,7 +101,7 @@ $\theta_G$ | the same for the shear modulus | kJ/mol
 <symbols>
 minrate
 $Q'$ | activation energy at a constant ratio $\sigma/s$, a free constant | kJ/mol
-$\Phi$ | common curve of all temperatures, a polynomial of the second or third degree. It contains the constant factor | none
+$\Phi$ | common curve of all temperatures. In the fits it is a polynomial of the second or third degree. It contains the constant factor | none
 R.gas
 T
 sigma
@@ -143,7 +143,7 @@ $u$ | logarithm of the ratio of stress and strength | none
 <lean name="StrengthNotes.oneCurve"></lean>
 <lean name="StrengthNotes.strengthIntegral"></lean>
 <div class="statement"><h3>Two parallel power laws on one curve</h3><status kind="proved" by="StrengthNotes.twoPowerLaws"></status>
-<p>Two power laws with the exponents $m_1\neq m_2$ and the constant activation energies $Q_{\mathrm{f}}$ and $Q_{\mathrm{g}}$ act in parallel: $\rate=\mathrm{e}^{A_1-Q_{\mathrm{f}}/(RT)}\sigma^{m_1}+\mathrm{e}^{A_2-Q_{\mathrm{g}}/(RT)}\sigma^{m_2}$. Then equation [[:e6]] holds with</p>
+<p>Two power laws with the exponents $m_1\neq m_2$ and the constant activation energies $Q_{\mathrm{f}}$ and $Q_{\mathrm{g}}$ act in parallel: $\rate=\mathrm{e}^{A_1-Q_{\mathrm{f}}/(RT)}\sigma^{m_1}+\mathrm{e}^{A_2-Q_{\mathrm{g}}/(RT)}\sigma^{m_2}$. Then a function $\Phi$ exists, in general not a polynomial, with which equation [[:e6]] holds for all temperatures and stresses, with</p>
 <eq id="e9">\begin{aligned}\theta &= \frac{Q_{\mathrm{g}}-Q_{\mathrm{f}}}{m_2-m_1}\\ Q' &= Q_{\mathrm{f}}-m_1\,\theta\end{aligned}</eq>
 <p>The strength $s(T)$ is the stress at which both rates are equal.</p></div>
 <symbols>
@@ -162,7 +162,7 @@ $A_1,\ A_2$ | logarithms of the constant factors | none
 <p>$m_1\ln s$ contributes $m_1\theta/(RT)$ and a constant. The sum of the terms with $1/(RT)$ is $-(Q_{\mathrm{f}}-m_1\theta)/(RT)$. All others depend on $u$ only.</p></li>
 </ol>
 <lean name="StrengthNotes.twoPowerLaws"></lean>
-<p>The fit therefore does not distinguish one strength from two parallel mechanisms.</p>
+<p>With a general function $\Phi$, the form [[:e6]] therefore does not distinguish one strength from two parallel power laws. The polynomial of the fit approximates $\Phi$ over the range of the tests only.</p>
 <h3>Comparison of descriptions</h3>
 <p>The descriptions have different numbers of free constants. They are compared with the corrected Akaike criterion (AICc), which adds a penalty for each constant to the logarithm of the sum of squares. The lowest value is the best. A difference above 10 is taken as clear. The 95 % range of $\theta$ follows from the increase of the sum of squares (F test).</p>
 

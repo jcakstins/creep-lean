@@ -54,29 +54,59 @@ theorem Example.errorOfExponent_applied : √(Var[fun ω : ℝ × ℝ => (ω.2 -
   · rw [← p₁.variance_fun_comp (f := id) aemeasurable_id] at v; simpa using v
   · rw [← p₂.variance_fun_comp (f := id) aemeasurable_id] at v; simpa using v
 
-/-- Three tests at 0, 1 and 2 with independent, normally distributed errors of the standard
-deviation 1 meet the conditions of `slopeError`. The slope has the mean 5 and the standard
-deviation `1 / √2`. -/
-theorem Example.slopeError_applied :
-    √(Var[fun ω : Fin 3 → ℝ => slope ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i);
-      Measure.pi fun _ => gaussianReal 0 1]) = 1 / √2 := by
-  have h : squares (![0, 1, 2] : Fin 3 → ℝ) = 2 := by
-    simp [squares, mean, Fin.sum_univ_three]; norm_num
-  have p : ∀ i : Fin 3, MeasurePreserving (Function.eval i)
-      (Measure.pi fun _ : Fin 3 => gaussianReal 0 1) (gaussianReal 0 1) :=
+/-- Independent, normally distributed errors of three tests, with the standard deviation 1. -/
+abbrev Example.errors : Measure (Fin 3 → ℝ) := Measure.pi fun _ => gaussianReal 0 1
+
+/-- These errors meet the conditions of `slopeError` and of `residualVariance`. -/
+theorem Example.errors_meet :
+    (∀ i, MemLp (fun ω : Fin 3 → ℝ => ω i) 2 Example.errors) ∧
+      (∀ i, ∫ ω, ω i ∂Example.errors = 0) ∧
+      (∀ i, Var[fun ω : Fin 3 → ℝ => ω i; Example.errors] = 1 ^ 2) ∧
+      ∀ i j, i ≠ j → IndepFun (fun ω : Fin 3 → ℝ => ω i) (fun ω => ω j) Example.errors := by
+  have p : ∀ i : Fin 3, MeasurePreserving (Function.eval i) Example.errors (gaussianReal 0 1) :=
     fun i => measurePreserving_eval _ i
   have m : MemLp id 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
-  have r := (slopeError (μ := Measure.pi fun _ : Fin 3 => gaussianReal 0 1)
-    (x := ![0, 1, 2]) (e := fun i ω => ω i) (a := 3) (b := 5) (s := 1) zero_le_one
-    (by rw [h]; norm_num) (fun i => m.comp_measurePreserving (p i)) (fun i => ?_) (fun i => ?_)
-    (fun i j hij => ?_)).2
-  · rw [r, h]
+  refine ⟨fun i => m.comp_measurePreserving (p i), fun i => ?_, fun i => ?_, fun i j hij => ?_⟩
   · have z := integral_map (p i).aemeasurable (f := id) (by fun_prop)
     rw [(p i).map_eq, show ∫ y, id y ∂gaussianReal 0 1 = 0 from integral_id_gaussianReal] at z
     simpa using z.symm
   · have v : Var[id; gaussianReal 0 1] = 1 := by simp [variance_id_gaussianReal]
     rw [← (p i).variance_fun_comp (f := id) aemeasurable_id] at v; simpa using v
   · exact (iIndepFun_pi (X := fun _ : Fin 3 => id) fun _ => aemeasurable_id).indepFun hij
+
+/-- Sum of the squares of the distances of 0, 1 and 2 from their mean. -/
+theorem Example.three_squares : squares (![0, 1, 2] : Fin 3 → ℝ) = 2 := by
+  simp [squares, mean, Fin.sum_univ_three]; norm_num
+
+/-- Three tests at 0, 1 and 2 with these errors. The slope has the mean 5 and the standard deviation
+`1 / √2`. -/
+theorem Example.slopeError_applied :
+    √(Var[fun ω : Fin 3 → ℝ => slope ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i);
+      Example.errors]) = 1 / √2 := by
+  obtain ⟨m, z, v, ind⟩ := Example.errors_meet
+  have r := (slopeError (x := ![0, 1, 2]) (a := 3) (b := 5) zero_le_one
+    (by rw [Example.three_squares]; norm_num) m z v ind).2
+  rw [r, Example.three_squares]
+
+/-- The residuals of the same tests: the sum of their squares, divided by `3 - 2`, has the mean 1. -/
+theorem Example.residualVariance_applied :
+    ∫ ω, (∑ i, residual ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i) i ^ 2) /
+      (Fintype.card (Fin 3) - 2) ∂Example.errors = 1 := by
+  obtain ⟨m, z, v, ind⟩ := Example.errors_meet
+  have r := residualVariance (x := ![0, 1, 2]) (a := 3) (b := 5) (by norm_num)
+    (by rw [Example.three_squares]; norm_num) m z v ind
+  rw [r, one_pow]
+
+/-- The points (0, 0), (1, 1) and (2, 3). The line of least squares has the slope 3/2, and the sum of
+the squares of the distances is 1/6. No other line has a smaller one. -/
+theorem Example.leastSquares_applied (a b : ℝ) :
+    1 / 6 ≤ (0 - a) ^ 2 + (1 - (a + b)) ^ 2 + (3 - (a + b * 2)) ^ 2 := by
+  have h := leastSquares (![0, 1, 2] : Fin 3 → ℝ) ![0, 1, 3]
+    (by rw [Example.three_squares]; norm_num) a b
+  have r : ∑ i, residual (![0, 1, 2] : Fin 3 → ℝ) ![0, 1, 3] i ^ 2 = 1 / 6 := by
+    simp [residual, slope, Example.three_squares, mean, Fin.sum_univ_three]; norm_num
+  rw [r] at h
+  simpa [Fin.sum_univ_three] using h
 
 /-- Dislocations with the density `σ²` and the velocity `σ`, all constants 1. -/
 theorem Example.exponent_applied_2 : ∀ σ > 0, σ ^ 2 * 1 * σ = 1 / (1 ^ 2 * 1 ^ 2) * σ ^ 3 ∧
@@ -441,5 +471,26 @@ theorem Example.fixedPoint_applied : HasDerivAt (fun t : ℝ => 12 / √(10 - 2 
     rw [h]; norm_num
   exact (fixedPoint (σ := fun ξ => 12 / √ξ) (v := 2) (X := 10) (t := 3) field).congr_deriv
     (by norm_num)
+
+/-- The stress `x / (x² + y²)` falls with the first power of the distance. At the point (1, 2) its
+slope is 3/25, and at (2, 4) a quarter of this. -/
+theorem Example.slopeOfField_applied :
+    deriv (fun x : ℝ => x / (x ^ 2 + 4 ^ 2)) 2 = 3 / 100 := by
+  have h := slopeOfField (σ := fun x y : ℝ => x / (x ^ 2 + y ^ 2)) (p := 1) two_pos
+    (fun x y => by rw [rpow_neg_one, show (2 * x) ^ 2 + (2 * y) ^ 2 = 4 * (x ^ 2 + y ^ 2) by ring,
+      mul_div_mul_comm]; norm_num) 1 2
+  have d : HasDerivAt (fun x : ℝ => x / (x ^ 2 + 2 ^ 2)) (3 / 25) 1 :=
+    ((hasDerivAt_id' (1 : ℝ)).div ((hasDerivAt_pow 2 (1 : ℝ)).add_const _)
+      (by norm_num)).congr_deriv (by norm_num)
+  rw [d.deriv, show (-1 - 1 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, rpow_intCast] at h
+  norm_num at h ⊢
+
+/-- A creep rate proportional to the square of the temperature, at 1000 K: the apparent activation
+energy is `2 R T`, here 16.628 kJ/mol. -/
+theorem Example.energy_eq_applied : energy 8.314 (fun T => T ^ 2) 1000 = 16628 := by
+  have d : HasDerivAt (fun T : ℝ => log (T ^ 2)) (2 / 1000) 1000 :=
+    ((hasDerivAt_pow 2 (1000 : ℝ)).log (by norm_num)).congr_deriv (by norm_num)
+  rw [energy_eq (by norm_num) d.differentiableAt, d.deriv]
+  norm_num
 
 end Foundations

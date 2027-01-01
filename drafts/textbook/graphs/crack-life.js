@@ -102,7 +102,7 @@
     },
     legend: ({ fault }) => [["line", "blue", "greatest area *α* in the time *T* by Theorem 1"], ["area", "blue", "region excluded by Theorem 1"], fault === "none" ? ["line", "ink", "growth at one constant *C*^{*}: reaches the limit exactly"] : ["line", "red", "growth at one constant *C*^{*} that breaks the selected condition"], ["dash", "gold", "growth with *C*^{*} rising tenfold, same *α*_{0} and ΔΩ, conditions fulfilled"]],
     values: ({ q, D, S, W, fault }) => { const t = 1 / (D * S * W ** q); return [[num(t), "least time *T*/*T*_{0} for the area *α*_{0}, Theorem 1"], [num(t / (broken[fault] || 2 ** q)), "time of the growth at constant *C*^{*}"], [num(t * rising(q)[100][0]), "time of the growth with rising *C*^{*}"]]; },
-    caption: () => "Calculation with Theorem 1 in relative quantities. *T*_{0} = *α*_{0}^{1+q}/(*D*_{0} *S*_{0} ΔΩ_{0}^{q}) is the least time for the area *α*_{0} in the reference case with *D*_{0}, *S*_{0} and ΔΩ_{0}. The buttons break condition 4, 2 or 3. The growth then lies in the excluded region."
+    caption: () => "Calculation with Theorem 1 in relative quantities. *T*_{0} = *α*_{0}^{1+q}/(*D*_{0} *S*_{0} ΔΩ_{0}^{q}) is the least time for the area *α*_{0} in the reference case with *D*_{0}, *S*_{0} and ΔΩ_{0}. The buttons break condition 4, 2 or 3. The growth then reaches the area *α*_{0} before the least time, and its end point lies in the excluded region."
   });
 
   // ---------- 3.2 many steps ----------

@@ -85,7 +85,7 @@ $m$ | power by which the velocities change | none
 <lean name="StressExponentNotes.commonFactor"></lean>
 
 <h2>Exponent and activation energy</h2>
-<div class="statement"><h3>Statement 2. Sensitivities</h3><status kind="proved" by="StressExponent.exponent"></status>
+<div class="statement"><h3>Statement 2. Sensitivities</h3><status kind="proved" by="StressExponent.exponent StressExponent.energy"></status>
 <p>Let finitely many strengths act, and let</p>
 <eq id="e4">\begin{aligned}\rate ={}& D(T)\,\sigma^{k}\\ &\times F\!\left(\frac{\sigma}{s_1(T)},\ \frac{\sigma}{s_2(T)},\ \dots\right)\end{aligned}</eq>
 <p>where $D$, $F$ and all $s_j$ are positive, $D$ and $s_j$ are differentiable in $T$, and $\ln F$ is totally differentiable as a function of the logarithms of its arguments. Then</p>
@@ -244,7 +244,7 @@ $\rate_a,\ \rate_b$ | their creep rates | 1/h
 
 <h2>Test with two stresses at one temperature</h2>
 <p>The relations above contain $Q_D$ and $k$, which are often not known with the necessary accuracy. Both cancel if $n$ and $Q$ are measured at two stresses $\sigma_1$ and $\sigma_2$ and the same temperature, and the differences are taken. In the following $\Delta Q=Q_2-Q_1$ and $\Delta n=n_2-n_1$.</p>
-<div class="statement"><h3>Statement 7. Differences between two stresses</h3><status kind="proved" by="StressExponent.twoStressesLine"></status>
+<div class="statement"><h3>Statement 7. Differences between two stresses</h3><status kind="proved" by="StressExponent.twoStressesLine StressExponent.twoStressesBarrier StressExponent.twoStressesParallel StressExponent.twoStressesSeveral"></status>
 <p>Let $n_1,Q_1$ belong to $\sigma_1$ and $n_2,Q_2$ to $\sigma_2$, at the same temperature $T$.</p>
 <ul>
 <li><b>(a) One strength.</b> Under the conditions of statement 3 at both stresses, with the same $F$: $\Delta Q=\theta\,\Delta n$.</li>
@@ -305,7 +305,7 @@ $\Delta\beta_j$ | change of the sensitivity $\beta_j$ from $\sigma_1$ to $\sigma
 
 <h2>Strength that decreases with the duration of the test</h2>
 <p>If precipitates coarsen or subgrains grow during the test, a slow test ends with a weaker material. The duration is taken as inversely proportional to the creep rate, and the change of the microstructure as accelerated by diffusion with the activation energy $Q_c$.</p>
-<div class="statement"><h3>Statement 7 (e)</h3><status kind="proved" by="StressExponent.softening"></status>
+<div class="statement"><h3>Statement 7 (e)</h3><status kind="proved" by="StressExponent.softening StressExponentNotes.durationForm StressExponent.twoStressesSoftening"></status>
 <p>Let the creep rate be a differentiable solution of</p>
 <eq id="e11">\begin{aligned}\ln\rate ={}& \ln D(T)+k\ln\sigma\\ &+\Phi(\ln\sigma-\ln s),\\ \ln s ={}& \ln s_0(T)\\ &+H\!\left(\ln\rate+\frac{Q_c}{R\,T}\right)\end{aligned}</eq>
 <p>with differentiable $\Phi$, $H$, $\ln D$ and $\ln s_0$, and let $\theta$ belong to $s_0$. Let $\beta=\Phi'$ and $\eta=H'$ at the stress considered, $n_0=k+\beta$ and $Q_0=Q_D+\beta\,\theta$. Then</p>

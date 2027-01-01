@@ -302,8 +302,11 @@ $\ell$ | unit of length | m
 <lean name="CrackTipNotes.stretched_envelope"></lean>
 <lean name="CrackTipNotes.stretched_flux"></lean>
 <lean name="CrackTipNotes.stretched_force"></lean>
-<p>The energy balance of the <a href="crack-tip-energy.html#eq-e1">chapter page</a> supplies the condition of (c). It needs equilibrium in both directions, faces on which $\sigma_{yy}$ and $\sigma_{xy}$ vanish, no jump of $\sigma_{yy}$, $\sigma_{xy}$, $\pd_xu_x$ and $\pd_xu_y$ ahead of the tip, and the further conditions listed there. If $n\ge3$ and a crack satisfies these conditions and those of T3, the flux does not increase towards the tip, and by (c) the flux itself vanishes there.</p>
-<p class="note">This statement joins two theorems. <a href="#lean-CrackTipNotes.plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and <a href="#lean-GrowingCrack.planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> is statement (c).</p>
+<p>The energy balance of the <a href="crack-tip-energy.html#eq-e1">chapter page</a> supplies the condition of (c). It needs equilibrium in both directions, faces on which $\sigma_{yy}$ and $\sigma_{xy}$ vanish, no jump of $\sigma_{yy}$, $\sigma_{xy}$, $\pd_xu_x$ and $\pd_xu_y$ ahead of the tip, and the further conditions listed there.</p>
+<div class="statement"><h3>Flux under the conditions of T3 and of the energy balance</h3><status kind="proved" by="CrackTipNotes.planeFlux_tendsto_zero_of_balanced CrackTipNotes.plane_flux_monotone"></status>
+<p>Let $n\ge3$, $E\gt0$, $v\gt0$ and $A\ge0$. If a crack satisfies conditions 1 to 6 and also the conditions of the energy balance in the plane, its flux vanishes at the tip: $\Phi(r)\to0$ for $r\to0$.</p>
+<p class="note">In Lean, <a href="#lean-CrackTipNotes.plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and statement (c) then gives the limit.</p></div>
+<lean name="CrackTipNotes.planeFlux_tendsto_zero_of_balanced"></lean>
 <lean name="CrackTipNotes.plane_flux_monotone"></lean>
 <lean name="CrackTipNotes.IsBalancedCrack"></lean>
 
@@ -322,7 +325,7 @@ $\ell$ | unit of length | m
 
 <h2 id="exponent">Need for the condition on the exponent</h2>
 <p>The conditions of T3 allow $A=0$, a crack without creep. The elastic field of a crack in the opening mode then decides whether the condition $n\ge3$ can be left out.</p>
-<div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved" by="CrackTipNotes.opening_limit"></status>
+<div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved" by="CrackTipNotes.opening_limit CrackTipNotes.opening_stress CrackTipNotes.opening_flux CrackTipNotes.opening_density"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $R\gt0$, $K_{\mathrm I}\gt0$ and any $\nu$. The elastic crack-tip field in plane strain,</p>
 <eq id="e24">\begin{aligned}\sigma_{xx}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1-\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{yy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1+\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{xy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\sin\frac\theta2\cos\frac\theta2\cos\frac{3\theta}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
 <p>satisfies conditions 1 to 6 with $A=0$ and the envelope $T(r)=2(1+|\nu|)\,K_{\mathrm I}/\sqrt{2\pi r}$. Its flux is the same on every circle:</p>

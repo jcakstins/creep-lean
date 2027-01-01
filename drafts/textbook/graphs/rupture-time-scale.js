@@ -56,7 +56,7 @@
       [[550, "gold"], [600, "blue"], [650, "red"]].forEach(([t, c]) => { a.line(Book.range(0, 20).map(i => at(t, 0.6 * (1.5 / 0.6) ** (i / 20))), { colour: c, width: 3 }); for (const u of [0.7, 1, 1.4]) a.point(...at(t, u), { colour: c, size: 5 }); });
     },
     legend: () => [["line", "gold", "550 °C"], ["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "ink", "tests at *σ*/*s* of 0.7, 1 and 1.4 times the reference value"], ["dash", "soft", "equal *σ*/*s* at three temperatures, slope −*Q*_{2}/*Q*_{1}"]],
-    values: ({ q, m }) => [[Book.num(m, 2), "slope *n*_{t}/*n* along the stress"], [Book.num(q / 400, 2), "slope *Q*_{2}/*Q*_{1} along the temperature"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
+    values: ({ q, m }) => [[Book.num(m, 2), "*n*_{t}/*n*, slope along the stress with the opposite sign"], [Book.num(q / 400, 2), "*Q*_{2}/*Q*_{1}, slope along the temperature with the opposite sign"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
     caption: () => "Calculation with invented values: *Q*_{1} = 400 kJ/mol for creep, *n* = 8, equations [[:e7]] and [[:e8]] of [[common-factor]]. *s*: characteristic strength. @^{c}_{0} and *t*_{0}: values at 600 °C and the reference value of *σ*/*s*. For *Q*_{2} = *Q*_{1} both rates have one factor."
   });
 }

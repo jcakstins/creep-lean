@@ -1,5 +1,5 @@
 <!-- known: d e i j u -->
-<p class="lead">The creep rate of a material depends on the stress, on lengths such as the spacing of particles, and on strengths such as a friction stress. The sensitivities to all these quantities are linked by one equation. It follows from the scaling of <a href="scaling-law.html">[[^scaling-law]]</a> by differentiation, in the same way as Euler's theorem for homogeneous functions, and shows how much a length or a strength has to influence the creep rate if the stress exponent is high.</p>
+<p class="lead">The creep rate of a material depends on the stress, on lengths such as the spacing of particles, and on strengths such as a friction stress. In steady creep without a process of fixed rate, and where the creep rate is positive and totally differentiable, the sensitivities to all these quantities are linked by one equation. It follows from the scaling of <a href="scaling-law.html">[[^scaling-law]]</a> by differentiation, in the same way as Euler's theorem for homogeneous functions, and shows how much a length or a strength has to influence the creep rate if the stress exponent is high.</p>
 
 <h2>Sensitivities</h2>
 <p>The creep rate is regarded as a function of the stress $\sigma$, of finitely many characteristic lengths $l_1,l_2,\dots$ and of finitely many characteristic strengths $s_1,s_2,\dots$. Each sensitivity is the slope of $\ln\rate$ against the logarithm of one quantity, with all others held constant:</p>
@@ -16,7 +16,7 @@ $q_j$ | sensitivity to the strength $s_j$. It is negative if a higher strength r
 <p>The exponent $n$ of this page is thus taken at constant lengths and strengths. If the particles or the subgrains differ between two tests, the exponent from these tests is another quantity.</p>
 
 <h2>Statement</h2>
-<div class="statement"><h3>Sum rule</h3><status kind="proved" by="CreepExponent.sum_rule"></status>
+<div class="statement"><h3>Sum rule</h3><status kind="proved" by="CreepExponent.sum_rule StressExponentNotes.solved"></status>
 <p>Let condition 1 of [[^scaling-law]] hold with the power $m$, so that the list of lengths and strengths is complete and no process has a fixed rate. Let the steady creep rate exist and be positive for all values near the point considered, and let $\ln\rate$ be totally differentiable there as a function of the logarithms of all quantities. Then</p>
 <eq id="e2">n + \sum_j q_j - \sum_i p_i = m+2</eq>
 <p>or, solved for the stress exponent,</p>
@@ -75,7 +75,7 @@ $c$ | scale factor | none
 <lean name="StressExponentNotes.solved"></lean>
 
 <h3>Role of the total derivative</h3>
-<p>If the list has a single entry and the scaling law [[:e4]] holds for all stresses and all values of this entry, the existence of $n$ is sufficient for [[:e2]]. If it has two or more entries, lengths or strengths, the existence of the partial derivatives is not sufficient. The example has two entries and an exponent that does not satisfy the rule. <status kind="proved" by="StressExponentNotes.singleEntry"></status></p>
+<p>If the list has a single entry and the scaling law [[:e4]] holds for all stresses and all values of this entry, the existence of $n$ is sufficient for [[:e2]]. If it has two or more entries, lengths or strengths, the existence of the partial derivatives is not sufficient. The example has two entries and an exponent that does not satisfy the rule. <status kind="proved" by="StressExponentNotes.singleEntry StressExponentNotes.partialOnly"></status></p>
 <lean name="StressExponentNotes.singleEntry"></lean>
 <details class="more"><summary>Example in which only the partial derivatives exist</summary>
 <p>Let there be two entries with the logarithms $\xi_1$ and $\xi_2$, and let $a_i=1$ for a length and $a_i=-1$ for a strength. Let $m=1$ and</p>
@@ -150,7 +150,7 @@ sigma
 <p>Two measured cases show how far the spacing and the size of particles go. In a 2.25Cr-1Mo steel at 650 °C and 108 MPa the minimum creep rate depends on the spacing of the carbides with the power 1.8 ([[@sumida-1996]], abstract). The stress exponent is not given there, so that the remaining part is not known. In an Al-Mg-Sc alloy at 300 °C and high stress the exponent is about 5, and the creep rate does not depend on the radius of the particles ([[@marquis-2003]]). No measurement was found in which all lengths and strengths were varied, so that none tests the sum rule. <status kind="data"></status></p>
 
 <h2>Length and strength as equivalent entries</h2>
-<p>A length $l$ and the strength $Gb/l$ describe the same obstacle. If the creep rate depends on $s=Gb/l$, then at constant modulus $\ln s = \ln(Gb)-\ln l$, and therefore $q=-p$. Both contribute $p$ to [[:e3]]. The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">[[^temperature-test]]</a> the creep rate is written with the ratios $\sigma/s_j$. The sensitivity to this ratio is $\beta_j=-q_j$, and [[:e3]] becomes $n = m+2+\sum_j\beta_j$ if every length is written as a strength. <status kind="proved" by="StressExponentNotes.sameObstacle StressExponentNotes.ratio"></status></p>
+<p>A length $l$ and the strength $Gb/l$ describe the same obstacle. If the creep rate depends on $s=Gb/l$, then at constant modulus $\ln s = \ln(Gb)-\ln l$, and therefore $q=-p$. Both contribute $p$ to [[:e3]]. The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">[[^temperature-test]]</a> the creep rate is written with the ratios $\sigma/s_j$. The sensitivity to this ratio is $\beta_j=-q_j$, and [[:e3]] becomes $n = m+2+\sum_j\beta_j$ if every length is written as a strength. <status kind="proved" by="StressExponentNotes.sameObstacle StressExponentNotes.ratio StressExponentNotes.solved"></status></p>
 <symbols>
 $\beta_j$ | sensitivity of the creep rate to the ratio $\sigma/s_j$ | none
 l

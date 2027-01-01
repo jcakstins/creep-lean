@@ -133,11 +133,11 @@ $q$ | ratio of the factor $D$ at the two temperatures | none
 <p>A factor $D_0\,e^{-Q_D/(RT)}$ with $D_0\ne0$ and $Q_D\ne0$ has different values at different temperatures.</p>
 <lean name="RuptureTimeScale.activated"></lean>
 <h3>Need for equal reduced stress</h3>
-<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. This is so in the tests of [[rupture-data]], in which the stresses are lower at the higher temperature. The Lean file contains a steel with one factor for which [[:e6]] holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$.</p>
+<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. In the tests of [[rupture-data]] the stresses are on average lower at the higher temperature, but the ranges of $\sigma/G$ at neighbouring temperatures overlap in part. Statement C applies only to tests with the same $\sigma/s$. The Lean file contains a steel with one factor for which [[:e6]] holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$.</p>
 <lean name="RuptureTimeScale.overlapNeeded"></lean>
 
 <h2>Two factors</h2>
-<p>Let the creep rate have the factor $D_1$ and the changes of the state the factor $D_2$, equations [[:e1]] and [[:e2]]. Let the criterion of rupture contain $\sigma/s$ and the state, <b>but not the creep strain</b>. The proof of statement A then holds with $u = D_2\,t$ and without its step on the creep strain. Under the conditions of statement B it gives</p>
+<p>Let the creep rate have the factor $D_1$ and the changes of the state the factor $D_2$, equations [[:e1]] and [[:e2]]. Let the criterion of rupture contain $\sigma/s$ and the state, <b>but not the creep strain</b>. The proof of statement A then holds with $u = D_2\,t$ and without its step on the creep strain. If every stress and temperature near the point considered is a creep test with the conditions of statement A, with $D_1\gt0$ and $D_2\gt0$ in place of $D$, with $s\gt0$ and with a positive minimum creep rate, it gives</p>
 <eq id="e7">\minrate = D_1(T)\;\rho\!\left(\frac{\sigma}{s(T)}\right)</eq>
 <eq id="e8">\frac1{\tr} = \frac{D_2(T)}{\tau(\sigma/s(T))}</eq>
 <symbols>
@@ -146,7 +146,7 @@ $D_2(T)$ | factor of the changes of the state | none
 $\rho$ | function of $\sigma/s$: $\minrate/D_1$ | 1/h
 $\tau$ | function of $\sigma/s$: $D_2\,\tr$ | h
 </symbols>
-<status kind="proved" by="RuptureTimeScale.twoFactors">Proved: [[:e7]] and [[:e8]], near every stress and temperature that is surrounded by such tests</status>
+<status kind="proved" by="RuptureTimeScale.twoFactors RuptureTimeScale.fromTests">Proved: [[:e7]] and [[:e8]], near every stress and temperature that is surrounded by such tests</status>
 <lean name="RuptureTimeScale.twoFactors"></lean>
 <p>The theorem <code>fromTests</code> above contains this case. Its condition <code>kind</code> reads: one factor, or a criterion without the creep strain.</p>
 <h3>Need for a criterion without the creep strain</h3>

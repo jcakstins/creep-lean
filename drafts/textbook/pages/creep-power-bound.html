@@ -194,7 +194,7 @@ $\sigma'_{xx},\sigma'_{yy},\sigma'_{zz}$ | normal components of the deviator | M
 <lean name="CrackLifeNotes.plane_strain_lower"></lean>
 
 <h3>Bundle of separate wires</h3><status kind="proved" by="CrackLife.creepPower_bundle"></status>
-<p>For a bundle of separate wires, of which the cracks cut some, [[:e6]] is not only a bound but the creep power itself. The uncut wires have the total section $F_{\mathrm u}$. The same five steps, applied to the uniform extension of the uncut wires alone, give the lower bound $U(F_{\mathrm u})$. So [[:e6]] cannot be improved without further information about the body.</p>
+<p>Let a bundle of separate wires fulfil the conditions of part 4, with ends that stay plane and parallel and with free lateral contraction of each wire, and let the cracks cut some of the wires. Then [[:e6]] is not only a bound but the creep power itself. The uncut wires have the total section $F_{\mathrm u}$. The same five steps, applied to the uniform extension of the uncut wires alone, give the lower bound $U(F_{\mathrm u})$. So [[:e6]] cannot be improved without further information about the body.</p>
 <lean name="CrackLife.creepPower_bundle"></lean>
 
 <h2>Comparison with calculations</h2><status kind="computed"></status>
@@ -244,7 +244,7 @@ $S$ | upper limit of the total length of all crack fronts | m
 <lean name="CrackLife.barPower_anti"></lean>
 <lean name="CrackLifeNotes.least_time"></lean>
 
-<h3>Condition on the slopes</h3><status kind="proved" by="CrackLifeNotes.slopes_rise CrackLifeNotes.slope_deriv"></status>
+<h3>Condition on the slopes</h3><status kind="proved" by="CrackLifeNotes.slopes_rise CrackLifeNotes.slope_deriv CrackLifeNotes.first_slope_example"></status>
 <p>For $n,P,A,L\gt0$ and $F_{\mathrm c}+\alpha_k\lt F$ the slopes after the first are positive and never fall: $p_1\le p_2\le\dots\le p_{k-1}$. The derivative of $U(F-F_{\mathrm c}-\alpha)$ with respect to $\alpha$ is</p>
 <eq id="e11">\frac{\dd U}{\dd\alpha}=\frac{n}{n+1}\,\frac{A\,L\,P^{\,n+1}}{(F-F_{\mathrm c}-\alpha)^{n+1}}</eq>
 <p>It is positive and rises with $\alpha$. A slope $p_i$ is the mean value of [[:e11]] over step $i$. It is at most the value of [[:e11]] at the end of the step, and the next slope is at least this value.</p>

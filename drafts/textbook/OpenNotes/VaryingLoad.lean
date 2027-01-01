@@ -50,7 +50,7 @@ theorem lifeFractions {k : ℕ} {l t : ℕ → ℝ} {s j : ℝ} (hs : 0 < s) (hl
 
 /-- **Redistribution after a change of the load.** With the redistribution time `τ` the growth law
 for early creep gives in the time `t` the growth of steady creep in the time
-`((τ + t)^μ - τ^μ)^(1/μ)` (`CrackLife.tip_int`). This is at most `t + τ`. -/
+`((τ + t)^μ - τ^μ)^(1/μ)` (`CrackLife.Transient.tip_int`). This is at most `t + τ`. -/
 theorem blockTime {μ τ t : ℝ} (hμ : 0 < μ) (hτ : 0 ≤ τ) (ht : 0 ≤ t) :
     ((τ + t) ^ μ - τ ^ μ) ^ (1 / μ) ≤ t + τ := by
   have a : τ ^ μ ≤ (τ + t) ^ μ := rpow_le_rpow hτ (by linarith) hμ.le

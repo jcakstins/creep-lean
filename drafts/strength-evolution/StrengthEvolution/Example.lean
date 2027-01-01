@@ -87,11 +87,24 @@ theorem Example.equalState_applied :
         exact a
       exact b.congr_deriv (by norm_num [rate]))
 
-/-- Theorem 4. The state `1 - exp (-t)` with the law `X' = 1 - X` changes in one direction. -/
+/-- The state `1 - exp (-t)` follows the law `X' = 1 - X`. -/
+theorem Example.hardening (t : ℝ) :
+    HasDerivAt (fun t : ℝ => 1 - exp (-t)) (1 - (1 - exp (-t))) t := by
+  simpa using ((hasDerivAt_neg t).exp).const_sub 1
+
+/-- Theorem 4. This state changes in one direction. -/
 theorem Example.oneDirection_applied :
     MonotoneOn (fun t : ℝ => 1 - exp (-t)) (Icc 0 5) ∨
     AntitoneOn (fun t : ℝ => 1 - exp (-t)) (Icc 0 5) :=
-  oneDirection (h := fun y => 1 - y) fun t _ => by simpa using ((hasDerivAt_neg t).exp).const_sub 1
+  oneDirection (h := fun y => 1 - y) fun t _ => Example.hardening t
+
+/-- Theorem 4, creep rate. The logarithm of the creep rate is `-10 X` for the same state. At the
+time 1 it is not below both values at the times 0 and 5. -/
+theorem Example.noMinimum_applied :
+    -10 * (1 - exp (-0)) ≤ -10 * (1 - exp (-1)) ∨ -10 * (1 - exp (-5)) ≤ -10 * (1 - exp (-1)) :=
+  noMinimum (X := fun t => 1 - exp (-t)) (h := fun y => 1 - y) (r := fun y => -10 * y)
+    (fun t _ => Example.hardening t) (.inr fun _ _ h => mul_le_mul_of_nonpos_left h (by norm_num))
+    zero_le_one (by norm_num)
 
 /-- Theorem 5. With the exponent 10 and no loss of strength, an increase of `ln σ` by 0.1 gives at
 most 1 in `ln R`. -/

@@ -52,7 +52,7 @@ $P_1,\ P_2$ | its values at the two stresses | 1/(h MPa$^k$)
 $\sigma_1,\ \sigma_2$ | the two stresses | MPa
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="StressExponentNotes.meanExponent"></status></p>
+<p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="StressExponentNotes.meanExponent StressExponentNotes.growthCase"></status></p>
 <lean name="StressExponentNotes.meanExponent"></lean>
 <figure data-figure="mean-exponent"></figure>
 <symbols>
@@ -136,7 +136,7 @@ $n_1,\ n_2$ | exponents of the two mechanisms of the example | none
 <eq>f = \int_0^\sigma\frac{\beta\,s^{\beta-1}}{s_{\mathrm m}^{\beta}}\,\dd s = \left(\frac{\sigma}{s_{\mathrm m}}\right)^{\beta}</eq>
 <p>They creep at the rate $\sigma^k$, apart from a constant. The remainder creeps slower by the factor $S$. The sum over all regions at uniform stress is then $\sigma^k\,[f+(1-f)/S]$.</p>
 <lean name="StressExponentNotes.boundedRate"></lean>
-<div class="statement"><h3>Statement 4. Exponent of a bounded distribution</h3><status kind="proved" by="StressExponent.spreadPassage"></status>
+<div class="statement"><h3>Statement 4. Exponent of a bounded distribution</h3><status kind="proved" by="StressExponent.spreadPassage StressExponentNotes.halfRange"></status>
 <p>Let $0\lt\sigma\lt s_{\mathrm m}$, $\beta>0$, $S>1$, $f=(\sigma/s_{\mathrm m})^\beta$, and let all regions have the same stress, so that</p>
 <eq id="e5">\rate = B\,\sigma^k\left[f+\frac{1-f}{S}\right]</eq>
 <p>Then</p>
@@ -167,7 +167,7 @@ $\beta$ | exponent of the distribution | none
 $w$ | weight of the regions with a strength below the stress in the change of the exponent | none
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved" by="StressExponentNotes.boundedIncrease"></status>
+<div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved" by="StressExponentNotes.boundedIncrease StressExponentNotes.boundedTwo StressExponentNotes.twoBounded"></status>
 <p>Under the conditions of statement 4 the exponent increases with stress:</p>
 <eq>\frac{\dd n}{\dd\ln\sigma} = \beta^2\,w\,(1-w) > 0</eq>
 <p>The creep rate [[:e5]] is the sum of two power laws with the exponents $k$ and $k+\beta$:</p>
@@ -191,7 +191,7 @@ $B$ | constant of the creep rate [[:e5]] | 1/(h MPa$^k$)
 <lean name="StressExponent.spreadPassage"></lean>
 
 <h2>Threshold stress and thermal activation</h2>
-<div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="StressExponent.threshold"></status>
+<div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="StressExponent.threshold StressExponent.heat"></status>
 <p><b>Threshold.</b> Let $\rate=B(\sigma-s)^k$ with $k>0$ and $0\lt s\lt\sigma$. Then</p>
 <eq id="e7">\begin{aligned} n &= \frac{k\,\sigma}{\sigma-s},\\ \frac{\dd n}{\dd\ln\sigma} &= -\,\frac{n\,(n-k)}{k}\lt 0\end{aligned}</eq>
 <p><b>Thermal activation.</b> Let $\rate=B\,\sigma^k\sinh y$ with $y=\sigma/s$ and $s>0$. Then</p>

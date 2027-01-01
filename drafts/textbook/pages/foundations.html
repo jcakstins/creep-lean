@@ -16,7 +16,7 @@
 <h3>Stress in a pipe</h3>
 <p>A pipe is cut in thought along a diameter. The pressure on the inner surface pushes the upper half upwards. The wall holds it with the stress $\sigma_{\mathrm{h}}$, a mean over the wall, on two cut surfaces of the width $w$.</p>
 <div class="statement"><h3>Hoop stress</h3><status kind="proved" by="Foundations.hoopStress"></status>
-<p>If the forces on the upper half are in equilibrium, then</p>
+<p>If the internal pressure and the stress in the wall are the only forces on the upper half and are in equilibrium, then</p>
 <eq id="e1">\sigma_{\mathrm{h}} = \frac{p\,d_{\mathrm{i}}}{2\,w}</eq></div>
 <p><b>Proof.</b> On a unit of length of the pipe, an element $\tfrac12 d_{\mathrm{i}}\,\dd\theta$ of the inner surface carries the force $p\,\tfrac12 d_{\mathrm{i}}\,\dd\theta$, of which the part $\sin\theta$ points upwards. The sum over the half circle balances the force in the two cut surfaces:</p>
 <eq>2\,w\,\sigma_{\mathrm{h}} = \int_0^{\pi} p\,\sin\theta\;\frac{d_{\mathrm{i}}}{2}\,\dd\theta = p\,d_{\mathrm{i}}</eq>
@@ -53,11 +53,11 @@ n
 <thead><tr><th>Result</th><th>Main conditions</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td><a href="creep-curve.html#two-tests">Stress exponent from two tests</a></td><td>Same material and temperature, one Norton law for both stresses</td><td><status kind="proved"></status></td></tr>
-<tr><td><a href="creep-curve.html#two-tests">Standard error of the exponent from a line through many tests</a></td><td>Straight line in logarithmic axes, independent errors with the mean zero and one standard deviation</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="creep-curve.html#two-tests">Standard error of the exponent from a line through many tests</a></td><td>Straight line in logarithmic axes, stresses without error, independent errors of $\ln\minrate$ with the mean zero and one standard deviation</td><td><status kind="proved"></status></td></tr>
 <tr><td><a href="creep-curve.html#activation">Activation energy from two temperatures</a></td><td>Same material and stress, exponential dependence on $1/T$ with one energy</td><td><status kind="proved"></status></td></tr>
 <tr><td><a href="creep-curve.html#life">Error of the life from an error of the stress</a></td><td>Norton law and Monkman-Grant relation with constant exponents</td><td><status kind="proved"></status></td></tr>
-<tr><td><a href="dislocation-creep.html">Exponent of 3</a></td><td>Dislocation density from elastic interaction, velocity proportional to the stress</td><td><status kind="proved"></status></td></tr>
-<tr><td><a href="crack-tip-fields.html#hrr">Exponent of the stress at a stationary crack tip</a></td><td>Steady power-law creep, $\Cstar$ not zero and equal on all small circles, a field of the order of a power of the distance</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="dislocation-creep.html">Exponent of 3</a></td><td>Relation of Orowan, dislocation density from elastic interaction, velocity proportional to the stress, constants that do not depend on the stress</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="crack-tip-fields.html#hrr">Exponent of the stress at a stationary crack tip</a></td><td>Steady power-law creep with $n>0$, $\Cstar$ not zero and equal on all small circles, stress and velocities near the tip that are powers of the distance</td><td><status kind="proved"></status></td></tr>
 <tr><td><a href="crack-tip-fields.html#growing">Exponent of the stress at a growing crack tip</a></td><td>Steady growth, elastic strain and power-law creep with $n>1$ and $n\ne3$, a field that is a power of the distance, a bound on the elastic energy near the tip, known exponents for the two limiting materials</td><td><status kind="proved"></status></td></tr>
 </tbody></table></div>
 

@@ -1,5 +1,5 @@
 <!-- known: d e i j -->
-<p class="lead">The elastic stress field of a dislocation contains no length of its own. An arrangement of dislocations can therefore be reduced in size, and the reduced copy moves in the same way at a higher stress. This page derives from it how the creep rate changes with stress, lengths and strengths, and why the stress exponent is $m+2$ if no length and no strength of the material enters. The derivation holds for straight, parallel dislocations in steady creep.</p>
+<p class="lead">The elastic stress field of a dislocation contains no length of its own. An arrangement of dislocations can therefore be reduced in size, and the reduced copy moves in the same way at a higher stress. This page derives from it how the creep rate changes with stress, lengths and strengths, and why the stress exponent is $m+2$ if no length and no strength of the material enters. The derivation holds for straight, parallel dislocations in steady creep without a process of fixed rate.</p>
 
 <h2>Situation</h2>
 <p>A square cell of the crystal contains straight, parallel edge dislocations. Each is pushed by the applied stress and by all others. Consider the same arrangement with all distances divided by a factor $c$, and apply $c$ times the stress. The question is how the two arrangements move.</p>
@@ -54,6 +54,7 @@ $s_j$ | characteristic strengths $s_1, s_2, \dots$ of the material, without the 
 </symbols>
 
 <h2>Conditions</h2>
+<p>A <b>history</b> is a motion from the time zero on in which each dislocation has the velocity of the law between the events. Up to each time the number of events is finite. None occurs at the time zero, and each is one that the law permits. Between them no event is necessary. The strain rate has an integral up to each time.</p>
 <div class="box"><h3>Condition 1: complete list</h3>
 <p>All stresses are multiplied by $c>0$: the applied stress and every $s_j$. All lengths are divided by $c$: the positions, the side of the cell and every $l_i$. The shear modulus, the Burgers vector and, for $m=1$, the mobility keep their values. Then, for every $c>0$,</p>
 <ul>
@@ -78,7 +79,7 @@ rho
 <lean name="StressExponentNotes.fixedScale"></lean>
 
 <h2>Scaled history</h2>
-<div class="statement"><h3>Scaled history</h3><status kind="proved" by="CreepExponent.IsHistory.zoom"></status>
+<div class="statement"><h3>Scaled history</h3><status kind="proved" by="CreepExponent.IsHistory.zoom CreepExponent.strain_quick"></status>
 <p>Let condition 1 hold, and let $\boldsymbol r_i(t)$ be a history at the stress $\sigma$ in a cell of the side $L$ with the lengths $l_i$ and strengths $s_j$. Then</p>
 <eq id="e5">\hat{\boldsymbol r}_i(t) = \frac1c\,\boldsymbol r_i\!\left(c^{\,m+1}t\right)</eq>
 <p>is a history at the stress $c\sigma$ in a cell of the side $L/c$ with the lengths $l_i/c$ and the strengths $c\,s_j$. Its strain is $\hat{\varepsilon}^{\mathrm c}(t) = c\;\strain(c^{\,m+1}t)$.</p></div>
@@ -154,7 +155,7 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 <lean name="CreepExponent.trade"></lean>
 
 <h2>Exponent without lengths and strengths</h2>
-<div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved" by="CreepExponent.natural"></status>
+<div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved" by="CreepExponent.natural StressExponentNotes.powerSlope"></status>
 <p>Let condition 1 hold with the power $m$. Let the creep rate [[:e4]] exist for all positive values of the stress, the lengths and the strengths, and let it not depend on the lengths and strengths, or let there be none. Then</p>
 <eq id="e7">\rate(\sigma) = B\,\sigma^{\,m+2}</eq>
 <p>with a constant $B$. If $B>0$, the stress exponent is $n=m+2$, and $n=3$ for a velocity proportional to the force.</p></div>
