@@ -5,9 +5,9 @@ public import StrengthEvolution.OneVariable
 /-!
 # Relaxation tests
 
-The rate of the stress with and without elastic follow-up, a case in which Theorem 3 of
-`strength-evolution` needs its condition, two relaxation tests at one stress, and the activation
-energy from two temperatures.
+The rate of the stress with and without elastic follow-up, a case in which
+`StrengthEvolution.constantRate` needs its condition, two relaxation tests at one stress, and the
+activation energy from two temperatures.
 -/
 
 open Real Set Filter
@@ -37,7 +37,7 @@ theorem stressRate {σ ε : ℝ → ℝ} {E r c t : ℝ} (hE : E ≠ 0) (hs : 0 
     HasDerivAt σ (-E * r) t ∧ HasDerivAt (fun u => log (σ u)) (-E * r / σ t) t := by
   simpa using followUp hE one_ne_zero hs (by simpa using sum) hε
 
-/-- Without a derivative of `ln σ` Theorem 3 of `strength-evolution` makes no statement. The law is
+/-- Without a derivative of `ln σ` `StrengthEvolution.constantRate` makes no statement. The law is
 `ln R = x ^ 3 - X` with `x = ln σ`, and the state `X = t` increases at the rate 1. There is a
 continuous stress history with the constant creep rate 1. At `t = 0` the exponent at constant state
 is 0 and the slope of the creep curve is `-1`. No slope `a` of `ln σ` satisfies `n a = -b`, and

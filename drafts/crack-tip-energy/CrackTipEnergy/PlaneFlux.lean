@@ -111,7 +111,7 @@ theorem polar_link (hr : 0 < r) (hκ : IsWeight κ κ₁ κ₂ H)
       setIntegral_congr_fun measurableSet_Ioi vanish]
     simp
 
-/-- **Theorem 3a.** The mean of the energy flux over the circles between `r/2` and `r` vanishes with
+/-- The mean of the energy flux over the circles between `r/2` and `r` vanishes with
 `r`. -/
 theorem meanFlux_tendsto_zero (h : IsPlaneEnvelope n R F T) (hc : IsPlaneCrack E ν A v n R F)
     (hκ : IsWeight κ κ₁ κ₂ H) (hE : 0 < E) (hA : 0 ≤ A) (hv : 0 < v) (hn : 3 ≤ n) (hR : 0 < R) :
@@ -201,7 +201,7 @@ theorem meanFlux_between (hκ : IsWeight κ κ₁ κ₂ H) (h0 : ∀ s, 0 ≤ κ
     · exact mul_le_mul_of_nonneg_left (hab ρ p1).2 p0
     · rw [p1, zero_mul, zero_mul]
 
-/-- **Theorem 3b.** If the energy flux has a limit at the tip, the limit is zero. -/
+/-- If the energy flux has a limit at the tip, the limit is zero. -/
 theorem planeFlux_limit_eq_zero (h : IsPlaneEnvelope n R F T) (hc : IsPlaneCrack E ν A v n R F)
     (hE : 0 < E) (hA : 0 ≤ A) (hv : 0 < v) (hn : 3 ≤ n) (hR : 0 < R) {G : ℝ}
     (hG : Tendsto (planeFlux E ν F) (𝓝[>] 0) (𝓝 G)) : G = 0 := by
@@ -219,7 +219,7 @@ theorem planeFlux_limit_eq_zero (h : IsPlaneEnvelope n R F T) (hc : IsPlaneCrack
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith [this.1], by linarith [this.2]⟩
 
-/-- **Theorem 3c.** If the energy flux does not increase towards the tip, it vanishes there. -/
+/-- If the energy flux does not increase towards the tip, it vanishes there. -/
 theorem planeFlux_tendsto_zero (h : IsPlaneEnvelope n R F T) (hc : IsPlaneCrack E ν A v n R F)
     (hE : 0 < E) (hA : 0 ≤ A) (hv : 0 < v) (hn : 3 ≤ n) (hR : 0 < R)
     (hm : MonotoneOn (planeFlux E ν F) (Ioo 0 R)) : Tendsto (planeFlux E ν F) (𝓝[>] 0) (𝓝 0) := by

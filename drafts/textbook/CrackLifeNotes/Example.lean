@@ -35,8 +35,8 @@ theorem Example.exact_time_applied :
       norm_num
 
 /-- With numbers: `C*` rises from 1 to 4 while the front sweeps the area 3, and `q = 1`. The
-integral of `1/C*` is `ln 4 = 1.39`. Theorem 1, which knows only the mean value 2.5 of `C*`, gives
-1.2. -/
+integral of `1/C*` is `ln 4 = 1.39`. `Growth.one_step`, which knows only the mean value 2.5 of `C*`,
+gives 1.2. -/
 theorem Example.one_front_applied :
     (3 : ℝ) ^ (1 + (1 : ℝ)) / (∫ x in (0 : ℝ)..3, (1 + x)) ^ (1 : ℝ)
       ≤ ∫ x in (0 : ℝ)..3, (1 + x) ^ (-(1 : ℝ)) ∧
@@ -156,7 +156,7 @@ theorem Example.le_root_applied : (1.8 : ℝ) ≤ 2 ^ (0.85 : ℝ) := by
   refine h.trans (le_of_eq ?_)
   norm_num
 
-/-- **Exercise on the bar with cracks** in N, mm and hours: the sum of Theorem 4 for the two steps,
+/-- **Exercise on the bar with cracks** in N, mm and hours: the sum of `bar_life` for the two steps,
 divided by `D S` with `S = 80`, is at least 612 000 hours. -/
 theorem flat_bar :
     let U := barPower 80 360000 (6.391 / 10 ^ 31) 10.18

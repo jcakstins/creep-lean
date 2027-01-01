@@ -7,9 +7,9 @@ public import StrengthEvolution.OneVariable
 /-!
 # Cases with numbers
 
-Theorems 1 to 11, each applied to a case in which all its conditions are met. In most of them the
-creep rate is `exp (10 x - X)` with the exponent 10 at constant state, `E = 1`, and the state `X`
-increases at the rate 3.
+The theorems of this library, each applied to a case in which all its conditions are met. In most of
+them the creep rate is `exp (10 x - X)` with the exponent 10 at constant state, `E = 1`, and the
+state `X` increases at the rate 3.
 -/
 
 open Real Set Filter
@@ -37,7 +37,7 @@ lemma Example.slow :
     HasDerivAt (fun u : ℝ => -u) (-1 * exp (rate (-(0 : ℝ), 873, 3 * 0)) / exp (-(0 : ℝ))) 0 := by
   simpa [rate] using (hasDerivAt_id' (0 : ℝ)).fun_neg
 
-/-- Theorem 1. The stress decreases and the temperature increases at the rate 1. -/
+/-- `chain`. The stress decreases and the temperature increases at the rate 1. -/
 theorem Example.chain_applied :
     HasDerivAt (fun u : ℝ => rate (-u, 873 + u, 3 * u)) (10 * -1 + 0 * 1 + -3) 0 :=
   chain (f := rate) (g := fun _ => 3) (x := fun u => -u) (τ := fun u => 873 + u)
@@ -47,7 +47,7 @@ theorem Example.chain_applied :
     (by simpa [rate] using ((hasDerivAt_id (-(0 : ℝ))).const_mul 10).sub_const (3 * 0))
     (by simpa [rate] using hasDerivAt_const (873 + 0 : ℝ) (0 : ℝ))
 
-/-- Theorem 2. In this state the exponent of relaxation is `10 + 3 = 13`. -/
+/-- `relaxation`. In this state the exponent of relaxation is `10 + 3 = 13`. -/
 theorem Example.relaxation_applied :
     HasDerivAt (fun u : ℝ => rate (-u, 873, 3 * u))
       ((10 - exp (-(0 : ℝ)) / 1 * -3) * (-1 * exp (rate (-(0 : ℝ), 873, 3 * 0)) / exp (-(0 : ℝ))))
@@ -58,7 +58,7 @@ theorem Example.relaxation_applied :
     (by simpa [rate] using ((hasDerivAt_id (-(0 : ℝ))).const_mul 10).sub_const (3 * 0))
     (by simpa [rate] using hasDerivAt_const (873 : ℝ) (0 : ℝ))
 
-/-- Theorem 3. At constant creep rate the logarithm of the stress increases by 0.3 per unit of
+/-- `constantRate`. At constant creep rate the logarithm of the stress increases by 0.3 per unit of
 strain, `10 · 0.3 = 3`. -/
 theorem Example.constantRate_applied : (10 : ℝ) * 0.3 = -(-3) :=
   constantRate (f := rate) (g := fun _ => 3) (x := fun u => 0.3 * u) (X := fun u => 3 * u)
@@ -68,8 +68,8 @@ theorem Example.constantRate_applied : (10 : ℝ) * 0.3 = -(-3) :=
     (by simpa [rate] using ((hasDerivAt_id ((0.3 : ℝ) * 0)).const_mul 10).sub_const (3 * 0))
     (by simpa [rate] using hasDerivAt_const (873 : ℝ) (0 : ℝ))
 
-/-- Theorem 8. The exponent 13 of the relaxation curve and the slope -3 of the creep curve give the
-exponent 10. -/
+/-- `equalState`. The exponent 13 of the relaxation curve and the slope -3 of the creep curve give
+the exponent 10. -/
 theorem Example.equalState_applied :
     (3 : ℝ) * 0 = 3 * 0 ∧ (10 : ℝ) = 13 + exp (-(0 : ℝ)) / 1 * -3 :=
   equalState (f := rate) (g := fun _ => 3) (x := fun u => -u) (X := fun u => 3 * u)
@@ -92,21 +92,21 @@ theorem Example.hardening (t : ℝ) :
     HasDerivAt (fun t : ℝ => 1 - exp (-t)) (1 - (1 - exp (-t))) t := by
   simpa using ((hasDerivAt_neg t).exp).const_sub 1
 
-/-- Theorem 4. This state changes in one direction. -/
+/-- `oneDirection`. This state changes in one direction. -/
 theorem Example.oneDirection_applied :
     MonotoneOn (fun t : ℝ => 1 - exp (-t)) (Icc 0 5) ∨
     AntitoneOn (fun t : ℝ => 1 - exp (-t)) (Icc 0 5) :=
   oneDirection (h := fun y => 1 - y) fun t _ => Example.hardening t
 
-/-- Theorem 4, creep rate. The logarithm of the creep rate is `-10 X` for the same state. At the
-time 1 it is not below both values at the times 0 and 5. -/
+/-- `oneDirection`, creep rate. The logarithm of the creep rate is `-10 X` for the same state. At
+the time 1 it is not below both values at the times 0 and 5. -/
 theorem Example.noMinimum_applied :
     -10 * (1 - exp (-0)) ≤ -10 * (1 - exp (-1)) ∨ -10 * (1 - exp (-5)) ≤ -10 * (1 - exp (-1)) :=
   noMinimum (X := fun t => 1 - exp (-t)) (h := fun y => 1 - y) (r := fun y => -10 * y)
     (fun t _ => Example.hardening t) (.inr fun _ _ h => mul_le_mul_of_nonpos_left h (by norm_num))
     zero_le_one (by norm_num)
 
-/-- Theorem 5. With the exponent 10 and no loss of strength, an increase of `ln σ` by 0.1 gives at
+/-- `noLoss`. With the exponent 10 and no loss of strength, an increase of `ln σ` by 0.1 gives at
 most 1 in `ln R`. -/
 theorem Example.noLoss_applied : (10 * 0.1 - 2) - (10 * 0 - 2) ≤ (10 : ℝ) * (0.1 - 0) :=
   noLoss (f := fun x y => 10 * x - y) (by norm_num) le_rfl (fun x a b h => sub_le_sub_left h _)
@@ -116,7 +116,7 @@ theorem Example.noLoss_applied : (10 * 0.1 - 2) - (10 * 0 - 2) ≤ (10 : ℝ) * 
         simpa using ((hasDerivAt_id' x).const_mul (10 : ℝ)).sub_const 2
       exact this.deriv.le)
 
-/-- Theorem 6. The states `exp (-u)` and `exp (-2 t)` with the law `X' = -D X` for `D = 1` and
+/-- `commonFactor`. The states `exp (-u)` and `exp (-2 t)` with the law `X' = -D X` for `D = 1` and
 `D = 2`. -/
 theorem Example.commonFactor_applied :
     ∀ t ∈ Icc (0 : ℝ) 5, exp (-(2 * t)) = exp (-(2 * t)) ∧
@@ -127,7 +127,7 @@ theorem Example.commonFactor_applied :
     (fun t _ => (((hasDerivAt_id' t).const_mul (2 : ℝ)).fun_neg).exp.congr_deriv (by simp; ring))
     (by norm_num)
 
-/-- Theorem 11. With `θ = 50`, `k = 3`, the exponents 14 of the rate and 2 of the product and the
+/-- `oneScale`. With `θ = 50`, `k = 3`, the exponents 14 of the rate and 2 of the product and the
 activation energies 600 and 100 in kJ/mol, the activation energy of the factor is
 `600 - 50 · 11 = 50`. -/
 theorem Example.line_applied : (100 : ℝ) = 50 * 2 ∧ (50 : ℝ) = 600 - 100 / 2 * (14 - 3) :=
@@ -138,15 +138,16 @@ theorem Example.line_applied : (100 : ℝ) = 50 * 2 ∧ (50 : ℝ) = 600 - 100 /
     ((line 2).congr_of_eventuallyEq (.of_forall fun x => by ring))
     ((line 100).congr_of_eventuallyEq (.of_forall fun v => by ring)) two_ne_zero
 
-/-- Theorem 7. With `k = 3` and the exponent 10, a strength that is lower by 1 % gives a creep rate
+/-- `initial`. With `k = 3` and the exponent 10, a strength that is lower by 1 % gives a creep rate
 that is higher by 7 %. -/
 theorem Example.initial_applied : HasDerivAt (fun y : ℝ => 0 + 3 * 1 + 7 * (1 - y)) (-(10 - 3)) 0 :=
   initial (F := fun z => 7 * z) (by fun_prop)
     (((((hasDerivAt_id' (1 : ℝ)).const_mul 3).const_add 0).add
       (((hasDerivAt_id' (1 : ℝ)).sub_const 0).const_mul 7)).congr_deriv (by norm_num))
 
-/-- Theorem 9. Two tests through the same point, with the states `3 u` and `3 (u - 1)` at the times
-0 and 1. The first has the exponent 13 there, and the second has this exponent and no other. -/
+/-- `sameExponent`. Two tests through the same point, with the states `3 u` and `3 (u - 1)` at the
+times 0 and 1. The first has the exponent 13 there, and the second has this exponent and no other.
+-/
 theorem Example.sameExponent_applied :
     ∃! r : ℝ, HasDerivAt (fun u : ℝ => rate (-(u - 1), 873, 3 * (u - 1)))
       (r * (-1 * exp (rate (-((1 : ℝ) - 1), 873, 3 * (1 - 1))) / exp (-((1 : ℝ) - 1)))) 1 := by
@@ -164,8 +165,8 @@ theorem Example.sameExponent_applied :
       slow (by simpa [rate] using move (F := fun u => -u) (hasDerivAt_neg 0)) (line 3)
       (move (line 3)) (by simp only [e]; exact (line (-13)).congr_deriv (by norm_num [rate])) second
 
-/-- Theorem 10. The state `1 - exp (-u)` of two tests with the law `dX/du = 1 - X`, at 773 and
-823 K. -/
+/-- `twoTemperatures`. The state `1 - exp (-u)` of two tests with the law `dX/du = 1 - X`, at 773
+and 823 K. -/
 theorem Example.twoTemperatures_applied :
     ∀ u ∈ Icc (0 : ℝ) 5, 1 - exp (-u) = 1 - exp (-u) ∧
     rate (-u, 823, 1 - exp (-u)) - rate (-u, 773, 1 - exp (-u))

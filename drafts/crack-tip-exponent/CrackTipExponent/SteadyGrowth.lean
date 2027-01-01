@@ -48,7 +48,7 @@ theorem variableGroup {L P : ℝ → ℝ} {d p X : ℝ} (hX : 0 < X) (hd : 0 ≤
   · rw [div_le_iff₀ hX]
     exact top X (right_mem_Icc.2 hX.le)
 
-/-- **Theorem D (steadily moving field).** The field moves with the tip at the speed `v`. At the
+/-- **Steadily moving field.** The field moves with the tip at the speed `v`. At the
 distance `r` ahead of the tip the stress is `s r ^ (-p)`. A material point at the distance `a - v t`
 from the tip has the creep strain `R r / (p v)` per unit of `ln σ`. -/
 theorem perStress {a v p s R : ℝ} {t : ℝ} (hv : 0 < v) (hp : 0 < p) (hs : 0 < s)

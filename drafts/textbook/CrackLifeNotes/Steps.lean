@@ -8,7 +8,7 @@ public import CrackLifeNotes.OneStep
 
 * `uneven`, `high`: estimates of the creep power with errors, and what the sum of the slopes makes
   of them.
-* `falling_slopes`: for slopes that fall, the sum of Theorem 2 can exceed the time.
+* `falling_slopes`: for slopes that fall, the sum of `Growth.life` can exceed the time.
 * `partition_error`, `sum_le_integral`: how far the sum lies below the exact time.
 * `step_error`: the same error for a crack tip parameter that is a power of the uncut share.
 * `root_le`, `le_root`: bounds of powers with a fraction as exponent, for the numbers of the text.
@@ -33,9 +33,10 @@ theorem uneven {q e : ℝ} (hq : 0 < q) (e0 : 0 < e) (e1 : e < 1 / 2) :
 def high (a c e Ω₀ : ℝ) (i : ℕ) : ℝ :=
   Ω₀ + c * a * if i = 0 then 0 else if i = 1 then 1 / 2 + e else 1
 
-/-- **Theorem 2 is false without the condition that the slopes do not fall.** A front at the
+/-- **`Growth.life` is false without the condition that the slopes do not fall.** A front at the
 constant `C* = c` grows by the area `a`. The estimate in the middle is too high by `e c a`. All
-other conditions of Theorem 2 hold. The sum over the two steps is longer than the true time `T`. -/
+other conditions of `Growth.life` hold. The sum over the two steps is longer than the true time `T`.
+-/
 theorem falling_slopes {D q S T c e : ℝ} (hD : 0 < D) (hq : 0 < q) (hS : 0 < S) (hT : 0 < T)
     (hc : 0 < c) (e0 : 0 < e) (e1 : e < 1 / 2) :
     let g := steady D q S T c hD.le hS.le hc
@@ -92,8 +93,8 @@ theorem step_width (i : ℕ) (w : ℝ) : ((i + 1 : ℕ) : ℝ) * w - i * w = w :
 
 /-- **Error of the sum over steps.** `C` is the crack tip parameter of a front as a function of the
 grown area. It is continuous and does not fall. `p i` is its mean value in step `i`, and no step is
-longer than `δ`. Then the sum of Theorem 2 differs from the integral, which is `D S` times the true
-time, by at most `δ (C(0)^(-q) - C(A)^(-q))`. -/
+longer than `δ`. Then the sum of `Growth.life` differs from the integral, which is `D S` times the
+true time, by at most `δ (C(0)^(-q) - C(A)^(-q))`. -/
 theorem partition_error {q A δ : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hC : ContinuousOn C (Icc 0 A))
     (mono : MonotoneOn C (Icc 0 A)) (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α)
     (αk : α k = A) (pos : 0 < C 0) (step : ∀ i < k, α (i + 1) - α i ≤ δ)
@@ -161,7 +162,8 @@ theorem partition_error {q A δ : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hC : Cont
   constructor <;> nlinarith [mul_le_mul_of_nonneg_right st d0, mul_le_mul_of_nonneg_left fu h0.le,
     mul_le_mul_of_nonneg_left fl h0.le, bf.1, bf.2]
 
-/-- **The sum of Theorem 2 is at most the integral.** `p i` is the mean value of `C` in step `i`. -/
+/-- **The sum of `Growth.life` is at most the integral.** `p i` is the mean value of `C` in step
+`i`. -/
 theorem sum_le_integral {q A : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hC : ContinuousOn C (Icc 0 A))
     (pos : ∀ x ∈ Icc 0 A, 0 < C x) (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α)
     (αk : α k = A) (mean : ∀ i < k, p i * (α (i + 1) - α i) = ∫ x in α i..α (i + 1), C x) :

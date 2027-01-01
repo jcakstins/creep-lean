@@ -30,7 +30,7 @@ theorem oneVariable {f g y₁ y₂ : ℝ → ℝ} {K : NNReal} {t : ℝ} (hf : L
 
 /-! ## Strength from particles -/
 
-/-- **Coarsening during the test.** In the class of Theorem 7 (e) of `stress-exponent`, two stresses
+/-- **Coarsening during the test.** In the class of `StressExponent.softening`, two stresses
 at one temperature give `ΔQ/Δn = (QD + β θ - Qc)/(k + β)`. If the activation energy `Qc` of the
 softening is not below that of the rate-controlling process, `QD`, this is not above the `θ` of the
 strength before softening. -/

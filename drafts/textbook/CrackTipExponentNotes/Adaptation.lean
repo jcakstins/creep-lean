@@ -27,7 +27,7 @@ theorem adaptation {n m h L R r p v : ℝ} (hr : 0 < r) (hp : 0 < p) (hv : 0 < v
   field_simp
   ring
 
-/-- **Linear adaptation satisfies the conditions of Theorem A on creep at constant stress.** `R` is
+/-- **Linear adaptation satisfies the conditions of `bounds` on creep at constant stress.** `R` is
 the creep rate. -/
 theorem linearLaw {h L R : ℝ} (hh : 0 ≤ h) (hR : 0 ≤ R) :
     (0 ≤ L → -(h * L * R) ≤ 0) ∧ (L < 0 → 0 ≤ -(h * L * R)) := by

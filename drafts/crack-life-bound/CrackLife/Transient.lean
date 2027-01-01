@@ -10,7 +10,7 @@ over the elastic strain, and its integral has a closed form.
 
 * `tip`, `longer`, `least`: the factor `C(t)/C*`, its effect on the time, and the least time.
 * `r5`, `Transient`: the factor on the growth law, and cracks that grow by this law.
-* `Transient.life`: Theorem 6, the least time with early and primary creep.
+* `Transient.life`: the least time with early and primary creep.
 * `Transient.flat`, `Transient.sharp`: a front at constant `C*`, for which the bound is reached.
 -/
 
@@ -129,7 +129,7 @@ theorem least_le {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s ≤ longer m �
   linarith
 
 /-- Without primary creep, early creep costs at most the redistribution time: the first bound of
-Theorem 6 is at least `s - τ`. -/
+`Transient.life` is at least `s - τ`. -/
 theorem sub_le_least {s : ℝ} (hs : 0 ≤ s) : s - τ ≤ least m τ s := by
   have hm0 : 0 < m := by linarith
   have h : (s ^ m) ^ (1 / m) ≤ (τ ^ m + s ^ m) ^ (1 / m) :=
@@ -224,7 +224,7 @@ theorem r5_int (hq : 0 < q) (q1 : q < 1) (hτ : 0 < τ) (hT : 0 ≤ T) (hm : Mea
     intervalIntegral.integral_of_le hT]
   exact (setIntegral_congr_fun measurableSet_Ioc same).symm
 
-/-- **Theorem 6 (early creep by the law of R5).** `s` is the least time of Theorem 2, for steady
+/-- **Early creep by the law of R5.** `s` is the least time of `Growth.life`, for steady
 creep from the start. With early creep the cracks need a time `T` with `H T ≥ least (1/(1-q)) τ s`,
 and so with `H T ≥ s - τ`. Without primary creep, `H T = T`. -/
 theorem life (e : Transient X D q S T m τ h H) (hD : 0 < D) (hq : 0 < q) (q1 : q < 1)
@@ -264,7 +264,7 @@ theorem life (e : Transient X D q S T m τ h H) (hD : 0 < D) (hq : 0 < q) (q1 : 
     linarith
   exact ⟨least_le (big hq q1) hτ s0 HT hs, sub_le_least (big hq q1) hτ s0⟩
 
-/-! ## The bound of Theorem 6 is reached -/
+/-! ## The bound of `Transient.life` is reached -/
 
 /-- `tip_int` for the factor `r5` with `h = 1`. -/
 theorem flat_int (hq : 0 < q) (q1 : q < 1) (hT : 0 ≤ T) (hτ : 0 < τ) :
@@ -342,8 +342,8 @@ theorem flat_area {D S c : ℝ} (hD : 0 ≤ D) (hS : 0 ≤ S) (hT : 0 ≤ T) (hq
     ← intervalIntegral.integral_of_le hT, (flat_int hq q1 hT hτ).2] at h
   exact h
 
-/-- **Theorem 6 cannot be improved**: it is applied here in one step to a front at a constant `C*`
-that grows by the law of R5, and gives exactly the time `T` that the front has needed. -/
+/-- **`Transient.life` cannot be improved**: it is applied here in one step to a front at a constant
+`C*` that grows by the law of R5, and gives exactly the time `T` that the front has needed. -/
 theorem sharp {D S c : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0 < T) (hq : 0 < q) (q1 : q < 1)
     (hτ : 0 < τ) (hc : 0 < c) :
     let e := flat D S T q τ c hD.le hS.le hT.le hq q1 hτ hc

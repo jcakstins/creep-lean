@@ -103,7 +103,7 @@ theorem Example.followUp_applied :
     (Eventually.of_forall fun u => by ring)
     (by simpa using (hasDerivAt_id' (0 : ℝ)).const_mul 0.01)).1
 
-/-- Theorem 2 of `strength-evolution` with numbers: the examples and exercises on the equation of
+/-- `StrengthEvolution.relaxation` with numbers: the examples and exercises on the equation of
 state and on relaxation. -/
 theorem Example.exponents_value :
     (10.69 : ℝ) < 10 - 80 / 68700 * (-600) ∧ (10 : ℝ) - 80 / 68700 * (-600) < 10.7 ∧
@@ -139,8 +139,8 @@ theorem Example.energyPerShift_value : (52 : ℝ) < 0.008314 * 10 * 0.05 / (1 / 
     (0.008314 : ℝ) * 10 * 0.05 / (1 / 773.15 - 1 / 823.15) < 54 := by
   constructor <;> norm_num
 
-/-- Stationary creep with `ln ε' = 10 ln σ + ln ρ`. In the relaxation test `ln σ = -u`, and the state
-`ln ρ = u ^ 2` has the rate zero at `u = 0`. The creep rate along this path has an exponent at
+/-- Stationary creep with `ln ε' = 10 ln σ + ln ρ`. In the relaxation test `ln σ = -u`, and the
+state `ln ρ = u ^ 2` has the rate zero at `u = 0`. The creep rate along this path has an exponent at
 `u = 0`, and it is the exponent 10 at constant state. -/
 theorem Example.stationary_applied (r : ℝ) :
     HasDerivAt (fun u : ℝ => 10 * -u + u ^ 2) (r * -1) 0 ↔ 10 = r := by

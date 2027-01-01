@@ -9,13 +9,14 @@ public import StressExponent.Example
 the logarithm of the creep rate in the logarithm of the stress. The apparent activation energy is
 `Q = Rg T² d(ln R)/dT` at a fixed stress.
 
-* `StressExponent/GeneralForm.lean`: Theorem 1, and the velocity law of the simulation.
-* `StressExponent/ActivationEnergy.lean`: Theorems 2 to 6, the exponent and the activation energy at
+* `StressExponent/GeneralForm.lean`: the general form of the creep rate, and the velocity law of the
+  simulation.
+* `StressExponent/ActivationEnergy.lean`: the exponent and the activation energy at
   one stress and temperature.
-* `StressExponent/TwoStresses.lean`: Theorem 7, their change from one stress to another.
-* `StressExponent/RapidChange.lean`: Theorems 13 and 14, a rapid change, a previous exposure and a
+* `StressExponent/TwoStresses.lean`: their change from one stress to another.
+* `StressExponent/RapidChange.lean`: a rapid change, a previous exposure and a
   strength that follows the stress.
-* `StressExponent/StressDependence.lean`: Theorems 8 to 12, the exponent as a function of the
+* `StressExponent/StressDependence.lean`: the exponent as a function of the
   stress.
 * `StressExponent/Example.lean`: the cases with numbers.
 

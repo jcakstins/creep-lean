@@ -5,8 +5,9 @@ public import Mathlib
 /-!
 # Dependence of the exponent on the stress at constant temperature
 
-The mean exponent of a transition (Theorem 8), distributions of strengths (Theorems 9 and 12),
-parallel mechanisms (Theorem 10), a threshold stress and thermal activation (Theorem 11).
+The mean exponent of a transition (`passage`), distributions of strengths (`spread` and
+`spreadPassage`), parallel mechanisms (`parallel`), a threshold stress and thermal activation
+(`threshold` and `heat`).
 -/
 
 open Real Set Filter MeasureTheory
@@ -16,7 +17,7 @@ open scoped Topology BigOperators
 
 namespace StressExponent
 
-/-- **Theorem 8.** Mean exponent of a transition. `f` is the logarithm of the rate as a function of
+/-- Mean exponent of a transition. `f` is the logarithm of the rate as a function of
 the logarithm of the stress. If the rate divided by `σ^k` is `p₁` at `σ₁` and `p₂` at `σ₂`, the
 exponent attains `k + ln(p₂/p₁)/ln(σ₂/σ₁)` between them. -/
 theorem passage {f : ℝ → ℝ} {k σ₁ σ₂ p₁ p₂ : ℝ} (h₁ : 0 < σ₁) (h : σ₁ < σ₂) (hp₁ : 0 < p₁)
@@ -36,7 +37,7 @@ theorem passage {f : ℝ → ℝ} {k σ₁ σ₂ p₁ p₂ : ℝ} (h₁ : 0 < σ
   field_simp
   ring
 
-/-- **Theorem 9.** Unbounded distribution of strengths. A region of strength `s` creeps at the rate
+/-- Unbounded distribution of strengths. A region of strength `s` creeps at the rate
 `σ^k φ(s/σ)`, and the density of regions is proportional to `s^(β-1)` for all `s > 0`. The sum of
 the rates is proportional to `σ^(k + β)`. If the integral on the right diverges, both sides are 0 in
 Lean and the statement is void. -/
@@ -54,7 +55,7 @@ theorem spread {k β : ℝ} (φ : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ) :
   rw [mul_rpow hσ.le hu.le, mul_div_cancel_left₀ _ hσ.ne', rpow_add hσ, rpow_sub_one hσ.ne']
   field_simp
 
-/-- **Theorem 12.** Bounded distribution of strengths. `σ = exp x`, and `exp m` is the highest
+/-- Bounded distribution of strengths. `σ = exp x`, and `exp m` is the highest
 strength. The fraction `p = (σ/exp m)^β` of the volume, for `x ≤ m`, creeps at the rate `σ^k` and
 the remainder slower by the factor `S`. The exponent is `k + β w` with `0 < w < 1`, and at least
 `k + β/2` above `exp m (S-1)^(-1/β)`. -/
@@ -105,7 +106,7 @@ theorem spreadPassage {k β S m x : ℝ} (hβ : 0 < β) (hS : 1 < S) :
       linarith
     nlinarith
 
-/-- **Theorem 10.** Parallel mechanisms with the rates `exp (f i)`. The exponent is the mean of
+/-- Parallel mechanisms with the rates `exp (f i)`. The exponent is the mean of
 their exponents, weighted by the rates. Its derivative is the weighted mean of their derivatives
 plus the weighted variance of their exponents. -/
 theorem parallel {I : Type*} [Fintype I] [Nonempty I] {f n c : I → ℝ → ℝ}
@@ -155,7 +156,7 @@ theorem parallel {I : Type*} [Fintype I] [Nonempty I] {f n c : I → ℝ → ℝ
     rw [e, eN]
     exact h2
 
-/-- **Theorem 11.** Threshold stress `s`: the exponent decreases with stress. `σ = exp x`. -/
+/-- Threshold stress `s`: the exponent decreases with stress. `σ = exp x`. -/
 theorem threshold {k s x : ℝ} (hk : 0 < k) (hs : 0 < s) (hx : s < exp x) :
     let n := fun x => k * exp x / (exp x - s)
     HasDerivAt (fun x => k * log (exp x - s)) (n x) x ∧
@@ -182,7 +183,7 @@ theorem threshold {k s x : ℝ} (hk : 0 < k) (hs : 0 < s) (hx : s < exp x) :
     have : 0 < n x * (k * s / (exp x - s)) / k := by positivity
     linarith
 
-/-- **Theorem 11.** Thermal activation, `R ∝ σ^k sinh(σ/s)`: the exponent increases with stress. -/
+/-- Thermal activation, `R ∝ σ^k sinh(σ/s)`: the exponent increases with stress. -/
 theorem heat {k s x : ℝ} (hs : 0 < s) :
     let y := fun x => exp x / s
     let n := fun x => k + y x * cosh (y x) / sinh (y x)

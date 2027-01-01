@@ -5,7 +5,7 @@ public import CreepExponent.Zoom
 /-!
 # The balance of the exponents
 
-Theorems 1 to 4 of `README.md`: the exponent of the stress, the exponents of the fixed lengths and
+The exponent of the stress, the exponents of the fixed lengths and
 those of the fixed strengths have a fixed sum.
 -/
 
@@ -18,7 +18,7 @@ namespace CreepExponent
 variable {E Ω ι κ : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
   [BorelSpace E] [MeasurableSpace Ω]
 
-/-- **Theorem 1.** `c` times the stress does the same as lengths `c` times as long and strengths `c`
+/-- `c` times the stress does the same as lengths `c` times as long and strengths `c`
 times as low, apart from the factor `c ^ (m + 2)`. -/
 theorem trade {A : Law E Ω ι κ} {m c σ r r' : ℝ} {l : ι → ℝ} {p : κ → ℝ} (hA : A.Covariant m)
     (hc : 0 < c) (h : BulkRate A (c * σ) l p r)
@@ -27,7 +27,7 @@ theorem trade {A : Law E Ω ι κ} {m c σ r r' : ℝ} {l : ι → ℝ} {p : κ 
   have := h'.zoom hA hc
   simpa [mul_div_cancel_left₀ _ hc.ne', mul_div_cancel₀ _ hc.ne'] using this
 
-/-- **Theorem 2.** Without fixed lengths and strengths the stress exponent is `m + 2`. It is enough
+/-- Without fixed lengths and strengths the stress exponent is `m + 2`. It is enough
 that the creep rate does not depend on them. -/
 theorem natural {A : Law E Ω ι κ} {m : ℝ} (hA : A.Covariant m) {R : ℝ → ℝ}
     (h : ∀ σ > 0, ∀ l : ι → ℝ, ∀ p : κ → ℝ, (∀ i, 0 < l i) → (∀ k, 0 < p k) →
@@ -40,7 +40,7 @@ theorem natural {A : Law E Ω ι κ} {m : ℝ} (hA : A.Covariant m) {R : ℝ →
   rw [mul_one] at this
   rw [this, mul_comm]
 
-/-- **Theorem 3.** If `c` times the stress makes creep `c ^ n` times as fast, then lengths `c` times
+/-- If `c` times the stress makes creep `c ^ n` times as fast, then lengths `c` times
 as long and strengths `c` times as low make it `c ^ (n - (m + 2))` times as fast at the same
 stress. -/
 theorem structure_pays {A : Law E Ω ι κ} {m n c σ r r' : ℝ} {l : ι → ℝ} {p : κ → ℝ}
@@ -57,7 +57,7 @@ the strengths. Its partial derivatives are the exponents that a creep test measu
 def logRate (R : ℝ → (ι → ℝ) → (κ → ℝ) → ℝ) (z : ℝ × (ι → ℝ) × (κ → ℝ)) : ℝ :=
   Real.log (R (Real.exp z.1) (fun i => Real.exp (z.2.1 i)) fun k => Real.exp (z.2.2 k))
 
-/-- **Theorem 4, the sum rule.** The stress exponent, plus the exponents of all strengths, minus the
+/-- **The sum rule.** The stress exponent, plus the exponents of all strengths, minus the
 exponents of all lengths, is `m + 2`. The creep rate has to exist and to be positive near `z` only.
 -/
 theorem sum_rule [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] {A : Law E Ω ι κ}

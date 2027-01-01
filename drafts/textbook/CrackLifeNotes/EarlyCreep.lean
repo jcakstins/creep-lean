@@ -10,7 +10,7 @@ public import CrackLifeNotes.Steps
 * `redistribution`: a bound of the redistribution time from the reference stress.
 * `least_self`, `primary_loss`, `double_rate`: what early and primary creep cost of the least time.
 * `least_anti`, `shorter_time`, `shorter_fails`: the least time as a function of the redistribution
-  time, and why the shorter time of primary creep must not be used in Theorem 6.
+  time, and why the shorter time of primary creep must not be used in `Transient.life`.
 -/
 
 open MeasureTheory Set
@@ -62,7 +62,7 @@ theorem tip_one {r : ℝ} (hr : 0 < r) : tip 1 r = 1 + 1 / r := by
   unfold tip
   rw [Real.rpow_one, add_sub_cancel_left, add_div, div_self hr.ne', add_comm]
 
-/-- The exponent `n + 1` is allowed in Theorem 6 exactly if `q ≤ n/(n+1)`. -/
+/-- The exponent `n + 1` is allowed in `Transient.life` exactly if `q ≤ n/(n+1)`. -/
 theorem covered {q n : ℝ} (hn : 0 < n) (q1 : q < 1) : 1 / (1 - q) ≤ n + 1 ↔ q ≤ n / (n + 1) := by
   rw [div_le_iff₀ (by linarith), le_div_iff₀ (by linarith)]
   constructor <;> intro h <;> nlinarith
@@ -104,7 +104,8 @@ theorem redistribution {A E n σ₀ σm T : ℝ} {σ h : ℝ → ℝ} (hA : 0 < 
 /-! ## The cost of early and primary creep -/
 
 /-- If the least time in steady creep is equal to the redistribution time, the first bound of
-Theorem 6 is the share `2^(1-q) - 1` of it. It is a bound of the time only without primary creep. -/
+`Transient.life` is the share `2^(1-q) - 1` of it. It is a bound of the time only without primary
+creep. -/
 theorem least_self {q τ : ℝ} (q1 : q < 1) (hτ : 0 < τ) :
     least (1 / (1 - q)) τ τ = (2 ^ (1 - q) - 1) * τ := by
   have h : 0 < 1 - q := by linarith
@@ -213,7 +214,8 @@ theorem least_anti {m τ τ' s : ℝ} (hm : 1 ≤ m) (hτ : 0 ≤ τ) (h : τ �
 /-- **Primary creep makes the redistribution time shorter.** The reference stress is constant, and
 the factor `h ≥ 1` of primary creep can be integrated. The accumulated creep strain reaches the
 elastic strain at a time `t`, at which the integral of `h` is `τ`. This is not later than `τ`, the
-time without primary creep. With `t` in place of `τ` the bound of Theorem 6 is at least as long. -/
+time without primary creep. With `t` in place of `τ` the bound of `Transient.life` is at least as
+long. -/
 theorem shorter_time {m τ s : ℝ} {h : ℝ → ℝ} (hm : 1 ≤ m) (hτ : 0 < τ) (hs : 0 ≤ s)
     (h1 : ∀ t ∈ Icc 0 τ, 1 ≤ h t) (hi : IntervalIntegrable h volume 0 τ) :
     ∃ t ∈ Ioc 0 τ, ∫ x in (0 : ℝ)..t, h x = τ ∧ least m τ s ≤ least m t s := by
@@ -230,11 +232,11 @@ theorem shorter_time {m τ s : ℝ} {h : ℝ → ℝ} (hm : 1 ≤ m) (hτ : 0 < 
     simp [hτ.ne] at k
   exact ⟨t, ⟨lt_of_le_of_ne ht.1 (Ne.symm t0), ht.2⟩, k, least_anti hm ht.1 ht.2 hs⟩
 
-/-- **The shorter time must not be used in Theorem 6.** One front at a constant `C*` grows by the
-formula of R5 with `q = 3/4` and the constant factor `h = 2` of primary creep. The redistribution
-time `τ` of secondary creep and the time of the same growth in steady creep are 1. The time with
-primary creep is then `1/2`. The bound of Theorem 6 with `1/2` in place of `τ` is longer than the
-integral of `h`, `2 T`. -/
+/-- **The shorter time must not be used in `Transient.life`.** One front at a constant `C*` grows by
+the formula of R5 with `q = 3/4` and the constant factor `h = 2` of primary creep. The
+redistribution time `τ` of secondary creep and the time of the same growth in steady creep are 1.
+The time with primary creep is then `1/2`. The bound of `Transient.life` with `1/2` in place of `τ`
+is longer than the integral of `h`, `2 T`. -/
 theorem shorter_fails : ∃ T : ℝ, 0 < T ∧
     ∫ t in (0 : ℝ)..T, (2 * tip (1 / (1 - 3 / 4)) (2 * t / 1)) ^ (3 / 4 : ℝ) = 1 ∧
       2 * T < least (1 / (1 - 3 / 4)) (1 / 2) 1 := by

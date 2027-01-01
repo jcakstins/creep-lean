@@ -7,8 +7,9 @@ public import Mathlib
 
 What is given in a creep test (`Setting`), the dislocations of a periodic cell (`State`), how they
 move and what can happen to them (`Law`), the motion from a start on (`IsHistory`), and the creep
-rate of the cell and of the material (`CreepRate`, `BulkRate`). `Law.Covariant` is condition 1 of
-`README.md`.
+rate of the cell and of the material (`CreepRate`, `BulkRate`). `Law.Covariant` is the
+condition on the law: with all stresses `c` times as high and all lengths `c` times as short, the
+velocities are `c ^ m` times as high.
 -/
 
 open MeasureTheory Set Filter Topology

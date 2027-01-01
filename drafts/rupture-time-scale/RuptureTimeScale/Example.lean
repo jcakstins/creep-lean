@@ -118,19 +118,19 @@ theorem damaging_rate {Dc Ds y : ℝ} (hc : 0 < Dc) (hD : 0 < Ds) (hy : 0 < y) :
     exact mul_le_mul_of_nonneg_left ((le_div_iff₀ (sqrt_pos.2 p)).2
       (mul_le_of_le_one_right (by positivity) l)) hc.le
 
-/-- Theorem A1. The test with the factors 1 gives that with the factors 4. -/
+/-- `timeScale`. The test with the factors 1 gives that with the factors 4. -/
 theorem Example.timeScale_applied :
     Test damaging (4 * 1) (4 * 1) 1 (fun t => damage 1 1 (4 * t))
       (fun t => 0.1 * 1 * (1 / 1) * damage 1 1 (4 * t)) (1 / (2 * 1 * 1 ^ 4) / 4) :=
   timeScale (by norm_num) (damaging_test 1 one_pos one_pos)
 
-/-- Theorem A2. The factors 1 and 4 at `σ/s = 1` give the times to rupture 1/2 and 1/8. -/
+/-- `commonFactor`. The factors 1 and 4 at `σ/s = 1` give the times to rupture 1/2 and 1/8. -/
 theorem Example.commonFactor_applied : (1 : ℝ) * (1 / 2) = 4 * (1 / 8) := by
   have a := (commonFactor one_pos (by norm_num : (0 : ℝ) < 4) (damaging_regular 1)
     (damaging_test 1 one_pos one_pos) (damaging_test 4 (by norm_num) one_pos)).1
   norm_num at a ⊢
 
-/-- Theorem A3. All stresses and temperatures, the factor `10¹⁴ exp (-300/(R T))` and the strength
+/-- `oneFactor`. All stresses and temperatures, the factor `10¹⁴ exp (-300/(R T))` and the strength
 `10 exp (20/(R T))`, with `R T` in kJ/mol. -/
 theorem Example.oneFactor_applied :
     ∃ τ ρ : ℝ → ℝ, ∀ p ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
@@ -154,8 +154,8 @@ theorem Example.oneFactor_applied :
     (fun p hp => damaging_test _ (by positivity) (div_pos hp.1 (by positivity)))
     (fun p hp => damaging_rate (by positivity) (by positivity) (div_pos hp.1 (by positivity)))
 
-/-- Theorem D1. The creep rate has the factors 1 and 3, the damage the factors 1 and 2. The times to
-rupture are 1/2 and 1/4. -/
+/-- `twoFactors`. The creep rate has the factors 1 and 3, the damage the factors 1 and 2. The times
+to rupture are 1/2 and 1/4. -/
 theorem Example.twoFactors_applied : (1 : ℝ) * (1 / 2) = 2 * (1 / 4) := by
   have a := (twoFactors damaging_strainless one_pos two_pos (damaging_regular 1)
     (damaging_test 1 one_pos one_pos) (damaging_test 3 two_pos one_pos)).1
@@ -185,7 +185,7 @@ theorem life_scaled (Q : ℝ) {A σ : ℝ} (k : ℕ) (v : ℝ) (hA : 0 < A) (hσ
       (fun σ v => 1 / (1 / power Q A k σ v)) σ v := by
   simpa only [one_div_one_div] using power_scaled Q k v hA hσ
 
-/-- Theorem B1. The exponent is `k` and the activation energy `Q + 20 k`. -/
+/-- `apparent`. The exponent is `k` and the activation energy `Q + 20 k`. -/
 theorem power_apparent (Q : ℝ) {A σ : ℝ} (k : ℕ) (v : ℝ) (hA : 0 < A) (hσ : 0 < σ) :
     Apparent (power Q A k) σ v k (Q + 20 * k) := by
   have y0 : 0 < σ / exp (20 * v) := div_pos hσ (exp_pos _)
@@ -207,7 +207,7 @@ theorem life_apparent (Q : ℝ) {A σ : ℝ} (k : ℕ) (v : ℝ) (hA : 0 < A) (h
 theorem smooth (A : ℝ) (k : ℕ) (y : ℝ) : DifferentiableAt ℝ (fun y : ℝ => A * y ^ k) y := by
   fun_prop
 
-/-- Theorem A5. All tests on the steel of the examples at positive stresses, with two factors, near
+/-- `fromTests`. All tests on the steel of the examples at positive stresses, with two factors, near
 100 MPa and 873 K. -/
 theorem Example.fromTests_applied :
     ∃ Φ Θ : ℝ → ℝ, Scaled (fun w => exp (-300 * w)) (fun w => exp (20 * w)) Φ
@@ -236,8 +236,8 @@ theorem Example.inTemperature_applied :
   (inTemperature (by norm_num) (by norm_num)).1
     (((hasDerivAt_id' _).const_mul (-400 : ℝ)).congr_deriv (mul_one _))
 
-/-- Theorem B2. One factor with 300 kJ/mol: the apparent activation energies are 400 and 380 kJ/mol,
-and `20 = 20 (5 - 4)`. -/
+/-- `difference`. One factor with 300 kJ/mol: the apparent activation energies are 400 and 380
+kJ/mol, and `20 = 20 (5 - 4)`. -/
 theorem Example.difference_applied :
     (400 : ℝ) - 380 = 20 * (5 - 4) ∧ ((20 : ℝ) ≠ 0 → ((400 : ℝ) = 380 ↔ (5 : ℝ) = 4)) := by
   have a := power_apparent 300 (A := 0.1) (σ := 100) 5 0.1378 (by norm_num) (by norm_num)
@@ -247,7 +247,7 @@ theorem Example.difference_applied :
     (linear _ _) a b
   norm_num at c ⊢
 
-/-- Theorem B3. The same steel at 100 and 200 MPa. -/
+/-- `sameRatio`. The same steel at 100 and 200 MPa. -/
 theorem Example.power_apparent_applied :
     ((400 : ℝ) - 380) / (5 - 4) = 20 ∧ ((400 : ℝ) - 380) / (5 - 4) = 20 := by
   have a := fun (σ : ℝ) (h : 0 < σ) => power_apparent 300 (A := 0.1) 5 0.1378 (by norm_num) h
@@ -260,8 +260,8 @@ theorem Example.power_apparent_applied :
     (a 200 (by norm_num)) (b 200 (by norm_num)) (by norm_num) (by norm_num)
   norm_num at c ⊢
 
-/-- Theorem B4. Along constant `σ/s` the activation energies of the creep rate and of `1/tr` are
-both 300 kJ/mol. -/
+/-- `constantRatio`. Along constant `σ/s` the activation energies of the creep rate and of `1/tr`
+are both 300 kJ/mol. -/
 theorem Example.constantRatio_applied :
     HasDerivAt (fun w => log (power 300 0.1 5 (100 / exp (20 * 0.1378) * exp (20 * w)) w))
       (-300) 0.1378 ∧
@@ -272,7 +272,7 @@ theorem Example.constantRatio_applied :
     constantRatio (life_scaled (σ := 100) 300 4 _ (by norm_num) (by norm_num)) (by fun_prop)
       (linear _ _)⟩
 
-/-- Theorem B4 with a modulus that is 500 times the strength. -/
+/-- `constantRatio` with a modulus that is 500 times the strength. -/
 theorem Example.constantModulusRatio_applied :
     HasDerivAt (fun w =>
       log (power 300 0.1 5 (100 / (500 * exp (20 * 0.1378)) * (500 * exp (20 * w))) w))
@@ -281,7 +281,7 @@ theorem Example.constantModulusRatio_applied :
     (power_scaled (σ := 100) 300 5 _ (by norm_num) (by norm_num)) (.of_forall fun w => by ring)
     (by fun_prop) (linear _ _)
 
-/-- Theorem C1. The steel of the examples at `σ/s = 1` with the factors 16 and 1: minimum creep
+/-- `shift`. The steel of the examples at `σ/s = 1` with the factors 16 and 1: minimum creep
 rates 1.6 and 0.1, times to rupture 1/32 and 1/2. For `m = 3/4` the two values of `r^m tr` have the
 ratio `16^(-1/4) = 1/2`. -/
 theorem Example.shift_applied :
@@ -289,14 +289,14 @@ theorem Example.shift_applied :
       = (16 / 1) ^ (3 / 4 - 1 : ℝ) :=
   shift _ (by norm_num) one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- The ratio of Theorem C1 as a number. -/
+/-- The ratio of `shift` as a number. -/
 theorem Example.power_value : ((16 : ℝ) / 1) ^ (3 / 4 - 1 : ℝ) = 1 / 2 := by
   rw [show (16 : ℝ) / 1 = 2 ^ (4 : ℝ) by norm_num, ← rpow_mul two_pos.le]
   norm_num [rpow_neg_one]
 
-/-- Theorem C2. A test with the factor 2 has the creep rate 0.2 and the life 1/4. A second test at
-the same `σ/s` has the factor `D`, the creep rate `0.1 D` and the life `1/(2 D)`. One relation with
-`m = 4/5` contains both only for `D = 2`. -/
+/-- `equalFactors`. A test with the factor 2 has the creep rate 0.2 and the life 1/4. A second test
+at the same `σ/s` has the factor `D`, the creep rate `0.1 D` and the life `1/(2 D)`. One relation
+with `m = 4/5` contains both only for `D = 2`. -/
 theorem Example.equalFactors_applied :
     ∃! D : ℝ, 0 < D ∧ (0.1 * D) ^ (4 / 5 : ℝ) * (1 / (2 * D)) = 0.2 ^ (4 / 5 : ℝ) * (1 / 4) := by
   refine ⟨2, ⟨two_pos, by norm_num⟩, fun D ⟨hD, same⟩ => ?_⟩
@@ -304,7 +304,7 @@ theorem Example.equalFactors_applied :
     (by positivity) (by positivity) (by field_simp; norm_num) (by field_simp; norm_num)
     (by norm_num) same rfl
 
-/-- Theorem C3. Damage and creep with the factors 16 and 1 at two temperatures. -/
+/-- `excluded`. Damage and creep with the factors 16 and 1 at two temperatures. -/
 theorem Example.excluded_applied :
     ¬ ∃ C, (0.1 * 16 * 1 ^ 5 : ℝ) ^ (4 / 5 : ℝ) * (1 / (2 * 16 * 1 ^ 4)) = C ∧
     (0.1 * 1 * 1 ^ 5 : ℝ) ^ (4 / 5 : ℝ) * (1 / (2 * 1 * 1 ^ 4)) = C :=
@@ -317,8 +317,8 @@ theorem Example.activated_applied :
     10 ^ 14 * exp (-300 / (0.0083145 * 873)) ≠ 10 ^ 14 * exp (-300 / (0.0083145 * 923)) :=
   activated (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- Theorem D2. Creep with 300 and damage with 240 kJ/mol: the apparent activation energies are 400
-and 320 kJ/mol. -/
+/-- `twoEnergies`. Creep with 300 and damage with 240 kJ/mol: the apparent activation energies are
+400 and 320 kJ/mol. -/
 theorem Example.power_apparent_applied_2 :
     (400 : ℝ) = 300 + 20 * 5 ∧ (320 : ℝ) = 240 + 20 * 4 ∧
     (400 : ℝ) - 320 = 300 - 240 + 20 * (5 - 4) := by
@@ -329,7 +329,7 @@ theorem Example.power_apparent_applied_2 :
     (linear _ _) (linear _ _) a b
   norm_num at c ⊢
 
-/-- Theorem D3. The slope along temperature at constant `σ/s` is `-240/300`. -/
+/-- `slopeTemperature`. The slope along temperature at constant `σ/s` is `-240/300`. -/
 theorem Example.slopeTemperature_applied :
     Tendsto (fun w =>
       (log (1 / power 240 2 4 (100 / exp (20 * 0.1378) * exp (20 * w)) w)
@@ -342,7 +342,7 @@ theorem Example.slopeTemperature_applied :
     (life_scaled (σ := 100) 240 4 _ (by norm_num) (by norm_num)) (by fun_prop) (linear _ _)
     (linear _ _) (by norm_num)
 
-/-- Theorem D4. The slope along stress is `-4/5`. -/
+/-- `slopeStress`. The slope along stress is `-4/5`. -/
 theorem Example.slopeStress_applied :
     Tendsto (fun x => (log (1 / power 240 2 4 (exp x) 0.1378) - log (1 / power 240 2 4 100 0.1378))
       / (log (power 300 0.1 5 (exp x) 0.1378) - log (power 300 0.1 5 100 0.1378))) (𝓝[≠] (log 100))
@@ -351,7 +351,7 @@ theorem Example.slopeStress_applied :
     (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress
     (life_apparent 240 4 _ (by norm_num) (by norm_num)).stress (by norm_num)
 
-/-- Theorem D4, constant stress. The slope along temperature at 100 MPa is
+/-- `slopeStress`, constant stress. The slope along temperature at 100 MPa is
 `-(240 + 20 · 4)/(300 + 20 · 5) = -320/400`. -/
 theorem Example.slopeConstantStress_applied :
     Tendsto (fun w => (log (1 / power 240 2 4 100 w) - log (1 / power 240 2 4 100 0.1378))
@@ -374,8 +374,8 @@ theorem onOneLine {σ : ℝ} (hσ : 0 < σ) (Q₁ Q₂ m v : ℝ) (k j : ℕ) (h
   rw [mul_rpow (exp_pos _).le (by positivity), mul_rpow (by norm_num) (by positivity), e₁, e₂]
   field_simp
 
-/-- Theorem D5. Creep with 300 and damage with 240 kJ/mol, the exponents 5 and 4, and one relation
-with `m = 4/5`. -/
+/-- `oneExponent`. Creep with 300 and damage with 240 kJ/mol, the exponents 5 and 4, and one
+relation with `m = 4/5`. -/
 theorem Example.oneExponent_applied : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 5 = 4 / 5 := by
   have a := (oneExponent (tr := fun σ v => 1 / power 240 2 4 σ v) (m := 4 / 5)
     (C := 0.1 ^ (4 / 5 : ℝ) / 2) (σ := 100)
@@ -388,7 +388,8 @@ theorem Example.oneExponent_applied : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 
     (by norm_num) (by norm_num)
   norm_num at a ⊢
 
-/-- Theorem D6. One factor with 300 kJ/mol, the exponent 5 for both rates, and `r tr` constant. -/
+/-- `oneFactorExponent`. One factor with 300 kJ/mol, the exponent 5 for both rates, and `r tr`
+constant. -/
 theorem Example.oneFactorExponent_applied : (1 : ℝ) = 1 ∧ ((5 : ℕ) : ℝ) = (5 : ℕ) :=
   oneFactorExponent (tr := fun σ v => 1 / power 300 2 5 σ v) (m := 1) (C := 0.1 ^ (1 : ℝ) / 2)
     (σ := 100) (power_scaled 300 (A := 0.1) 5 0.1378 (by norm_num) (by norm_num))

@@ -7,8 +7,8 @@ public import CrackLifeNotes.Triangle
 # A mesh of triangles and a stress in equilibrium
 
 The program for the bounds of the creep power gives a stress that is linear in each triangle. This
-file proves that such a stress is in equilibrium in the sense of Theorem 3, if it meets the
-conditions that the program checks.
+file proves that such a stress is in equilibrium in the sense of `Balances`, if it meets
+the conditions that the program checks.
 
 * `Mesh`, `Side`, `Kind`: a mesh in plane strain, in plane stress or of a body of revolution.
 * `Mesh.Moves`, `Mesh.motions`: the velocities that the supports and the cracks allow.
@@ -424,7 +424,7 @@ theorem outer_power {P : Field I} (hP : M.Balanced P) (W : M.Moves) (d : Fin 2) 
     simp only [W.tied h hh d g hs t (on ▸ ht)]
     ring
 
-/-- **The field that the program computes is in equilibrium** in the sense of Theorem 3: in every
+/-- **The field that the program computes is in equilibrium** in the sense of `Balances`: in every
 motion of the body its power is that of the loads. Nothing is asked of the size or the shape of the
 triangles. -/
 theorem balances [MeasurableSpace I] [MeasurableSingletonClass I] {P : Field I}

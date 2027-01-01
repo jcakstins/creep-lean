@@ -10,9 +10,9 @@ fronts release. The grown area, the time and the creep power are then related.
 
 * `young_core`, `point_bound`: the inequality at one point of a front.
 * `Growth`: growing cracks. `Growth.area` is the grown area.
-* `Growth.one_step`: Theorem 1, the grown area against the time and the rise of the creep power.
-* `Growth.steps`, `Growth.life`: Theorem 2, the same in steps of the time and of the grown area.
-* `steady`, `steady_sharp`: a front at constant `C*`, for which Theorem 1 is an equality.
+* `Growth.one_step`: the grown area against the time and the rise of the creep power.
+* `Growth.steps`, `Growth.life`: the same in steps of the time and of the grown area.
+* `steady`, `steady_sharp`: a front at constant `C*`, for which `Growth.one_step` is an equality.
 * `Growth.scale`, `sum_scale`: a factor on the creep power.
 -/
 
@@ -156,7 +156,7 @@ theorem Growth.power_mono (g : Growth X D q S T) {a b : ℝ} (ha : 0 ≤ a) (hab
     integral_nonneg fun z => mul_nonneg (g.C_nonneg z) (g.v_nonneg z)
   linarith [g.balance a b ha hab hb]
 
-/-- **Theorem 1.** The area grown in the time `T`, to the power `1 + q`, is at most
+/-- The area grown in the time `T`, to the power `1 + q`, is at most
 `D S T` times the rise of the creep power to the power `q`. -/
 theorem Growth.one_step (g : Growth X D q S T) (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S)
     (hT : 0 ≤ T) : g.area T ^ (1 + q) ≤ D * S * T * (g.Ω T - g.Ω 0) ^ q := by
@@ -209,7 +209,7 @@ theorem abel (w η : ℕ → ℝ) (m : ℕ) :
     rw [Finset.sum_range_succ, ih, Finset.sum_range_succ]
     ring
 
-/-- **Theorem 2 (steps).** `t i` are times, `U i` is an upper bound of the creep power at `t i` for
+/-- **Steps.** `t i` are times, `U i` is an upper bound of the creep power at `t i` for
 `i ≥ 1` and a lower bound at the start, and `p i` is the slope of `U` against the grown area in step
 `i`. If the slopes do not fall, the time is at least the sum of `area grown / (D S (p i)^q)`. -/
 theorem Growth.steps (g : Growth X D q S T) (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S)
@@ -321,7 +321,7 @@ theorem Growth.area_continuousOn (g : Growth X D q S T) : ContinuousOn g.area (I
         simp [indicator, mem_prod, not_le.2 ht]
   exact main.congr eqa (eqa s hs)
 
-/-- **Theorem 2, by areas.** `α 0 = 0 < α 1 < … < α k` are grown areas, `U i` bounds the creep power
+/-- **By areas.** `α 0 = 0 < α 1 < … < α k` are grown areas, `U i` bounds the creep power
 from above whenever the grown area is `α i` (`i ≥ 1`), and `U 0` bounds it from below at the start.
 If the slopes `p i` of `U` do not fall and the cracks have grown by `α k` within `T`, then
 `T ≥ Σ (α (i+1) - α i) / (D S (p i)^q)`. -/
@@ -398,7 +398,7 @@ theorem steady_area {D q S T c : ℝ} (hD : 0 ≤ D) (hS : 0 ≤ S) (hc : 0 < c)
   rw [ENNReal.toReal_ofReal hS, ENNReal.toReal_ofReal (by linarith), sub_zero]
   ring
 
-/-- **The bound is the best possible**: at constant `C*`, Theorem 1 is an equality. -/
+/-- **The bound is the best possible**: at constant `C*`, `Growth.one_step` is an equality. -/
 theorem steady_sharp {D q S T c : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0 < T) (hc : 0 < c) :
     let g := steady D q S T c hD.le hS.le hc
     g.area T ^ (1 + q) = D * S * T * (g.Ω T - g.Ω 0) ^ q := by
@@ -436,7 +436,7 @@ def Growth.scale (g : Growth X D q S T) {c : ℝ} (hc : 0 < c) :
     rw [integral_const_mul]
     linarith
 
-/-- A factor `r` on all slopes `p i` is a factor `r ^ (-q)` on the sum of Theorem 2. -/
+/-- A factor `r` on all slopes `p i` is a factor `r ^ (-q)` on the sum of `Growth.life`. -/
 theorem sum_scale {r q : ℝ} (hr : 0 < r) (k : ℕ) (δ p : ℕ → ℝ) (hp : ∀ i < k, 0 ≤ p i) :
     ∑ i ∈ Finset.range k, δ i * (r * p i) ^ (-q)
       = r ^ (-q) * ∑ i ∈ Finset.range k, δ i * p i ^ (-q) := by

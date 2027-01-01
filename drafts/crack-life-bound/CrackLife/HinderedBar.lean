@@ -12,7 +12,7 @@ first axis.
 * `squeeze`, `walled`: the stretching without strain along the second axis, and its stress.
 * `le_creepPower_walled`, `creepPower_walled_le`, `creepPower_walled_bundle`: the estimates of the
   creep power.
-* `walled_life`, `partly_walled_life`, `walled_life_free`: Theorem 4 with these estimates.
+* `walled_life`, `partly_walled_life`, `walled_life_free`: `bar_life` with these estimates.
 * `wall_gain`: the effect of the factor on the least time.
 -/
 
@@ -139,7 +139,7 @@ def wallStrips (F : Measure Y) (P : ℝ) (Z : Set Y) (x : Y × ℝ) : Tensor := 
   classical exact if x.1 ∈ Z then 0 else walled (P / F.real Zᶜ)
 
 /-- **Hindered contraction, upper estimate.** With any cracks the creep power is at most
-`(√3/2)^(n+1)` times the estimate of Theorem 3a. -/
+`(√3/2)^(n+1)` times the estimate of `creepPower_bar_le`. -/
 theorem creepPower_walled_le (hA : 0 ≤ A) (hn : 0 ≤ n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y}
     (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) {K : Set (Motion (Y × ℝ) Tensor)}
     (hK : ∀ m ∈ K, IsAxial F H P Z m ∧ ∀ x, m.rate x (1, 1) = 0) :
@@ -167,7 +167,7 @@ theorem creepPower_walled_le (hA : 0 ≤ A) (hn : 0 ≤ n) (hH : 0 < H) (hP : 0 
 
 /-- For a bundle of wires that have no strain along the second axis and are free to contract along
 the first, of which the cracks cut some, the creep power is `(√3/2)^(n+1)` times the estimate of
-Theorem 3a for the area that is not cut. -/
+`creepPower_bar_le` for the area that is not cut. -/
 theorem creepPower_walled_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y}
     (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) :
     creepPower (bar F H) (norton A n) {m | IsAxial F H P Z m ∧ ∀ x, m.rate x (1, 1) = 0}
@@ -180,8 +180,8 @@ theorem creepPower_walled_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 
 
 /-! ## The least time of growth -/
 
-/-- **Theorem 4 with hindered contraction.** No motion has a strain along the second axis, and the
-uniform stretching without this strain is possible. Then Theorem 4 holds if the constant `A` of the
+/-- **`bar_life` with hindered contraction.** No motion has a strain along the second axis, and the
+uniform stretching without this strain is possible. Then `bar_life` holds if the constant `A` of the
 creep law is multiplied by `(√3/2)^(n+1)` in all estimates. -/
 theorem walled_life {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Growth X D q S T)
     (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)
@@ -210,8 +210,8 @@ theorem walled_life {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Gr
   · rw [hΩ t ht]
     exact (creepPower_walled_le hA.le hn.le hH hP (hZ t ht) h (hK t ht)).1
 
-/-- **Theorem 4 with contraction that is hindered in part.** Motions may have a strain along the
-second axis. The uniform stretching without this strain is possible. Then Theorem 4 holds if the
+/-- **`bar_life` with contraction that is hindered in part.** Motions may have a strain along the
+second axis. The uniform stretching without this strain is possible. Then `bar_life` holds if the
 estimate at the start is multiplied by `(√3/2)^(n+1)`. -/
 theorem partly_walled_life {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Growth X D q S T)
     (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)
@@ -246,10 +246,10 @@ theorem wall_gain {q : ℝ} (k : ℕ) (δ p : ℕ → ℝ) (hp : ∀ i < k, 0 �
       = wallFactor n ^ (-q) * ∑ i ∈ Finset.range k, δ i * p i ^ (-q) :=
   sum_scale (wallFactor_pos n) k δ p hp
 
-/-- **Theorem 4 with the estimates for free contraction is on the safe side if no motion has a
+/-- **`bar_life` with the estimates for free contraction is on the safe side if no motion has a
 strain along the second axis.** The conditions are those of `walled_life`, and the estimates are
-those of Theorem 4 without the factor. The factor `c ≤ 1` is missing in all slopes, which only makes
-the sum shorter. -/
+those of `bar_life` without the factor. The factor `c ≤ 1` is missing in all slopes, which only
+makes the sum shorter. -/
 theorem walled_life_free {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Growth X D q S T)
     (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)
     (hP : 0 ≤ P) (Z : ℝ → Set Y) (K : ℝ → Set (Motion (Y × ℝ) Tensor))

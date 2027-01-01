@@ -5,8 +5,8 @@ public import StressExponent.ActivationEnergy
 /-!
 # Two stresses at one temperature
 
-How the apparent activation energy changes with the stress exponent from one stress to another
-(Theorem 7): one strength, bypass by thermal activation, two parallel mechanisms, several strengths,
+How the apparent activation energy changes with the stress exponent from one stress to another:
+one strength, bypass by thermal activation, two parallel mechanisms, several strengths,
 and a strength that depends on the duration of the test.
 -/
 
@@ -19,7 +19,7 @@ namespace StressExponent
 
 variable {K : Type*} [Fintype K]
 
-/-- **Theorem 7 (a).** One strength, at the same temperature and at two stresses. The change of the
+/-- One strength, at the same temperature and at two stresses. The change of the
 activation energy is `θ` times the change of the exponent, whatever `k`, `QD` and `F` are. -/
 theorem twoStressesLine {k : ℝ} {d s F : ℝ → ℝ} {x₁ x₂ T Rg QD θ n₁ n₂ Q₁ Q₂ : ℝ} (hR : Rg ≠ 0)
     (hT : T ≠ 0) (hF₁ : DifferentiableAt ℝ F (x₁ - s T)) (hF₂ : DifferentiableAt ℝ F (x₂ - s T))
@@ -29,7 +29,7 @@ theorem twoStressesLine {k : ℝ} {d s F : ℝ → ℝ} {x₁ x₂ T Rg QD θ n�
     Q₂ - Q₁ = θ * (n₂ - n₁) := by
   linarith [line hR hT hF₁ hd hs h₁, line hR hT hF₂ hd hs h₂]
 
-/-- **Theorem 7 (b).** Thermally activated bypass, at the same temperature and at two stresses. If
+/-- Thermally activated bypass, at the same temperature and at two stresses. If
 the activation free energy at `x₂` is not higher than at `x₁`, the change of the activation energy
 is not above `θ` times the change of the exponent, whatever the prefactor, `k`, `Q₀` and `g` are. -/
 theorem twoStressesBarrier {k a v : ℝ} {d S g : ℝ → ℝ} {x₁ x₂ T Rg Q₀ θ n₁ n₂ Q₁ Q₂ : ℝ}
@@ -68,9 +68,9 @@ theorem sideBySide {f g : ℝ → ℝ → ℝ} {Rg x T nf Qf ng Qg : ℝ} (hf : 
     field_simp
     ring
 
-/-- **Theorem 7 (c).** Two parallel power laws, with the exponents `nf ≠ ng` and the activation
+/-- Two parallel power laws, with the exponents `nf ≠ ng` and the activation
 energies `Qf` and `Qg`, at the same temperature and at two stresses. The change of the activation
-energy is that of the exponent times the `θ` of Theorem 6, which belongs to the stress of equal
+energy is that of the exponent times the `θ` of `crossing`, which belongs to the stress of equal
 rates. -/
 theorem twoStressesParallel {f g : ℝ → ℝ → ℝ} {Rg x₁ x₂ T nf Qf ng Qg n₁ n₂ Q₁ Q₂ : ℝ} (hR : Rg ≠ 0)
     (hT : T ≠ 0) (hn : nf ≠ ng) (hf₁ : Apparent f Rg x₁ T nf Qf) (hg₁ : Apparent g Rg x₁ T ng Qg)
@@ -90,7 +90,7 @@ theorem twoStressesParallel {f g : ℝ → ℝ → ℝ} {Rg x₁ x₂ T nf Qf ng
   field_simp
   ring
 
-/-- **Theorem 7 (d).** Several strengths at one temperature. If no sensitivity falls from the first
+/-- Several strengths at one temperature. If no sensitivity falls from the first
 stress to the second and the exponent rises, at least one strength has a `θ` not below the ratio of
 the changes. -/
 theorem twoStressesSeveral {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β₁ β₂ θ : K → ℝ}
@@ -122,7 +122,7 @@ theorem twoStressesSeveral {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {
   rw [← Finset.sum_mul, ← en, ← eq, mul_div_cancel₀ _ pos.ne'] at lt
   exact lt_irrefl _ lt
 
-/-- **Theorem 7 (e), one stress.** One strength that depends on temperature and on the duration of
+/-- **One stress.** One strength that depends on temperature and on the duration of
 the test. Its logarithm is `s(T) + H(ln R + Qc/(Rg T))` with an increasing `H`, so that a slower
 test and a test with more diffusion have a lower strength. `k + β` and `QD + β θ` are the exponent
 and the activation energy at constant microstructure. -/
@@ -166,7 +166,7 @@ theorem softening {k : ℝ} {d s F H : ℝ → ℝ} {L : ℝ → ℝ → ℝ} {x
     have := (div_left_inj₀ c).1 e'
     linarith
 
-/-- **Theorem 7 (e), two stresses.** If the exponent `k + β` and the activation energy `QD + β θ` at
+/-- **Two stresses.** If the exponent `k + β` and the activation energy `QD + β θ` at
 constant microstructure are the same at both stresses, the ratio of the changes is
 `(QD + β θ - Qc)/(k + β)`. It is not bounded by `θ`. -/
 theorem twoStressesSoftening {k QD Qc θ β η₁ η₂ n₁ n₂ Q₁ Q₂ : ℝ} (hk : k + β ≠ 0)

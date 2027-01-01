@@ -5,8 +5,8 @@ public import RuptureTimeScale.Steel
 /-!
 # Two factors in the law of a steel
 
-One factor of the creep rate and another of the change of the state (Theorem D1), with the condition
-on the criterion of rupture.
+One factor of the creep rate and another of the change of the state (`twoFactors`), with the
+condition on the criterion of rupture.
 -/
 
 open Real Set Filter
@@ -18,7 +18,7 @@ namespace RuptureTimeScale
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-/-- **Theorem D1 (two factors).** Two tests have the same reduced stress. The change of the state
+/-- **Two factors.** Two tests have the same reduced stress. The change of the state
 has the factors `Ds₁` and `Ds₂`, the creep rate the factors `Dc₁` and `Dc₂`. If the criterion of
 rupture does not contain the creep strain, `Ds tr` is the same in both, and at equal `Ds t` both
 have the same state. -/
@@ -41,7 +41,7 @@ theorem twoFactors {L : Steel V} {Dc₁ Dc₂ Ds₁ Ds₂ y t₁ t₂ : ℝ} {x�
   simp only [inv_mul_eq_div] at p
   exact p
 
-/-- **Theorem D1, condition on the criterion.** If rupture occurs at a creep strain of 1, the time
+/-- **Condition on the criterion.** If rupture occurs at a creep strain of 1, the time
 to rupture depends on the factor of the creep rate. Two tests with the factors 1 and 2 of the change
 of the state and the factor 1 of the creep rate both rupture at the time 1, so that `Ds tr` is not
 the same. -/
@@ -60,7 +60,7 @@ theorem strainMatters :
       rupture := ⟨⟨zero_le_one, le_rfl⟩, fun _ ht => ht.2⟩ }
   exact ⟨_, _, _, _, _, fun _ => (LocallyLipschitz.const _).locallyLipschitzOn, one 1, one 2⟩
 
-/-- **Theorem D1, rupture at a given creep strain.** Let the criterion of rupture be a creep strain
+/-- **Rupture at a given creep strain.** Let the criterion of rupture be a creep strain
 `ε > 0`, and let the creep rate at the reduced stress `y` be `Dc g` in every state before rupture.
 Then every test has the time to rupture `ε/(Dc g)`, for every factor `Ds` and every law of the
 change of the state. -/

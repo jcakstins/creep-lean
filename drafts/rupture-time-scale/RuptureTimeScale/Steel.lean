@@ -6,7 +6,7 @@ public import Mathlib
 # One factor of all rates
 
 A steel with any number of state variables, a creep test on it, and the factor that multiplies the
-creep rate and the change of the state (Statement A, Theorems A1 to A4 and A6).
+creep rate and the change of the state.
 -/
 
 open Real Set Filter
@@ -75,7 +75,7 @@ theorem regular {L : Steel V} {y : ℝ} (hs : IsOpen L.region)
   obtain ⟨K, t, ht, hK⟩ := (h.contDiffAt (hs.mem_nhds ha)).exists_lipschitzOnWith
   exact ⟨K, t, mem_nhdsWithin_of_mem_nhds ht, hK⟩
 
-/-- **Theorem A1 (scaling of time).** If both factors are multiplied by `c > 0`, the states and
+/-- **Scaling of time.** If both factors are multiplied by `c > 0`, the states and
 creep strains of a test are passed `c` times as fast, and the time to rupture is divided by `c`. -/
 theorem timeScale {L : Steel V} {Dc Ds y c tr : ℝ} {x : ℝ → V} {e : ℝ → ℝ} (hc : 0 < c)
     (h : Test L Dc Ds y x e tr) :
@@ -157,7 +157,7 @@ theorem firstTime {A B : ℝ → Prop} {a b : ℝ} (hA : IsLeast {t | 0 ≤ t �
   · exact le_antisymm l (hB.2 ⟨hA.1.1, (same a hA.1.1 le_rfl l).1 hA.1.2⟩)
   · exact le_antisymm (hA.2 ⟨hB.1.1, (same b hB.1.1 l le_rfl).2 hB.1.2⟩) l
 
-/-- **Theorem A2 (one factor).** Two tests have the same reduced stress `y = σ/s(T)` and the factors
+/-- **One factor.** Two tests have the same reduced stress `y = σ/s(T)` and the factors
 `D₁` and `D₂`, each of which multiplies the creep rate and the change of the state. Then `D tr` is
 the same in both, and at equal `D t` both have the same state and the same creep strain. -/
 theorem commonFactor {L : Steel V} {D₁ D₂ y t₁ t₂ : ℝ} {x₁ x₂ : ℝ → V} {e₁ e₂ : ℝ → ℝ} (h₁ : 0 < D₁)
@@ -213,7 +213,7 @@ theorem isFunction {α : Type*} [Nonempty α] {P : Set α} {k F : α → ℝ}
     have e : ∃ q ∈ P, k q = k p := ⟨p, hp, rfl⟩
     exact h p hp _ (Function.invFunOn_mem e) (Function.invFunOn_eq e).symm⟩
 
-/-- **Theorem A3 (one factor, all tests).** `P` is a set of creep tests `(σ, T)` on one steel with
+/-- **One factor, all tests.** `P` is a set of creep tests `(σ, T)` on one steel with
 the same initial state. One factor `D(T)` multiplies the creep rate and the change of the state, and
 the stress enters only through `σ/s(T)`. Then there are functions `τ` and `ρ` of `σ/s(T)` with
 `D tr = τ` and `r = D ρ` for all tests, so that `r tr = ρ τ` is a function of `σ/s(T)`. -/
@@ -242,13 +242,13 @@ theorem oneFactor {L : Steel V} {D s : ℝ → ℝ} {P : Set (ℝ × ℝ)} {x : 
   have b : r p = D p.2 * ρ (p.1 / s p.2) := by rw [← hρ p hp]; field_simp
   exact ⟨a, b, by rw [← a]; nth_rw 1 [b]; ring⟩
 
-/-- **Theorem A4 (uniqueness is needed).** For a law that is not locally Lipschitz continuous,
+/-- **Uniqueness is needed.** For a law that is not locally Lipschitz continuous,
 `dx/dt = 2 √x` with `x(0) = 0`, two tests with the same stress, the same factors and the same
 initial state rupture at the times 1 and 2. -/
 theorem uniquenessNeeded :
     ∃ (L : Steel ℝ) (x₁ x₂ e₁ e₂ : ℝ → ℝ), ¬ LocallyLipschitzOn L.region (L.change 1) ∧
     Test L 1 1 1 x₁ e₁ 1 ∧ Test L 1 1 1 x₂ e₂ 2 := by
-  -- by Theorem A2 a regular law does not allow two different times
+  -- by `commonFactor` a regular law does not allow two different times
   suffices h : ∃ (L : Steel ℝ) (x₁ x₂ e₁ e₂ : ℝ → ℝ), Test L 1 1 1 x₁ e₁ 1 ∧ Test L 1 1 1 x₂ e₂ 2 by
     obtain ⟨L, x₁, x₂, e₁, e₂, a, b⟩ := h
     exact ⟨L, x₁, x₂, e₁, e₂, fun reg => by
@@ -297,9 +297,9 @@ theorem uniquenessNeeded :
           have a : max 0 (t - 1) < 1 := max_lt one_pos (by linarith)
           nlinarith [le_max_left 0 (t - 1)]⟩ }
 
-/-- **Theorem A6 (steady creep).** All positive functions `Φ` and `Θ` of `σ/s(T)` belong to a steel
-of Statement A: the creep rate is constant, damage increases at a constant rate, and rupture occurs
-when it is 1. With the factor `D` the minimum creep rate is `D Φ` and the time to rupture
+/-- **Steady creep.** All positive functions `Φ` and `Θ` of `σ/s(T)` belong to a steel with one
+factor of all rates: the creep rate is constant, damage increases at a constant rate, and rupture
+occurs when it is 1. With the factor `D` the minimum creep rate is `D Φ` and the time to rupture
 `1/(D Θ)`. -/
 theorem steady (Φ Θ : ℝ → ℝ) :
     ∃ L : Steel ℝ, Strainless L ∧ (∀ y, LocallyLipschitzOn L.region (L.change y)) ∧

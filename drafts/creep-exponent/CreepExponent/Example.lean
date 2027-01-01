@@ -6,8 +6,8 @@ public import CreepExponent.Wall
 /-!
 # Cases with numbers
 
-Theorems 1 to 4, each applied to a wall of dislocations with one fixed length and one fixed
-strength. Every condition of the theorems is met.
+The theorems of `Balance`, each applied to a wall of dislocations with one fixed length and one
+fixed strength. Every condition of the theorems is met.
 -/
 
 open Filter Topology
@@ -18,7 +18,7 @@ namespace CreepExponent
 
 namespace Wall
 
-/-- Theorem 4, applied to a wall whose number of dislocations is made such that the stress exponent
+/-- `sum_rule`, applied to a wall whose number of dislocations is made such that the stress exponent
 is 10.18. The exponent of the length is 5.18 and the exponent of the strength is -2. Then `10.18 +
 (-2) - 5.18 = 3`. -/
 theorem Example.sum_rule_applied : ∃ D : ℝ × (Unit → ℝ) × (Unit → ℝ) →L[ℝ] ℝ,
@@ -71,13 +71,13 @@ theorem Example.rate_one :
   norm_num at h ⊢
   exact h
 
-/-- Theorem 1, applied to the wall with the creep rate `σ³ (σ l)² (σ / τ)`. With the length 5, the
+/-- `trade`, applied to the wall with the creep rate `σ³ (σ l)² (σ / τ)`. With the length 5, the
 strength 4 and the stress 2 the creep rate is 400. With the length 10, the strength 2 and the stress
 1 it is 50. The factor between them is `2 ^ 3`. -/
 theorem Example.trade_applied : (400 : ℝ) = 2 ^ (1 + 2 : ℝ) * 50 :=
   trade (covariant 1 1 1 1 2 1 3) two_pos Example.rate_two Example.rate_one
 
-/-- Theorem 2, applied to a wall with the mobility 2, whose number of dislocations is set by the
+/-- `natural`, applied to a wall with the mobility 2, whose number of dislocations is set by the
 stress alone. The creep rate is `2 σ³` for every fixed length and every fixed strength. -/
 theorem Example.natural_applied :
     (∀ σ > 0, ∀ l τ : Unit → ℝ, (∀ i, 0 < l i) → (∀ k, 0 < τ k) →
@@ -89,10 +89,10 @@ theorem Example.natural_applied :
       bulkRate (b := 1) (B := 1) (M := 2) (a := 1) (p := 0) (q := 0) 3 one_pos hσ (hl ()) (hτ ())
   exact ⟨h, fun σ hσ => natural (covariant 1 1 2 1 0 0 3) (R := fun σ => 2 * σ ^ 3) h hσ⟩
 
-/-- Theorem 3, applied to the wall of `Example.trade_applied`. With the length 5 and the strength 4
-the creep rate is 6.25 at the stress 1, and 400, which is `2 ^ 6` times as large, at the stress 2.
-The measured exponent is 6. The length 10 and the strength 2 then make the creep rate `2 ^ (6 - 3) =
-8` times as large at the stress 1. -/
+/-- `structure_pays`, applied to the wall of `Example.trade_applied`. With the length 5 and the
+strength 4 the creep rate is 6.25 at the stress 1, and 400, which is `2 ^ 6` times as large, at the
+stress 2. The measured exponent is 6. The length 10 and the strength 2 then make the creep rate
+`2 ^ (6 - 3) = 8` times as large at the stress 1. -/
 theorem Example.structure_pays_applied :
     BulkRate (law 1 1 1 1 2 1 3) 1 (fun _ => 5) (fun _ => 4) 6.25 ∧
     (50 : ℝ) = 2 ^ (6 - (1 + 2) : ℝ) * 6.25 := by

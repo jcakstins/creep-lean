@@ -16,7 +16,7 @@ excess.
 The files:
 
 * `CrackTipExponentNotes.Excess`: the change of the excess along the path, and the cases in which
-  Theorem A fails.
+  `bounds` fails.
 * `CrackTipExponentNotes.Adaptation`: linear adaptation, its solution and the mean exponent.
 * `CrackTipExponentNotes.TipField`: the adaptation group in the field of a crack tip.
 * `CrackTipExponentNotes.Example`: cases with numbers.

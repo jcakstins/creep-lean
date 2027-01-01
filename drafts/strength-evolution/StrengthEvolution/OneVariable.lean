@@ -5,8 +5,9 @@ public import Mathlib
 /-!
 # Creep with one state variable
 
-At constant stress and temperature one state variable changes in one direction only (Theorem 4). The
-creep rate without a loss of strength increases at most as the stress allows (Theorem 5).
+At constant stress and temperature one state variable changes in one direction only
+(`oneDirection`). The creep rate without a loss of strength increases at most as the stress allows
+(`noLoss`).
 -/
 
 open Real Set Filter
@@ -43,7 +44,7 @@ theorem notUpDown {X h : ℝ → ℝ} {a b : ℝ} (hab : a < b)
   simp only [add_sub_cancel_left, add_sub_cancel_right] at two
   linarith
 
-/-- **Theorem 4 (one state variable).** At constant stress and temperature, a state of one variable
+/-- **One state variable.** At constant stress and temperature, a state of one variable
 with any law `X' = h(X)` changes in one direction only. -/
 theorem oneDirection {X h : ℝ → ℝ} {a b : ℝ} (hX : ∀ t ∈ Icc a b, HasDerivAt X (h (X t)) t) :
     MonotoneOn X (Icc a b) ∨ AntitoneOn X (Icc a b) := by
@@ -74,8 +75,8 @@ theorem oneDirection {X h : ℝ → ℝ} {a b : ℝ} (hX : ∀ t ∈ Icc a b, Ha
     rw [(hX t (interior_subset ht)).deriv]
     exact up t (interior_subset ht)
 
-/-- Theorem 4, creep rate. If the creep rate is a monotonic function `r` of one state variable, it
-cannot decrease first and increase later. -/
+/-- `oneDirection`, creep rate. If the creep rate is a monotonic function `r` of one state variable,
+it cannot decrease first and increase later. -/
 theorem noMinimum {X h r : ℝ → ℝ} {a m b : ℝ} (hX : ∀ t ∈ Icc a b, HasDerivAt X (h (X t)) t)
     (hr : Monotone r ∨ Antitone r) (am : a ≤ m) (mb : m ≤ b) :
     r (X a) ≤ r (X m) ∨ r (X b) ≤ r (X m) := by
@@ -88,7 +89,7 @@ theorem noMinimum {X h r : ℝ → ℝ} {a m b : ℝ} (hX : ∀ t ∈ Icc a b, H
   · exact .inr (inc (down hm hb mb))
   · exact .inl (dec (down ha hm am))
 
-/-- **Theorem 5 (increase of the creep rate without loss of strength).** `f x y` is the logarithm of
+/-- **Increase of the creep rate without loss of strength.** `f x y` is the logarithm of
 the creep rate at the logarithms `x` of the true stress and `y` of the strength. If its slope in `x`
 is at most `N` and the strength has not decreased, `ln R` has increased by at most `N` times the
 increase of `ln σ`. -/
