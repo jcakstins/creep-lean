@@ -93,10 +93,11 @@ static int make(Line *a, int n, double cell, double path, double width) {
   return n + 2;
 }
 
-/* out: strain after `skip` until `time`, mean number, events. Returns the number of steps, or minus one
+/* fine: factor on the time step, 1 as in ../creep-exponent.
+   out: strain after `skip` until `time`, mean number, events. Returns the number of steps, or minus one
    if there are too many dislocations. */
 long run(double stress, double cell, double core, double path, double width, double strength, double slow,
-         double eta, double skip, double time, uint64_t start, double *out) {
+         double eta, double skip, double time, double fine, uint64_t start, double *out) {
   static Line a[MOST + 8];
   static double f[MOST + 8][2];
   static double close[MOST + 8];
@@ -142,9 +143,9 @@ long run(double stress, double cell, double core, double path, double width, dou
       double m = hypot(glide, climb) > strength ? 1 : 1 / slow;
       f[i][0] = m * glide, f[i][1] = m * eta * climb;
       double d = sqrt(close[i]) * cell, v = hypot(f[i][0], f[i][1]);
-      if (0.1 * d * d / m < dt) dt = 0.1 * d * d / m;
-      if (v * dt > 0.1 * d) dt = 0.1 * d / v;
-      if (v * dt > 0.2 / stress) dt = 0.2 / stress / v;
+      if (fine * 0.1 * d * d / m < dt) dt = fine * 0.1 * d * d / m;
+      if (v * dt > fine * 0.1 * d) dt = fine * 0.1 * d / v;
+      if (v * dt > fine * 0.2 / stress) dt = fine * 0.2 / stress / v;
       rate += a[i].s * f[i][0];
     }
     if (t >= skip) strain += rate * dt / (cell * cell), number += n * dt;

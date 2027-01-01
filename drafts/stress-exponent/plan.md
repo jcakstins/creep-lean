@@ -108,3 +108,7 @@ The minimum creep rates of one heat of Grade 91 pipe (NIMS heat MGQ) were read f
 - Fit: ln R = c − Q₀/(R_g T) + Φ(ln σ − ln s(T)), with Φ a polynomial of the third degree and s(T) of constant θ. c, Q₀, Φ and θ are free.
 - P9 passes if the lower limit of the 95 % range of θ is above θ_μ in both product forms. It fails if θ_μ is inside the range in both. Otherwise it is undecided.
 - The products consist of several heats that the figure does not distinguish. Their scatter is part of the error.
+
+**Correction of the state of knowledge, added after the evaluation.** The statement above that the tests of tubes and plates had not been evaluated is incomplete. The individual tests had not been read. Values of θ of 43 and 39 kJ/mol had been calculated before from the fits of the source to the same tests and stood in Table 7 of README.md at that time. P9 is therefore not a blind test.
+
+The bypass and the strength that decreases with the duration of the test, descriptions (iv) and (v) of README.md, were formulated after the data had been seen.

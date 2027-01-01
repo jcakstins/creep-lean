@@ -18,6 +18,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import least_squares, nnls
 from scipy.stats import binomtest, chi2
 from scipy.stats import f as fisher
 from scipy.stats import t as student
@@ -104,8 +105,11 @@ def cut(path: Path) -> None:
             and not re.search("punch|ring|impression|FSP|converted", note, re.IGNORECASE)
             and all(values)
         ):
-            groups[tuple(row[k] for k in SAME)].append(values)
-    # the data set has some tests twice, with other notes: they stay in the largest group only
+            groups[tuple(row[k] for k in SAME)].append(
+                [*values, number(row["Creep Rupture Life (h)"])]
+            )
+    # the data set has some tests twice, with other notes: they stay in the largest group only. Tests
+    # with different times to rupture are different tests
     seen = set()
     for key in sorted(groups, key=lambda k: -len(groups[k])):
         mine = [(key[0], key[1], key[3], *test) for test in groups[key]]
@@ -116,7 +120,7 @@ def cut(path: Path) -> None:
         out = csv.writer(file, lineterminator="\n")
         out.writerow(["group", "reference", "steel", "heat", *VALUES])
         for k, (key, tests) in enumerate(sorted(groups.items()), 1):
-            for test in tests:
+            for *test, _ in tests:
                 out.writerow([k, key[0], key[1], key[3], *(f"{v:.6g}" for v in test)])
 
 
@@ -153,8 +157,8 @@ def fit(columns: list, y) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def signs() -> dict:
     """P1 in the database: a parabola in each group at one temperature. c = dn/d ln(stress)."""
     up = total = 0
-    sizes = []
-    for group in database().values():
+    sizes, named = [], []
+    for key, group in database().items():
         for tests in group.values():
             x, y = tests.T
             if len(set(x)) < 4 or np.ptp(x) < math.log(1.5):
@@ -162,6 +166,8 @@ def signs() -> dict:
             x = x - (x.max() + x.min()) / 2
             c, v, _ = fit([np.ones_like(x), x, x**2], y)
             up, total = up + (c[2] > 0), total + 1
+            if key[3]:
+                named.append(c[2] > 0)
             n, slope = c[1], 2 * c[2]
             if n > 4 and len(x) > 3:
                 g = np.array([-slope / (n - 2), 2]) / (n - 2)
@@ -177,6 +183,7 @@ def signs() -> dict:
         "error": weight.sum() ** -0.5,
         "chi2": (weight * (value - mean) ** 2).sum() / (len(value) - 1),
         "sizes": len(value),
+        "named": (sum(named), len(named)),
     }
 
 
@@ -212,15 +219,18 @@ def low_table() -> str:
     return "\n".join(lines)
 
 
-def intervals() -> list[tuple]:
-    """One exponent for all casts in each interval of stress, and a level for each cast and condition."""
+def intervals(received=False, casts=None) -> list[tuple]:
+    """One exponent for all casts in each interval of stress, and a level for each cast and condition.
+    `received`: the last interval also as received only. `casts`: only these casts."""
     found = []
     everyone = tests_304()
-    for low, high in ((69, 117), (110, 207), (207, 241)):
+    for low, high in ((69, 117), (83, 207), (207, 241)):
         columns, x, y = [], [], []
-        for (_, condition), tests in everyone.items():
+        for (cast, condition), tests in everyone.items():
+            if casts and cast not in casts:
+                continue
             part = tests[(tests[:, 0] > math.log(low - 1)) & (tests[:, 0] < math.log(high + 1))]
-            if condition != "received" and high < 241:
+            if condition != "received" and (high < 241 or received):
                 continue
             if high == 207:  # the highest slow stress of the cast, and 207 MPa
                 slow = part[part[:, 0] < math.log(200), 0]
@@ -243,24 +253,36 @@ def intervals_table() -> str:
     rows = intervals()
     for (*_, groups, tests, n, dn), text in zip(rows, texts, strict=True):
         lines.append(f"| {text} | {groups} | {tests} | {n:.1f} ± {dn:.1f} |")
-    (*_, k1, m1, n1, e1), _, (*_, k2, m2, n2, e2) = rows
-    error = math.hypot(e1, e2)
-    degrees = error**4 / (e1**4 / (m1 - k1 - 1) + e2**4 / (m2 - k2 - 1))  # Welch
-    p = 2 * student.sf(abs(n2 - n1) / error, degrees)
-    lines.append(f"| last minus first interval | | | {n2 - n1:.1f} ± {error:.1f} (p = {p:.2f}) |")
+    first, last = rows[0], rows[2]
+    others = [
+        ("", last),
+        (", as received only", intervals(True)[2]),
+        (", as received, the same four casts only", intervals(True, set(low_points()))[2]),
+    ]
+    for text, (*_, groups, tests, n, dn) in others[1:]:
+        lines.append(f"| 207 to 241{text} | {groups} | {tests} | {n:.1f} ± {dn:.1f} |")
+    for text, (*_, k2, m2, n2, e2) in others:
+        *_, k1, m1, n1, e1 = first
+        error = math.hypot(e1, e2)
+        degrees = error**4 / (e1**4 / (m1 - k1 - 1) + e2**4 / (m2 - k2 - 1))  # Welch
+        p = 2 * student.sf(abs(n2 - n1) / error, degrees)
+        chance = f"p = {p:.2f}" if p >= 0.01 else "p < 0.01"
+        lines.append(
+            f"| 207 to 241{text}, minus 69 to 117 | | | {n2 - n1:.1f} ± {error:.1f} ({chance}) |"
+        )
     return "\n".join(lines)
 
 
 # --- P3, P6 and P7: neighbouring temperatures ------------------------------------------------------
 
 
-def pairs() -> tuple[list[dict], int]:
-    """Type 316H, one named heat: n and Q in the middle of the stresses that two temperatures share.
+def pairs(steel="SS316H") -> tuple[list[dict], int]:
+    """One named heat: n and Q in the middle of the stresses that two temperatures share.
     Nothing is extrapolated. The second value is the number of pairs that are not known well enough."""
     found, vague = [], 0
     for key, group in database().items():
         lines = {}
-        if key[2] != "SS316H" or not key[3]:
+        if key[2] != steel or not key[3]:
             continue
         for t, tests in group.items():
             x, y = tests.T
@@ -276,6 +298,7 @@ def pairs() -> tuple[list[dict], int]:
             q = scale * (up @ cb - down @ ca)
             dq = scale * math.sqrt(up @ vb @ up + down @ va @ down)
             n, dn = (ca[1] + cb[1]) / 2, math.sqrt(va[1, 1] + vb[1, 1]) / 2
+            both = scale * (up @ vb[:, 1] - down @ va[:, 1]) / 2  # covariance of q and n
             if dn >= 1 or dq >= 80:
                 vague += 1
                 continue
@@ -283,10 +306,27 @@ def pairs() -> tuple[list[dict], int]:
             level = (up @ cb + down @ ca) / 2 - math.log(natural(math.exp(x), t))
             ends = math.exp(low), math.exp(high)
             found.append(
-                dict(key=key, a=a, b=b, t=t, s=math.exp(x), ends=ends, n=n, dn=dn, q=q, dq=dq)
+                dict(
+                    key=key,
+                    a=a,
+                    b=b,
+                    t=t,
+                    s=math.exp(x),
+                    ends=ends,
+                    n=n,
+                    dn=dn,
+                    q=q,
+                    dq=dq,
+                    both=both,
+                )
                 | dict(phi=level, theta=(q - DIFFUSION) / (n - 3), modulus=theta_modulus(t))
             )
     return found, vague
+
+
+def spread_of(row: dict, slope: float) -> float:
+    """Standard error of Q - slope n. The errors of Q and n are correlated."""
+    return math.sqrt(row["dq"] ** 2 + (slope * row["dn"]) ** 2 - 2 * slope * row["both"])
 
 
 def prefactor(row: dict) -> tuple[float, float]:
@@ -295,7 +335,7 @@ def prefactor(row: dict) -> tuple[float, float]:
     base = DIFFUSION - GAS * t + 2 * theta  # D/(T mu^2) at a fixed stress
     down = (GAS * t + theta) * math.log(10)
     height = (row["q"] - base - theta * (row["n"] - 3)) / down
-    return height + row["phi"] / math.log(10), math.hypot(row["dq"], theta * row["dn"]) / down
+    return height + row["phi"] / math.log(10), spread_of(row, theta) / down
 
 
 def pairs_table() -> str:
@@ -303,13 +343,13 @@ def pairs_table() -> str:
         "| Heat | T, °C | Common stress range, MPa | n | Q, kJ/mol | θ, kJ/mol | θ_μ, kJ/mol | Q_D required if θ = θ_μ, kJ/mol |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    for r in pairs()[0]:
-        error = math.hypot(r["dq"], r["theta"] * r["dn"]) / (r["n"] - 3)
+    for r in pairs()[0] + pairs("A709")[0]:
+        error = spread_of(r, r["theta"]) / (r["n"] - 3)
         need = r["q"] - r["modulus"] * (r["n"] - 3)
         lines.append(
-            f"| {r['key'][3]}, ref. {r['key'][1]} | {r['a'] - KELVIN:.0f} and {r['b'] - KELVIN:.0f}"
+            f"| {name(r['key'])} | {r['a'] - KELVIN:.0f} and {r['b'] - KELVIN:.0f}"
             f" | {r['ends'][0]:.0f} to {r['ends'][1]:.0f} | {r['n']:.1f} ± {r['dn']:.1f} | {r['q']:.0f} ± {r['dq']:.0f}"
-            f" | {r['theta']:.0f} ± {error:.0f} | {r['modulus']:.1f} | {need:.0f} ± {math.hypot(r['dq'], r['modulus'] * r['dn']):.0f} |"
+            f" | {r['theta']:.0f} ± {error:.0f} | {r['modulus']:.1f} | {need:.0f} ± {spread_of(r, r['modulus']):.0f} |"
         )
     return "\n".join(lines)
 
@@ -318,7 +358,7 @@ def required() -> tuple[float, float, float]:
     """One activation energy for all pairs if every strength follows the modulus: value, error, p."""
     found = pairs()[0]
     need = np.array([r["q"] - r["modulus"] * (r["n"] - 3) for r in found])
-    weight = np.array([math.hypot(r["dq"], r["modulus"] * r["dn"]) for r in found]) ** -2
+    weight = np.array([spread_of(r, r["modulus"]) for r in found]) ** -2
     mean = float(weight @ need / weight.sum())
     square = float(weight @ (need - mean) ** 2)
     return mean, float(weight.sum()) ** -0.5, float(chi2.sf(square, len(found) - 1))
@@ -358,7 +398,7 @@ def choices() -> str:
         for k in (2, 3, 4.5)
     ]
     return (
-        f"With θ = θ_μ, one activation energy of {mean:.0f} ± {error:.0f} kJ/mol is compatible with all pairs (χ² test, p = {p:.2f}). "
+        f"With θ = θ_μ, one activation energy of {mean:.0f} ± {error:.0f} kJ/mol is compatible with all pairs of Type 316H (χ² test, p = {p:.2f}). "
         f"For k between 2 and 4.5 and Q_D between 250 and 320 kJ/mol, θ lies between {min(theta):.0f} and {max(theta):.0f} kJ/mol."
     )
 
@@ -396,15 +436,16 @@ def spread_table() -> str:
 # --- four descriptions of all tests of one heat or product ----------------------------------------
 
 
-def grade91() -> dict[str, tuple]:
-    """Grade 91, read from Fig. 15 of the source: product -> temperature in K, stress in MPa, ln rate."""
+def grade91(single=False) -> dict[str, tuple]:
+    """Grade 91, read from Fig. 15 of the source: product -> temperature in K, stress in MPa, ln rate.
+    `single`: with the only test of the pipe at 700 °C and of the tubes at 725 °C."""
     found = {}
     rows = read(DATA / "grade91.csv")
     for product in ("pipe", "tube", "plate"):
         table = [
             [float(r[k]) for k in ("celsius", "stress", "rate")]
             for r in rows
-            if r["product"] == product
+            if r["product"] == product and (single or float(r["celsius"]) < 700)
         ]
         t, s, rate = np.array(table).T
         found[product] = t + KELVIN, s, np.log(rate)
@@ -417,6 +458,28 @@ def score(rest: float, size: int, constants: int) -> float:
     return size * math.log(rest / size) + 2 * k + 2 * k * (k + 1) / (size - k - 1)
 
 
+def squares(y, columns) -> float:
+    table = np.array(columns).T
+    return float(np.sum((y - table @ np.linalg.lstsq(table, y, rcond=None)[0]) ** 2))
+
+
+def bypass(y, x, inverse, u, factor, degree: int) -> float:
+    """Least squares for ln R = c - Q₀/(Rg T) + k x + factor Φ(u), k ≥ 0, where Φ is a polynomial that does
+    not decrease in the range of u: its derivative is a sum of polynomials that are not negative there.
+    The modulus is linear in T, so that the constant term of Φ is not independent of c and Q₀."""
+    a, b = u.min(), u.max()
+    if degree == 2:
+        rises = [b * u - u**2 / 2, u**2 / 2 - a * u]
+    else:
+        rises = [(u - r) ** 3 / 3 for r in np.linspace(a, b, 41)]
+        rises.append(-(u**3) / 3 + (a + b) * u**2 / 2 - a * b * u)
+    one = np.ones(len(y))
+    columns = [one, -one, inverse, -inverse, x, factor, -factor, *(factor * v for v in rises)]
+    table = np.array(columns).T
+    size = np.linalg.norm(table, axis=0)
+    return float(nnls(table / size, y, maxiter=10000)[1] ** 2)
+
+
 def describe(t, s, y, steel: str, degrees=(2, 3)) -> dict:
     """Four descriptions, all with a free activation energy. AICc relative to the best, and theta of a
     single strength with its 95 % range. Curves are polynomials of degree 2 or 3, the better one."""
@@ -425,35 +488,84 @@ def describe(t, s, y, steel: str, degrees=(2, 3)) -> dict:
     inverse = 1 / t - 1 / middle
     m = np.log(modulus(t, steel) / modulus(middle, steel))
 
-    def rest(z, *columns) -> float:
-        table = np.array(columns).T
-        return float(np.sum((z - table @ np.linalg.lstsq(table, z, rcond=None)[0]) ** 2))
-
-    def curve(u, degree, first=0):
-        return [u**k for k in range(first, degree + 1)]
+    def curve(u, degree):
+        return [u**k for k in range(degree + 1)]
 
     one, factor = np.ones(size), np.exp(m) * middle / t
     grid = np.arange(-100, 200.25, 0.25)
-    found, best = [score(rest(y, one, x, inverse), size, 3)], None
-    fixed, bypass = [], []
+    found, best = [score(squares(y, [one, x, inverse]), size, 3)], None
+    fixed, barrier = [], []
     for p in degrees:
-        fixed.append(score(rest(y, inverse, *curve(x - m, p)), size, p + 2))
-        barrier = [factor * v for v in curve(x - m, p, 1)]
-        bypass.append(score(rest(y - 3 * x, one, inverse, *barrier), size, p + 2))
-        squares = np.array([rest(y, inverse, *curve(x - g / GAS * inverse, p)) for g in grid])
+        fixed.append(score(squares(y, [inverse, *curve(x - m, p)]), size, p + 2))
+        barrier.append(score(bypass(y, x, inverse, x - m, factor, p), size, p + 3))
+        rest = np.array([squares(y, [inverse, *curve(x - g / GAS * inverse, p)]) for g in grid])
         free = size - p - 3
-        value = score(squares.min(), size, p + 3)
+        value = score(rest.min(), size, p + 3)
         if best is None or value < best[0]:
-            inside = grid[squares < squares.min() * (1 + fisher.ppf(0.95, 1, free) / free)]
-            best = value, grid[squares.argmin()], inside[0], inside[-1]
-    found += [min(fixed), best[0], min(bypass)]
+            inside = grid[rest < rest.min() * (1 + fisher.ppf(0.95, 1, free) / free)]
+            best = value, grid[rest.argmin()], inside[0], inside[-1], p
+    found += [min(fixed), best[0], min(barrier)]
     known = best[2] > grid[0] and best[3] < grid[-1]
     return {
         "scores": [v - min(found) for v in found],
         "theta": best[1],
-        "range": best[2:] if known else None,
+        "range": best[2:4] if known else None,
+        "degree": best[4],
+        "single": best[0],
         "modulus": theta_modulus(middle, steel),
     }
+
+
+def own_energy(t, s, y, degree: int, k=3) -> tuple[float, float, float]:
+    """Q_D = Q₀ + k θ of one strength, with its 95 % range, for a prescribed exponent k."""
+    x, inverse = np.log(s) - np.log(s).mean(), 1 / t - 1 / t.mean()
+    energies, thetas = np.arange(150, 701, 5.0), np.arange(-10, 90, 1.0)
+    rest = np.array(
+        [
+            min(
+                squares(
+                    y + (q - k * g) / GAS * inverse,
+                    [(x - g / GAS * inverse) ** p for p in range(degree + 1)],
+                )
+                for g in thetas
+            )
+            for q in energies
+        ]
+    )
+    free = len(y) - degree - 3
+    inside = energies[rest < rest.min() * (1 + fisher.ppf(0.95, 1, free) / free)]
+    return energies[rest.argmin()], inside[0], inside[-1]
+
+
+def softened(t, s, y) -> tuple[float, float, float, float]:
+    """One strength proportional to the modulus that decreases with the duration of the test:
+    ln R = c - Q'/(Rg T) + n₀ u + b ln(1 + K exp(-Qc/(Rg T))/R) with u = ln(stress/modulus). AICc, n₀, Qc,
+    and Q₀ = Q' + n₀ θ_μ, the activation energy at a constant stress and microstructure."""
+    u = np.log(s) - np.log(modulus(t, "ferrite"))
+    u, inverse = u - u.mean(), (1 / t - 1 / t.mean()) / GAS * 100
+
+    def rate(c):
+        start = c[0] - c[1] * inverse + c[2] * u
+        held, z = c[4] - c[5] * inverse, y.copy()
+        for _ in range(40):  # Newton
+            e = np.exp(np.clip(held - z, -50, 50))
+            z = z - (z - start - c[3] * np.log1p(e)) / (1 + c[3] * e / (1 + e))
+        return z
+
+    limits = [-60, 0, 1, 0, -40, 0], [30, 20, 60, 40, 20, 15]
+    best = min(
+        (
+            least_squares(
+                lambda c: rate(c) - y, [-9.5, q, 14, 2, k, e], bounds=limits, max_nfev=200
+            )
+            for q in (5, 7.5)
+            for k in (-11, -8)
+            for e in (2, 4)
+        ),
+        key=lambda r: r.cost,
+    )
+    q0 = 100 * best.x[1] + best.x[2] * theta_modulus(t.mean(), "ferrite")
+    return score(2 * best.cost, len(y), 6), best.x[2], q0, 100 * best.x[5]
 
 
 def steels() -> list[tuple]:
@@ -462,7 +574,7 @@ def steels() -> list[tuple]:
     for product, (t, s, y) in grade91().items():
         found.append((f"Grade 91, {product}", t, s, y, "ferrite"))
     for key, group in database().items():
-        group = {t: v for t, v in group.items() if 773 < t < 1123}
+        group = {t: v for t, v in group.items() if 773 < t < 1124}
         few = len(group) < 2 or sum(map(len, group.values())) < 13
         if not key[3] or few or np.std(list(group)) < 20:
             continue
@@ -497,23 +609,55 @@ def curves() -> str:
 
 
 def subsets() -> str:
-    """Grade 91: theta for other choices of the temperatures."""
-    choices = {
-        "pipe": ((575, 625), (550, 600, 650), (550, 575, 600), (600, 625, 650)),
-        "tube": ((575, 625), (575, 675)),
-    }
-    lines = ["| Product | T, °C | Tests | θ | 95 % range of θ |", "|---|---|---|---|---|"]
-    data = grade91()
-    for product, sets in choices.items():
-        t, s, y = data[product]
-        for chosen in sets:
-            k = np.isin(np.round(t - KELVIN), chosen)
+    """Grade 91: theta if the tests at one temperature are left out, and with the single test at a higher one."""
+    lines = [
+        "| Product | Tests | Number | AICc of (ii) minus (iii) | θ | 95 % range of θ |",
+        "|---|---|---|---|---|---|",
+    ]
+    for product, (t, s, y) in grade91(single=True).items():
+        celsius = np.round(t - KELVIN).astype(int)
+        usual = celsius < 700
+        sets = {f"without {c} °C": usual & (celsius != c) for c in sorted(set(celsius[usual]))}
+        if len(sets) < 3:
+            continue
+        if not usual.all():
+            sets[f"with the single test at {celsius.max()} °C"] = np.full(len(y), True)
+        for text, k in sets.items():
             r = describe(t[k], s[k], y[k], "ferrite")
             low, high = r["range"]
             lines.append(
-                f"| {product} | {', '.join(map(str, chosen))} | {k.sum()} | {r['theta']:.0f} | {low:.0f} to {high:.0f} |"
+                f"| {product} | {text} | {k.sum()} | {r['scores'][1] - r['scores'][2]:+.0f} | {r['theta']:.0f} | {low:.0f} to {high:.0f} |"
             )
     return "\n".join(lines)
+
+
+def remaining() -> str:
+    """Grade 91: what one strength and a softening strength require."""
+    lines = [
+        "| Product | Q_D of (iii) for k = 3, with 95 % range | AICc of (v) minus (iii) | n₀ in (v) | Q₀ in (v) | Q_c in (v) | (Q₀ − Q_c)/n₀ | Q_D of (v) for k = 3 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for product, (t, s, y) in grade91().items():
+        r = describe(t, s, y, "ferrite")
+        q, low, high = own_energy(t, s, y, r["degree"])
+        value, n, q0, qc = softened(t, s, y)
+        lines.append(
+            f"| {product} | {q:.0f} ({low:.0f} to {high:.0f}) | {round(value - r['single']):+d} | {n:.0f} | {q0:.0f} | {qc:.0f} | {(q0 - qc) / n:.0f} | {q0 - r['modulus'] * (n - 3):.0f} |"
+        )
+    return "\n".join(lines)
+
+
+def heats() -> str:
+    """How much stronger the heats at 575 °C would have to be than those at 625 °C to give the theta found."""
+    inverse = (1 / (575 + KELVIN) - 1 / (625 + KELVIN)) / GAS
+    need = [
+        math.expm1((r["range"][0] - r["modulus"]) * inverse) * 100
+        for r in (describe(*grade91()[k], "ferrite") for k in ("tube", "plate"))
+    ]
+    return (
+        f"If the heats tested at 575 °C were stronger than those tested at 625 °C by 10 %, θ would be overestimated by {math.log(1.1) / inverse:.0f} kJ/mol. "
+        f"For the lower limits of θ in Table 1 to result from θ_μ, the difference would have to be {need[0]:.0f} % for the tubes and {need[1]:.0f} % for the plates."
+    )
 
 
 def fitted(product: str, regime: str, stress: float, kelvin: float) -> tuple[float, float, float]:
@@ -613,7 +757,7 @@ def verdict(literature: dict, factors: list) -> str:
         (
             "P1",
             "Sign of dn/d ln σ within groups of tests at one temperature",
-            f"Positive in {up['up']} of {up['groups']} groups (p = {up['p']:.2f}). Weighted mean of (dn/d ln σ)/(n − 2): {up['size']:.2f} ± {up['error']:.2f}, χ² per degree of freedom {up['chi2']:.1f}",
+            f"Positive in {up['up']} of {up['groups']} groups (p = {up['p']:.2f}). In named heats only: {up['named'][0]} of {up['named'][1]}. Weighted mean of (dn/d ln σ)/(n − 2): {up['size']:.2f} ± {up['error']:.2f}, χ² per degree of freedom {up['chi2']:.1f}",
             "undecided",
         ),
         (
@@ -651,7 +795,7 @@ def verdict(literature: dict, factors: list) -> str:
             "P7",
             "Thermally activated obstacle: A independent of temperature within 3 standard errors",
             f"The two values of each heat differ by {one:.1f} (HEDL2990) and {two:.1f} (heat C) standard errors",
-            "not excluded",
+            "not excluded; low power, because of the large standard errors",
         ),
         (
             "P8",
@@ -666,7 +810,7 @@ def verdict(literature: dict, factors: list) -> str:
                 f"{k}s: {r['range'][0]:.0f} to {r['range'][1]:.0f} kJ/mol, θ_μ = {r['modulus']:.1f} kJ/mol"
                 for k, r in products.items()
             ),
-            "passes",
+            "passes; not a blind test, because 43 and 39 kJ/mol had been obtained from the fits of the source",
         ),
     ]
     lines = ["| Rule | Criterion | Result | Verdict |", "|---|---|---|---|"]
@@ -687,6 +831,8 @@ def main() -> None:
         "spread": spread_table(),
         "curves": curves(),
         "subsets": subsets(),
+        "remaining": remaining(),
+        "heats": heats(),
         "ranges": table,
         "verdict": verdict(literature, tensile()),
     }

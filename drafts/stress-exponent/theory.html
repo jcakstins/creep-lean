@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stress exponent of steels</title>
-<meta name="claude:search" content="A technical summary, with interactive figures, of a study on the stress exponent in dislocation creep of steels. Measured creep rates of Grade 91 steel at several temperatures are reduced to one curve with a slider for the temperature dependence of the controlling strength. Further figures show the ratio of activation energy to exponent in several alloys, the influence of the diffusion energy for Type 316H steel, and a dislocation simulation. Blue and red figures, serif text.">
+<meta name="claude:search" content="A technical summary, with interactive figures, of a study on the stress exponent in dislocation creep of steels. Measured creep rates of Grade 91 steel at several temperatures are reduced to one curve with a slider for the temperature dependence of the controlling strength. Further figures compare five descriptions of these tests and show the ratio of activation energy to exponent in several alloys and the influence of the diffusion energy for Type 316H steel. Blue and red figures, serif text.">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ebef);--soft:light-dark(#5a6070,#a3a9b7);--line:light-dark(#c9cdd6,#3a404d);--blue:light-dark(#0b4f8a,#7db8ee);--red:light-dark(#c1121f,#ff7b7f);--wash:light-dark(#eaf1f8,#17222e)}
@@ -38,6 +38,8 @@ math{font-size:1.12em}.f{overflow-x:auto;padding:10px 14px;margin:0 0 14px;backg
 .fall i b{left:0;height:9px;background:var(--blue);border-radius:0 4px 4px 0}
 .fall i u{width:3px;height:17px;background:var(--red)}
 .fall span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.sub{font-weight:600;margin:16px 0 6px}.sub:first-child{margin-top:0}
+.wide>div{grid-template-columns:minmax(0,17em) minmax(0,1fr) 2.2em}
 .pick{display:flex;gap:8px;margin-bottom:10px}
 .pick button{font:16px Literata,Georgia,serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:9px 18px;cursor:pointer}
 .pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
@@ -57,9 +59,10 @@ a{color:var(--blue)}
 <body>
 <header><div class="two">
 <div>
-<h1>Origin of the high stress exponent in dislocation creep of steels</h1>
+<h1>Tests for the origin of the high stress exponent in creep of steels</h1>
 <p class="lead">The minimum creep rate of Grade 91 and Type 316H steel in high-temperature service depends on stress with an exponent n of about 10. Dislocations that interact only through their elastic fields, with a velocity proportional to the driving force, give n = 3.</p>
-<p>Under the scaling conditions stated below, the difference requires a further material strength or length. The temperature dependence θ of this strength can be determined from creep tests without the activation energy of diffusion. In Grade 91 steel between 550 and 675 °C the strength, or the stress of equal rates of two mechanisms, decreases with temperature considerably faster than the elastic modulus, in all three product forms examined.</p>
+<p>Under the scaling conditions stated below, the difference requires a further material strength or length. Its dependence on temperature can be examined with creep tests without the activation energy of diffusion.</p>
+<p>In Grade 91 tubes and plates, and within the forms examined, a single obstacle strength that is proportional to the elastic modulus and constant during the test does not describe the minimum creep rates. Three forms remain compatible with the data: a strength that decreases faster with temperature, two parallel mechanisms, and a strength that decreases with the duration of the test.</p>
 <p class="note">Draft. The theorems are proved in Lean 4. No conclusion uses a stress or temperature outside the measured range. The strength is not identified, and the value of n is not predicted.</p>
 </div>
 <figure>
@@ -68,21 +71,21 @@ a{color:var(--blue)}
 <svg id="hero" role="img" aria-label="Minimum creep rate of Grade 91 steel against stress, both reduced to 600 °C with the selected θ. The tests at different temperatures lie on one curve only for a suitable θ."></svg>
 <div class="key" id="temps"></div>
 <svg id="fit" role="img" aria-label="Standard deviation of the tests from one curve against θ, with its minimum, the 95 % range and the value of the elastic modulus."></svg>
-<figcaption>Grade 91 steel. Top: tests reduced to 600 °C with the selected θ and the activation energy that fits best. Bottom: standard deviation of ln R from one curve of the third degree. Shaded: 95 % range of θ. Red: θ of the elastic modulus. The rates were read from a published figure (NIMS).</figcaption></figure>
+<figcaption>Grade 91 steel. Top: tests reduced to 600 °C with the selected θ of a strength that depends on temperature only, and with the activation energy that fits best. Bottom: standard deviation of ln R from one curve of the third degree. Shaded: 95 % range of θ. Red: θ of the elastic modulus. The rates were read from a published figure (NIMS).</figcaption></figure>
 </div></header>
 
 <section><div class="two">
 <div>
 <h2>General form of the creep rate</h2>
-<p>Let the creep rate R depend on the applied stress σ, the shear modulus μ, strengths τ<sub>j</sub> and lengths l<sub>i</sub>. For a velocity proportional to the driving force, and under two scaling conditions, it has the form (Theorem 1)</p>
+<p>Let the creep rate R depend on the applied stress σ, the shear modulus μ, strengths τ<sub>j</sub> and lengths l<sub>i</sub>. Two conditions are assumed. Multiplication of σ and the strengths by a factor c and of the lengths by 1/c multiplies R by c³. Multiplication of σ, μ and the strengths by c multiplies R by c. Then (Theorem 1)</p>
 <div class="f"><math display="block"><mi>R</mi><mo>=</mo><mfrac><msup><mi>σ</mi><mn>3</mn></msup><msup><mi>μ</mi><mn>2</mn></msup></mfrac><mspace width="0.2em"/><mi>F</mi><mrow><mo>(</mo><mfrac><mrow><mi>σ</mi><msub><mi>l</mi><mi>i</mi></msub></mrow><mi>μ</mi></mfrac><mo>,</mo><mfrac><mi>σ</mi><msub><mi>τ</mi><mi>j</mi></msub></mfrac><mo>)</mo></mrow></math></div>
-<p>Without a strength or a length F is constant and n = 3. Under these conditions the excess n − 3 is the sensitivity of the creep rate to the ratios of the applied stress to the strengths. The conditions exclude processes with a fixed rate.</p>
+<p>Without a strength or a length F is constant and n = 3. Under these conditions the excess n − 3 is the sensitivity of the creep rate to the ratios of the applied stress to the strengths. The conditions correspond to a velocity proportional to the driving force. They exclude processes with a fixed rate.</p>
 </div>
 <div>
 <h2>Apparent activation energy</h2>
 <p>For a single strength s and any function F, the apparent activation energy Q at constant stress is (Theorem 3)</p>
 <div class="f"><math display="block"><mi>Q</mi><mo>=</mo><msub><mi>Q</mi><mi>D</mi></msub><mo>+</mo><mi>θ</mi><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><mi>θ</mi><mo>=</mo><mo>−</mo><msub><mi>R</mi><mi>g</mi></msub><msup><mi>T</mi><mn>2</mn></msup><mfrac><mrow><mi>d</mi><mspace width="0.15em"/><mi>ln</mi><mi>s</mi></mrow><mrow><mi>d</mi><mi>T</mi></mrow></mfrac></math></div>
-<p>Q<sub>D</sub> is the activation energy of the rate-controlling process and k the exponent without obstacles. A value of θ = 30 kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the elastic modulus θ is 4 to 6 kJ/mol.</p>
+<p>Q<sub>D</sub> is the activation energy of the rate-controlling process and k the exponent without obstacles, T the absolute temperature and R<sub>g</sub> the gas constant. A value of θ = 30 kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the elastic modulus θ is 4 to 7 kJ/mol in the steels and at the temperatures considered.</p>
 </div>
 </div></section>
 
@@ -97,20 +100,31 @@ a{color:var(--blue)}
 <tr><td>Thermally activated bypass of an obstacle, activation free energy not increasing with stress</td><td>ΔQ/Δn ≤ θ</td></tr>
 <tr><td>Two parallel power laws, θ of their stress of equal rates</td><td>ΔQ/Δn = θ</td></tr>
 <tr><td>Several strengths, no sensitivity decreasing with stress</td><td>ΔQ/Δn ≤ θ of at least one</td></tr>
+<tr><td>Strength that decreases with the duration of the test, n₀ and Q₀ at constant microstructure the same at both stresses</td><td style="white-space:nowrap">(Q₀ − Q<sub>c</sub>)/n₀</td></tr>
 </tbody></table>
-<p>Neither Q<sub>D</sub> nor k, the prefactor or the form of the law is needed. The measured ratio is therefore a lower bound of θ in all four classes.</p>
+<p>In the first four classes the measured ratio is equal to θ or a lower bound of it, and neither Q<sub>D</sub> nor k, the prefactor or the form of the law is needed. In the last class this does not hold: a strength proportional to the modulus can give a high ratio. Q<sub>c</sub> is the activation energy of the change of the microstructure.</p>
 </div>
 <div><h2>Published values in two ranges of stress</h2>
 <div class="key"><span><i style="width:26px;height:9px;background:var(--blue);border-radius:0 4px 4px 0"></i>ΔQ/Δn, kJ/mol</span><span><i style="width:3px;height:17px;background:var(--red)"></i>θ of the elastic modulus</span></div>
 <div class="fall" id="fall2"></div>
-<p class="note" style="margin-top:12px">The sources give no standard errors. The values of Grade 91 (NIMS) are from the same tests as the first figure and are not independent of it.</p></div>
+<p class="note" style="margin-top:12px">The sources give no standard errors, and some values were determined over 100 to 110 K and not at one temperature. The values of Grade 91 (NIMS) are from the same tests as the first figure and are not independent of it.</p></div>
+</div></section>
+
+<section><div class="two">
+<div>
+<h2>Grade 91 steel: comparison of five descriptions</h2>
+<p>Each description has a free activation energy. The bars show the Akaike criterion (AICc) above that of the best description. A difference above 10 is taken as clear.</p>
+<p>A strength that depends on temperature only and a strength that decreases with the duration of the test describe the tubes equally well. By Theorem 7 both give the same ratio ΔQ/Δn. Rapid changes of stress and temperature at constant microstructure would separate them.</p>
+<p class="note">For the pipe the decrease with the duration of the test gives the better description, and the value of θ depends on the tests at 600 °C. The criterion for tubes and plates was written before the individual tests were read, but approximate values of θ from the same tests were known. It is not a blind test.</p>
+</div>
+<div id="scores"></div>
 </div></section>
 
 <section><div class="two">
 <div>
 <h2>Type 316H steel: influence of the diffusion energy</h2>
-<p>In two heats of Type 316H steel n does not vary significantly with stress, so that the test above cannot be applied. θ = (Q − Q<sub>D</sub>)/(n − 3) then depends on the assumed Q<sub>D</sub>.</p>
-<p>With self-diffusion of iron, 280 kJ/mol, θ is 27 to 36 kJ/mol. With a rate-controlling process of about 460 kJ/mol, a strength proportional to the elastic modulus is sufficient. Thermally activated bypass is a third explanation. The available data do not discriminate between them.</p>
+<p>In two heats of Type 316H steel the variation of n with stress is too small for a reliable result of the test above. θ = (Q − Q<sub>D</sub>)/(n − 3) then depends on the assumed Q<sub>D</sub>.</p>
+<p>With self-diffusion of iron, 280 kJ/mol, θ is 27 to 36 kJ/mol. With a rate-controlling process of about 460 kJ/mol, a strength proportional to the elastic modulus is sufficient. Thermally activated bypass is a third explanation. The values shown do not discriminate between them.</p>
 </div>
 <div>
 <div class="ctl"><label for="qd"><span>Assumed Q<sub>D</sub>, kJ/mol</span><output id="qdv"></output><input id="qd" type="range" min="250" max="480" step="5" value="280"></label></div>
@@ -118,34 +132,21 @@ a{color:var(--blue)}
 <div class="fall" id="fall1"></div></div>
 </div></section>
 
-<section><div class="two">
-<div>
-<h2>Dislocation simulation with an athermal strength</h2>
-<figure><svg id="held" viewBox="0 0 460 190" role="img" aria-label="Schematic. Left: a dislocation held at obstacles. Right: a dislocation that has passed them."></svg></figure>
-<p style="margin-top:14px">Edge dislocations interact elastically, glide, climb, multiply and annihilate in a periodic cell. The mobility is reduced by a factor of 1000 while the driving force does not exceed an obstacle strength s.</p>
-<p>The exponent is close to 3 at both ends of the range and reaches 24 in between. One strength is thus sufficient for a high exponent. The simulation does not show that this mechanism operates in steel.</p>
-</div>
-<figure>
-<div class="ctl"><label for="ratio">Interval of σ/s<output id="ratiov"></output><input id="ratio" type="range" min="1" max="12" step="1" value="6"></label></div>
-<svg id="sim" role="img" aria-label="Simulated R over sigma cubed against stress over strength: nearly constant below 0.5, a steep increase to 0.8, nearly constant above."></svg>
-<figcaption>Simulated creep rate, mean of 32 simulations per point. <span id="simn"></span></figcaption></figure>
-</div></section>
-
 <section><div>
 <details><summary>Test criteria and their outcome</summary>
-<p>P9 is the test for Grade 91 tubes and plates and was fixed before these data were evaluated. P6 and P7 were written with knowledge of at least one result. Three criteria were withdrawn because they require extrapolation.</p>
+<p>P9 is the criterion for Grade 91 tubes and plates. It was written before the individual tests were read, with approximate values from the same tests known. P6 and P7 were written with knowledge of at least one result. Three criteria were withdrawn because they require extrapolation.</p>
 <!-- verdict -->
 <table class=stack><thead><tr><th>Criterion</th><th>Result</th><th>Verdict</th></tr></thead><tbody>
-<tr><td>Sign of dn/d ln σ within groups of tests at one temperature</td><td>Positive in 12 of 23 groups (p = 0.50). Weighted mean of (dn/d ln σ)/(n − 2): 0.49 ± 0.18, χ² per degree of freedom 2.6</td><td>undecided</td></tr>
+<tr><td>Sign of dn/d ln σ within groups of tests at one temperature</td><td>Positive in 12 of 23 groups (p = 0.50). In named heats only: 8 of 14. Weighted mean of (dn/d ln σ)/(n − 2): 0.49 ± 0.18, χ² per degree of freedom 2.6</td><td>undecided</td></tr>
 <tr><td>Rate at 69 to 117 MPa from tests at 207 and 241 MPa</td><td>All three laws failed the criterion</td><td>withdrawn: extrapolation in stress</td></tr>
 <tr><td>Q at n = 3 equal to that of self-diffusion</td><td>-</td><td>withdrawn: extrapolation in n</td></tr>
 <tr><td>θ from creep and θ of the tensile strength agree within a factor of 2</td><td>Ratios 4.2, 2.1, 4.4, 2.5</td><td>fails</td></tr>
 <tr><td>The stress range with the higher n has the higher Q</td><td>7 of 7 materials (p = 0.008); 4 of 4 sources (p = 0.06)</td><td>passes; not significant if each source is counted once</td></tr>
 <tr><td>Theorem 3 predicts Q of the lower range. Median error below 60 kJ/mol</td><td>109 kJ/mol; 142 for the 5 materials with n ≥ 3 in both ranges</td><td>fails</td></tr>
 <tr><td>θ exceeds 3 θ<sub>μ</sub> in Type 316H</td><td>6.3 to 9.5 θ<sub>μ</sub>. This result had been seen before the rule was written</td><td>satisfied, not an independent test</td></tr>
-<tr><td>Thermally activated obstacle: A independent of temperature within 3 standard errors</td><td>The two values of each heat differ by 1.3 (HEDL2990) and 1.3 (heat C) standard errors</td><td>not excluded</td></tr>
+<tr><td>Thermally activated obstacle: A independent of temperature within 3 standard errors</td><td>The two values of each heat differ by 1.4 (HEDL2990) and 1.3 (heat C) standard errors</td><td>not excluded; low power, because of the large standard errors</td></tr>
 <tr><td>Rate at the tensile strength equal to that of γ-iron</td><td>The rule failed</td><td>withdrawn: extrapolation in stress and temperature</td></tr>
-<tr><td>Lower limit of the 95 % range of θ above θ<sub>μ</sub> in Grade 91 tubes and plates, with a free activation energy</td><td>tubes: 40 to 55 kJ/mol, θ<sub>μ</sub> = 6.0 kJ/mol; plates: 25 to 57 kJ/mol, θ<sub>μ</sub> = 5.9 kJ/mol</td><td>passes</td></tr>
+<tr><td>Lower limit of the 95 % range of θ above θ<sub>μ</sub> in Grade 91 tubes and plates, with a free activation energy</td><td>tubes: 40 to 55 kJ/mol, θ<sub>μ</sub> = 6.0 kJ/mol; plates: 25 to 57 kJ/mol, θ<sub>μ</sub> = 5.9 kJ/mol</td><td>passes; not a blind test, because 43 and 39 kJ/mol had been obtained from the fits of the source</td></tr>
 </tbody></table>
 <!-- end of verdict -->
 </details>
@@ -153,15 +154,15 @@ a{color:var(--blue)}
 
 <footer><div class="two">
 <div><h2>Implications for assessment</h2>
-<p>In Grade 91 steel Q increases with stress. A parametric equation with one activation energy is not supported by these data between 550 and 675 °C.</p>
-<p>In Type 304 steel at 593 °C the exponent is 3.9 ± 2.1 between 69 and 117 MPa and 12.0 ± 0.9 between 207 and 241 MPa. An exponent from tests above 200 MPa is not confirmed at the lower stress.</p></div>
+<p>In Grade 91 tubes (575 to 675 °C) and plates (575 and 625 °C), a description of the minimum creep rate with one activation energy at constant stress, as in the Orr-Sherby-Dorn parameter, is not supported by these data.</p>
+<p>In Type 304 steel at 593 °C the exponent is 3.9 ± 2.1 between 69 and 117 MPa and 12.0 ± 0.9 between 207 and 241 MPa. In the same four casts alone the difference is not significant (p = 0.13). An exponent from tests above 200 MPa is not confirmed at the lower stress.</p></div>
 <div><h2>Limitations</h2>
-<ul><li>The strength is not identified. Solute atmospheres, precipitates and the dislocation substructure are candidates.</li><li>If the microstructure depends on time, as in tempered martensite during long tests, θ contains the kinetics of this change.</li><li>In Grade 91 one strength is not distinguished from two parallel mechanisms.</li><li>The values of θ of pipe and tubes differ significantly. The influence of heat and temperature range is not known.</li></ul></div>
+<ul><li>The strength is not identified. Solute atmospheres, precipitates and the dislocation substructure are candidates.</li><li>One strength is not distinguished from two parallel mechanisms.</li><li>The two descriptions with the best fit require a rate-controlling process with an activation energy above that of self-diffusion if k = 3. This is not explained.</li><li>Tubes and plates comprise several heats that the source does not distinguish.</li><li>The values of θ of pipe and tubes differ significantly.</li></ul></div>
 </div></footer>
 
 <script type="application/json" id="data">
 /* data */
-{"products": {"pipe": {"tests": [[550, 140, 8.42e-06], [550, 160, 2.6e-05], [550, 170, 5.57e-05], [550, 180, 0.00013], [550, 200, 0.000886], [550, 220, 0.00366], [550, 240, 0.0149], [575, 120, 2.1e-05], [575, 130, 3.78e-05], [575, 140, 9.14e-05], [575, 150, 0.000219], [575, 160, 0.00048], [600, 70, 4.88e-06], [600, 80, 1.1e-05], [600, 100, 4.42e-05], [600, 110, 8.98e-05], [600, 120, 0.000148], [600, 140, 0.00148], [600, 160, 0.014], [625, 60, 1.29e-05], [625, 70, 3.37e-05], [625, 80, 7.05e-05], [625, 90, 0.00021], [625, 100, 0.000546], [625, 120, 0.00368], [625, 140, 0.0248], [650, 40, 8.17e-06], [650, 50, 3e-05], [650, 60, 0.00011], [650, 70, 0.000309], [650, 80, 0.0011], [650, 100, 0.00472], [650, 120, 0.0398]], "range": [12.75, 26.5], "modulus": 5.86}, "tube": {"tests": [[575, 100, 5.52e-06], [575, 100, 5.87e-06], [575, 100, 8.01e-06], [575, 100, 9.72e-06], [575, 100, 1.1e-05], [575, 120, 1.5e-05], [575, 120, 2e-05], [575, 120, 2.67e-05], [575, 120, 3.01e-05], [575, 130, 2.92e-05], [575, 130, 3.4e-05], [575, 130, 4.13e-05], [575, 130, 4.74e-05], [575, 140, 4.51e-05], [575, 140, 5.7e-05], [575, 140, 6.11e-05], [575, 140, 6.76e-05], [575, 140, 7.63e-05], [575, 150, 7.78e-05], [575, 150, 8.34e-05], [575, 150, 0.000111], [575, 150, 0.000121], [575, 160, 0.00015], [575, 160, 0.00017], [575, 160, 0.000203], [575, 160, 0.00022], [575, 160, 0.000239], [575, 160, 0.000351], [575, 180, 0.000953], [575, 200, 0.00381], [625, 50, 9.72e-06], [625, 50, 1.2e-05], [625, 50, 1.29e-05], [625, 50, 1.5e-05], [625, 60, 1.5e-05], [625, 60, 1.91e-05], [625, 60, 2.51e-05], [625, 60, 2.8e-05], [625, 60, 3.29e-05], [625, 70, 3.1e-05], [625, 70, 3.79e-05], [625, 70, 4.42e-05], [625, 70, 4.79e-05], [625, 70, 7.69e-05], [625, 80, 6.41e-05], [625, 80, 7.33e-05], [625, 80, 0.000111], [625, 80, 0.00012], [625, 80, 0.00013], [625, 90, 0.00015], [625, 90, 0.00017], [625, 90, 0.000192], [625, 90, 0.000272], [625, 90, 0.000333], [625, 90, 0.000351], [625, 100, 0.000289], [625, 100, 0.000451], [625, 100, 0.000509], [625, 100, 0.000559], [625, 100, 0.000794], [625, 100, 0.000844], [625, 120, 0.00199], [625, 120, 0.00277], [625, 120, 0.00328], [625, 120, 0.00348], [625, 120, 0.00433], [625, 120, 0.00496], [625, 140, 0.0129], [625, 140, 0.0148], [625, 140, 0.0218], [625, 140, 0.0285], [625, 140, 0.0326], [675, 40, 6.81e-05], [675, 50, 0.000311], [675, 60, 0.000996], [675, 70, 0.00232], [675, 80, 0.00778]], "range": [40.25, 54.75], "modulus": 6.0}, "plate": {"tests": [[575, 80, 2.8e-06], [575, 100, 5.7e-06], [575, 100, 1.1e-05], [575, 120, 1.5e-05], [575, 120, 3.39e-05], [575, 130, 2.38e-05], [575, 130, 5.87e-05], [575, 140, 5.43e-05], [575, 140, 0.000139], [575, 150, 9.94e-05], [575, 150, 0.000169], [575, 160, 0.00019], [575, 160, 0.000388], [625, 50, 9.96e-06], [625, 50, 1.29e-05], [625, 60, 1.59e-05], [625, 60, 2.2e-05], [625, 70, 3.37e-05], [625, 70, 3.44e-05], [625, 80, 6.17e-05], [625, 80, 0.000109], [625, 90, 0.000119], [625, 90, 0.000209], [625, 100, 0.000268], [625, 100, 0.000565], [625, 120, 0.00198], [625, 120, 0.00218], [625, 140, 0.00966], [625, 140, 0.0168]], "range": [25.0, 57.25], "modulus": 5.88}}, "speeds": {"100": [[0.3, 0.0064863], [0.4, 0.006864], [0.5, 0.010378], [0.55, 0.016585], [0.6, 0.034014], [0.65, 0.071841], [0.7, 0.19021], [0.75, 0.30107], [0.8, 0.42887], [0.9, 0.51885], [1.0, 0.57159], [1.25, 0.64864], [2.0, 0.7007]], "1000": [[0.3, 0.00061548], [0.4, 0.00069978], [0.5, 0.0011659], [0.55, 0.0016733], [0.6, 0.003698], [0.65, 0.011503], [0.7, 0.053776], [0.75, 0.17491], [0.8, 0.37955], [0.9, 0.5185], [1.0, 0.5736], [1.25, 0.64857], [2.0, 0.69632]], "3000": [[0.3, 0.00021617], [0.4, 0.00022538], [0.5, 0.00034818], [0.55, 0.00053834], [0.6, 0.0011922], [0.65, 0.0037497], [0.7, 0.019012], [0.75, 0.11201], [0.8, 0.33317], [0.9, 0.51386], [1.0, 0.58217], [1.25, 0.64539], [2.0, 0.69552]]}, "pairs": [["HEDL2990, 538/593 °C", 10.07, 501.9, 3.67], ["HEDL2990, 593/649 °C", 10.27, 476.8, 4.32], ["C, 550/600 °C", 10.68, 556.7, 3.77], ["C, 600/650 °C", 10.29, 514.5, 4.37]], "ranges": [["1.25Cr-0.5Mo steel", 41.7, 5.2], ["316H, Kloc", 46.7, 5.41], ["P91, Kloc", 36.7, 6.83], ["Grade 91 tube, NIMS", 28.6, 5.83], ["Grade 91 plate, NIMS", 24.0, 5.83], ["Grade 91 pipe, NIMS", 16.9, 5.83], ["CrMnFeCoNi, Cao", 18.8, null]]}
+{"products": {"pipe": {"tests": [[550, 140, 8.42e-06], [550, 160, 2.6e-05], [550, 170, 5.57e-05], [550, 180, 0.00013], [550, 200, 0.000886], [550, 220, 0.00366], [550, 240, 0.0149], [575, 120, 2.1e-05], [575, 130, 3.78e-05], [575, 140, 9.14e-05], [575, 150, 0.000219], [575, 160, 0.00048], [600, 70, 4.88e-06], [600, 80, 1.1e-05], [600, 100, 4.42e-05], [600, 110, 8.98e-05], [600, 120, 0.000148], [600, 140, 0.00148], [600, 160, 0.014], [625, 60, 1.29e-05], [625, 70, 3.37e-05], [625, 80, 7.05e-05], [625, 90, 0.00021], [625, 100, 0.000546], [625, 120, 0.00368], [625, 140, 0.0248], [650, 40, 8.17e-06], [650, 50, 3e-05], [650, 60, 0.00011], [650, 70, 0.000309], [650, 80, 0.0011], [650, 100, 0.00472], [650, 120, 0.0398]], "range": [12.75, 26.5], "modulus": 5.86, "scores": [91, 20, 11, 29, 0]}, "tube": {"tests": [[575, 100, 5.52e-06], [575, 100, 5.87e-06], [575, 100, 8.01e-06], [575, 100, 9.72e-06], [575, 100, 1.1e-05], [575, 120, 1.5e-05], [575, 120, 2e-05], [575, 120, 2.67e-05], [575, 120, 3.01e-05], [575, 130, 2.92e-05], [575, 130, 3.4e-05], [575, 130, 4.13e-05], [575, 130, 4.74e-05], [575, 140, 4.51e-05], [575, 140, 5.7e-05], [575, 140, 6.11e-05], [575, 140, 6.76e-05], [575, 140, 7.63e-05], [575, 150, 7.78e-05], [575, 150, 8.34e-05], [575, 150, 0.000111], [575, 150, 0.000121], [575, 160, 0.00015], [575, 160, 0.00017], [575, 160, 0.000203], [575, 160, 0.00022], [575, 160, 0.000239], [575, 160, 0.000351], [575, 180, 0.000953], [575, 200, 0.00381], [625, 50, 9.72e-06], [625, 50, 1.2e-05], [625, 50, 1.29e-05], [625, 50, 1.5e-05], [625, 60, 1.5e-05], [625, 60, 1.91e-05], [625, 60, 2.51e-05], [625, 60, 2.8e-05], [625, 60, 3.29e-05], [625, 70, 3.1e-05], [625, 70, 3.79e-05], [625, 70, 4.42e-05], [625, 70, 4.79e-05], [625, 70, 7.69e-05], [625, 80, 6.41e-05], [625, 80, 7.33e-05], [625, 80, 0.000111], [625, 80, 0.00012], [625, 80, 0.00013], [625, 90, 0.00015], [625, 90, 0.00017], [625, 90, 0.000192], [625, 90, 0.000272], [625, 90, 0.000333], [625, 90, 0.000351], [625, 100, 0.000289], [625, 100, 0.000451], [625, 100, 0.000509], [625, 100, 0.000559], [625, 100, 0.000794], [625, 100, 0.000844], [625, 120, 0.00199], [625, 120, 0.00277], [625, 120, 0.00328], [625, 120, 0.00348], [625, 120, 0.00433], [625, 120, 0.00496], [625, 140, 0.0129], [625, 140, 0.0148], [625, 140, 0.0218], [625, 140, 0.0285], [625, 140, 0.0326], [675, 40, 6.81e-05], [675, 50, 0.000311], [675, 60, 0.000996], [675, 70, 0.00232], [675, 80, 0.00778]], "range": [40.25, 54.75], "modulus": 6.0, "scores": [82, 59, 0, 68, 0]}, "plate": {"tests": [[575, 80, 2.8e-06], [575, 100, 5.7e-06], [575, 100, 1.1e-05], [575, 120, 1.5e-05], [575, 120, 3.39e-05], [575, 130, 2.38e-05], [575, 130, 5.87e-05], [575, 140, 5.43e-05], [575, 140, 0.000139], [575, 150, 9.94e-05], [575, 150, 0.000169], [575, 160, 0.00019], [575, 160, 0.000388], [625, 50, 9.96e-06], [625, 50, 1.29e-05], [625, 60, 1.59e-05], [625, 60, 2.2e-05], [625, 70, 3.37e-05], [625, 70, 3.44e-05], [625, 80, 6.17e-05], [625, 80, 0.000109], [625, 90, 0.000119], [625, 90, 0.000209], [625, 100, 0.000268], [625, 100, 0.000565], [625, 120, 0.00198], [625, 120, 0.00218], [625, 140, 0.00966], [625, 140, 0.0168]], "range": [25.0, 57.25], "modulus": 5.88, "scores": [23, 12, 0, 19, 4]}}, "speeds": {"15": [[0.3, 0.0064863], [0.4, 0.006864], [0.5, 0.010378], [0.55, 0.016585], [0.6, 0.034014], [0.65, 0.071841], [0.7, 0.19021], [0.75, 0.30107], [0.8, 0.42887], [0.9, 0.51885], [1.0, 0.57159], [1.25, 0.64864], [2.0, 0.7007]]}, "pairs": [["HEDL2990, 538/593 °C", 10.07, 501.9, 3.67], ["HEDL2990, 593/649 °C", 10.27, 476.8, 4.32], ["C, 550/600 °C", 10.68, 556.7, 3.77], ["C, 600/650 °C", 10.29, 514.5, 4.37]], "ranges": [["1.25Cr-0.5Mo steel", 41.7, 5.2], ["316H, Kloc", 46.7, 5.41], ["P91, Kloc", 36.7, 6.83], ["Grade 91 tube, NIMS", 28.6, 5.83], ["Grade 91 plate, NIMS", 24.0, 5.83], ["Grade 91 pipe, NIMS", 16.9, 5.83], ["CrMnFeCoNi, Cao", 18.8, null]]}
 /* end of data */
 </script>
 <script>
@@ -217,11 +218,13 @@ function bottom(P,theta,sd){
   svg.innerHTML=s+`<text x="${w-r}" y="${h-5}" text-anchor="end">θ, kJ/mol</text><text x="${l+8}" y="${t-12}">Standard deviation of ln R</text>`;
 }
 function sim(){
-  const p=D.speeds['1000'],i=+$('ratio').value,a=p[i-1],b=p[i],n=3+Math.log(b[1]/a[1])/Math.log(b[0]/a[0]);
-  const g=graph($('sim'),380,[.27,2.2],[1e-4,3],[.3,.5,.8,1,2],seq(-4,0),'σ/s','R/σ³, simulated');
-  $('ratiov').textContent=`${a[0]} to ${b[0]}`;$('simn').textContent=`Red segment: n = ${n.toFixed(1)}.`;
-  $('sim').innerHTML=g.s+line(g,p,'var(--blue)',2.5)+line(g,[a,b],'var(--red)',5)+p.map(q=>dot(g,q,'var(--blue)',`${q[0]}: ${q[1]}`)).join('')
-    +`<text class="b" x="${g.X(.31)}" y="${g.Y(p[0][1])+24}">mobility reduced by 1000</text><text class="b" x="${g.X(2.1)}" y="${g.Y(p[12][1])+24}" text-anchor="end">unobstructed</text>`;
+  const i=+$('ratio').value,all=Object.entries(D.speeds),tone=['color-mix(in oklab,var(--blue) 45%,var(--bg))','var(--blue)','var(--ink)'];
+  const g=graph($('sim'),380,[.27,2.2],[1e-3,3],[.3,.5,.8,1,2],seq(-3,0),'σ/s','R/σ³, simulated');let s=g.s;
+  all.forEach(([L,p],k)=>{s+=line(g,p,tone[k],2.5)+line(g,[p[i-1],p[i]],'var(--red)',4.5)+p.map(q=>dot(g,q,tone[k],`L = ${L}, σ/s = ${q[0]}: ${q[1]}`,4)).join('')});
+  const n=p=>3+Math.log(p[i][1]/p[i-1][1])/Math.log(p[i][0]/p[i-1][0]),a=all[0][1];
+  $('ratiov').textContent=`${a[i-1][0]} to ${a[i][0]}`;$('simn').textContent='Red segments: '+all.map(([L,p])=>`n = ${n(p).toFixed(1)} for L = ${L}`).join(', ')+'.';
+  all.forEach(([L],k)=>{const y=g.Y(.02/2.2**k);s+=`<path d="M${g.X(1.1)} ${y}h26" stroke="${tone[k]}" stroke-width="2.5"/><text x="${g.X(1.1)+34}" y="${y+5}">L = ${L}</text>`});
+  $('sim').innerHTML=s;
 }
 function held(){
   const o=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--soft)"/>`,ar=(x,y,k)=>`<path d="M${x} ${y}h${k}m-7 -5l7 5l-7 5" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
@@ -233,11 +236,13 @@ function held(){
 }
 const top_=50,rows=l=>l.map(([m,t,u])=>`<div><span>${m}</span><i><b style="width:${Math.max(0,t)/top_*100}%"></b>${u?`<u style="left:${u/top_*100}%"></u>`:''}</i><span>${Math.round(t)}</span></div>`).join('');
 $('fall2').innerHTML=rows(D.ranges);
+const names=['Constant n and Q','Athermal, proportional to modulus','Function of temperature, θ free','Bypass, proportional to modulus','Decreasing with test duration'];
+$('scores').innerHTML=[['tube','Tubes'],['plate','Plates'],['pipe','Pipe']].map(([p,t])=>`<p class="sub">${t}</p><div class="fall wide">`+[0,1,3,2,4].map(k=>`<div><span>${names[k]}</span><i><b style="width:${D.products[p].scores[k]/90*100}%"></b></i><span>${D.products[p].scores[k]}</span></div>`).join('')+'</div>').join('');
 function energy(){const q=+$('qd').value;$('qdv').textContent=q;$('fall1').innerHTML=rows(D.pairs.map(([m,n,Q,u])=>[m,(Q-q)/(n-3),u]))}
-const draw=()=>{hero();sim()};held();energy();draw();
-$('theta').addEventListener('input',hero);$('qd').addEventListener('input',energy);$('ratio').addEventListener('input',sim);
+const draw=()=>{hero();if($('sim'))sim()};if($('held'))held();energy();draw();
+$('theta').addEventListener('input',hero);$('qd').addEventListener('input',energy);if($('ratio'))$('ratio').addEventListener('input',sim);
 $('product').addEventListener('click',e=>{const p=e.target.dataset.p;if(p){product=p;hero()}});
-const eyes=new ResizeObserver(draw);for(const i of ['hero','sim'])eyes.observe($(i).parentElement);
+const eyes=new ResizeObserver(draw);for(const i of ['hero','sim'])if($(i))eyes.observe($(i).parentElement);
 }
 </script>
 </body>

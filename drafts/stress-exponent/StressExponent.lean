@@ -328,6 +328,72 @@ theorem twoStressesSeveral {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {
   rw [← Finset.sum_mul, ← en, ← eq, mul_div_cancel₀ _ pos.ne'] at lt
   exact lt_irrefl _ lt
 
+/-- **Theorem 7 (e), one stress.** One strength that depends on temperature and on the duration of the test. Its
+logarithm is `s(T) + H(ln R + Qc/(Rg T))` with an increasing `H`, so that a slower test and a test with more
+diffusion have a lower strength. `k + β` and `QD + β θ` are the exponent and the activation energy at constant
+microstructure. -/
+theorem softening {k : ℝ} {d s F H : ℝ → ℝ} {L : ℝ → ℝ → ℝ} {x T Rg QD Qc θ β η n Q : ℝ} (hR : Rg ≠ 0)
+    (hT : T ≠ 0)
+    (hx : ∀ᶠ y in 𝓝 x, L y T = d T + k * y + F (y - s T - H (L y T + Qc / (Rg * T))))
+    (ht : ∀ᶠ t in 𝓝 T, L x t = d t + k * x + F (x - s t - H (L x t + Qc / (Rg * t))))
+    (hF : HasDerivAt F β (x - s T - H (L x T + Qc / (Rg * T))))
+    (hH : HasDerivAt H η (L x T + Qc / (Rg * T)))
+    (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T) (hs : HasDerivAt s (-θ / (Rg * T ^ 2)) T)
+    (h : Apparent L Rg x T n Q) :
+    (1 + β * η) * n = k + β ∧ (1 + β * η) * Q = QD + β * θ + β * η * Qc := by
+  have c : Rg * T ^ 2 ≠ 0 := by positivity
+  have hc : HasDerivAt (fun t => Qc / (Rg * t)) (-Qc / (Rg * T ^ 2)) T := by
+    have h := (hasDerivAt_inv hT).const_mul (Qc / Rg)
+    have e : (fun t => Qc / (Rg * t)) = fun t => Qc / Rg * t⁻¹ := by
+      funext t; rw [← div_eq_mul_inv, div_div]
+    have e' : -Qc / (Rg * T ^ 2) = Qc / Rg * -(T ^ 2)⁻¹ := by field_simp
+    rw [e, e']
+    exact h
+  constructor
+  · have a₁ : HasDerivAt (fun y => H (L y T + Qc / (Rg * T))) (η * n) x :=
+      HasDerivAt.comp (h := fun y => L y T + Qc / (Rg * T)) x hH (h.stress.add_const _)
+    have a₂ : HasDerivAt (fun y => y - s T - H (L y T + Qc / (Rg * T))) (1 - η * n) x :=
+      ((hasDerivAt_id' x).sub_const (s T)).sub a₁
+    have a₃ : HasDerivAt (fun y => F (y - s T - H (L y T + Qc / (Rg * T)))) (β * (1 - η * n)) x :=
+      HasDerivAt.comp (h := fun y => y - s T - H (L y T + Qc / (Rg * T))) x hF a₂
+    have a₄ : HasDerivAt (fun y => d T + k * y + F (y - s T - H (L y T + Qc / (Rg * T))))
+        (k * 1 + β * (1 - η * n)) x :=
+      (((hasDerivAt_id' x).const_mul k).const_add (d T)).add a₃
+    have e := h.stress.unique (a₄.congr_of_eventuallyEq hx)
+    linarith
+  · have a₁ : HasDerivAt (fun t => H (L x t + Qc / (Rg * t)))
+        (η * (Q / (Rg * T ^ 2) + -Qc / (Rg * T ^ 2))) T :=
+      HasDerivAt.comp (h := fun t => L x t + Qc / (Rg * t)) T hH (h.heat.add hc)
+    have a₂ : HasDerivAt (fun t => x - s t - H (L x t + Qc / (Rg * t)))
+        (-(-θ / (Rg * T ^ 2)) - η * (Q / (Rg * T ^ 2) + -Qc / (Rg * T ^ 2))) T :=
+      (hs.const_sub x).sub a₁
+    have a₃ := HasDerivAt.comp (h := fun t => x - s t - H (L x t + Qc / (Rg * t))) T hF a₂
+    have a₄ : HasDerivAt (fun t => d t + k * x + F (x - s t - H (L x t + Qc / (Rg * t))))
+        (QD / (Rg * T ^ 2)
+          + β * (-(-θ / (Rg * T ^ 2)) - η * (Q / (Rg * T ^ 2) + -Qc / (Rg * T ^ 2)))) T :=
+      (hd.add_const (k * x)).add a₃
+    have e := h.heat.unique (a₄.congr_of_eventuallyEq ht)
+    have e' : Q / (Rg * T ^ 2) = (QD + β * (θ - η * (Q - Qc))) / (Rg * T ^ 2) := by
+      rw [e]; ring
+    have := (div_left_inj₀ c).1 e'
+    linarith
+
+/-- **Theorem 7 (e), two stresses.** If the exponent `k + β` and the activation energy `QD + β θ` at constant
+microstructure are the same at both stresses, the ratio of the changes is `(QD + β θ - Qc)/(k + β)`. It is not
+bounded by `θ`. -/
+theorem twoStressesSoftening {k QD Qc θ β η₁ η₂ n₁ n₂ Q₁ Q₂ : ℝ} (hk : k + β ≠ 0)
+    (h₁ : (1 + β * η₁) * n₁ = k + β ∧ (1 + β * η₁) * Q₁ = QD + β * θ + β * η₁ * Qc)
+    (h₂ : (1 + β * η₂) * n₂ = k + β ∧ (1 + β * η₂) * Q₂ = QD + β * θ + β * η₂ * Qc) :
+    Q₂ - Q₁ = (QD + β * θ - Qc) / (k + β) * (n₂ - n₁) := by
+  have one {η n Q : ℝ} (h : (1 + β * η) * n = k + β ∧ (1 + β * η) * Q = QD + β * θ + β * η * Qc) :
+      Q - Qc = (QD + β * θ - Qc) / (k + β) * n := by
+    have p : 1 + β * η ≠ 0 := fun z => hk (by rw [← h.1, z, zero_mul])
+    have a : (1 + β * η) * (Q - Qc) = QD + β * θ - Qc := by linarith [h.2]
+    rw [div_mul_eq_mul_div, eq_div_iff hk, ← h.1]
+    calc (Q - Qc) * ((1 + β * η) * n) = (1 + β * η) * (Q - Qc) * n := by ring
+      _ = _ := by rw [a]
+  linarith [one h₁, one h₂]
+
 /-! ## Dependence on stress at constant temperature -/
 
 /-- **Theorem 8.** Mean exponent of a transition. `f` is the logarithm of the rate as a function of the logarithm of
@@ -756,6 +822,70 @@ example : (280 + 2 * exp (5 / (0.008314 * 850)) * (1 + 5 / (0.008314 * 850)) - 2
     have : exp (0 - log (exp (5 / (0.008314 * 850)))) ≤ exp (1 - log (exp (5 / (0.008314 * 850)))) :=
       exp_le_exp.2 (by linarith)
     linarith
+
+/-- Theorem 7 (e). The rate `exp Z - 230/(Rg T)` with `Z = 10 x + …` has a strength with the `θ` of a modulus,
+6 kJ/mol, that decreases in slow tests. -/
+def softRate (x T : ℝ) : ℝ :=
+  exp (-488 / (0.008314 * T) + 10 * x - 7 * (6 / (0.008314 * T)) + 230 / (0.008314 * T)) - 230 / (0.008314 * T)
+
+/-- Its strength law. -/
+def softLaw (y : ℝ) : ℝ := (log y - y) / 7
+
+theorem softRate_eq (x T : ℝ) : softRate x T = -488 / (0.008314 * T) + 3 * x
+    + (fun u => 7 * u) (x - 6 / (0.008314 * T) - softLaw (softRate x T + 230 / (0.008314 * T))) := by
+  simp only [softRate, softLaw, sub_add_cancel, log_exp]
+  ring
+
+theorem softLaw_deriv {y : ℝ} (hy : y ≠ 0) : HasDerivAt softLaw ((y⁻¹ - 1) / 7) y :=
+  ((hasDerivAt_log hy).sub (hasDerivAt_id' y)).div_const 7
+
+/-- At `Z = z < 0` its exponent is `10 exp z` and its activation energy `230 + 300 exp z`. -/
+theorem softApparent {z : ℝ} {x : ℝ}
+    (hz : -488 / (0.008314 * 850) + 10 * x - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850) = z) :
+    Apparent softRate 0.008314 x 850 (10 * exp z) (230 + 300 * exp z) where
+  stress := by
+    have h := ((((hasDerivAt_id' x).const_mul 10).const_add (-488 / (0.008314 * 850))).sub_const
+      (7 * (6 / (0.008314 * 850)))).add_const (230 / (0.008314 * 850))
+    have h' := h.exp.sub_const (230 / (0.008314 * 850))
+    rw [hz] at h'
+    have e : (fun x => softRate x 850) = fun x => exp (-488 / (0.008314 * 850) + 10 * x
+        - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850)) - 230 / (0.008314 * 850) := rfl
+    rw [e, show 10 * exp z = exp z * (10 * 1) by ring]
+    exact h'
+  heat := by
+    have a := arrhenius 488 (T := 850) (by norm_num)
+    have b := arrhenius (-6) (T := 850) (by norm_num)
+    have c := arrhenius (-230) (T := 850) (by norm_num)
+    simp only [neg_neg] at b c
+    have h' := (((a.add_const (10 * x)).sub (b.const_mul 7)).add c).exp.sub c
+    have e : (fun T => softRate x T) = fun T => exp (-488 / (0.008314 * T) + 10 * x
+        - 7 * (6 / (0.008314 * T)) + 230 / (0.008314 * T)) - 230 / (0.008314 * T) := rfl
+    have v : exp (-488 / (0.008314 * 850) + 10 * x - 7 * (6 / (0.008314 * 850))
+        + 230 / (0.008314 * 850)) = exp z := by rw [hz]
+    rw [e]
+    refine h'.congr_deriv ?_
+    simp only [Pi.add_apply, Pi.sub_apply]
+    rw [v]
+    ring
+
+/-- Theorem 7 (e) at two stresses. The ratio is 30 kJ/mol, although the strength has the `θ` of 6 kJ/mol. -/
+example {x₁ x₂ z₁ z₂ : ℝ}
+    (h₁ : -488 / (0.008314 * 850) + 10 * x₁ - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850) = z₁)
+    (h₂ : -488 / (0.008314 * 850) + 10 * x₂ - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850) = z₂) :
+    (230 + 300 * exp z₂) - (230 + 300 * exp z₁) = (488 + 7 * 6 - 230) / (3 + 7) * (10 * exp z₂ - 10 * exp z₁) := by
+  have one {x z : ℝ} (h : -488 / (0.008314 * 850) + 10 * x - 7 * (6 / (0.008314 * 850))
+      + 230 / (0.008314 * 850) = z) := softening (k := 3) (d := fun T => -488 / (0.008314 * T))
+    (s := fun T => 6 / (0.008314 * T)) (F := fun u => 7 * u) (H := softLaw) (L := softRate) (Qc := 230)
+    (QD := 488) (θ := 6) (β := 7) (η := ((exp z)⁻¹ - 1) / 7) (Rg := 0.008314) (T := 850) (x := x)
+    (by norm_num) (by norm_num) (Eventually.of_forall fun y => softRate_eq y 850)
+    (Eventually.of_forall fun t => softRate_eq x t) (by simpa using (hasDerivAt_id' (𝕜 := ℝ) _).const_mul 7)
+    (by
+      have e : softRate x 850 + 230 / (0.008314 * 850) = exp z := by
+        simp only [softRate, h]; ring
+      rw [e]
+      exact softLaw_deriv (exp_pos z).ne')
+    (arrhenius 488 (by norm_num)) (by simpa using arrhenius (-6) (T := 850) (by norm_num)) (softApparent h)
+  exact twoStressesSoftening (by norm_num) (one h₁) (one h₂)
 
 /-- A power law of creep with the exponent `n` and the activation energy `Q`. -/
 theorem powerApparent (n Q x : ℝ) :

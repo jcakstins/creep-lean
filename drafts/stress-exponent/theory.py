@@ -24,6 +24,13 @@ def digits(v: float) -> float:
     return float(f"{v:.3g}")
 
 
+def scores(t, s, y) -> list[int]:
+    """AICc of the descriptions (i) to (v) of Grade 91 above the lowest of them."""
+    found = compare.describe(t, s, y, "ferrite")
+    values = [*found["scores"], compare.softened(t, s, y)[0] - found["single"]]
+    return [round(v - min(values)) for v in values]
+
+
 def data() -> dict:
     products = {}
     for product, (t, s, y) in compare.grade91().items():
@@ -35,11 +42,13 @@ def data() -> dict:
             ],
             "range": [float(v) for v in found["range"]],
             "modulus": digits(found["modulus"]),
+            "scores": scores(t, s, y),
         }
     speeds: dict[str, list] = {}
     with (HERE / "data/two_speeds.csv").open(encoding="utf-8") as file:
         for row in csv.DictReader(file):
-            speeds.setdefault(row["slower"], []).append([float(row["ratio"]), float(row["rate"])])
+            if row["slower"] == "100" and float(row["step"]) == 1:
+                speeds.setdefault(row["cell"], []).append([float(row["ratio"]), float(row["rate"])])
     pairs = [
         [
             f"{r['key'][3]}, {r['a'] - compare.KELVIN:.0f}/{r['b'] - compare.KELVIN:.0f} °C",

@@ -1,11 +1,11 @@
 """Creep rate of simulated edge dislocations whose mobility is reduced below an obstacle strength (two_speeds.c).
 
-    python two_speeds.py            simulate and print, 8 runs for each value, about 3 minutes
-    python two_speeds.py --write    the same with 32 runs, about 12 minutes, and write data/two_speeds.csv
+    python two_speeds.py            simulate the smallest cell with 8 runs for each value, and print
+    python two_speeds.py --write    all cells, about an hour, and write data/two_speeds.csv
     python two_speeds.py --table    put the stored values into README.md
 
-All lengths scale with 1/stress, so rate/stress³ depends on stress/strength and on the reduction factor
-only. The stress is therefore 1 in every run, and the strength is varied."""
+All lengths scale with 1/stress, so rate/stress³ depends on stress/strength, on the reduction factor and on
+the size of the cell in units of 1/stress. The stress is therefore 1 in every run, and the strength is varied."""
 
 # ruff: noqa: E501  (rows of tables)
 from __future__ import annotations
@@ -24,10 +24,11 @@ import numpy as np
 
 HERE = Path(__file__).parent
 DATA = HERE / "data/two_speeds.csv"
-SEEDS = 32 if "--write" in sys.argv else 8
-CELL, CORE, PATH, WIDTH, CLIMB = 15, 0.2, 3, 3, 0.05  # as Table 3 of the draft creep-exponent
+CORE, PATH, WIDTH, CLIMB = 0.2, 3, 3, 0.05  # as Table 3 of the draft creep-exponent
 RATIOS = [0.3, 0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1.0, 1.25, 2.0]  # stress/strength
-SLOWER = [100, 1000, 3000]  # reduction factor of the mobility
+# reduction factor of the mobility, side of the cell, factor on the time step, number of runs
+SETS = [(100, 15, 1, 32), (100, 15, 0.25, 16), (100, 22, 1, 8), (100, 30, 1, 4)]
+SETS += [(1000, 15, 1, 32), (1000, 22, 1, 8)]
 
 
 def library():
@@ -38,7 +39,7 @@ def library():
         subprocess.run(run, check=True)
         lib = ctypes.CDLL(str(out))
     real = ctypes.c_double
-    lib.run.argtypes = [real] * 10 + [ctypes.c_uint64, ctypes.POINTER(real)]
+    lib.run.argtypes = [real] * 11 + [ctypes.c_uint64, ctypes.POINTER(real)]
     lib.run.restype = ctypes.c_long
     lib.prepare()
     return lib
@@ -51,18 +52,18 @@ def start() -> None:
 
 def unit(ratio: float, slower: float) -> float:
     """Unit of the simulated time, chosen by trial so that the slower dislocations move far enough."""
-    share = 0.05 if ratio < 0.68 else 0.02 if ratio < 0.72 else 0.003 if ratio < 0.78 else 0
-    return max(1.0, share * slower)
+    bounds = (0.52, 0.2), (0.68, 0.05), (0.72, 0.02), (0.78, 0.003)
+    return max(1.0, slower * next((share for bound, share in bounds if ratio < bound), 0))
 
 
-def rate(case: tuple) -> tuple[float, float]:
-    ratio, slower, longer, seed = case
+def rate(case: tuple) -> float:
+    ratio, slower, cell, fine, seed = case
     out = (ctypes.c_double * 3)()
-    t = unit(ratio, slower) * longer
-    setting = 1, CELL, CORE, PATH, WIDTH, 1 / ratio, slower, CLIMB, 60 * t, 260 * t
+    t = unit(ratio, slower)
+    setting = 1, cell, CORE, PATH, WIDTH, 1 / ratio, slower, CLIMB, 60 * t, 260 * t, fine
     if LIB.run(*setting, seed, out) < 0:
         raise RuntimeError(f"too many dislocations: {case}")
-    return out[0], out[1]
+    return out[0]
 
 
 def exact() -> float:
@@ -72,73 +73,89 @@ def exact() -> float:
     found = []
     for c in (1, 2):
         out = (ctypes.c_double * 3)()
-        lengths = CELL / c, CORE / c, PATH / c, WIDTH / c
-        LIB.run(c, *lengths, c / 0.7, 100, CLIMB, 60 / c**2, 260 / c**2, 1, out)
+        lengths = 15 / c, CORE / c, PATH / c, WIDTH / c
+        LIB.run(c, *lengths, c / 0.7, 100, CLIMB, 60 / c**2, 260 / c**2, 1, 1, out)
         found.append(out[0])
     return found[1] / found[0]
 
 
-def table(mean, error) -> str:
-    head = " | ".join(f"S = {s}: R/σ³ | n" for s in SLOWER)
-    lines = [f"| σ/s | {head} |", "|---|" + "---|---|" * len(SLOWER)]
-    x = np.log(RATIOS)
-    n = 3 + np.diff(np.log(mean), axis=1) / np.diff(x)
-    dn = np.hypot((error / mean)[:, 1:], (error / mean)[:, :-1]) / np.diff(x)
+def table(found: dict) -> str:
+    """Rate/stress³ for every set, the largest exponent between neighbours, and the mean exponent."""
+    heads = [
+        f"S = {s}, L = {cell}{', fine time step' if fine < 1 else ''}" for s, cell, fine in found
+    ]
+    lines = [f"| σ/s | {' | '.join(heads)} |", "|---|" + "---|" * len(heads)]
     for k, ratio in enumerate(RATIOS):
         cells = []
-        for j in range(len(SLOWER)):
-            slope = f"{n[j, k - 1]:.1f} ± {dn[j, k - 1]:.1f}" if k else ""
-            digits = 1 - math.floor(math.log10(mean[j, k]))
-            cells.append(f"{mean[j, k]:.{digits}f} | {slope}")
+        for mean, error in found.values():
+            digits = 1 - math.floor(math.log10(mean[k]))
+            cells.append(f"{mean[k]:.{digits}f} ± {error[k]:.{digits}f}")
         lines.append(f"| {ratio:g} | {' | '.join(cells)} |")
-    for low, high in ((0.5, 0.8), (0.3, 1.0)):
-        first, last = RATIOS.index(low), RATIOS.index(high)
-        over = 3 + np.log(mean[:, last] / mean[:, first]) / (x[last] - x[first])
-        cells = " | ".join(f" | {v:.1f}" for v in over)
-        lines.append(f"| mean n, σ/s from {low:g} to {high:g} | {cells} |")
+    x = np.log(RATIOS)
+    largest, means = [], []
+    for mean, error in found.values():
+        n = 3 + np.diff(np.log(mean)) / np.diff(x)
+        relative = error / mean
+        k = int(n.argmax())
+        dn = math.hypot(relative[k], relative[k + 1]) / (x[k + 1] - x[k])
+        largest.append(f"{n[k]:.0f} ± {dn:.0f} ({RATIOS[k]:g} to {RATIOS[k + 1]:g})")
+        a, b = RATIOS.index(0.3), RATIOS.index(1.0)
+        means.append(f"{3 + math.log(mean[b] / mean[a]) / (x[b] - x[a]):.1f}")
+    lines.append(f"| largest n (interval of σ/s) | {' | '.join(largest)} |")
+    lines.append(f"| mean n, σ/s from 0.3 to 1 | {' | '.join(means)} |")
     return "\n".join(lines)
 
 
-def stored() -> None:
-    """The table of README.md from data/two_speeds.csv, without a simulation."""
+def stored() -> dict:
+    """Set -> rates and standard errors, from data/two_speeds.csv."""
+    found: dict[tuple, list] = {}
     with DATA.open(encoding="utf-8") as file:
-        rows = [[float(v) for v in r.values()] for r in csv.DictReader(file)]
-    shape = len(SLOWER), len(RATIOS)
-    _, _, mean, error = (np.array(v).reshape(shape) for v in zip(*rows, strict=True))
-    text = table(mean, error)
-    page = (HERE / "README.md").read_text(encoding="utf-8")
+        for r in csv.DictReader(file):
+            key = int(r["slower"]), int(r["cell"]), float(r["step"])
+            found.setdefault(key, []).append([float(r["rate"]), float(r["error"])])
+    return {k: np.array(v).T for k, v in found.items()}
+
+
+def page() -> None:
+    """The table of README.md from data/two_speeds.csv, without a simulation."""
+    text = (HERE / "README.md").read_text(encoding="utf-8")
     pattern = r"(<!-- two speeds -->\n).*?(<!-- end of two speeds -->)"
-    page, count = re.subn(pattern, lambda m: f"{m[1]}{text}\n{m[2]}", page, flags=re.DOTALL)
+    text, count = re.subn(
+        pattern, lambda m: f"{m[1]}{table(stored())}\n{m[2]}", text, flags=re.DOTALL
+    )
     if count != 1:
         raise SystemExit("README.md has no place for the table")
-    (HERE / "README.md").write_text(page, encoding="utf-8")
+    (HERE / "README.md").write_text(text, encoding="utf-8")
 
 
 def main() -> None:
     if exact() != 8:
         raise SystemExit("the program does not meet condition (a) of README.md")
-    cases = [(x, s, 1, 0) for s in SLOWER for x in RATIOS]
-    cases += [(x, 1000, 3, 0) for x in (0.5, 0.6, 0.7)]  # three times as long
-    runs = [(*c[:3], 1000 * k + j) for k, c in enumerate(cases) for j in range(SEEDS)]
+    write = "--write" in sys.argv
+    sets = SETS if write else [(100, 15, 1, 8), (1000, 15, 1, 8)]
+    found, rows = {}, []
     with Pool(4, start) as pool:
-        found = np.array(pool.map(rate, runs, chunksize=1)).reshape(len(cases), SEEDS, 2)
-    mean, error = found[..., 0].mean(1), found[..., 0].std(1, ddof=1) / SEEDS**0.5
-    size = len(RATIOS)
-    long, dlong = mean[size * len(SLOWER) :], error[size * len(SLOWER) :]
-    mean, error = (v[: size * len(SLOWER)].reshape(len(SLOWER), size) for v in (mean, error))
-
-    for ratio, a, da in zip((0.5, 0.6, 0.7), long, dlong, strict=True):
-        b, db = (v[1, RATIOS.index(ratio)] for v in (mean, error))
-        print(f"{ratio}: three times the time {a:.3g} ± {da:.1g}, as tabulated {b:.3g} ± {db:.1g}")
-    print(table(mean, error))
-    if "--write" in sys.argv:
+        for i, (slower, cell, fine, count) in enumerate(sets):
+            cases = [
+                (x, slower, cell, fine, 10**6 * i + 1000 * k + j)
+                for k, x in enumerate(RATIOS)
+                for j in range(count)
+            ]
+            values = np.array(pool.map(rate, cases, chunksize=1)).reshape(len(RATIOS), count)
+            mean, error = values.mean(1), values.std(1, ddof=1) / count**0.5
+            found[slower, cell, fine] = mean, error
+            rows += [
+                [slower, cell, fine, x, f"{a:.5g}", f"{b:.2g}", count]
+                for x, a, b in zip(RATIOS, mean, error, strict=True)
+            ]
+            print(slower, cell, fine, "done", flush=True)
+    print(table(found))
+    if write:
         with DATA.open("w", encoding="utf-8", newline="") as file:
             out = csv.writer(file, lineterminator="\n")
-            out.writerow(["slower", "ratio", "rate", "error"])
-            for j, s in enumerate(SLOWER):
-                for k, ratio in enumerate(RATIOS):
-                    out.writerow([s, ratio, f"{mean[j, k]:.5g}", f"{error[j, k]:.2g}"])
+            out.writerow(["slower", "cell", "step", "ratio", "rate", "error", "runs"])
+            out.writerows(rows)
 
 
 if __name__ == "__main__":
-    main() if "--table" not in sys.argv else stored()
+    main() if "--table" not in sys.argv else page()
