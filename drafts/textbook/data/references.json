@@ -1588,5 +1588,85 @@
   "volume": "257",
   "pages": "108028",
   "doi": "10.1016/j.engfracmech.2021.108028"
+ },
+ {
+  "key": "nikbin-1986",
+  "authors": [
+   "K. M. Nikbin",
+   "D. J. Smith",
+   "G. A. Webster"
+  ],
+  "year": 1986,
+  "title": "An engineering approach to the prediction of creep crack growth",
+  "journal": "Journal of Engineering Materials and Technology",
+  "volume": "108",
+  "pages": "186–191",
+  "doi": "10.1115/1.3225859"
+ },
+ {
+  "key": "zhou-2020",
+  "authors": [
+   "H. Zhou",
+   "A. Mehmanparast",
+   "K. Nikbin"
+  ],
+  "year": 2020,
+  "title": "Near-weld creep crack growth behaviour in Type 316H steel ex-service components",
+  "journal": "Materials at High Temperatures",
+  "volume": "37",
+  "pages": "488–498",
+  "doi": "10.1080/09603409.2020.1831143"
+ },
+ {
+  "key": "zerbst-2007",
+  "authors": [
+   "U. Zerbst",
+   "M. Schödel",
+   "S. Webster",
+   "R. A. Ainsworth"
+  ],
+  "year": 2007,
+  "title": "Fitness-for-Service Fracture Assessment of Structures Containing Cracks: A Workbook based on the European SINTAP/FITNET Procedure",
+  "publisher": "Academic Press"
+ },
+ {
+  "key": "tada-2000",
+  "authors": [
+   "H. Tada",
+   "P. C. Paris",
+   "G. R. Irwin"
+  ],
+  "year": 2000,
+  "title": "The Stress Analysis of Cracks Handbook",
+  "publisher": "ASME Press",
+  "doi": "10.1115/1.801535"
+ },
+ {
+  "key": "mehmanparast-2018",
+  "authors": [
+   "A. Mehmanparast",
+   "C. M. Davies"
+  ],
+  "year": 2018,
+  "title": "The influence of inelastic pre-straining on fracture toughness behaviour of Type 316H stainless steel",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "188",
+  "pages": "112–125",
+  "doi": "10.1016/j.engfracmech.2017.08.001"
+ },
+ {
+  "key": "eaton-mckay-2022",
+  "authors": [
+   "J. Eaton-Mckay",
+   "K. Yan",
+   "M. D. Callaghan",
+   "E. Jimenez-Melero"
+  ],
+  "year": 2022,
+  "title": "Creep performance of carburized 316H stainless steel at 550 °C",
+  "journal": "Journal of Nuclear Materials",
+  "volume": "558",
+  "pages": "153329",
+  "doi": "10.1016/j.jnucmat.2021.153329"
  }
 ]

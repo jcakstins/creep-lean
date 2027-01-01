@@ -1,0 +1,205 @@
+<p class="lead">A surface crack in a component at high temperature grows slowly by creep. The stress that drives it changes: it relaxes in every hold and returns at the next start-up. The material can change as well, if the surface carries a brittle layer. This chapter shows that the two influences separate if the crack does not change the load that drives it. For a hold without a primary stress and with a constant follow-up factor it bounds the growth without a creep law. It then treats the fracture of a wall with a cracked layer.</p>
+
+<h2>Surface crack in a creeping wall</h2>
+<p>Cracks in high temperature components often start at a surface. Oxidation, carburisation or machining leave a layer there that differs from the bulk. A carburised layer on an austenitic steel creeps more slowly than the bulk, has a higher proof stress and a much lower ductility ([[layers]]). It cracks early. In tests on carburised Type 316H steel at 550 °C each specimen contained many cracks, and the deepest ones had grown beyond the layer ([[@eaton-mckay-2022]]).</p>
+<p>The life of a wall with such a crack has three parts.</p>
+<ol>
+<li><b>Initiation.</b> A crack forms in the layer. This is a question of damage ([[dwell-damage]]) and is not treated here.</li>
+<li><b>Growth by creep.</b> The crack becomes deeper over thousands of hours, at a load that the wall still carries.</li>
+<li><b>End of life.</b> The remaining section, the <em>ligament</em>, yields, or the crack grows suddenly. This is <em>fracture</em>.</li>
+</ol>
+<figure data-figure="crack-model"></figure>
+<symbols>
+sigma | Here in the wall without the crack, at the place of the crack
+cracklength | Here the depth of a surface crack
+layerdepth
+</symbols>
+
+<h2>Growth by creep</h2>
+<h3>Crack tip parameter</h3><status kind="assumed">Assumption, with source: steady creep and a small fracture zone</status>
+<p>In steady creep with a power law, stress and creep rate near the tip are fixed by one number, the crack tip parameter $\Cstar$ ([[crack-tip-fields]]; [[@webster-1994(pp. 100 to 102)]]). It is an energy per time and new crack area. For a crack in a given geometry it is proportional to the creep power per volume that the wall has at this place without the crack:</p>
+<eq id="e1">\Cstar=\pointpower\,\drivinglength(\cracklength),\qquad \pointpower=\sigma\,\rate</eq>
+<p>The <em>driving length</em> $\drivinglength$ contains the geometry. It depends on the depth and on the stress exponent, and not on the load. A common estimate uses the stress intensity factor $K$ of the elastic crack, $\drivinglength\approx(K/\sigma)^2$, with the reference stress of the cracked wall for $\sigma$ ([[@hughes-2019]]). For a shallow crack this is nearly the stress of the wall.</p>
+<h3>Growth law</h3><status kind="assumed">Assumption, with source: a law fitted to tests</status>
+<p>Near the tip creep strain accumulates until the ductility is exhausted. The speed of the crack is therefore inversely proportional to the creep ductility ([[@webster-1994(pp. 137 to 138)]]):</p>
+<eq id="e2">\frac{\dd\cracklength}{\dd t}=\frac{\ductilegrowth\,(\Cstar)^{\growthexponent}}{\ductility}</eq>
+<p>For many metallic materials $\growthexponent=0.85$ describes the tests. With the speed in mm/h and $\Cstar$ in MJ/(m² h), the constant is $\ductilegrowth=3$ in plane stress and 150 in plane strain ([[@webster-1994(Eqs 5.19 and 5.20, p. 147)]]; [[@nikbin-1986]]). Ductile materials in plane stress follow the lower value. The numbers of this chapter use it.</p>
+<symbols>
+Cstar
+t
+pointpower
+drivinglength
+K
+rate
+ductilegrowth
+growthexponent
+ductility | Here at the tip of the crack
+</symbols>
+<figure data-figure="growth-law"></figure>
+<p>The published tests cover values of $\Cstar$ from $10^{-6}$ to $10^{-1}$ MJ/(m² h). A shallow crack at a moderate stress has a lower value: for 0.15 mm at 220 MPa it is $3\times10^{-7}$ in Type 316H steel at 550 °C. For such cracks the growth law is assumed and not supported by these tests.</p>
+<h3>Load that varies</h3>
+<p>In a hold, or <em>dwell</em>, stresses that are caused by differences in temperature or by residual strains relax. The stress at the place of the crack falls, and with it the creep power. The creep strain in a dwell can exceed the loss of elastic strain by the elastic follow-up factor $\followup$ ([[elastic-follow-up]]). At start-up the tip is loaded elastically. Its stress is then higher than in steady creep, and the parameter $\Ct$ of the transient decreases towards $\Cstar$ ([[@riedel-1980]]). Stresses that balance an external load, the <em>primary</em> stresses, do not relax.</p>
+<symbols>
+followup
+Ct
+</symbols>
+
+<h2>Fracture of a cracked wall</h2>
+<h3>Assessment diagram</h3><status kind="assumed">Assumption, with source: a procedure for the assessment of cracks</status>
+<p>A wall with a crack can fail in two ways. If the steel is brittle, it fractures when $K$ reaches the toughness $\toughness$. If it is ductile, the ligament yields when the load reaches the limit load $\limitload$. Procedures such as SINTAP/FITNET combine both cases in one diagram ([[@zerbst-2007]], <work>Chapter 6</work>). The state is acceptable while</p>
+<eq id="e3">\toughnessratio\le\assessmentcurve(\loadratio),\qquad \toughnessratio=\frac{K}{\toughness},\qquad \loadratio=\frac{\load}{\limitload}</eq>
+<p>The curve $\assessmentcurve$ starts near 1 and decreases with $\loadratio$. The R6 procedure has the same form ([[@webster-1994]], <work>Section 4.4</work>). Its text is not public and was not consulted.</p>
+<symbols>
+toughness
+limitload
+load
+toughnessratio
+loadratio
+assessmentcurve
+</symbols>
+
+<h2>Question</h2>
+<p>A service life contains many holds of different stress and length, and the creep law of the cast is known only within a scatter band. Four questions follow. Does the sequence of the loads matter? How far can a crack grow in one hold if the creep law is not known? Does the crack stop where a brittle layer ends and a ductile bulk begins? And does a strong, brittle layer increase the danger of fracture after the crack has passed it?</p>
+
+<h2>Results</h2>
+<p>Insertion of [[:e1]] in [[:e2]] gives a product of a function of the depth and a function of the time:</p>
+<eq id="e4">\frac{\dd\cracklength}{\dd t}=\growthfunction(\cracklength)\;\pointpower(t)^{\growthexponent},\qquad \growthfunction(\cracklength)=\frac{\ductilegrowth\,\drivinglength(\cracklength)^{\growthexponent}}{\ductility(\cracklength)}</eq>
+<p>The growth function $\growthfunction$ contains the geometry and the material. The history of the load enters through one number, the <em>growth load</em> $\growthload$. The material opposes it with the <em>resistance</em> $\resistance$:</p>
+<eq id="e5">\growthload(t)=\int_0^{t}\pointpower^{\growthexponent}\,\dd t',\qquad \resistance(\initialcrack,\cracklength)=\int_{\initialcrack}^{\cracklength}\frac{\dd x}{\growthfunction(x)}</eq>
+<symbols>
+growthfunction
+growthload
+resistance
+initialcrack
+$t'$ | time as the variable of integration | h
+$x$ | depth as the variable of integration | m
+worstratio | Here the curve is that of the growth load of a dwell
+startstress
+dwelltime
+E | For a multiaxial stress state the equivalent modulus
+n
+norton
+equivalentdepth
+extralength
+layerratio
+dynamicfactor
+arresttoughness
+stopdepth
+</symbols>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Result</th><th>Statement</th><th>Conditions</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><a href="growth-load.html#balance">Resistance and growth load</a></td><td>The crack is at the depth at which $\resistance=\growthload$. Two histories with the same growth load give the same depth</td><td>Growth by [[:e4]]. $\growthfunction$ positive and continuous but for steps, $\pointpower\ge0$</td><td>Proved in Lean</td></tr>
+<tr><td><a href="growth-load.html#ductility">Lower bound of the ductility</a></td><td>A ductility that is at no time above the actual one at the tip gives a depth that is not below the actual one</td><td>As above, the same start, creep power and driving length. The bound depends on the depth only</td><td>Proved in Lean</td></tr>
+<tr><td><a href="growth-load.html#curvature">Shape of the growth curve</a></td><td>The depth as a function of $\growthload$ is convex if $\growthfunction$ does not decrease with depth, and concave if it does not increase</td><td>As the first result</td><td>Proved in Lean</td></tr>
+<tr><td><a href="growth-load.html#passage">Passage and arrest</a></td><td>A step to a higher ductility slows the crack and does not stop it. The crack stops before the depth $\stopdepth$ if $\growthfunction$ falls to zero there at least in proportion to the distance</td><td>As the first result. For the passage a growth load that is large enough</td><td>Proved in Lean</td></tr>
+<tr><td><a href="growth-in-a-dwell.html#anylaw">Dwell with any creep law</a></td><td>$\growthload\le\bigl(\followup\startstress^2/(2E)\bigr)^{\growthexponent}\,\dwelltime^{\,1-\growthexponent}$</td><td>No primary stress, constant $\followup$, stress not compressive, $0\lt\growthexponent\le1$</td><td>Proved in Lean</td></tr>
+<tr><td><a href="growth-in-a-dwell.html#transient">Transient at the tip</a></td><td>It adds a second term that is also bounded without a creep coefficient</td><td>As above, $\growthexponent\lt1$, depth practically constant, transient added as a term with $1/t$</td><td>Proved in Lean</td></tr>
+<tr><td><a href="growth-in-a-dwell.html#norton">Dwell with Norton creep</a></td><td>The growth load is greatest at one relaxation ratio $\worstratio$. A higher creep rate than this gives less growth</td><td>Norton creep with $n\gt1$, no primary stress, constant $\followup$, $0\lt\growthexponent\lt1$, no transient</td><td>Proved in Lean</td></tr>
+<tr><td><a href="layer-fracture.html#intensity">Layer that the crack has passed</a></td><td>$K$ is at most that of the bulk stress on a crack of the depth $\equivalentdepth=(\cracklength+\extralength)^2/\cracklength$</td><td>Uniform stress in the bulk. Additional stress of the layer not increasing with depth. Condition on the weight of the stress</td><td>Proved in Lean</td></tr>
+<tr><td><a href="layer-fracture.html#assessment">Assessment with the bulk</a></td><td>The assessment with the properties of the bulk and $\equivalentdepth$ is conservative</td><td>As above. Proof stress in the ligament nowhere below that of the bulk</td><td>Proved in Lean</td></tr>
+<tr><td><a href="layer-fracture.html#arrest">Arrest in the bulk</a></td><td>A crack that becomes unstable in the layer stops at the edge of the layer or before, whatever the toughness of the layer</td><td>$\dynamicfactor K\lt\arresttoughness$ for the bulk at the edge</td><td>Proved in Lean</td></tr>
+</tbody></table></div>
+
+<h3>Example: three dwells and a layer</h3><status kind="computed"></status>
+<figure data-figure="equal-areas"></figure>
+<p>The crack is always at the depth at which the two shaded areas are equal. In a layer with 1 % ductility the curve on the right is low, and the crack passes it with a small growth load. Then the curve rises by the ratio of the ductilities, and the crack slows. It does not stop, because the area under the curve remains finite. The opposite order of the dwells changes the path of the growth load in time and not its final value.</p>
+
+<h2>Driving length</h2><status kind="computed"></status>
+<p>The growth function needs $\drivinglength(\cracklength)$. It was calculated with finite elements for cracks in plane strain with power-law creep. For a single crack that is shallow compared with the wall, $\drivinglength$ is proportional to the depth, and the factor increases with the stress exponent:</p>
+<div class="scroll"><datatable file="load-history" name="driving"></datatable></div>
+<p>For $n=1$ the factor is that of the elastic estimate $(K/\sigma)^2$, which is 3.95. For $n$ near 10 the elastic estimate with the remote stress is too low by a factor of almost 3. The formula $3.95\,n^{0.46}$ reproduces the table within 1 %.</p>
+<h3>Many parallel cracks</h3><status kind="proved" by="Part6.strip_energy"></status>
+<p>Let the creep rate be $\rate=\norton\sigma^n$ with $\norton\gt0$ and $n\gt0$. The energy rate per volume up to the creep rate $\rate$ is then a fixed part of the creep power $\pointpower=\sigma\,\rate$:</p>
+<eq>\int_0^{\rate}\sigma(\xi)\,\dd\xi=\frac{n}{n+1}\;\sigma\,\rate</eq>
+<lean name="Part6.strip_energy"></lean>
+<details class="more"><summary>Definition in Lean: stress at a given creep rate</summary>
+<lean name="Part6.nortonStress"></lean>
+</details>
+<p>Parallel cracks unload each other. If the spacing $s$ of equal cracks is small compared with the depth, a crack that grows by a given amount releases only the strip between it and its neighbour. Divided by the new crack area and by $\pointpower$, the energy rate of this strip gives the driving length $s\,n/(n+1)$, which does not increase with the depth. Specimens with many cracks can therefore show slower growth than a single crack in a component.</p>
+<symbols>
+$s$ | distance between neighbouring cracks | m
+$\xi$ | creep rate as the variable of integration | 1/h
+$\sigma(\xi)$ | stress at which the creep rate is $\xi$: $(\xi/\norton)^{1/n}$ | MPa
+</symbols>
+
+<h2>Further results</h2>
+<status kind="proved" by="Part6.resistance_within Part6.shallow_depth Part6.crowded_depth Part6.share_of_life_le Part6.share_of_life_ge Part6.layer_power_over_bulk Part6.used_ductility_at_depth Part6.collapse_first_iff_factor Part6.tube_wall_limit"></status>
+<p>In the first four rows $\growthfunction$ meets the conditions of the balance and the creep power is not negative, with a finite growth load ([[^growth-load]]). The statements in Lean follow in the order of the rows.</p>
+<symbols>
+$\cracklength_1$ | an intermediate depth, greater than $\initialcrack$ | m
+$\cracklength_2$ | critical depth, greater than $\cracklength_1$ | m
+$\lambda$ | factor of the error in the driving length, at least 1 | none
+$k$ | creep rate of the bulk divided by that of the layer at the same stress | none
+$c$ | constant of the growth function | as $\growthfunction$, with $\cracklength^{\growthexponent}$ in the first case
+$m$ | greatest value of $\geometryfactor\,(1-\cracklength/\wall)\sqrt{\cracklength/\wall}$ over the depths considered | none
+geometryfactor
+wall
+walllimit
+proofstress
+strain | Here accumulated since the start of the growth
+</symbols>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Statement</th><th>Conditions</th></tr></thead>
+<tbody>
+<tr><td>An error of the driving length by at most the factor $\lambda$ changes the growth load to a given depth by at most the factor $\lambda^{\growthexponent}$</td><td>$\growthexponent\ge0$, the same ductility and constants, error up or down at every depth</td></tr>
+<tr><td>For $\growthfunction=c\,\cracklength^{\growthexponent}$ the depth follows $\cracklength^{1-\growthexponent}=\initialcrack^{1-\growthexponent}+(1-\growthexponent)\,c\,\growthload$. For $\growthfunction=c$ it follows $\cracklength=\initialcrack+c\,\growthload$</td><td>$c\gt0$, in the first case $\growthexponent\lt1$ and $\initialcrack\gt0$. The cases are a shallow single crack and deep equal cracks, in uniform material</td></tr>
+<tr><td>Of the growth load from $\initialcrack$ to $\cracklength_2$, the part beyond $\cracklength_1$ is at most $(\cracklength_2-\cracklength_1)/(\cracklength_2-\initialcrack)$</td><td>$\growthfunction$ does not decrease with depth</td></tr>
+<tr><td>The same part is at least $\ln(\cracklength_2/\cracklength_1)/\ln(\cracklength_2/\initialcrack)$</td><td>$\growthfunction/\cracklength$ does not increase with depth, $\initialcrack\gt0$</td></tr>
+<tr><td>At the same creep rate the creep power per volume in a layer is $k^{1/n}$ times that of the bulk</td><td>Norton creep of both with the same $n$</td></tr>
+<tr><td>When a crack reaches a given depth, the part $\strain/\ductility$ of the ductility that is used does not depend on the ductility</td><td>Steady stress and creep rate, both positive, uniform ductility</td></tr>
+<tr><td>At every stress up to yield of the ligament and every depth considered, the state is acceptable exactly if the wall is not thicker than $\walllimit=\bigl(\assessmentcurve(1)\,\toughness/(m\,\proofstress)\bigr)^2/\pi$. In a wall up to this limit fracture does not occur before yield of the ligament</td><td>Homogeneous wall that cannot rotate at the crack, uniform stress of the load, no residual or thermal stress, $\assessmentcurve$ not below $\assessmentcurve(1)\gt0$ up to $\loadratio=1$</td></tr>
+</tbody></table></div>
+<details class="more"><summary>The statements as Lean reads them, in the order of the rows</summary>
+<p>The last statement is the example of a tube in the following paragraph.</p>
+<lean name="Part6.resistance_within"></lean>
+<lean name="Part6.shallow_depth"></lean>
+<lean name="Part6.crowded_depth"></lean>
+<lean name="Part6.share_of_life_le"></lean>
+<lean name="Part6.share_of_life_ge"></lean>
+<lean name="Part6.layer_power_over_bulk"></lean>
+<lean name="Part6.used_ductility_at_depth"></lean>
+<lean name="Part6.collapse_first_iff_factor"></lean>
+<lean name="Part6.tube_wall_limit"></lean>
+</details>
+<h3>Example: wall of a tube</h3><status kind="computed"></status>
+<p>The last statement of the table can make a precise toughness unnecessary. For a tube with an inner radius of ten times the wall, a crack ten times as long as deep and depths up to 0.8 of the wall, $m=0.48$ follows from a published table of the geometry factor ([[@zerbst-2007(Table 5.1)]]). With a proof stress of 189 MPa, a Young's modulus of 146 GPa, a Poisson's ratio of 0.3 and the standard curve, the limit is 1.9 mm for every kJ/m² of toughness. The lowest toughness found for Type 316H steel is 30 kJ/m², measured at room temperature at the tip of a crack that had grown by creep ([[@mehmanparast-2018]]). The limit for this value is 57 mm. Long axial cracks have a lower limit, 11 mm for the same toughness if the crack runs along the whole tube.</p>
+
+<h2>Comparison with tests</h2><status kind="data">Supported by data: 23 interrupted creep tests</status>
+<p>[[@eaton-mckay-2022()]] measured the depths of cracks in 23 creep tests on Type 316H steel with carburised layers of about 0.03, 0.07 and 0.14 mm, in air at 550 °C. The growth load of each test follows from its stress, creep strain and time, if the creep rate is taken as constant.</p>
+<ul>
+<li>In 18 of the 23 tests the deepest crack is deeper than the layer. No common depth at the edge of the layer is seen. This agrees with the statement on passage.</li>
+<li>In the layers of 0.14 mm the depth of the deepest crack increases linearly with the growth load, on a line that starts at $0.10\pm0.01$ mm. At the stresses of these tests loading alone leaves no cracks, so the cracks started from a much smaller depth. A convex curve from such a start cannot follow this line. For $\growthexponent=0.85$ a growth function that does not decrease with depth is therefore excluded for these tests, and with it a single crack in uniform material.</li>
+<li>A calculation with a layer of 1 % ductility, a bulk of 21 % ([[@cakstins-2020]], [[@zhou-2020]]), many parallel cracks, $\ductilegrowth=3$ and an assumed first depth of 0.02 mm gives on average 1.3 or 1.8 times the measured depths, for the two spacings of the cracks that the publication allows. The scatter is a factor of 1.3 to 1.4. The ductility of 21 % was selected after a lower published value had given depths that were much too large.</li>
+</ul>
+<p>The tests determine only the ratio of the ductility to $\ductilegrowth$, and this only if the creep rate is constant during the test and the growth begins with it. They contain no relaxation dwells. The bounds for a dwell were compared with calculations and not with a cracked specimen.</p>
+
+<h2>Use in an assessment</h2>
+<p>The statements below follow from the theorems. They do not replace a procedure.</p>
+<ul>
+<li><b>Sum over the service life.</b> For the growth law [[:e2]]: if neither the crack nor earlier dwells change the creep power of a later dwell, the growth loads of all dwells are added and the depth is read once. Strain hardening can violate this condition.</li>
+<li><b>Screening of a dwell.</b> If there is no primary stress, the follow-up factor is constant and the stress is at no time compressive, the growth load of a dwell has an upper limit that needs the stress at the start, the modulus, $\followup$ and the length of the dwell, but no creep law (<a href="growth-in-a-dwell.html#anylaw">proof</a>, for $0\lt\growthexponent\le1$). After an elastic start the term of the transient has to be added (<a href="growth-in-a-dwell.html#transient">proof</a>, for $0\lt\growthexponent\lt1$ and a depth that hardly changes in the dwell). It needs the stress exponent.</li>
+<li><b>Creep rate.</b> For Norton creep without a primary stress and without the transient, the highest creep rate of a scatter band is not in every case the most severe one (<a href="growth-in-a-dwell.html#norton">proof</a>).</li>
+<li><b>Brittle layer.</b> A step to a higher ductility behind the layer slows the crack at the same $\Cstar$. It does not stop it (<a href="growth-load.html#passage">proof</a>). In a wall that cannot rotate at the crack, the layer no longer contributes to the limit load after the crack has passed it, but it still increases $K$ (<a href="layer-fracture.html">proofs</a>).</li>
+</ul>
+
+<h2>Open points</h2><status kind="open"></status>
+<ul>
+<li>Whether the speed is inversely proportional to the ductility in a carburised layer, where the cracks are shorter than a few grains, is not known.</li>
+<li>The constant of the growth law in plane strain is 50 times that in plane stress. Which value applies to a shallow surface crack decides the size of every calculated depth.</li>
+<li>The crack is assumed not to change the stress that drives it. A deep crack makes the wall more flexible and adds follow-up.</li>
+<li>Growth by fatigue at start-up and shut-down is not included.</li>
+<li>No published arrest toughness was found for carburised or creep-damaged Type 316H steel.</li>
+</ul>
+<p>Other open questions of the book are collected in [[open-questions]].</p>
+
+<h2>Sections</h2>
+<sections></sections>
+
+<h2>References</h2>
+<references>
+nikbin-1986 | Cited from its abstract and from later works.
+riedel-1980 | Cited from its abstract and from later works.
+hughes-2019 | Describes the reference stress method of R5. The procedure itself was not read.
+</references>
+<p>Proofs, calculations and the comparison with tests: <file path="series/papers/part-6-crack-growth"></file>.</p>

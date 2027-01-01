@@ -14726,6 +14726,57 @@
   ],
   "example": "Part4.Example.graded_mises"
  },
+ "Part6.Example.assessment": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 794,
+  "doc": "`F4`: the same crack in a wall of the thickness 2, with the toughness 1 and the assessment curve\n`2 − x`. The yield stress falls from 2 to 1 through the ligament. The point found with the bulk lies\non the curve, at 3/2. The point of the graded wall lies below it.",
+  "statement": "Part6.Example.assessment : (1 + 1 * (1 / 3)) / 1 ≤ 2 - 1 / 2 / (3 / 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.crack_layered": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 140,
+  "doc": "**The crack under the rising creep power.** It has the depth 1/2 at the start, crosses the edge\nof the layer at the time 1/2, and has the depth 2 at the time 3/2.",
+  "statement": "Part6.Example.crack_layered :\n  Part6.IsGrowth Part6.Example.layered Part6.Example.rising (1 / 2) (1 / 2) (3 / 2) fun t =>\n    Part6.Example.curve (t ^ 2)",
+  "rests": [
+   "Part6.Example.rising",
+   "Part6.Example.ductility",
+   "Part6.Example.layered",
+   "Part6.Example.curve",
+   "Part6.growthFunction",
+   "Part6.IsGrowth"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.resistance_to_two"
+ },
+ "Part6.Example.crack_with_jump": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 193,
+  "doc": "`G2b`: the creep power jumps from 1 to 4 at the time 1. The crack grows from 1/2 to 19/8 in the\ntime 2.",
+  "statement": "Part6.Example.crack_with_jump :\n  ∃ a,\n    Part6.IsGrowth Part6.Example.layered (fun s => if s < 1 then 1 else 4) (1 / 2) (1 / 2) 2 a ∧\n      a 2 = 19 / 8",
+  "rests": [
+   "Part6.Example.ductility",
+   "Part6.Example.layered",
+   "Part6.growthFunction",
+   "Part6.IsGrowth"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "Part6.Example.cubic_below_worst": {
   "kind": "theorem",
   "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
@@ -14759,6 +14810,1513 @@
    "division"
   ],
   "example": "Part6.Example.cubic_below_worst"
+ },
+ "Part6.Example.cubic_load_log": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 714,
+  "doc": "`W8a`: with the growth exponent 1/2 the last factor is a logarithm. The growth load is\n`(ln 2)·(2/3)^(1/2)·(3/2)^(1/2) = ln 2`.",
+  "statement": "Part6.Example.cubic_load_log :\n  Part6.growthLoad (fun t => Part6.Example.cubic t * Part1.norton 1 3 (Part6.Example.cubic t))\n      (1 / 2) (3 / 2) =\n    Real.log 2",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax",
+   "Part6.Example.cubic",
+   "Part6.growthLoad"
+  ],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.deep_life": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 439,
+  "doc": "`F7`: the growth function `x²` rises faster than the depth, as for a crack that is deep against\nthe wall. Of the life from 1 over 2 to 4 a third lies beyond 2. The share of the length is 2/3. The\nratio of the logarithms is 1/2, so it is not a lower limit here.",
+  "statement": "Part6.Example.deep_life : 1 / 3 ≤ (4 - 2) / (4 - 1) ∧ 1 / 3 < Real.log (4 / 2) / Real.log (4 / 1)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.depthAt_layered": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 185,
+  "doc": "`G2a`: the depth as a function of the growth load is the curve.",
+  "statement": "Part6.Example.depthAt_layered {x : ℝ} (hx : x ∈ Set.Icc 0 (33 / 4)) :\n  Part6.depthAt Part6.Example.layered (1 / 2) 5 x = Part6.Example.curve x",
+  "rests": [
+   "Part6.Example.ductility",
+   "Part6.Example.layered",
+   "Part6.Example.curve",
+   "Part6.growthFunction",
+   "Part6.resistance",
+   "Part6.depthAt"
+  ],
+  "needs": [
+   "x ∈ Set.Icc 0 (33 / 4)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.crack_with_jump"
+ },
+ "Part6.Example.ductility_in_time": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 550,
+  "doc": "`G10`: the ductility at the tip rises with time as `1 + t` and is never below 1. The crack grows\nas `log (1 + t)`, and is no deeper than the one in material of the ductility 1.",
+  "statement": "Part6.Example.ductility_in_time {t : ℝ} (ht : t ∈ Set.Icc 0 3) : 1 + Real.log (1 + t) ≤ 1 + t",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 3"
+  ],
+  "traps": [
+   "logarithm"
+  ],
+  "example": ""
+ },
+ "Part6.Example.dwell_below_any_law": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 658,
+  "doc": "`W3`: the growth load 1/2 against its bound for any creep law, 0.61.",
+  "statement": "Part6.Example.dwell_below_any_law : 1 / 2 ≤ (1 / 8) ^ (1 / 2) * 3 ^ (1 - 1 / 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.dwell_below_work": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 650,
+  "doc": "`W1`: the growth load 1/2 against its bound from the creep work, 0.59.",
+  "statement": "Part6.Example.dwell_below_work : 1 / 2 ≤ (15 / 128) ^ (1 / 2) * 3 ^ (1 - 1 / 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.dwell_with_transient": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 668,
+  "doc": "`W4` and `W5`: the same dwell with the transient of an elastic start, for the creep exponent 2,\na driving length of 4 in steady creep and an elastic one of 1.",
+  "statement": "Part6.Example.dwell_with_transient :\n  ∫ (t : ℝ) in 0..3,\n      (4 * (Part6.Example.relaxing t * Part6.Example.creeping t) + 1 / 36 / t) ^ (1 / 2) ≤\n    (1 / 12) ^ (1 / 2) * 3 ^ (1 / 2) * (6 ^ (1 / 2) + 2 / 3 ^ (1 / 2))",
+  "rests": [
+   "Part6.Example.relaxing",
+   "Part6.Example.creeping"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.dwell_work": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 644,
+  "doc": "`W2`: the creep work of the dwell.",
+  "statement": "Part6.Example.dwell_work :\n  ∫ (t : ℝ) in 0..3, Part6.Example.relaxing t * Part6.Example.creeping t = 15 / 128",
+  "rests": [
+   "Part6.Example.relaxing",
+   "Part6.Example.creeping"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part6.Example.dwell_below_work"
+ },
+ "Part6.Example.error_of_four": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 516,
+  "doc": "`G8`: the driving lengths `x` and 4 differ by at most the factor 4 between the depths 1 and 4.\nThe growth loads 2 and 3/2 differ by less than the factor 2.",
+  "statement": "Part6.Example.error_of_four : 3 / 2 / 4 ^ (1 / 2) ≤ 2 ∧ 2 ≤ 4 ^ (1 / 2) * (3 / 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.extra_depth_bound": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 777,
+  "doc": "`F1` and `F2`: the stress 1 with the extra stress `1 − x` has the stress intensity factor 4/3.\nThe bound with the greater depth gives 3/2.",
+  "statement": "Part6.Example.extra_depth_bound : 1 + 1 * (1 / 3) ≤ 3 / 2",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.graded_layer": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 747,
+  "doc": "`F12`: the weight `2·x` of a crack of depth 1 passes its mean once. The extra stress `1 − x` of\na graded layer has the stress intensity factor 1/3.",
+  "statement": "Part6.Example.graded_layer :\n  ∫ (x : ℝ) in 0..1, 2 * x * (1 - x) = 1 / 3 ∧\n    ∃ c ∈ Set.Icc 0 1,\n      (∀ x ∈ Set.Ioo 0 c, 2 * x ≤ (∫ (y : ℝ) in 0..1, 2 * y) / 1) ∧\n        ∀ x ∈ Set.Ioo c 1, (∫ (y : ℝ) in 0..1, 2 * y) / 1 ≤ 2 * x",
+  "rests": [],
+  "needs": [
+   "x ∈ Set.Ioo 0 c",
+   "x ∈ Set.Ioo c 1"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part6.Example.extra_depth_bound"
+ },
+ "Part6.Example.layered_concave": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 270,
+  "doc": "`G5`: the growth function has a step downwards, and the depth curves down.",
+  "statement": "Part6.Example.layered_concave : ConcaveOn ℝ (Set.Icc 0 (33 / 4)) Part6.Example.curve",
+  "rests": [
+   "Part6.Example.curve"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.layered_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 92,
+  "doc": "",
+  "statement": "Part6.Example.layered_eq : Part6.Example.layered = fun x => if x < 1 then 2 else 1 / 2",
+  "rests": [
+   "Part6.Example.ductility",
+   "Part6.Example.layered",
+   "Part6.growthFunction"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.layered_profile"
+ },
+ "Part6.Example.layered_profile": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 97,
+  "doc": "",
+  "statement": "Part6.Example.layered_profile : Part6.IsGrowthProfile Part6.Example.layered (1 / 2) 5",
+  "rests": [
+   "Part6.Example.ductility",
+   "Part6.Example.layered",
+   "Part6.growthFunction",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.resistance_to_two"
+ },
+ "Part6.Example.life_beyond_four": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 403,
+  "doc": "`F7b`: a crack that grows from 1 over 4 to 9 spends half of its life beyond 4. The ratio of the\nlogarithms is 0.37.",
+  "statement": "Part6.Example.life_beyond_four : Real.log (9 / 4) / Real.log (9 / 1) ≤ 1 / 2",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.mean_ductility": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 289,
+  "doc": "`G9` and `G9a`: 5 % over the depth 1/2 and 20 % over the depth 1 count as 15 % throughout.",
+  "statement": "Part6.Example.mean_ductility :\n  Part6.meanDuctility (1 / 2) (fun x => 1) Part6.Example.ductility (1 / 2) 2 = 3 / 20 ∧\n    Part6.resistance (Part6.growthFunction (1 / 10) (1 / 2) (fun x => 1) fun x => 3 / 20) (1 / 2)\n        2 =\n      9 / 4",
+  "rests": [
+   "Part6.Example.ductility",
+   "Part6.growthFunction",
+   "Part6.resistance",
+   "Part6.meanDuctility"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.never_at_two": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 490,
+  "doc": "`G7`: the growth function `2 − x` falls to zero at the depth 2. In primary creep the crack grows\nfrom 1 as `2 − exp(−√t)`, which is the bound itself, and never reaches 2.",
+  "statement": "Part6.Example.never_at_two {t : ℝ} (ht : t ∈ Set.Icc 0 9) :\n  2 - Real.exp (-t ^ (1 / 2)) ≤\n    2 - (2 - 1) * Real.exp (-(1 * Part6.growthLoad Part6.Example.primary (1 / 2) t))",
+  "rests": [
+   "Part6.Example.primary",
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 9"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.passes_the_layer": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 281,
+  "doc": "`G6`: the growth function is at least 1/2, so the crack is past the depth 3/2 once the growth\nload is above 2, as it is at the time 3/2.",
+  "statement": "Part6.Example.passes_the_layer : 3 / 2 < Part6.Example.curve ((3 / 2) ^ 2)",
+  "rests": [
+   "Part6.Example.curve"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.rate_at_two": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 152,
+  "doc": "`G0` at the depth 2: the creep power 36 gives the growth rate 3.",
+  "statement": "Part6.Example.rate_at_two : 1 / 10 * (4 * 9 * 1) ^ (1 / 2) / Part6.Example.ductility 2 = 3",
+  "rests": [
+   "Part6.Example.ductility"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.resistance_to_two": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 162,
+  "doc": "`G1`: the resistance of the layer and the bulk from 1/2 to 2 is the growth load 9/4.",
+  "statement": "Part6.Example.resistance_to_two : Part6.resistance Part6.Example.layered (1 / 2) 2 = 9 / 4",
+  "rests": [
+   "Part6.Example.ductility",
+   "Part6.Example.layered",
+   "Part6.growthFunction",
+   "Part6.resistance"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.mean_ductility"
+ },
+ "Part6.Example.rising_load": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 52,
+  "doc": "",
+  "statement": "Part6.Example.rising_load {t : ℝ} (ht : 0 ≤ t) :\n  Part6.growthLoad Part6.Example.rising (1 / 2) t = t ^ 2",
+  "rests": [
+   "Part6.Example.rising",
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "0 ≤ t"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.resistance_to_two"
+ },
+ "Part6.Example.run_stops": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 819,
+  "doc": "`F5`: a crack of depth 1/4 runs through a layer that has no toughness, and stops at its edge.",
+  "statement": "Part6.Example.run_stops : sInf {x | 1 / 4 ≤ x ∧ 3 / 2 * √x < if x < 1 then 0 else 2} = 1",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "square root",
+   "infimum",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.same_material": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 176,
+  "doc": "`G2`: the crack under the rising creep power at the time `t₁`, and the one under the steady\ncreep power at the time `t₂`.",
+  "statement": "Part6.Example.same_material {t₁ t₂ : ℝ} (h₁ : t₁ ∈ Set.Icc 0 (3 / 2))\n  (h₂ : t₂ ∈ Set.Icc 0 (33 / 4)) :\n  Part6.Example.curve (t₁ ^ 2) ≤ Part6.Example.curve t₂ ↔ t₁ ^ 2 ≤ t₂",
+  "rests": [
+   "Part6.Example.curve"
+  ],
+  "needs": [
+   "t₁ ∈ Set.Icc 0 (3 / 2)",
+   "t₂ ∈ Set.Icc 0 (33 / 4)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.shallow_convex": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 357,
+  "doc": "`G4`: the depth of a single crack curves up.",
+  "statement": "Part6.Example.shallow_convex : ConvexOn ℝ (Set.Icc 0 3) fun x => (1 + x) ^ 2",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part6.Example.shallow_law": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 372,
+  "doc": "`L1` for the crack under the rising creep power, up to the time 1, when its depth is 4.",
+  "statement": "Part6.Example.shallow_law {t : ℝ} (ht : t ∈ Set.Icc 0 1) :\n  ((1 + t ^ 2) ^ 2) ^ (1 - 1 / 2) = 1 ^ (1 - 1 / 2) + (1 - 1 / 2) * 2 * t ^ 2",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 1"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.straight_law": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 380,
+  "doc": "`L2` for the crack in the brittle material, whose growth function is 2.",
+  "statement": "Part6.Example.straight_law {t : ℝ} (ht : t ∈ Set.Icc 0 (3 / 2)) :\n  1 / 2 + 2 * t ^ 2 = 1 / 2 + 2 * Part6.growthLoad Part6.Example.rising (1 / 2) t",
+  "rests": [
+   "Part6.Example.rising",
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 (3 / 2)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.tube_walls": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 840,
+  "doc": "`F10` and `F11`: with a toughness of 15 kJ/m², no crack up to 0.8 of the wall fractures before\nits ligament yields in a tube of Type 316H with a wall of 28 mm. In a wall of 29 mm there is one.",
+  "statement": "Part6.Example.tube_walls :\n  (∀ x ∈ Set.Icc 0 0.8,\n      ∀ (σ : ℝ),\n        0 ≤ σ →\n          σ ≤ 189 * (1 - x) →\n            Part6.tubeFactor x * σ * √(Real.pi * (x * (28 / 1000))) /\n                √(146000 * (15 / 1000) / (1 - 0.3 ^ 2)) ≤\n              Part6.optionCurve 0.6 (σ / (189 * (1 - x)))) ∧\n    ∃ x ∈ Set.Icc 0 0.8,\n      ∃ σ,\n        0 ≤ σ ∧\n          σ ≤ 189 * (1 - x) ∧\n            Part6.optionCurve 0.6 (σ / (189 * (1 - x))) <\n              Part6.tubeFactor x * σ * √(Real.pi * (x * (29 / 1000))) /\n                √(146000 * (15 / 1000) / (1 - 0.3 ^ 2))",
+  "rests": [
+   "Part6.optionCurve",
+   "Part6.tubeFactor"
+  ],
+  "needs": [
+   "x ∈ Set.Icc 0 0.8",
+   "0 ≤ σ",
+   "σ ≤ 189 * (1 - x)"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.Example.used_at_four": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Example.lean",
+  "line": 386,
+  "doc": "`L5`: the stress is 100, the creep rate 1/100 and the ductility 1/20. When the crack has grown\nfrom 1 to 4, at the time 1, the creep strain is a fifth of the ductility.",
+  "statement": "Part6.Example.used_at_four :\n  (1 / 100) ^ (1 - 1 / 2) / (1 / 10 * 100 ^ (1 / 2)) * ∫ (x : ℝ) in 1..4, (x ^ (1 / 2))⁻¹ = 1 / 5",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.IsGrowth": {
+  "kind": "structure",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 59,
+  "doc": "`IsGrowth g p q a₀ T a` : the crack depth `a` starts at `a₀` and grows at the rate\n`g(a)·p(t)^q` for `0 < t < T` (right derivative). Nothing is asked at `t = 0` beyond continuity,\nbecause the creep rate may be infinite there in primary creep.",
+  "statement": "Part6.IsGrowth (g p : ℝ → ℝ) (q a₀ T : ℝ) (a : ℝ → ℝ) : Prop where\n  init : a 0 = a₀\n  cont : ContinuousOn a (Set.Icc 0 T)\n  deriv : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (g (a t) * p t ^ q) (Set.Ici t) t",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.crack_layered"
+ },
+ "Part6.IsGrowthProfile": {
+  "kind": "structure",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 83,
+  "doc": "`IsGrowthProfile g l u` : between the depths `l` and `u` the growth function `g` is positive and\ncontinuous but for steps. At a step its value is that of the material ahead, so `g` is continuous\nfrom the deeper side everywhere. The resistance between `l` and `u` is finite.",
+  "statement": "Part6.IsGrowthProfile (g : ℝ → ℝ) (l u : ℝ) : Prop where\n  pos : ∀ x ∈ Set.Icc l u, 0 < g x\n  ahead : ∀ x ∈ Set.Icc l u, ContinuousWithinAt g (Set.Icc x u) x\n  finite : IntervalIntegrable (fun s => (g s)⁻¹) MeasureTheory.volume l u",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.layered_profile"
+ },
+ "Part6.bulk_assessment_safe": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 168,
+  "doc": "**F4 (bulk properties are safe with the depth `(a + δ)²/a`).** Take the crack, the weight\nfunction and the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy`\non the ligament, and any failure assessment curve `f` that does not rise. `Kmat` is the toughness of\nthe material at the tip, which is the bulk once the layer is crossed. If the point found with the\nbulk stress at the depth `(a + δ)²/a`, with the geometry factor of the depth `a`, and with the bulk\nlimit load lies under the curve, so does the point found with the layer.",
+  "statement": "Part6.bulk_assessment_safe {w s Sy f : ℝ → ℝ} {a c T σ σy V Y δ P Kmat : ℝ} (ha : 0 < a)\n  (haT : a < T) (hc : c ∈ Set.Icc 0 a) (hσ : 0 < σ) (hσy : 0 < σy) (hV : 0 ≤ V) (hP : 0 ≤ P)\n  (hKmat : 0 < Kmat) (hw : IntervalIntegrable w MeasureTheory.volume 0 a)\n  (hs : AntitoneOn s (Set.Icc 0 a)) (hs0 : ∀ x ∈ Set.Icc 0 a, 0 ≤ s x)\n  (hws : IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a)\n  (hlow : ∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a)\n  (hhigh : ∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x)\n  (hK : (∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a))\n  (hδ : δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ)\n  (hSy : IntervalIntegrable Sy MeasureTheory.volume a T) (hSyb : ∀ x ∈ Set.Icc a T, σy ≤ Sy x)\n  (hf : AntitoneOn f (Set.Ici 0))\n  (h : Y * σ * √(Real.pi * ((a + δ) ^ 2 / a)) / Kmat ≤ f (P / (σy * (T - a)))) :\n  ((∫ (x : ℝ) in 0..a, w x) * σ + V * ∫ (x : ℝ) in 0..a, w x * s x) / Kmat ≤\n    f (P / ∫ (x : ℝ) in a..T, Sy x)",
+  "rests": [],
+  "needs": [
+   "0 < a",
+   "a < T",
+   "c ∈ Set.Icc 0 a",
+   "0 < σ",
+   "0 < σy",
+   "0 ≤ V",
+   "0 ≤ P",
+   "0 < Kmat",
+   "IntervalIntegrable w MeasureTheory.volume 0 a",
+   "AntitoneOn s (Set.Icc 0 a)",
+   "∀ x ∈ Set.Icc 0 a, 0 ≤ s x",
+   "IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a",
+   "∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a",
+   "∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x",
+   "(∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a)",
+   "δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ",
+   "IntervalIntegrable Sy MeasureTheory.volume a T",
+   "∀ x ∈ Set.Icc a T, σy ≤ Sy x",
+   "AntitoneOn f (Set.Ici 0)",
+   "Y * σ * √(Real.pi * ((a + δ) ^ 2 / a)) / Kmat ≤ f (P / (σy * (T - a)))"
+  ],
+  "traps": [
+   "integral",
+   "square root",
+   "division"
+  ],
+  "example": "Part6.Example.assessment"
+ },
+ "Part6.collapse_first_iff_factor": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 429,
+  "doc": "**F10 (the same with a geometry factor that varies with depth).** The factor `Y(x)` depends on\nthe depth over the wall `x`, which lies in a range `S`. Let `m` be the greatest value of\n`Y(x)·(1 − x)·√x` in that range. The ligament yields before the crack fractures, for every depth in\nthe range and every stress, exactly when\n\n    T ≤ (f(1)·Kmat/(m·σy))²/π.\n\nFor a constant factor and all depths `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`.",
+  "statement": "Part6.collapse_first_iff_factor {Y f : ℝ → ℝ} {S : Set ℝ} {m σy Kmat T : ℝ}\n  (hS : ∀ x ∈ S, 0 ≤ x ∧ x < 1) (hm0 : 0 < m)\n  (hm : IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m) (hY : ∀ x ∈ S, 0 ≤ Y x)\n  (hσy : 0 < σy) (hK : 0 < Kmat) (hT : 0 < T) (hf1 : 0 < f 1)\n  (hf : ∀ x ∈ Set.Icc 0 1, f 1 ≤ f x) :\n  (∀ x ∈ S,\n      ∀ (σ : ℝ),\n        0 ≤ σ →\n          σ ≤ σy * (1 - x) → Y x * σ * √(Real.pi * (x * T)) / Kmat ≤ f (σ / (σy * (1 - x)))) ↔\n    T ≤ (f 1 * Kmat / (m * σy)) ^ 2 / Real.pi",
+  "rests": [],
+  "needs": [
+   "∀ x ∈ S, 0 ≤ x ∧ x < 1",
+   "0 < m",
+   "IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m",
+   "∀ x ∈ S, 0 ≤ Y x",
+   "0 < σy",
+   "0 < Kmat",
+   "0 < T",
+   "0 < f 1",
+   "∀ x ∈ Set.Icc 0 1, f 1 ≤ f x"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": "Part6.Example.tube_walls"
+ },
+ "Part6.crowded_depth": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Layer.lean",
+  "line": 63,
+  "doc": "**L2 (a crack among close neighbours).** With a driving length that does not depend on the\ndepth, the depth rises in a straight line with the growth load: `a(t) = a₀ + c·Λ(t)`.",
+  "statement": "Part6.crowded_depth {p a : ℝ → ℝ} {q a₀ T c u : ℝ} (hc : 0 < c) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)\n  (h : Part6.IsGrowth (fun x => c) p q a₀ T a) (hmem : ∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc a₀ u)\n  {t : ℝ} (ht : t ∈ Set.Icc 0 T) : a t = a₀ + c * Part6.growthLoad p q t",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.IsGrowth"
+  ],
+  "needs": [
+   "0 < c",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "Part6.IsGrowth (fun x => c) p q a₀ T a",
+   "∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc a₀ u",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.straight_law"
+ },
+ "Part6.depthAt": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 274,
+  "doc": "**Depth at a growth load.** The depth between `a₀` and `u` up to which a crack from `a₀` has\npassed the resistance `Λ`.",
+  "statement": "Part6.depthAt (g : ℝ → ℝ) (a₀ u Λ : ℝ) : ℝ :=\n  sSup {x | x ∈ Set.Icc a₀ u ∧ Part6.resistance g a₀ x ≤ Λ}",
+  "rests": [
+   "Part6.resistance"
+  ],
+  "needs": [],
+  "traps": [
+   "supremum"
+  ],
+  "example": "Part6.Example.depthAt_layered"
+ },
+ "Part6.depth_arrests": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 649,
+  "doc": "**G7 (what arrest needs).** Suppose the growth function falls to zero at the depth `b`, at\nleast as fast as a straight line of slope `K`. Then the crack never reaches `b`, whatever the\ngrowth load:\n\n    a(t) ≤ b − (b − a₀)·exp(−K·Λ(t)) < b.\n\nThe history may jump, and the creep rate may be infinite at the start, as long as the growth load is\nfinite.",
+  "statement": "Part6.depth_arrests {g p a : ℝ → ℝ} {q a₀ T b K : ℝ} (hK : 0 ≤ K) (hab : a₀ < b)\n  (hgK : ∀ x < b, g x ≤ K * (b - x)) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)\n  (h : Part6.IsGrowth g p q a₀ T a) (t : ℝ) :\n  t ∈ Set.Icc 0 T → a t ≤ b - (b - a₀) * Real.exp (-(K * Part6.growthLoad p q t))",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.IsGrowth"
+  ],
+  "needs": [
+   "0 ≤ K",
+   "a₀ < b",
+   "∀ x < b, g x ≤ K * (b - x)",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "Part6.IsGrowth g p q a₀ T a",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.never_at_two"
+ },
+ "Part6.depth_concaveOn_growthLoad": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 610,
+  "doc": "**G5 (a growth function that falls with depth gives a depth that curves down).** The\nconverse case to `G4`: if the growth function does not rise with depth, the depth is a concave\nfunction of the growth load. A layer on a more ductile material gives a step of this kind.",
+  "statement": "Part6.depth_concaveOn_growthLoad {g : ℝ → ℝ} {a₀ l u : ℝ} (hg : Part6.IsGrowthProfile g l u)\n  (h0 : a₀ ∈ Set.Icc l u) (hanti : AntitoneOn g (Set.Icc a₀ u)) :\n  ConcaveOn ℝ (Set.Icc 0 (Part6.resistance g a₀ u)) (Part6.depthAt g a₀ u)",
+  "rests": [
+   "Part6.resistance",
+   "Part6.IsGrowthProfile",
+   "Part6.depthAt"
+  ],
+  "needs": [
+   "Part6.IsGrowthProfile g l u",
+   "a₀ ∈ Set.Icc l u",
+   "AntitoneOn g (Set.Icc a₀ u)"
+  ],
+  "traps": [],
+  "example": "Part6.Example.layered_concave"
+ },
+ "Part6.depth_convexOn_growthLoad": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 589,
+  "doc": "**G4 (a growth function that rises with depth gives a depth that curves up).** Take the\ndepth as a function of the growth load (`G2a`). If the growth function does not fall with depth, the\ndepth is a convex function of the growth load. Steps upwards are allowed. A single crack in uniform\nmaterial is of this kind, whatever the constants of the growth law.",
+  "statement": "Part6.depth_convexOn_growthLoad {g : ℝ → ℝ} {a₀ l u : ℝ} (hg : Part6.IsGrowthProfile g l u)\n  (h0 : a₀ ∈ Set.Icc l u) (hmono : MonotoneOn g (Set.Icc a₀ u)) :\n  ConvexOn ℝ (Set.Icc 0 (Part6.resistance g a₀ u)) (Part6.depthAt g a₀ u)",
+  "rests": [
+   "Part6.resistance",
+   "Part6.IsGrowthProfile",
+   "Part6.depthAt"
+  ],
+  "needs": [
+   "Part6.IsGrowthProfile g l u",
+   "a₀ ∈ Set.Icc l u",
+   "MonotoneOn g (Set.Icc a₀ u)"
+  ],
+  "traps": [],
+  "example": "Part6.Example.shallow_convex"
+ },
+ "Part6.depth_le_iff_growthLoad_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 250,
+  "doc": "**G2 (the depth depends on the history only through the growth load).** Two cracks of the\nsame starting depth in the same material, under any two histories: the first is no deeper than\nthe second exactly when its growth load is no larger. Equal growth loads give equal depths.",
+  "statement": "Part6.depth_le_iff_growthLoad_le {g p₁ p₂ a₁ a₂ : ℝ → ℝ} {q a₀ T₁ T₂ l u : ℝ}\n  (hg : Part6.IsGrowthProfile g l u) (hp₁0 : ∀ t ∈ Set.Icc 0 T₁, 0 ≤ p₁ t)\n  (hp₂0 : ∀ t ∈ Set.Icc 0 T₂, 0 ≤ p₂ t)\n  (hp₁ : IntervalIntegrable (fun s => p₁ s ^ q) MeasureTheory.volume 0 T₁)\n  (hp₂ : IntervalIntegrable (fun s => p₂ s ^ q) MeasureTheory.volume 0 T₂)\n  (h₁ : Part6.IsGrowth g p₁ q a₀ T₁ a₁) (h₂ : Part6.IsGrowth g p₂ q a₀ T₂ a₂)\n  (hm₁ : ∀ t ∈ Set.Icc 0 T₁, a₁ t ∈ Set.Icc l u) (hm₂ : ∀ t ∈ Set.Icc 0 T₂, a₂ t ∈ Set.Icc l u)\n  {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ Set.Icc 0 T₁) (ht₂ : t₂ ∈ Set.Icc 0 T₂) :\n  a₁ t₁ ≤ a₂ t₂ ↔ Part6.growthLoad p₁ q t₁ ≤ Part6.growthLoad p₂ q t₂",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.IsGrowth",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "Part6.IsGrowthProfile g l u",
+   "∀ t ∈ Set.Icc 0 T₁, 0 ≤ p₁ t",
+   "∀ t ∈ Set.Icc 0 T₂, 0 ≤ p₂ t",
+   "IntervalIntegrable (fun s => p₁ s ^ q) MeasureTheory.volume 0 T₁",
+   "IntervalIntegrable (fun s => p₂ s ^ q) MeasureTheory.volume 0 T₂",
+   "Part6.IsGrowth g p₁ q a₀ T₁ a₁",
+   "Part6.IsGrowth g p₂ q a₀ T₂ a₂",
+   "∀ t ∈ Set.Icc 0 T₁, a₁ t ∈ Set.Icc l u",
+   "∀ t ∈ Set.Icc 0 T₂, a₂ t ∈ Set.Icc l u",
+   "t₁ ∈ Set.Icc 0 T₁",
+   "t₂ ∈ Set.Icc 0 T₂"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.same_material"
+ },
+ "Part6.depth_le_of_ductility_ge": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 521,
+  "doc": "**G10 (a lower bound on the ductility is safe).** The ductility `ε(t)` that the tip meets may\nchange with depth, stress, creep rate and time in any way. If it is never below the value `e` that a\nfixed profile has at the depth of the tip, the crack is at no time deeper than the crack `b` in\nmaterial of that profile.",
+  "statement": "Part6.depth_le_of_ductility_ge {p a : ℝ → ℝ} {q a₀ T l u : ℝ} {R e ε b : ℝ → ℝ} {D : ℝ}\n  (hD : 0 ≤ D) (hR : ∀ x ∈ Set.Icc l u, 0 ≤ R x) (he : ∀ x ∈ Set.Icc l u, 0 < e x)\n  (hg : Part6.IsGrowthProfile (Part6.growthFunction D q R e) l u)\n  (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T) (h0 : a 0 = a₀)\n  (hc : ContinuousOn a (Set.Icc 0 T))\n  (ha : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Set.Ici t) t)\n  (hε : ∀ t ∈ Set.Ioo 0 T, e (a t) ≤ ε t) (hma : ∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u)\n  (hb : Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b)\n  (hmb : ∀ t ∈ Set.Icc 0 T, b t ∈ Set.Icc l u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) : a t ≤ b t",
+  "rests": [
+   "Part6.growthFunction",
+   "Part6.IsGrowth",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "0 ≤ D",
+   "∀ x ∈ Set.Icc l u, 0 ≤ R x",
+   "∀ x ∈ Set.Icc l u, 0 < e x",
+   "Part6.IsGrowthProfile (Part6.growthFunction D q R e) l u",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "a 0 = a₀",
+   "ContinuousOn a (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Set.Ici t) t",
+   "∀ t ∈ Set.Ioo 0 T, e (a t) ≤ ε t",
+   "∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u",
+   "Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b",
+   "∀ t ∈ Set.Icc 0 T, b t ∈ Set.Icc l u",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.ductility_in_time"
+ },
+ "Part6.depth_passes": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 630,
+  "doc": "**G6 (no arrest while the growth function stays positive).** If the growth function is at\nleast `m > 0` between the starting depth and the depth `b`, the crack is past `b` once the growth\nload exceeds `(b − a₀)/m`. A higher ductility at depth slows the crack by a factor; it does not\nstop it.",
+  "statement": "Part6.depth_passes {g p a : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)\n  (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t) (h : Part6.IsGrowth g p q a₀ T a)\n  (hmem : ∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u) {b m : ℝ} (hm : 0 < m)\n  (hgm : ∀ x ∈ Set.Icc a₀ b, m ≤ g x) {t : ℝ} (ht : t ∈ Set.Icc 0 T)\n  (hload : (b - a₀) / m < Part6.growthLoad p q t) : b < a t",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.IsGrowth",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "Part6.IsGrowthProfile g l u",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "Part6.IsGrowth g p q a₀ T a",
+   "∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u",
+   "0 < m",
+   "∀ x ∈ Set.Icc a₀ b, m ≤ g x",
+   "t ∈ Set.Icc 0 T",
+   "(b - a₀) / m < Part6.growthLoad p q t"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.passes_the_layer"
+ },
+ "Part6.dwell_growthLoad_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 100,
+  "doc": "**W3 (growth load of a dwell, for any creep law).** In a relaxation dwell with follow-up\nfactor `Z`, starting from `σ₀` and lasting `T`,\n\n    ∫₀ᵀ (σ·ε̇)^q dt ≤ (Z·σ₀²/(2E))^q · T^(1−q),\n\nwhatever the creep law. Multiplied by the growth function this bounds the growth in one dwell.",
+  "statement": "Part6.dwell_growthLoad_le {σ r : ℝ → ℝ} {E Z T q : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hT : 0 < T)\n  (hq0 : 0 < q) (hq1 : q ≤ 1) (hσ : ContinuousOn σ (Set.Icc 0 T))\n  (hr : IntervalIntegrable r MeasureTheory.volume 0 T) (hσ0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ σ t)\n  (hr0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ r t)\n  (hd : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t) :\n  Part6.growthLoad (fun t => σ t * r t) q T ≤ (Z * σ 0 ^ 2 / (2 * E)) ^ q * T ^ (1 - q)",
+  "rests": [
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "0 < T",
+   "0 < q",
+   "q ≤ 1",
+   "ContinuousOn σ (Set.Icc 0 T)",
+   "IntervalIntegrable r MeasureTheory.volume 0 T",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ σ t",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ r t",
+   "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.dwell_below_any_law"
+ },
+ "Part6.dwell_growthLoad_with_transient_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 162,
+  "doc": "**W5 (growth load of a dwell with the transient, for any creep law).** Take the transient\nof an elastic start, `C(t) = R·σ·ε̇ + R₀·σ₀²/((n+1)·E·t)`. Here `R` is the driving length in steady\ncreep and `R₀` the elastic one, so that `R₀·σ₀²/E` is the elastic energy release rate at the start\nof the dwell. Then\n\n    ∫₀ᵀ C(t)^q dt ≤ (σ₀²/E)^q · T^(1−q) · [(R·Z/2)^q + R₀^q/((1−q)·(n+1)^q)].\n\nThe creep law enters only through its stress exponent `n`, in the second term.",
+  "statement": "Part6.dwell_growthLoad_with_transient_le {σ r : ℝ → ℝ} {E Z T q n R R₀ : ℝ} (hE : 0 < E)\n  (hZ : 0 < Z) (hT : 0 < T) (hq0 : 0 < q) (hq1 : q < 1) (hn : 0 < n + 1) (hR : 0 ≤ R)\n  (hR₀ : 0 ≤ R₀) (hσ : ContinuousOn σ (Set.Icc 0 T))\n  (hr : IntervalIntegrable r MeasureTheory.volume 0 T) (hσ0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ σ t)\n  (hr0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ r t)\n  (hd : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t) :\n  ∫ (t : ℝ) in 0..T, (R * (σ t * r t) + R₀ * σ 0 ^ 2 / ((n + 1) * E) / t) ^ q ≤\n    (σ 0 ^ 2 / E) ^ q * T ^ (1 - q) * ((R * Z / 2) ^ q + R₀ ^ q / ((1 - q) * (n + 1) ^ q))",
+  "rests": [],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "0 < T",
+   "0 < q",
+   "q < 1",
+   "0 < n + 1",
+   "0 ≤ R",
+   "0 ≤ R₀",
+   "ContinuousOn σ (Set.Icc 0 T)",
+   "IntervalIntegrable r MeasureTheory.volume 0 T",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ σ t",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ r t",
+   "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t"
+  ],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.dwell_with_transient"
+ },
+ "Part6.extra_depth_of_layer": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 103,
+  "doc": "**F2a (the length `δ` of a sharp layer).** A layer of depth `t` carries `M` times the bulk\nstress `σ`, and the crack has crossed it. Then `δ = V·(M − 1)·t`, whatever the depth.",
+  "statement": "Part6.extra_depth_of_layer {V M σ t a : ℝ} (hσ : 0 < σ) (ht : 0 ≤ t) (hta : t ≤ a) :\n  (V * ∫ (x : ℝ) in 0..a, if x < t then (M - 1) * σ else 0) / σ = V * (M - 1) * t",
+  "rests": [],
+  "needs": [
+   "0 < σ",
+   "0 ≤ t",
+   "t ≤ a"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.extra_stress_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 37,
+  "doc": "**F1 (extra stress near the surface).** The stress intensity factor of a crack `0 < x < a`\nis the integral of the stress against a weight function `w`. Let the weight lie below its mean\nnear the mouth and above it near the tip. Then an extra stress `s` that does not rise with depth\ngives no more than its mean over the crack would give.",
+  "statement": "Part6.extra_stress_le {w s : ℝ → ℝ} {a c : ℝ} (ha : 0 < a) (hc : c ∈ Set.Icc 0 a)\n  (hw : IntervalIntegrable w MeasureTheory.volume 0 a) (hs : AntitoneOn s (Set.Icc 0 a))\n  (hws : IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a)\n  (hlow : ∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a)\n  (hhigh : ∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x) :\n  ∫ (x : ℝ) in 0..a, w x * s x ≤ (∫ (x : ℝ) in 0..a, w x) * ((∫ (x : ℝ) in 0..a, s x) / a)",
+  "rests": [],
+  "needs": [
+   "0 < a",
+   "c ∈ Set.Icc 0 a",
+   "IntervalIntegrable w MeasureTheory.volume 0 a",
+   "AntitoneOn s (Set.Icc 0 a)",
+   "IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a",
+   "∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a",
+   "∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part6.Example.extra_depth_bound"
+ },
+ "Part6.growthFunction": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 45,
+  "doc": "**Growth function** `g(a) = D·R(a)^q/ε_f(a)`: the growth rate at depth `a` for a creep power\nof one. `R` is the driving length and `εf` the creep ductility at that depth.",
+  "statement": "Part6.growthFunction (D q : ℝ) (R εf : ℝ → ℝ) (a : ℝ) : ℝ :=\n  D * R a ^ q / εf a",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.layered_eq"
+ },
+ "Part6.growthLoad": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 50,
+  "doc": "**Growth load** `Λ(t) = ∫₀ᵗ p(s)^q ds` of a history of creep power `p`.",
+  "statement": "Part6.growthLoad (p : ℝ → ℝ) (q t : ℝ) : ℝ :=\n  ∫ (s : ℝ) in 0..t, p s ^ q",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power"
+  ],
+  "example": "Part6.Example.rising_load"
+ },
+ "Part6.growthLoad_add_transient_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 122,
+  "doc": "**W4 (the transient adds a fixed amount).** Before the crack-tip field is steady, `C(t)`\nexceeds `C*` by a term that falls as `1/t`. A transient `c/t` on top of the creep power `p` adds\nat most\n\n    c^q·T^(1−q)/(1−q)\n\nto the growth load, for `0 < q < 1`, although the integral of the transient itself is infinite.",
+  "statement": "Part6.growthLoad_add_transient_le {p : ℝ → ℝ} {q T c : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hT : 0 < T)\n  (hc : 0 ≤ c) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable p MeasureTheory.volume 0 T) :\n  Part6.growthLoad (fun t => p t + c / t) q T ≤\n    Part6.growthLoad p q T + c ^ q * T ^ (1 - q) / (1 - q)",
+  "rests": [
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "0 < q",
+   "q < 1",
+   "0 < T",
+   "0 ≤ c",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable p MeasureTheory.volume 0 T"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.dwell_with_transient"
+ },
+ "Part6.growthLoad_le_work": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 45,
+  "doc": "**W1 (growth load and creep work).** For any history of creep power `p ≥ 0` over the time\n`T`, and `0 < q ≤ 1`,\n\n    ∫₀ᵀ p^q dt ≤ (∫₀ᵀ p dt)^q · T^(1−q).\n\n`∫ p dt = ∫ σ dε_c` is the creep work per unit volume. No creep law is assumed.",
+  "statement": "Part6.growthLoad_le_work {p : ℝ → ℝ} {q T : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) (hT : 0 < T)\n  (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t) (hp : IntervalIntegrable p MeasureTheory.volume 0 T) :\n  Part6.growthLoad p q T ≤ (∫ (s : ℝ) in 0..T, p s) ^ q * T ^ (1 - q)",
+  "rests": [
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "0 < q",
+   "q ≤ 1",
+   "0 < T",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable p MeasureTheory.volume 0 T"
+  ],
+  "traps": [
+   "integral",
+   "real power"
+  ],
+  "example": "Part6.Example.dwell_below_work"
+ },
+ "Part6.growth_law_separates": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 67,
+  "doc": "**G0 (the growth law separates).** `D·(σ·ε̇·R)^q/ε_f = g(a)·(σ·ε̇)^q`.",
+  "statement": "Part6.growth_law_separates {D q σ r : ℝ} {R εf : ℝ → ℝ} {a : ℝ} (hσ : 0 ≤ σ) (hr : 0 ≤ r)\n  (hR : 0 ≤ R a) : D * (σ * r * R a) ^ q / εf a = Part6.growthFunction D q R εf a * (σ * r) ^ q",
+  "rests": [
+   "Part6.growthFunction"
+  ],
+  "needs": [
+   "0 ≤ σ",
+   "0 ≤ r",
+   "0 ≤ R a"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.rate_at_two"
+ },
+ "Part6.intensity_after_edge": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 208,
+  "doc": "**F6 (after the edge of the layer).** At the edge of a layer of depth `t` the whole crack is\nunder the stress `M·σ` of the layer. Beyond the edge, the bound of `F2` with `δ = (M − 1)·t` stays\nat or below the stress intensity factor at the edge until the depth is `(M − 1)²·t`. The geometry\nfactor `Y` is the same at both depths.",
+  "statement": "Part6.intensity_after_edge {M Y σ a t : ℝ} (hY : 0 ≤ Y) (hσ : 0 ≤ σ) (ht : 0 < t) (hta : t ≤ a)\n  (hM : 1 ≤ M) (ha : a ≤ (M - 1) ^ 2 * t) :\n  Y * σ * √(Real.pi * a) * (1 + (M - 1) * t / a) ≤ Y * (M * σ) * √(Real.pi * t)",
+  "rests": [],
+  "needs": [
+   "0 ≤ Y",
+   "0 ≤ σ",
+   "0 < t",
+   "t ≤ a",
+   "1 ≤ M",
+   "a ≤ (M - 1) ^ 2 * t"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.interpolation_le_transient": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 220,
+  "doc": "**W6 (the usual interpolation is covered).** For a steady stress `σ` and creep rate `r` after an\nelastic start, `C(t)` is commonly interpolated between its short-time value `R₀·σ²/((n+1)·E·t)` and\nits steady value `R·σ·r` as\n\n    R·σ·r·x^(n+1)/(x^(n+1) − 1)   with   x = 1 + (R/R₀)·(E·r·t/σ).\n\nThe sum of the two terms, which `W5` uses, is never below it. If the two driving lengths are equal,\nas in the reference stress estimate, `x` is the total strain over the elastic strain.",
+  "statement": "Part6.interpolation_le_transient {σ r E R R₀ n t : ℝ} (hσ : 0 < σ) (hr : 0 < r) (hE : 0 < E)\n  (hR : 0 < R) (hR₀ : 0 < R₀) (hn : 0 ≤ n) (ht : 0 < t) :\n  R * (σ * r) *\n      ((1 + R / R₀ * (E * r * t / σ)) ^ (n + 1) /\n        ((1 + R / R₀ * (E * r * t / σ)) ^ (n + 1) - 1)) ≤\n    R * (σ * r) + R₀ * σ ^ 2 / ((n + 1) * E) / t",
+  "rests": [],
+  "needs": [
+   "0 < σ",
+   "0 < r",
+   "0 < E",
+   "0 < R",
+   "0 < R₀",
+   "0 ≤ n",
+   "0 < t"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.isGrowth_depthAt": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 335,
+  "doc": "**G2b (every history has its crack).** Let the creep power be continuous from the right after\nthe start, as it is with any number of jumps of the load, and let `p^q` be integrable. The depth at\nthe growth load so far is then a crack that grows by the growth law, as long as the growth load is\nbelow the resistance of the range of depths.",
+  "statement": "Part6.isGrowth_depthAt {g p : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)\n  (h0 : a₀ ∈ Set.Icc l u) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)\n  (hr : ∀ t ∈ Set.Ioo 0 T, ContinuousWithinAt (fun s => p s ^ q) (Set.Ici t) t) (hT : 0 ≤ T)\n  (hL : Part6.growthLoad p q T < Part6.resistance g a₀ u) :\n  Part6.IsGrowth g p q a₀ T fun t => Part6.depthAt g a₀ u (Part6.growthLoad p q t)",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.resistance",
+   "Part6.IsGrowth",
+   "Part6.IsGrowthProfile",
+   "Part6.depthAt"
+  ],
+  "needs": [
+   "Part6.IsGrowthProfile g l u",
+   "a₀ ∈ Set.Icc l u",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "∀ t ∈ Set.Ioo 0 T, ContinuousWithinAt (fun s => p s ^ q) (Set.Ici t) t",
+   "0 ≤ T",
+   "Part6.growthLoad p q T < Part6.resistance g a₀ u"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.crack_with_jump"
+ },
+ "Part6.layer_as_extra_depth": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 75,
+  "doc": "**F2 (the layer as a greater depth).** Let the stress on the crack be the bulk stress `σ` plus\nan extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor\non the intensity of the extra stress. With `δ = V·∫ s / σ`, the stress intensity factor is at\nmost `1 + δ/a` times that of the bulk stress alone. For a crack with `K = Y·σ·√(π·a)` this is\n`Y·σ·√(π·aₑ)` with the depth `aₑ = (a + δ)²/a` and with the geometry factor `Y` of the depth `a`.",
+  "statement": "Part6.layer_as_extra_depth {w s : ℝ → ℝ} {a c σ V Y δ : ℝ} (ha : 0 < a) (hc : c ∈ Set.Icc 0 a)\n  (hσ : 0 < σ) (hV : 0 ≤ V) (hw : IntervalIntegrable w MeasureTheory.volume 0 a)\n  (hs : AntitoneOn s (Set.Icc 0 a)) (hs0 : ∀ x ∈ Set.Icc 0 a, 0 ≤ s x)\n  (hws : IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a)\n  (hlow : ∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a)\n  (hhigh : ∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x)\n  (hK : (∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a))\n  (hδ : δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ) :\n  (∫ (x : ℝ) in 0..a, w x) * σ + V * ∫ (x : ℝ) in 0..a, w x * s x ≤\n    Y * σ * √(Real.pi * ((a + δ) ^ 2 / a))",
+  "rests": [],
+  "needs": [
+   "0 < a",
+   "c ∈ Set.Icc 0 a",
+   "0 < σ",
+   "0 ≤ V",
+   "IntervalIntegrable w MeasureTheory.volume 0 a",
+   "AntitoneOn s (Set.Icc 0 a)",
+   "∀ x ∈ Set.Icc 0 a, 0 ≤ s x",
+   "IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a",
+   "∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a",
+   "∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x",
+   "(∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a)",
+   "δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ"
+  ],
+  "traps": [
+   "integral",
+   "square root",
+   "division"
+  ],
+  "example": "Part6.Example.extra_depth_bound"
+ },
+ "Part6.layer_power_over_bulk": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Layer.lean",
+  "line": 84,
+  "doc": "**L3 (bulk properties give too low a creep power).** Layer and bulk creep at the same rate\n`r`. Their creep powers, and so the `C*` of a shallow crack in one or the other, are in the ratio\nof their stresses,\n\n    (σ_layer·r)/(σ_bulk·r) = (B_bulk/B_layer)^(1/n).",
+  "statement": "Part6.layer_power_over_bulk {Bl Bb n r : ℝ} (hl : 0 < Bl) (hb : 0 < Bb) (hr : 0 < r) :\n  Part6.nortonStress Bl n r * r / (Part6.nortonStress Bb n r * r) = (Bb / Bl) ^ (1 / n)",
+  "rests": [
+   "Part6.nortonStress"
+  ],
+  "needs": [
+   "0 < Bl",
+   "0 < Bb",
+   "0 < r"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.limit_load_ratio": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 125,
+  "doc": "**F3 (limit load once the layer is crossed).** The cracked section of a wall of thickness `T`\nyields under the sum of the yield stress over the ligament `a < x < T`. The layer `x < t` has\n`M` times the bulk yield stress `σ`. The limit load over that of bulk material is\n`1 + (M − 1)·max(t − a, 0)/(T − a)`. It is 1 as soon as the crack has crossed the layer.",
+  "statement": "Part6.limit_load_ratio {M σ a t T : ℝ} (hσ : 0 < σ) (haT : a < T) (htT : t ≤ T) :\n  (∫ (x : ℝ) in a..T, if x < t then M * σ else σ) / (σ * (T - a)) =\n    1 + (M - 1) * max (t - a) 0 / (T - a)",
+  "rests": [],
+  "needs": [
+   "0 < σ",
+   "a < T",
+   "t ≤ T"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.meanDuctility": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 492,
+  "doc": "**Mean ductility** between the depths `x` and `y`, with the weight `1/R^q` of `G9`.",
+  "statement": "Part6.meanDuctility (q : ℝ) (R εf : ℝ → ℝ) (x y : ℝ) : ℝ :=\n  (∫ (s : ℝ) in x..y, εf s * (R s ^ q)⁻¹) / ∫ (s : ℝ) in x..y, (R s ^ q)⁻¹",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.mean_ductility"
+ },
+ "Part6.nortonStress": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Layer.lean",
+  "line": 80,
+  "doc": "**Stress of a Norton material** (`ε̇ = B·σⁿ`) that creeps at the rate `r`.",
+  "statement": "Part6.nortonStress (B n r : ℝ) : ℝ :=\n  (r / B) ^ (1 / n)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.norton_growthLoad_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 375,
+  "doc": "**W8 (Norton creep: the growth load at every relaxation).** Let the stress `σ` relax from `σ₀`\nto `x·σ₀` in the dwell, by Norton creep with exponent `n > 1`. With `μ = (n + 1)·q − n + 1 ≠ 0`,\n\n    ∫₀ᵀ (σ·ε̇)^q dt = (Z·σ₀²/E)^q · T^(1−q) · ((n − 1)/(x^(1−n) − 1))^(1−q) · (1 − x^μ)/μ.\n\nThe creep coefficient enters only through `x`.",
+  "statement": "Part6.norton_growthLoad_eq {E A n Z σ₀ T q : ℝ} {σ : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)\n  (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hμ : (n + 1) * q - n + 1 ≠ 0)\n  (h : Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ) :\n  Part6.growthLoad (fun t => σ t * Part1.norton A n (σ t)) q T =\n    (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) *\n      (((n - 1) / ((σ T / σ₀) ^ (1 - n) - 1)) ^ (1 - q) *\n        ((1 - (σ T / σ₀) ^ ((n + 1) * q - n + 1)) / ((n + 1) * q - n + 1)))",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell",
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "(n + 1) * q - n + 1 ≠ 0",
+   "Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.cubic_load"
+ },
+ "Part6.norton_growthLoad_eq_log": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 395,
+  "doc": "**W8a (the exponent left out in `W8`).** For `μ = (n + 1)·q − n + 1 = 0` the last factor of\n`W8` is `−ln x`, with `x` the end stress over the start stress.",
+  "statement": "Part6.norton_growthLoad_eq_log {E A n Z σ₀ T q : ℝ} {σ : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)\n  (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hμ : (n + 1) * q - n + 1 = 0)\n  (h : Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ) :\n  Part6.growthLoad (fun t => σ t * Part1.norton A n (σ t)) q T =\n    (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) *\n      (((n - 1) / ((σ T / σ₀) ^ (1 - n) - 1)) ^ (1 - q) * -Real.log (σ T / σ₀))",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell",
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "(n + 1) * q - n + 1 = 0",
+   "Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ"
+  ],
+  "traps": [
+   "logarithm",
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.cubic_load_log"
+ },
+ "Part6.norton_growthLoad_le_worst": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 333,
+  "doc": "**W7 (Norton creep: the worst relaxation).** For Norton creep with exponent `n > 1` and\n`0 < q < 1` there is one relaxation ratio `x* ∈ (0, 1)`, set by `n` and `q` alone, with\n\n    ∫₀ᵀ (σ·ε̇)^q dt ≤ (Z·σ₀²/E)^q · T^(1−q) · Φ(x*)\n\nfor every dwell and every creep coefficient, and equality exactly when the stress has relaxed to\n`x*·σ₀` at the end of the dwell. `Φ` is Part I's master curve. The growth in a dwell therefore has\na greatest value over all creep coefficients: creep that is faster than the worst case gives less\ngrowth.",
+  "statement": "Part6.norton_growthLoad_le_worst {n q : ℝ} (hn : 1 < n) (hq0 : 0 < q) (hq1 : q < 1) :\n  ∃ xstar ∈ Set.Ioo 0 1,\n    ∀ (E Z σ₀ T A : ℝ) (σ : ℝ → ℝ),\n      0 < E →\n        0 < Z →\n          0 < σ₀ →\n            0 < T →\n              0 < A →\n                Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ →\n                  Part6.growthLoad (fun t => σ t * Part1.norton A n (σ t)) q T ≤\n                      (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) * Part1.masterCurve n (1 - q) q xstar ∧\n                    (Part6.growthLoad (fun t => σ t * Part1.norton A n (σ t)) q T =\n                        (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) * Part1.masterCurve n (1 - q) q xstar ↔\n                      σ T = xstar * σ₀)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell",
+   "Part1.masterCurve",
+   "Part6.growthLoad"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < q",
+   "q < 1",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < A",
+   "Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.cubic_below_worst"
+ },
+ "Part6.norton_relaxes_to": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 356,
+  "doc": "**W7a (every relaxation ratio has its creep coefficient).** For Norton creep with `n > 1` and\nany ratio `0 < x < 1` there is a creep coefficient `A > 0` for which the dwell relaxes from `σ₀` to\n`x·σ₀`. So the greatest value in `W7` is reached.",
+  "statement": "Part6.norton_relaxes_to {n E Z σ₀ T x : ℝ} (hn : 1 < n) (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀)\n  (hT : 0 < T) (hx0 : 0 < x) (hx1 : x < 1) :\n  ∃ A > 0, ∃ σ, Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ ∧ σ T = x * σ₀",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "1 < n",
+   "0 < E",
+   "0 < Z",
+   "0 < σ₀",
+   "0 < T",
+   "0 < x",
+   "x < 1"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part6.optionCurve": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 477,
+  "doc": "The assessment curve Option 1B of the SINTAP/FITNET procedure, up to a load ratio of 1.",
+  "statement": "Part6.optionCurve (μ L : ℝ) : ℝ :=\n  (0.3 + 0.7 * Real.exp (-(μ * L ^ 6))) / √(1 + L ^ 2 / 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": "Part6.Example.tube_walls"
+ },
+ "Part6.relaxation_work": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Dwell.lean",
+  "line": 78,
+  "doc": "**W2 (creep work of a relaxation dwell).** The stress relaxes from `σ₀` by\n`dσ/dt = −(E/Z)·ε̇(t)`, for *any* creep rate `ε̇(t)`: Norton, primary with strain hardening, or\nmeasured. Then the creep work per unit volume is\n\n    ∫₀ᵀ σ·ε̇ dt = Z·(σ₀² − σ(T)²)/(2E).",
+  "statement": "Part6.relaxation_work {σ r : ℝ → ℝ} {E Z T : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hT : 0 ≤ T)\n  (hσ : ContinuousOn σ (Set.Icc 0 T)) (hr : IntervalIntegrable r MeasureTheory.volume 0 T)\n  (hd : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t) :\n  ∫ (t : ℝ) in 0..T, σ t * r t = Z * (σ 0 ^ 2 - σ T ^ 2) / (2 * E)",
+  "rests": [],
+  "needs": [
+   "0 < E",
+   "0 < Z",
+   "0 ≤ T",
+   "ContinuousOn σ (Set.Icc 0 T)",
+   "IntervalIntegrable r MeasureTheory.volume 0 T",
+   "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part6.Example.dwell_work"
+ },
+ "Part6.resistance": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 54,
+  "doc": "**Crack resistance** between the depths `x` and `y`: `∫ da/g(a)`, the growth load that takes\na crack from `x` to `y` (statement `G1`).",
+  "statement": "Part6.resistance (g : ℝ → ℝ) (x y : ℝ) : ℝ :=\n  ∫ (s : ℝ) in x..y, (g s)⁻¹",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part6.Example.resistance_to_two"
+ },
+ "Part6.resistance_eq_growthLoad": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 227,
+  "doc": "**G1 (resistance equals growth load).** At every instant the resistance of the material\nbetween the starting depth and the present depth equals the growth load so far:\n\n    ∫_{a₀}^{a(t)} da/g(a) = ∫₀ᵗ p^q ds.\n\nThe left side has the crack and the material, the right side the history of the load. Exact, for\nany history of creep power and any number of steps in the material.",
+  "statement": "Part6.resistance_eq_growthLoad {g p a : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)\n  (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)\n  (h : Part6.IsGrowth g p q a₀ T a) (hmem : ∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u) {t : ℝ}\n  (ht : t ∈ Set.Icc 0 T) : Part6.resistance g a₀ (a t) = Part6.growthLoad p q t",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.resistance",
+   "Part6.IsGrowth",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "Part6.IsGrowthProfile g l u",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "Part6.IsGrowth g p q a₀ T a",
+   "∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.resistance_to_two"
+ },
+ "Part6.resistance_meanDuctility": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 496,
+  "doc": "**G9a (one number stands for the profile).** A profile of ductility needs the same growth load\nas uniform material of its mean ductility, which lies between the least and the greatest value of\nthe profile. Read backwards: a crack found at a known depth after a known growth load gives the\nmean ductility of the material that it has passed.",
+  "statement": "Part6.resistance_meanDuctility {q : ℝ} {R εf : ℝ → ℝ} {D lo hi x y : ℝ} (hxy : x < y)\n  (hR : ∀ s ∈ Set.Icc x y, 0 < R s)\n  (hw : IntervalIntegrable (fun s => (R s ^ q)⁻¹) MeasureTheory.volume x y)\n  (hε : IntervalIntegrable (fun s => εf s * (R s ^ q)⁻¹) MeasureTheory.volume x y)\n  (hlo : ∀ s ∈ Set.Icc x y, lo ≤ εf s) (hhi : ∀ s ∈ Set.Icc x y, εf s ≤ hi) :\n  Part6.resistance (Part6.growthFunction D q R εf) x y =\n      Part6.resistance (Part6.growthFunction D q R fun x_1 => Part6.meanDuctility q R εf x y) x\n        y ∧\n    lo ≤ Part6.meanDuctility q R εf x y ∧ Part6.meanDuctility q R εf x y ≤ hi",
+  "rests": [
+   "Part6.growthFunction",
+   "Part6.resistance",
+   "Part6.meanDuctility"
+  ],
+  "needs": [
+   "x < y",
+   "∀ s ∈ Set.Icc x y, 0 < R s",
+   "IntervalIntegrable (fun s => (R s ^ q)⁻¹) MeasureTheory.volume x y",
+   "IntervalIntegrable (fun s => εf s * (R s ^ q)⁻¹) MeasureTheory.volume x y",
+   "∀ s ∈ Set.Icc x y, lo ≤ εf s",
+   "∀ s ∈ Set.Icc x y, εf s ≤ hi"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.mean_ductility"
+ },
+ "Part6.resistance_within": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Growth.lean",
+  "line": 435,
+  "doc": "**G8 (an error in the driving length).** Let the driving lengths `R` and `R'` differ by no more\nthan the factor `c` at any depth: `R'/c ≤ R ≤ c·R'`. Then the growth loads that take a crack from\n`x` to `y` differ by no more than the factor `c^q`. The same holds for an error in `C*`, which is in\nproportion to the driving length.",
+  "statement": "Part6.resistance_within {q : ℝ} {R R' εf : ℝ → ℝ} {D c x y : ℝ} (hxy : x ≤ y) (hD : 0 < D)\n  (hq : 0 ≤ q) (hc : 0 < c) (hg : Part6.IsGrowthProfile (Part6.growthFunction D q R εf) x y)\n  (hg' : Part6.IsGrowthProfile (Part6.growthFunction D q R' εf) x y)\n  (hε : ∀ s ∈ Set.Icc x y, 0 < εf s) (hR : ∀ s ∈ Set.Icc x y, 0 < R s)\n  (hR' : ∀ s ∈ Set.Icc x y, 0 < R' s) (hle : ∀ s ∈ Set.Icc x y, R s ≤ c * R' s)\n  (hge : ∀ s ∈ Set.Icc x y, R' s ≤ c * R s) :\n  Part6.resistance (Part6.growthFunction D q R' εf) x y / c ^ q ≤\n      Part6.resistance (Part6.growthFunction D q R εf) x y ∧\n    Part6.resistance (Part6.growthFunction D q R εf) x y ≤\n      c ^ q * Part6.resistance (Part6.growthFunction D q R' εf) x y",
+  "rests": [
+   "Part6.growthFunction",
+   "Part6.resistance",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "x ≤ y",
+   "0 < D",
+   "0 ≤ q",
+   "0 < c",
+   "Part6.IsGrowthProfile (Part6.growthFunction D q R εf) x y",
+   "Part6.IsGrowthProfile (Part6.growthFunction D q R' εf) x y",
+   "∀ s ∈ Set.Icc x y, 0 < εf s",
+   "∀ s ∈ Set.Icc x y, 0 < R s",
+   "∀ s ∈ Set.Icc x y, 0 < R' s",
+   "∀ s ∈ Set.Icc x y, R s ≤ c * R' s",
+   "∀ s ∈ Set.Icc x y, R' s ≤ c * R s"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.error_of_four"
+ },
+ "Part6.rising_weight_crosses_mean": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 599,
+  "doc": "**F12 (weights that rise towards the tip).** `F1` asks for a weight that lies below its mean\nnear the mouth of the crack and above it near the tip. Every weight that does not fall from the\nmouth to the tip meets this, whatever the mean is.",
+  "statement": "Part6.rising_weight_crosses_mean {w : ℝ → ℝ} {a : ℝ} (m : ℝ) (ha : 0 < a)\n  (hw : MonotoneOn w (Set.Ioo 0 a)) :\n  ∃ c ∈ Set.Icc 0 a, (∀ x ∈ Set.Ioo 0 c, w x ≤ m) ∧ ∀ x ∈ Set.Ioo c a, m ≤ w x",
+  "rests": [],
+  "needs": [
+   "0 < a",
+   "MonotoneOn w (Set.Ioo 0 a)",
+   "x ∈ Set.Ioo 0 c",
+   "x ∈ Set.Ioo c a"
+  ],
+  "traps": [],
+  "example": "Part6.Example.graded_layer"
+ },
+ "Part6.run_stops_by_edge": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 200,
+  "doc": "**F5 (a crack that runs through the layer).** A crack of depth `b` inside a layer of depth `t`\nstarts to run and stops at the first depth where its stress intensity factor, times the dynamic\nfactor `fs`, is below the arrest toughness `Ka`. If that holds at the edge of the layer, the crack\nstops there or before, whatever the toughness of the layer.",
+  "statement": "Part6.run_stops_by_edge {K Ka : ℝ → ℝ} {b t fs : ℝ} (hb : b ≤ t) (h : fs * K t < Ka t) :\n  sInf {x | b ≤ x ∧ fs * K x < Ka x} ≤ t",
+  "rests": [],
+  "needs": [
+   "b ≤ t",
+   "fs * K t < Ka t"
+  ],
+  "traps": [
+   "infimum"
+  ],
+  "example": "Part6.Example.run_stops"
+ },
+ "Part6.shallow_depth": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Layer.lean",
+  "line": 28,
+  "doc": "**L1 (a single shallow crack).** With a driving length in proportion to the depth, the growth\nfunction is `c·a^q`, and for `q < 1`\n\n    a(t)^(1−q) = a₀^(1−q) + (1−q)·c·Λ(t).\n\nThe crack accelerates: with `q = 0.85` the depth far from the start rises as `Λ^(1/(1−q))`, about\nthe seventh power.",
+  "statement": "Part6.shallow_depth {p a : ℝ → ℝ} {q a₀ T c u : ℝ} (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)\n  (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)\n  (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)\n  (h : Part6.IsGrowth (fun x => c * x ^ q) p q a₀ T a)\n  (hmem : ∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc a₀ u) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  a t ^ (1 - q) = a₀ ^ (1 - q) + (1 - q) * c * Part6.growthLoad p q t",
+  "rests": [
+   "Part6.growthLoad",
+   "Part6.IsGrowth"
+  ],
+  "needs": [
+   "q < 1",
+   "0 < c",
+   "0 < a₀",
+   "∀ t ∈ Set.Icc 0 T, 0 ≤ p t",
+   "IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T",
+   "Part6.IsGrowth (fun x => c * x ^ q) p q a₀ T a",
+   "∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc a₀ u",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part6.Example.shallow_law"
+ },
+ "Part6.share_of_life_ge": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 266,
+  "doc": "**F7b (the share of life beyond a depth: the lower limit).** Let the growth function rise no\nfaster than in proportion to depth. Then the share spent beyond `a₁` is at least the ratio of the\nlogarithms. A crack that is deep against the wall does not meet this condition.",
+  "statement": "Part6.share_of_life_ge {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (h01 : a₀ < a₁) (h12 : a₁ < a₂)\n  (hg : Part6.IsGrowthProfile g a₀ a₂) (hanti : AntitoneOn (fun x => g x / x) (Set.Icc a₀ a₂)) :\n  Real.log (a₂ / a₁) / Real.log (a₂ / a₀) ≤ Part6.resistance g a₁ a₂ / Part6.resistance g a₀ a₂",
+  "rests": [
+   "Part6.resistance",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "0 < a₀",
+   "a₀ < a₁",
+   "a₁ < a₂",
+   "Part6.IsGrowthProfile g a₀ a₂",
+   "AntitoneOn (fun x => g x / x) (Set.Icc a₀ a₂)"
+  ],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": "Part6.Example.life_beyond_four"
+ },
+ "Part6.share_of_life_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 237,
+  "doc": "**F7 (the share of life beyond a depth: the upper limit).** Let the growth function not fall\nwith depth. Of the growth load that takes the crack from `a₀` to `a₂`, the share spent beyond `a₁`\nis at most the share of the length. This holds for a deep crack as well, whose growth function rises\nfaster than the depth.",
+  "statement": "Part6.share_of_life_le {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h01 : a₀ < a₁) (h12 : a₁ < a₂)\n  (hg : Part6.IsGrowthProfile g a₀ a₂) (hmono : MonotoneOn g (Set.Icc a₀ a₂)) :\n  Part6.resistance g a₁ a₂ / Part6.resistance g a₀ a₂ ≤ (a₂ - a₁) / (a₂ - a₀)",
+  "rests": [
+   "Part6.resistance",
+   "Part6.IsGrowthProfile"
+  ],
+  "needs": [
+   "a₀ < a₁",
+   "a₁ < a₂",
+   "Part6.IsGrowthProfile g a₀ a₂",
+   "MonotoneOn g (Set.Icc a₀ a₂)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.deep_life"
+ },
+ "Part6.strip_energy": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Layer.lean",
+  "line": 155,
+  "doc": "**L6 (the energy of a strip between deep cracks).** In power-law creep the energy rate per unit\nvolume, `∫ σ dε̇` up to the creep rate `r`, is `n/(n+1)` of the creep power `σ·r`. When every crack\nof a row at spacing `s` grows by `da`, a strip `s·da` loses it. This gives the driving length\n`n/(n+1)·s`, which does not depend on the depth.",
+  "statement": "Part6.strip_energy {B n r : ℝ} (hB : 0 < B) (hn : 0 < n) (hr : 0 ≤ r) :\n  ∫ (x : ℝ) in 0..r, Part6.nortonStress B n x = n / (n + 1) * (Part6.nortonStress B n r * r)",
+  "rests": [
+   "Part6.nortonStress"
+  ],
+  "needs": [
+   "0 < B",
+   "0 < n",
+   "0 ≤ r"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part6.tubeFactor": {
+  "kind": "def",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 488,
+  "doc": "Geometry factor of the deepest point of a surface crack in a tube under uniform stress, against\nthe depth over the wall. The crack is ten times as long as it is deep, and the radius of the tube is\nten times its wall. The four values are those of the workbook of Zerbst, Schödel, Webster and\nAinsworth (2007), Table 5.1, with straight lines between them.",
+  "statement": "Part6.tubeFactor (x : ℝ) : ℝ :=\n  if x ≤ 0.2 then 1.053 + (1.062 - 1.053) / 0.2 * x\nelse if x ≤ 0.5 then 1.062 + (1.359 - 1.062) / 0.3 * (x - 0.2) else 1.359 + (1.783 - 1.359) / 0.3 * (x - 0.5)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part6.Example.tube_walls"
+ },
+ "Part6.tube_wall_limit": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Fracture.lean",
+  "line": 539,
+  "doc": "**F11 (the limit for tubes of Type 316H, as a number).** Take a surface crack in a tube with the\ngeometry factor of `tubeFactor`, up to 0.8 of the wall, and the curve `optionCurve`. For Type 316H\nat 550 °C the modulus is 146 GPa, Poisson's ratio 0.3, the proof stress 189 MPa and so the\nconstant of the curve 0.6. Then there is one number `k` between 1.90 and 1.92 with this property: in\na wall of `T` mm of a steel with toughness `J` in kJ/m², the ligament yields before the crack\nfractures, for every depth and every stress, exactly when `T ≤ k·J`.",
+  "statement": "Part6.tube_wall_limit :\n  ∃ k,\n    1.90 < k ∧\n      k < 1.92 ∧\n        ∀ (J T : ℝ),\n          0 < J →\n            0 < T →\n              ((∀ x ∈ Set.Icc 0 0.8,\n                  ∀ (σ : ℝ),\n                    0 ≤ σ →\n                      σ ≤ 189 * (1 - x) →\n                        Part6.tubeFactor x * σ * √(Real.pi * (x * (T / 1000))) /\n                            √(146000 * (J / 1000) / (1 - 0.3 ^ 2)) ≤\n                          Part6.optionCurve 0.6 (σ / (189 * (1 - x)))) ↔\n                T ≤ k * J)",
+  "rests": [
+   "Part6.optionCurve",
+   "Part6.tubeFactor"
+  ],
+  "needs": [
+   "0 < J",
+   "0 < T"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": "Part6.Example.tube_walls"
+ },
+ "Part6.used_ductility_at_depth": {
+  "kind": "theorem",
+  "file": "series/papers/part-6-crack-growth/lean/Part6/Layer.lean",
+  "line": 112,
+  "doc": "**L5 (crack or used-up ductility: the ductility drops out).** A crack grows from `a₀` to `b`\nunder a steady stress `σ` and creep rate `r`, in material of ductility `εf`. When it gets there the\ncreep strain, as a fraction of the ductility, is\n\n    r·t/ε_f = r^(1−q)/(D·σ^q) · ∫_{a₀}^{b} R(x)^(−q) dx.\n\nThe right side has no `ε_f`. If it is below one the crack reaches `b` before creep strain alone has\nused up the ductility there, however ductile or brittle the material is.",
+  "statement": "Part6.used_ductility_at_depth {R a : ℝ → ℝ} {D q σ r εf a₀ b l u T t : ℝ} (hD : 0 < D)\n  (hσ : 0 < σ) (hr : 0 < r) (hε : 0 < εf) (hR : ContinuousOn R (Set.Icc l u))\n  (hR0 : ∀ x ∈ Set.Icc l u, 0 < R x)\n  (h : Part6.IsGrowth (Part6.growthFunction D q R fun x => εf) (fun x => σ * r) q a₀ T a)\n  (hmem : ∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u) (ht : t ∈ Set.Icc 0 T) (hb : a t = b) :\n  r * t / εf = r ^ (1 - q) / (D * σ ^ q) * ∫ (x : ℝ) in a₀..b, (R x ^ q)⁻¹",
+  "rests": [
+   "Part6.growthFunction",
+   "Part6.IsGrowth"
+  ],
+  "needs": [
+   "0 < D",
+   "0 < σ",
+   "0 < r",
+   "0 < εf",
+   "ContinuousOn R (Set.Icc l u)",
+   "∀ x ∈ Set.Icc l u, 0 < R x",
+   "Part6.IsGrowth (Part6.growthFunction D q R fun x => εf) (fun x => σ * r) q a₀ T a",
+   "∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u",
+   "t ∈ Set.Icc 0 T",
+   "a t = b"
+  ],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part6.Example.used_at_four"
  },
  "RuptureNotes.Example.allPositive_applied": {
   "kind": "theorem",
