@@ -279,3 +279,11 @@ why = "Lean takes the proof stress integrated over the ligament as the limit loa
 verdict = "repaired"
 severity = "substantial"
 now = "with the tip in the bulk, in a wall that is restrained against rotation at the crack."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, in the second reading"
+was = "Measured depths well above this line exclude such a crack."
+why = "The result is for a growth function that depends on depth only. If the ductility increases with the creep rate, for example as its power from 2.3 % at 1e-7/h to 21 % at 1e-5/h, a crack that is loaded at 200 MPa and then at 300 MPa with equal growth loads grows more in the first part. Its depth after this part is 0.033 mm, above the straight line at 0.028 mm. The exclusion of such a crack by the tests was stated without this condition as well."
+verdict = "repaired"
+severity = "minor"
+now = "If the ductility of this material does not depend on the creep rate, measured depths well above this line exclude such a crack."

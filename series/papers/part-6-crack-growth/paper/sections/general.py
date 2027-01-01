@@ -129,7 +129,9 @@ def section(paper: Context) -> list:
             "the growth law, and neither $D$ nor the driving length nor the ductility. A single",
             "crack in uniform material has a driving length that increases with depth, so that its",
             "curve is convex. It then lies below the straight line from its start to any later",
-            "point. Measured depths well above this line exclude such a crack.",
+            "point. If the ductility of this material does not depend on the creep rate, measured",
+            "depths well above this line exclude such a crack. If it does, an increase of the",
+            "stress during the test can also give a depth above the line.",
         ),
         n.statement(
             "arrest",
