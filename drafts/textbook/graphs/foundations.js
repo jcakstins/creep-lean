@@ -268,4 +268,98 @@
     values: ({ law, S }) => { const f = law === "up" ? x => x : x => 3 * x / (x - 2), a = f(7), b = f(7 / S); return [[Book.num(a, 1), "exponent of heat A at [[$sigma]] = 7[[$strength]]"], [Book.num(b, 1), "exponent of heat B at [[$sigma]] = 7[[$strength]]"], [b <= a + 1e-9 ? "holds" : "fails", "conclusion: the stronger heat B has the smaller or the same exponent"]]; },
     caption: () => "Calculation. [[$strength]]: characteristic strength of heat A. In the first law the exponent increases with stress and the theorem applies. In the second law creep starts at the threshold stress 2[[$strength]], the exponent decreases with stress, the condition of the theorem fails, and so does its conclusion for [[$strengthfactor]] > 1."
   });
+
+
+  // --- [[creep-curve]]: the exponent as a slope, its mean over a range and its error ---------------------------------
+  /** Hyperbolic-sine law with the rate 1 at the stress 1, and its local exponent. */
+  const SINH = { alpha: 1.2, k: 5 }, curved = x => (Math.sinh(SINH.alpha * x) / Math.sinh(SINH.alpha)) ** SINH.k, curvedExponent = x => SINH.k * SINH.alpha * x / Math.tanh(SINH.alpha * x);
+  Book.figure("exponent-slope", {
+    alt: "Creep rate against stress with logarithmic axes: a straight line with one slope and a curved line whose slope depends on the stress", height: 430,
+    controls: { q: { label: "Stress at which the slope is read, [[$sigma]]/[[$sigma]]_{0}", min: 0.6, max: 1.4, step: 0.05, value: 1 }, n: { label: "Exponent [[$n]] of the Norton law", min: 3, max: 10, step: 1, value: 5 } },
+    draw({ q, n }, g) {
+      const a = g.axes({ box: [54, 34, g.width - 34, g.height - 50], x: { from: 0.45, to: 2.2, log: true, ticks: Book.ticks(0.5, 0.7, 1, 1.4, 2), label: "stress [[$sigma]] / [[$sigma]]_{0}" }, y: { from: 1e-6, to: 1e4, log: true, ticks: Book.decades(-6, 4, 2), label: "creep rate [[$minrate]], relative to a constant rate" } }), norton = x => 0.002 * x ** n, step = 1.25;
+      a.up(q, { colour: "soft" }); a.curve(norton, { colour: "blue" }); a.curve(curved, { colour: "red" });
+      for (const [f, m, colour] of [[norton, n, "blue"], [curved, curvedExponent(q), "red"]]) {
+        const line = x => f(q) * (x / q) ** m; if (colour === "red") a.curve(line, { from: q / 1.3, to: q * 1.35, colour: "ink", width: 1.5 });
+        a.area([[q, f(q)], [q * step, f(q)], [q * step, line(q * step)]], { colour, fade: 0.25 }); a.line([[q, f(q)], [q * step, f(q)], [q * step, line(q * step)]], { colour: "ink", width: 1.5 }); a.point(q, f(q), { colour });
+        a.label(q * step ** 0.5, f(q), "d ln [[$sigma]]", { at: "middle", dy: 18 }); a.label(q * step, line(q * step ** 0.5), "d ln [[$minrate]]", { dx: 7, dy: 5 });
+      }
+    },
+    legend: ({ n }) => [["line", "blue", `Norton law, equation [[:e2]], with [[$n]] = ${n}: the slope is [[$n]] at every stress`], ["line", "red", "creep law with a curved line: the slope depends on the stress"], ["area", "soft", "triangle of the slope: [[$n]] = d ln [[$minrate]] / d ln [[$sigma]], equation [[:e3]]"], ["line", "ink", "tangent at the selected stress"]],
+    values: ({ q, n }) => [[Book.num(n, 1), `exponent of the Norton law at [[$sigma]] = ${Book.num(q, 2)} [[$sigma]]_{0}`], [Book.num(curvedExponent(q), 1), "exponent of the other law at this stress"]],
+    caption: () => `Calculation. [[$sigma]]_{0}: any reference stress. The curved line is the hyperbolic-sine law of equation [[:e12]] with the assumed values *k* = ${SINH.k} and *α*[[$sigma]]_{0} = ${SINH.alpha}. The constant factors of the two lines are chosen for the picture.`
+  });
+  /** Slope of the line through the points of the curved law at the stresses p and q. */
+  const chord = (p, q) => Math.log(curved(q) / curved(p)) / Math.log(q / p), FIRST = 0.7;
+  Book.figure("exponent-mean", {
+    alt: "Above: two tests on a curved line and the straight line through them. Below: the exponent against the stress with its mean value", height: 560,
+    controls: { q: { label: "Stress of the second test, [[$sigma]]_{2}/[[$sigma]]_{1}", min: 1.3, max: 3, step: 0.1, value: 2.4 } },
+    draw({ q }, g) {
+      const w = g.width, p = FIRST, r = p * q, m = chord(p, r), x = { from: 0.6, to: 2.3, log: true, label: "stress [[$sigma]] / [[$sigma]]_{1}", ticks: [1, 1.5, 2, 3].map(v => [v * p, String(v)]) };
+      const a = g.axes({ x, y: { from: 1e-2, to: 1e4, log: true, ticks: Book.decades(-2, 4, 2), label: "creep rate [[$minrate]], relative to a constant rate" }, box: [54, 34, w - 14, 230] }), b = g.axes({ x, y: { from: 0, to: 16, ticks: Book.ticks(0, 5, 10, 15), label: "exponent [[$n]]" }, box: [54, 322, w - 14, 510] });
+      for (const v of [p, r]) { a.up(v, { colour: "soft" }); b.up(v, { colour: "soft" }); }
+      a.curve(curved, { colour: "red" }); a.line([[p, curved(p)], [r, curved(r)]], { colour: "ink" }); a.point(p, curved(p), { colour: "ink" }); a.point(r, curved(r), { colour: "ink" });
+      a.label(p, curved(p), "test 1", { dx: 9, dy: 18 }); a.label(r, curved(r), "test 2", { dx: -9, dy: -11, at: "end" });
+      const range = Book.range(0, 80).map(i => p * q ** (i / 80)), low = range.filter(v => curvedExponent(v) <= m), high = range.filter(v => curvedExponent(v) > m);
+      b.area([[low[0], m], ...low.map(v => [v, curvedExponent(v)]), [low[low.length - 1], m]], { colour: "blue", fade: 0.35 }); b.area([[high[0], m], ...high.map(v => [v, curvedExponent(v)]), [r, m]], { colour: "gold", fade: 0.4 });
+      b.curve(curvedExponent, { colour: "red" }); b.line([[p, m], [r, m]], { colour: "ink" });
+    },
+    legend: () => [["line", "red", "creep law (above) and its exponent [[$n]]([[$sigma]]) (below)"], ["line", "ink", "straight line through the two tests (above) and its slope, equation [[:e4]] (below)"], ["area", "blue", "exponent below the slope of the straight line"], ["area", "gold", "exponent above it. Both areas are equal"]],
+    values: ({ q }) => [[Book.num(chord(FIRST, FIRST * q), 1), "exponent from the two tests, equation [[:e4]]"], [`${Book.num(curvedExponent(FIRST), 1)} and ${Book.num(curvedExponent(FIRST * q), 1)}`, "exponent at [[$sigma]]_{1} and at [[$sigma]]_{2}"]],
+    caption: () => `Calculation for the hyperbolic-sine law of equation [[:e12]] with the assumed values *k* = ${SINH.k} and *α*[[$sigma]]_{1} = ${Book.num(SINH.alpha * FIRST, 2)}. The horizontal axis is logarithmic, so that the areas are integrals over ln [[$sigma]].`
+  });
+  /** Pairs of errors of ln of the creep rate for repeated pairs of tests, standard normal, always the same numbers. */
+  const pairs = Book.range(1, 40).map(i => [(i * 0.754878 + 0.5) % 1, (i * 0.56984 + 0.5) % 1]).map(([u, v]) => [Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v), Math.sqrt(-2 * Math.log(u)) * Math.sin(2 * Math.PI * v)]);
+  const TRUE = 10, errorOf = (q, s) => Math.SQRT2 * s / Math.log(q), slopes = (q, s) => pairs.map(([x, y]) => TRUE + s * (y - x) / Math.log(q));
+  Book.figure("exponent-error", {
+    alt: "Lines through forty simulated pairs of tests at two stresses. The closer the stresses, the wider the lines spread", height: 430,
+    controls: { q: { label: "Ratio of the two stresses, [[$sigma]]_{2}/[[$sigma]]_{1}", min: 1.1, max: 3, step: 0.05, value: 1.2 }, s: { label: "Scatter *s*_{r} of ln [[$minrate]]", min: 0.1, max: 0.6, step: 0.01, value: 0.33 } },
+    draw({ q, s }, g) {
+      const a = g.axes({ x: { from: 0.8, to: 3.3, log: true, ticks: Book.ticks(1, 1.5, 2, 3), label: "stress [[$sigma]] / [[$sigma]]_{1}" }, y: { from: 1e-2, to: 1e7, log: true, ticks: Book.decades(-2, 7), label: "creep rate [[$minrate]] / mean rate at [[$sigma]]_{1}" } });
+      pairs.forEach(([x], i) => a.curve(v => Math.exp(s * x) * v ** slopes(q, s)[i], { colour: "blue", width: 1, fade: 0.45, points: 60 })); a.curve(v => v ** TRUE, { colour: "ink", width: 3 });
+      for (const [x, y] of pairs) { a.point(1, Math.exp(s * x), { colour: "red", size: 3 }); a.point(q, q ** TRUE * Math.exp(s * y), { colour: "red", size: 3 }); }
+    },
+    legend: () => [["line", "ink", `creep law from which the tests are simulated, [[$n]] = ${TRUE}`], ["dot", "red", "simulated tests: 40 at each stress"], ["line", "blue", "line through one pair of tests. Its slope is the exponent of equation [[:e4]]"]],
+    values: ({ q, s }) => [[Book.num(errorOf(q, s), 1), "standard deviation Δ[[$n]] of the exponent, equation [[:e5]]"], [`${Book.num(Math.min(...slopes(q, s)), 1)} to ${Book.num(Math.max(...slopes(q, s)), 1)}`, "smallest and largest of the 40 exponents"]],
+    caption: () => `Simulation. The logarithms of the creep rates have independent, normally distributed errors with the standard deviation *s*_{r}. The exponent ${TRUE} is assumed. Equation [[:e5]] does not need a normal distribution.`
+  });
+
+  // --- [[dislocation-creep]]: the three relations and their exponents ------------------------------------------------
+  const tee = (x, y, colour = "blue", k = 1) => `<path d="M${(x - 7 * k).toFixed(1)} ${(y + 5 * k).toFixed(1)}h${14 * k}m${-7 * k} 0v${-13 * k}" fill="none" stroke="var(--${colour})" stroke-width="2.5"/>`;
+  Book.figure("three-relations", {
+    alt: "Three sketches: a dislocation that shifts a part of a crystal by the Burgers vector, an array of dislocations at a mean distance, and a dislocation line with the force and the velocity", height: w => w < 600 ? 630 : 224,
+    draw(v, g) {
+      const small = g.width < 600, pw = small ? g.width : g.width / 3, at = i => small ? [(pw - 250) / 2, 210 * i] : [i * pw + (pw - 250) / 2, 0], title = (i, t) => g.text(at(i)[0], at(i)[1] + 18, t, { bold: true });
+      // (1) lattice planes above the slip plane are displaced by b where the dislocation has passed
+      { const [l, t] = at(0), b = 17, N = 13, x0 = l + 6, y = t + 118, d = x0 + 6.6 * b, up = i => x0 + i * b + b * (0.5 - Math.atan((i * b + x0 + b / 2 - d) / 9) / Math.PI);
+        title(0, "Equation [[:e1]]"); let planes = ""; for (let i = 0; i <= N; i++) planes += `M${(x0 + i * b).toFixed(1)} ${y}V${y + 62}M${up(i).toFixed(1)} ${y}V${y - 62}`;
+        g.raw(`<path d="${planes}" stroke="var(--soft)" stroke-width="1.2" fill="none"/><path d="M${x0} ${y}h${N * b}" stroke="var(--line)" stroke-width="1.5"/><path d="M${x0} ${y}H${d}" stroke="var(--blue)" stroke-width="5" stroke-opacity=".35"/>` + tee(d, y - 4, "blue", 1.3));
+        g.arrow(d + 14, y - 12, d + 54, y - 12, { colour: "ink", width: 2 }); g.text(d + 60, y - 7, "[[$glide]]"); g.raw(`<path d="M${x0} ${y - 2}V${y - 78}M${up(0).toFixed(1)} ${y - 64}V${y - 78}" stroke="var(--ink)"/>`); g.text(x0 + b + 6, y - 70, "[[$burgers]]"); }
+      // (2) array with the mean distance L
+      { const [l, t] = at(1); title(1, "Equation [[:e2]]"); g.raw(`<rect x="${l}" y="${t + 50}" width="240" height="130" fill="var(--wash)" stroke="var(--ink)"/>`);
+        g.arrow(l + 90, t + 40, l + 150, t + 40, { colour: "red", width: 2.5 }); g.arrow(l + 150, t + 190, l + 90, t + 190, { colour: "red", width: 2.5 }); g.text(l + 158, t + 45, "[[$sigma]]");
+        const X = i => l + 36 + 56 * i, Y = j => t + 76 + 40 * j; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) g.raw((i + j) % 2 ? `<g transform="rotate(180 ${X(i)} ${Y(j)})">${tee(X(i), Y(j))}</g>` : tee(X(i), Y(j)));
+        g.arrow(X(1) + 28, Y(1), X(1) + 10, Y(1), { colour: "ink", width: 1.3, head: 5 }); g.arrow(X(1) + 28, Y(1), X(2) - 10, Y(1), { colour: "ink", width: 1.3, head: 5 }); g.text(X(1) + 28, Y(1) + 17, "*L*", { at: "middle" }); }
+      // (3) line on its slip plane, seen obliquely
+      { const [l, t] = at(2), P = (u, q) => [l + 10 + 170 * u + 60 * q, t + 172 - 104 * q], path = p => "M" + p.map(q => q.map(x => x.toFixed(1)).join(" ")).join("L"); title(2, "Equation [[:e3]]");
+        g.raw(`<path d="${path([P(0, 0), P(1, 0), P(1, 1), P(0, 1)])}Z" fill="var(--wash)" stroke="var(--ink)"/><path d="${path([P(0.28, 0), P(0.28, 1)])}" stroke="var(--blue)" stroke-width="4"/>`);
+        for (const q of [0.15, 0.5, 0.85]) { const [x, y] = P(0.28, q); g.arrow(x + 4, y, x + 36, y, { colour: "red", width: 2 }); } g.text(P(0.28, 0.85)[0] + 42, P(0, 0.85)[1] + 5, "[[$sigma]] [[$burgers]]"); const [x, y] = P(0.62, 0.34); g.arrow(x, y, x + 46, y, { colour: "ink", width: 2 }); g.text(x + 52, y + 5, "[[$glide]]"); }
+    },
+    legend: () => [["tee", "blue", "dislocation, seen along its line. For equation [[:e3]] the line is shown on its slip plane"], ["thick", "blue", "part of the slip plane that the dislocation has swept: here the upper side is displaced by [[$burgers]]"], ["line", "soft", "planes of atoms"], ["arrow", "ink", "velocity [[$glide]]. The thin double arrow is the mean distance *L* = 1/√[[$density]]"], ["arrow", "red", "stress [[$sigma]], and the force [[$sigma]] [[$burgers]] per unit of length of the dislocation"]],
+    caption: () => "Sketches, not to scale. Equation [[:e1]]: each dislocation that moves displaces a part of the crystal by the Burgers vector [[$burgers]]. Equation [[:e2]]: the stress sets the mean distance *L* of the dislocations, and so their density. Equation [[:e3]]: the force on a dislocation sets its velocity."
+  });
+  Book.figure("cubic-slopes", {
+    alt: "Density, velocity and creep rate against stress with logarithmic axes. The slopes 2 and m add up to the slope of the creep rate", height: 430,
+    controls: { m: { label: "Power [[$velocitypower]] of the stress in the velocity", min: 1, max: 3, step: 0.5, value: 1 }, q: { label: "Stress [[$sigma]]/[[$sigma]]_{0}", min: 1.5, max: 3.5, step: 0.1, value: 3 } },
+    draw({ m, q }, g) {
+      const a = g.axes({ x: { from: 1, to: 4, log: true, ticks: Book.ticks(1, 1.5, 2, 3, 4), label: "stress [[$sigma]] / [[$sigma]]_{0}" }, y: { from: 1, to: 1000, log: true, ticks: Book.decades(0, 3), label: "value / value at [[$sigma]]_{0}" } }), x = a.X(q);
+      a.curve(s => s ** 2, { colour: "gold" }); a.curve(s => s ** m, { colour: "violet", dash: m === 2 }); a.curve(s => s ** (2 + m), { colour: "blue", width: 3 });
+      g.arrow(x, a.Y(1), x, a.Y(q ** 2), { colour: "gold", width: 3.5, head: 9 }); g.arrow(x, a.Y(q ** 2), x, Math.min(a.Y(q ** (2 + m)) + 7, a.Y(q ** 2) - 3), { colour: "violet", width: 3.5, head: 9 }); a.point(q, q ** (2 + m), { colour: "blue" });
+    },
+    legend: ({ m }) => [["line", "gold", "density [[$density]], slope 2, from equation [[:e2]]"], [m === 2 ? "dash" : "line", "violet", `velocity [[$glide]], slope [[$velocitypower]] = ${m}${m === 1 ? ", equation [[:e3]]" : ""}`], ["line", "blue", `creep rate [[$rate]] = [[$density]] [[$burgers]] [[$glide]], slope 2 + [[$velocitypower]] = ${2 + m}`], ["arrow", "gold", "part of the density"], ["arrow", "violet", "part of the velocity, added to it"]],
+    values: ({ m, q }) => [[Book.num(q ** 2, 1), "factor on the density"], [Book.num(q ** m, 1), "factor on the velocity"], [Book.num(q ** (2 + m), 1), "factor on the creep rate, their product"]],
+    caption: () => "Calculation. [[$sigma]]_{0}: any reference stress. In logarithmic axes a product is a sum of distances, so that the slopes add up. [[$velocitypower]] = 1 is the law of equation [[:e3]] and gives [[$n]] = 3. The other values belong to the exercise, in which the velocity is proportional to [[$sigma]]^{[[$velocitypower]]}."
+  });
+
+  if (typeof module !== "undefined") module.exports = { curved, curvedExponent, chord, FIRST, errorOf, slopes, TRUE };
 }
