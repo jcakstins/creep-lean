@@ -49,8 +49,51 @@
 
   // ---------------------------------------------------------------- [[sum-rule]]
   const bar = (g, a, i, from, to, colour, wide = 0.6) => g.raw(`<rect x="${a.X(i - wide / 2).toFixed(1)}" width="${(a.X(wide) - a.X(0)).toFixed(1)}" y="${a.Y(max(from, to)).toFixed(1)}" height="${max(1.5, Math.abs(a.Y(from) - a.Y(to))).toFixed(1)}" fill="var(--${colour})"/>`);
+  Book.figure("sum-terms", {
+    alt: "The stress exponent as the sum of the value without lengths and strengths and of the contributions of one length and one strength", height: 380,
+    controls: { p: { label: "Sensitivity to a length, [[$lengtheffect]]", min: -2, max: 8, step: 0.5, value: 2 }, q: { label: "Sensitivity to a strength, [[$strengtheffect]]", min: -8, max: 2, step: 0.5, value: -5 } },
+    draw({ p, q }, g) {
+      const a = g.axes({ x: { from: 0, to: 4, label: "terms of equation [[:e3]]" }, y: { from: -2, to: 20, ticks: ticks(0, 3, 5, 10, 15, 20), label: "sum of the terms up to this one" } }), steps = [[3, "ink", "[[$velocitypower]] + 2"], [p, "blue", "+ [[$lengtheffect]]"], [-q, "violet", "− [[$strengtheffect]]"]];
+      a.line([[0, 0], [4, 0]], { colour: "soft", width: 1 }); a.across(3, { colour: "ink" }); let s = 0;
+      steps.forEach(([v, c, t], i) => { bar(g, a, i + 0.5, s, s + v, c); s += v; a.line([[i + 0.8, s], [i + 1.2, s]], { colour: "soft", width: 1.5 }); const h = max(s, s - v); a.label(i + 0.5, Math.abs(h - 3) < 0.5 ? 3 : h, (v >= 0 && i ? "+" : "") + num(v, i ? 1 : 0), { at: "middle", dy: -9 }); a.label(i + 0.5, -2, t, { at: "middle", dy: 20 }); });
+      bar(g, a, 3.5, 0, s, "gold"); a.label(3.5, max(s, 0), num(s, 1), { at: "middle", dy: -9, bold: true }); a.label(3.5, -2, "[[$n]]", { at: "middle", dy: 20 });
+    },
+    legend: () => [["full", "ink", "[[$velocitypower]] + 2 = 3, for a velocity proportional to the force ([[$velocitypower]] = 1)"], ["full", "blue", "contribution of the length. Positive if a greater length increases the creep rate"], ["full", "violet", "contribution of the strength. Positive if a higher strength reduces the creep rate"], ["full", "gold", "stress exponent [[$n]]"]],
+    values: ({ p, q }) => [[num(3 + p - q, 1), "[[$n]] = 3 + [[$lengtheffect]] − [[$strengtheffect]]"], [`${num(3 + p - q, 1)} ${q < 0 ? "−" : "+"} ${num(Math.abs(q), 1)} ${p < 0 ? "+" : "−"} ${num(Math.abs(p), 1)} = 3`, "balance [[$n]] + [[$strengtheffect]] − [[$lengtheffect]], equation [[:e2]]"]],
+    caption: () => "Equation [[:e3]] for one length and one strength. Two of the three sensitivities can be chosen. The third follows. An exponent above 3 needs a length that accelerates creep when it increases, or a strength that slows creep when it increases."
+  });
+
   const along = r => ({ stress: u => 3 * log((exp(u) - r) / (1 - r)), strength: u => 3 * log((1 - r * exp(u)) / (1 - r)), both: u => 3 * u, n: 3 / (1 - r), q: -3 * r / (1 - r) });
+  Book.figure("sum-slopes", {
+    alt: "Logarithm of the creep rate if the stress alone, the strength alone or both change, with the slopes at the starting point", height: 420,
+    controls: { r: { label: "Ratio of threshold stress and stress, [[$strength]]/[[$sigma]]", min: 0.1, max: 0.8, step: 0.05, value: 0.5 } },
+    draw({ r }, g) {
+      const f = along(r), a = g.axes({ x: { from: -0.5, to: 0.5, ticks: ticks(-0.4, -0.2, 0, 0.2, 0.4), label: "logarithm of the scale factor, *u* = ln [[$scale]]" }, y: { from: -4, to: 4, ticks: ticks(-4, -2, 0, 2, 4), label: "change of ln [[$rate]]" } });
+      a.line([[0, -4], [0, 4]], { colour: "soft", width: 1 }).line([[-0.5, 0], [0.5, 0]], { colour: "soft", width: 1 });
+      a.curve(u => f.n * u, { colour: "blue", dash: true, width: 1.5, points: 400 }); a.curve(u => f.q * u, { colour: "gold", dash: true, width: 1.5, points: 400 });
+      a.curve(f.stress, { colour: "blue", width: 3, points: 800 }); a.curve(f.strength, { colour: "gold", width: 3, points: 800 }); a.curve(f.both, { colour: "red", width: 3 }); a.point(0, 0, { colour: "ink" });
+    },
+    legend: () => [["line", "blue", "only the stress is multiplied by [[$scale]]"], ["line", "gold", "only the strength is multiplied by [[$scale]]"], ["line", "red", "both are multiplied by [[$scale]]: straight line with the slope [[$velocitypower]] + 2 = 3, equation [[:e5]]"], ["dash", "blue", "tangent at *u* = 0, slope [[$n]]"], ["dash", "gold", "tangent at *u* = 0, slope [[$strengtheffect]]"]],
+    values: ({ r }) => { const { n, q } = along(r); return [[num(n, 1), "slope of the blue curve at *u* = 0, [[$n]]"], [num(q, 1), "slope of the gold curve at *u* = 0, [[$strengtheffect]]"], [num(n + q, 0), "slope of the red line, [[$n]] + [[$strengtheffect]]"]]; },
+    caption: () => "Steps 3 and 4 of the proof for the threshold law [[$rate]] ∝ ([[$sigma]] − [[$strength]])^{3}, which has one strength and no length. The two single changes give curves, and the common change gives a straight line. At *u* = 0 the slope of the straight line is the sum of the two other slopes. Creep stops where the stress has decreased to the threshold or the threshold has increased to the stress. The curves end there."
+  });
+
   const CASES = [["No length and no strength", []], ["Fixed density of sources: [[$rate]] ∝ [[$sigma]]^{4.5} [[$l]]^{1.5}", [[1.5, "blue", "[[$lengtheffect]] = 1.5"]]], ["Threshold stress at two thirds of the stress", [[6, "violet", "−[[$strengtheffect]] = 6"]]], ["Particles: [[$rate]] ∝ [[$sigma]]^{3} ([[$sigma]] [[$l]])^{7}", [[7, "blue", "[[$lengtheffect]] = 7"]]]];
+  Book.figure("sum-examples", {
+    alt: "Stress exponent of the three examples as a bar made of the value 3 and the contribution of a length or a strength", height: 300,
+    draw(_, g) {
+      const a = g.axes({ x: { from: 0, to: 10.8, ticks: ticks(0, 3, 5, 10), label: "stress exponent [[$n]]" }, y: { from: 0, to: 4, label: "creep law" }, box: [8, 34, g.width - 14, 250] });
+      CASES.forEach(([name, parts], i) => {
+        const y = 4 - i - 0.72, h = 22; let s = 0;
+        a.label(0, y, name, { dx: 4, dy: -16 });
+        for (const [v, c, t] of [[3, "ink", "3"], ...parts]) { g.raw(`<rect x="${(a.X(s) + 1).toFixed(1)}" y="${(a.Y(y) - h / 2).toFixed(1)}" width="${(a.X(v) - a.X(0) - 2).toFixed(1)}" height="${h}" fill="var(--${c})"/>`); a.label(s + v / 2, y, t, { dy: 5, at: "middle", halo: false, colour: "bg" }); s += v; }
+        a.label(s, y, `[[$n]] = ${num(s, s % 1 ? 1 : 0)}`, { dx: s > 9.5 ? 0 : 8, dy: s > 9.5 ? -16 : 5, at: s > 9.5 ? "end" : "start", bold: true });
+      });
+    },
+    legend: () => [["full", "ink", "[[$velocitypower]] + 2 = 3"], ["full", "blue", "contribution of a length, [[$lengtheffect]]"], ["full", "violet", "contribution of a strength, −[[$strengtheffect]]"]],
+    caption: () => "Equation [[:e3]] for the three examples below. Distance of the sources: [[$lengtheffect]] = 1.5. Threshold stress: [[$sigma]] = 150 MPa and [[$strength]] = 100 MPa, so that [[$strengtheffect]] = −6. Spacing of particles: [[$lengtheffect]] = 7. [[$l]] is the distance of the sources in the second row and the spacing of the particles in the last."
+  });
+
   // ---------------------------------------------------------------- [[temperature-test]]
   const START = [3, 280], THETA = [30, 4];
   const reached = (b1, b2) => [START[0] + b1 + b2, START[1] + b1 * THETA[0] + b2 * THETA[1]];

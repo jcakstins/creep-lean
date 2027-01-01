@@ -16,6 +16,7 @@ strengtheffect | $\strengtheffect_j$ belongs to the strength $\strength_j$. It i
 <p>The exponent $n$ of this page is thus taken at constant lengths and strengths. If the particles or the subgrains differ between two tests, the exponent from these tests is another quantity.</p>
 
 <h2>Statement</h2>
+<figure data-figure="sum-terms"></figure>
 <div class="statement"><h3>Sum rule</h3><status kind="proved" by="CreepExponent.sum_rule StressExponentNotes.solved"></status>
 <p>Let condition 1 of [[^scaling-law]] hold with the power $\velocitypower$, so that the list of lengths and strengths is complete and no process has a fixed rate. Let the steady creep rate exist and be positive for all values near the point considered, and let $\ln\rate$ be totally differentiable there as a function of the logarithms of all quantities. Then</p>
 <eq id="e2">n + \sum_j \strengtheffect_j - \sum_i \lengtheffect_i = \velocitypower+2</eq>
@@ -74,6 +75,14 @@ scale
 <lean name="CreepExponent.sum_rule"></lean>
 <lean name="CreepExponent.logRate"></lean>
 <lean name="StressExponentNotes.solved"></lean>
+<figure data-figure="sum-slopes"></figure>
+<symbols>
+n
+strengtheffect | Here that to the threshold stress
+strength | Here the threshold stress
+sigma
+rate
+</symbols>
 
 <h3>Role of the total derivative</h3>
 <p>If the list has a single entry and the scaling law [[:e4]] holds for all stresses and all values of this entry, the existence of $n$ is sufficient for [[:e2]]. If it has two or more entries, lengths or strengths, the existence of the partial derivatives is not sufficient. The example has two entries and an exponent that does not satisfy the rule. <status kind="proved" by="StressExponentNotes.singleEntry StressExponentNotes.partialOnly"></status></p>
@@ -96,6 +105,7 @@ $a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 </symbols>
 
 <h2>Examples</h2>
+<figure data-figure="sum-examples"></figure>
 <div class="box"><h3>Spacing of particles</h3>
 <p>Let particles with the spacing $l$ influence creep through the ratio of $l$ to the dislocation spacing, which is of the order of $G\burgers/\sigma$:</p>
 <eq>\rate = B\,\sigma^3\left(\frac{\sigma\,l}{G\,\burgers}\right)^{\lengtheffect}</eq>
