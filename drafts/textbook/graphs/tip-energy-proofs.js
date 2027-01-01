@@ -3,10 +3,11 @@
   const pi = Math.PI, isWide = w => w >= 600, rad = d => d * pi / 180, hex = { red: "var(--red)", blue: "var(--blue)", ink: "var(--ink)", soft: "var(--soft)", gold: "var(--gold)", violet: "var(--violet)" };
   const join = p => "M" + p.map(q => q.map(x => x.toFixed(1)).join(" ")).join("L");
   const shape = (g, p, s) => g.raw(`<path d="${join(p)}Z" ${s}/>`), stroke = (g, p, s) => g.raw(`<path d="${join(p)}" fill="none" ${s}/>`);
-  // k panels: beside each other on a screen, below each other on a phone
-  const panels = (g, k, tall, gap = 18) => Book.range(0, k - 1).map(i => isWide(g.width) ? { x: i * (g.width + gap) / k, y: 0, w: (g.width + gap) / k - gap } : { x: 0, y: i * tall, w: g.width });
-  const tallness = (k, tall) => w => isWide(w) ? tall : k * tall;
-  const plot = (g, p, tall, title, x, y) => { g.text(p.x + 4, p.y + 16, title, { bold: true }); return g.axes({ x, y, box: [p.x + 50, p.y + 62, p.x + p.w - 18, p.y + tall - 54] }); };
+  // k panels: beside each other on a screen, below each other on a phone. Three panels need more space for their labels
+  const beside = (w, k) => k < 3 ? isWide(w) : w >= 700;
+  const panels = (g, k, tall, gap = 18) => Book.range(0, k - 1).map(i => beside(g.width, k) ? { x: i * (g.width + gap) / k, y: 0, w: (g.width + gap) / k - gap } : { x: 0, y: i * tall, w: g.width });
+  const tallness = (k, tall) => w => beside(w, k) ? tall : k * tall;
+  const plot = (g, p, tall, title, x, y, second) => { g.text(p.x + 4, p.y + 16, title, { bold: true }); if (second) g.text(p.x + 4, p.y + 36, second); return g.axes({ x, y, box: [p.x + 50, p.y + (second ? 84 : 62), p.x + p.w - 18, p.y + tall - 54] }); };
   const wrap = (s, width) => s.split(" ").reduce((l, word) => { const t = `${l[l.length - 1]} ${word}`.trim(); return t.replace(/[*{}_^]/g, "").length * 7.3 > width && l[l.length - 1] ? [...l, word] : [...l.slice(0, -1), t]; }, [""]);
   const out = { towards: (g, x, y, c = "red") => g.raw(`<circle cx="${x}" cy="${y}" r="8" fill="var(--bg)" stroke="${hex[c]}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2.5" fill="${hex[c]}"/>`) };
   const arc = (cx, cy, r, from, to, k = 24) => Book.range(0, k).map(i => { const q = rad(from + (to - from) * i / k); return [cx + r * Math.cos(q), cy - r * Math.sin(q)]; });
@@ -126,21 +127,21 @@
         const c = CASES[i], y0 = isWide(g.width) ? 0 : i * 10, x = (label) => ({ from: 1e-6, to: 1, log: true, ticks: Book.decades(-6, 0, 2), label });
         const a = plot(g, { ...p, y: p.y + y0 }, half, c.title, x("distance from the tip [[$r]] / [[$disc]]"), { from: 1, to: 1e4, log: true, ticks: Book.decades(0, 4), label: "stress |[[$shear]]|, relative to that at [[$disc]]" }), q = limit(c.n);
         a.area([[1, 1], [1e-6, 1e6 ** q], [1e-6, 1e4], [1, 1e4]], { colour: "red", fade: 0.12 }); a.curve(r => r ** -q, { colour: "red", width: 2.5 }); a.curve(r => r ** -0.5, { colour: "ink", dash: c.s !== 0.5, width: c.s === 0.5 ? 4 : 2 }); if (c.s !== 0.5) a.curve(r => r ** -c.s, { colour: "blue", width: 4 });
-        a.label(0.6, 3500, "steeper powers: not admitted", { at: "end" }); a.label(3e-4, 3e-4 ** -0.5, "1/2", { dx: 4, dy: c.s === 0.5 ? 22 : -8 }); if (c.s !== 0.5) a.label(3e-4, 3e-4 ** -c.s, "0.31", { dx: 0, dy: 24 });
+        a.label(0.6, 3500, "steeper powers: not admitted", { at: "end" }); a.label(3e-4, 3e-4 ** -0.5, "1/2", c.s === 0.5 ? { dx: -2, dy: 18, at: "end" } : { dx: 4, dy: -8 }); if (c.s !== 0.5) a.label(3e-4, 3e-4 ** -c.s, "0.31", { dx: -2, dy: 18, at: "end" });
         const b = plot(g, { ...p, y: p.y + y0 + half }, half, "", x("radius of the circle [[$r]] / [[$disc]]"), { from: 0, to: 1.05, ticks: [0, 0.5, 1].map(y => [y, String(y)]), label: "flux *[[$flux]]*([[$r]]) / *[[$flux]]*([[$disc]])" });
         if (c.rest) { b.across(c.rest, { colour: "soft" }); b.label(0.5, c.rest, "[[$K]]^{2}/(2[[$G]])", { at: "end", dy: 24 }); } b.curve(c.flux, { colour: c.rest ? "ink" : "blue", width: 4 });
       });
     },
     legend: () => [["line", "red", "limit of condition 3 for a power law, [[$r]]^{−2/([[$n]]+1)}: a power of 0.57 for [[$n]] = 2.5 and 0.4 for [[$n]] = 4"], ["area", "red", "powers of [[$r]] that condition 3 does not admit. Each line is a power law with the value 1 at [[$r]] = [[$disc]]"], ["line", "ink", "elastic field of a crack, [[$r]]^{−1/2}, admitted for [[$n]] = 2.5, and its flux"], ["dash", "ink", "the same field for [[$n]] = 4, where condition 3 excludes it"], ["line", "blue", "example of an admitted stress for [[$n]] = 4, [[$r]]^{−0.31}, and its flux"], ["dash", "soft", "limit of the flux in T2"]],
-    caption: () => "Calculation from equation [[:e9]] with *ℓ* = [[$disc]] for [[$n]] = 2.5, and from equation [[antiplane-proof:e14]] of [[^antiplane-proof]] with the power 0.3125 and all constants 1 for [[$n]] = 4. In both, the material arrives with the creep strain of a field that extends ahead of the disc without an end, and not with that of equation [[:e3]]. Condition 3 limits the integral of [[$envelope]]^{[[$n]]+1} [[$r]] and not the stress at a single distance. The exponent decides whether it admits the stress of the elastic crack. If it does, a part of the energy arrives at the tip in this field, for which no displacement is claimed. Under conditions 1 and 2, T1 holds for every stress below an envelope that condition 3 admits. The graph shows one."
+    caption: () => "Calculation from equation [[:e9]] with *ℓ* = [[$disc]] for [[$n]] = 2.5, and from equation [[antiplane-proof:e14]] of [[^antiplane-proof]] with the power 0.3125 and all constants 1 for [[$n]] = 4. In both, the material arrives with the creep strain of a field that extends ahead of the disc without an end, and not with that of equation [[:e3]]. Condition 3 limits the integral of [[$envelope]]^{[[$n]]+1} [[$r]] and not the stress at a single distance. The exponent decides whether it admits the stress of the elastic crack. If it does, a part of the energy arrives at the tip in this field, for which no displacement is claimed. For [[$n]] ≥ 3 and under conditions 1 and 2, T1 holds for every stress below an envelope that condition 3 admits. The graph shows one."
   });
 
   const RATIO = [2.5, 3, 4], size = n => Math.hypot(...passed(n / 2, pi / 2));
   Book.figure("strains-at-tip", {
-    alt: "Elastic strain and creep strain in the elastic field of a crack against the distance from the tip for stress exponents 2.5, 3 and 4", height: tallness(3, 320),
+    alt: "Elastic strain and creep strain in the elastic field of a crack against the distance from the tip for stress exponents 2.5, 3 and 4", height: tallness(3, 342),
     draw(v, g) {
-      panels(g, 3, 320).forEach((p, i) => {
-        const n = RATIO[i], k = size(n), e = r => r ** -0.5, c = r => k * r ** (1 - n / 2), a = plot(g, p, 320, `[[$n]] = ${n}${n < 3 ? "" : ": condition 3 excludes the field"}`, { from: 1e-6, to: 100, log: true, ticks: Book.decades(-6, 2, 2), label: "distance from the tip [[$r]]" }, { from: 1e-2, to: 1e7, log: true, ticks: Book.decades(-2, 6, 2), label: "elastic strain and creep strain" });
+      panels(g, 3, 342).forEach((p, i) => {
+        const n = RATIO[i], k = size(n), e = r => r ** -0.5, c = r => k * r ** (1 - n / 2), a = plot(g, p, 342, `[[$n]] = ${n}`, { from: 1e-6, to: 100, log: true, ticks: Book.decades(-6, 2, 2), label: "distance from the tip [[$r]]" }, { from: 1e-2, to: 1e7, log: true, ticks: Book.decades(-2, 6, 2), label: "elastic strain and creep strain" }, n < 3 ? "admitted by condition 3" : "excluded by condition 3");
         const both = Book.range(0, 80).map(j => 10 ** (-6 + j / 10)).filter(r => c(r) > e(r) && c(r) < 1e7); if (both.length) a.area([...both.map(r => [r, c(r)]), ...both.map(r => [r, e(r)]).reverse()], { colour: "violet", fade: 0.16 });
         a.curve(e, { colour: "blue", width: 3 }); a.curve(c, { colour: "violet", width: 3, dash: "8 4" });
       });
@@ -170,18 +171,18 @@
 
   const PLACES = ["disc: elastic strain and power-law creep", "front of the disc: creep strain at most [[$entrystrain]]", "every circle: stresses at most [[$envelope]]([[$pointdistance]]), which does not increase with [[$pointdistance]]. Finite integral of [[$envelope]]^{[[$n]]+1} [[$pointdistance]]", "disc: vertical equilibrium", "faces: [[$sigma]]_{yy} → 0. Ahead: no jump of [[$sigma]]_{yy}, [[$displacement]]_{y}", "outside every circle: regular fields"];
   const number = (g, x, y, k, c = "blue") => g.raw(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${hex[c]}"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${k}</text>`);
-  // the list beside the disc on a screen, under it on a phone: [left edge, first line, lines of each text, step to the next one, end]
-  const places = w => { const x = isWide(w) ? 396 : 13, top = isWide(w) ? 62 : 348, lines = PLACES.map(t => wrap(t, w - x - 24)), step = lines.map(l => isWide(w) ? 44 : 19 * l.length + 9); return { x, top, lines, step, end: top + step.reduce((a, b) => a + b, 0) }; };
+  // the list beside the disc, or under it if there is no space for it: left edge, first line, lines of each text, step to the next one, end
+  const places = w => { const right = w >= 700, x = right ? 396 : 13, top = right ? 62 : 348, lines = PLACES.map(t => wrap(t, w - x - 24)), step = lines.map(l => Math.max(right ? 44 : 0, 19 * l.length + 9)); return { right, x, top, lines, step, end: top + step.reduce((a, b) => a + b, 0) }; };
   Book.figure("plane-conditions", {
-    alt: "Disc around the crack tip with the places at which the six conditions of the theorem hold", height: w => isWide(w) ? 356 : places(w).end,
+    alt: "Disc around the crack tip with the places at which the six conditions of the theorem hold", height: w => Math.max(356, places(w).end),
     draw(v, g) {
-      const w = g.width, D = isWide(w) ? 160 : 150, cx = isWide(w) ? D + 24 : w / 2, cy = D + 14, r = 0.52 * D;
+      const w = g.width, list = places(w), D = list.right ? 160 : 150, cx = list.right ? D + 24 : w / 2, cy = D + 14, r = 0.52 * D;
       g.raw(`<circle cx="${cx}" cy="${cy}" r="${D}" fill="var(--wash)" stroke="${hex.soft}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${hex.blue}" stroke-width="2"/>`); stroke(g, arc(cx, cy, D, -88, 88, 60), `stroke="${hex.red}" stroke-width="5"`);
       for (const y of [-0.62, -0.36, 0.36, 0.62]) { const x = D * Math.sqrt(1 - y * y); g.arrow(cx + x - 6, cy + y * D, cx + x - 42, cy + y * D, { colour: "soft", width: 1.5, head: 6 }); }
       g.raw(`<path d="M${cx - D} ${cy}H${cx}" stroke="${hex.ink}" stroke-width="5"/><path d="M${cx} ${cy}H${cx + D - 3}" stroke="${hex.gold}" stroke-width="3" stroke-dasharray="8 4"/><path d="M${cx - D} ${cy - 5}H${cx - 6}M${cx - D} ${cy + 5}H${cx - 6}" stroke="${hex.gold}" stroke-width="2"/><path d="M${cx} ${cy}L${cx + r * Math.cos(rad(62))} ${cy - r * Math.sin(rad(62))}" stroke="${hex.blue}"/>`);
       g.dot(cx, cy, { colour: "ink", size: 5 }); g.text(cx + r * 0.5 * Math.cos(rad(62)) - 7, cy - r * 0.5 * Math.sin(rad(62)), "[[$pointdistance]]", { at: "end" }); g.text(cx + 2, cy + 22, "tip");
       number(g, cx - 0.5 * D, cy - 0.62 * D, 1); number(g, cx - 0.5 * D + 28, cy - 0.62 * D, 4); number(g, cx + D * Math.cos(rad(18)) - 2, cy - D * Math.sin(rad(18)), 2, "red"); number(g, cx + r * Math.cos(rad(100)), cy - r * Math.sin(rad(100)), 3); number(g, cx - 0.76 * D, cy, 5, "gold"); number(g, cx + 0.76 * D, cy, 5, "gold"); number(g, cx - 0.3 * D, cy + 0.72 * D, 6);
-      const list = places(w), x0 = list.x, colours = ["blue", "red", "blue", "blue", "gold", "blue"];
+      const x0 = list.x, colours = ["blue", "red", "blue", "blue", "gold", "blue"];
       let y = list.top; list.lines.forEach((lines, i) => { number(g, x0, y - 5, i + 1, colours[i]); lines.forEach((l, k) => g.text(x0 + 20, y + 19 * k, l)); y += list.step[i]; });
     },
     legend: () => [["line", "red", "front of the disc, where the material enters"], ["line", "blue", "circle of radius [[$pointdistance]] around the tip"], ["line", "ink", "crack"], ["dash", "gold", "crack faces, and line [[$across]] = 0 ahead of the tip"], ["arrow", "soft", "motion of the material, seen from the tip"]],
@@ -194,8 +195,8 @@
     strain: { wide: [0.035, 0.3, 1], small: [0.055, 0.44, 1], title: "Step 1: creep strain", text: "≤ [[$boundedstrain]] + |[[$across]]|^{[[$limitpower]]−1} by [[:e8]], from the creep law, conditions 1 and 2", to: "e8" },
     force: { wide: [0.31, 1, 0], small: [0.47, 1, 0], title: "Step 2: force function", text: "|*ψ*| ≤ 4 *a* [[$envelope]](*a*) by [[:e10]], from equilibrium and free faces. No jump ahead of the tip, from condition 5 and [[:e7]]", to: "e10" },
     mean: { wide: [0.36, 0.6, 1], small: [0.52, 0.86, 1], title: "Step 3: mean flux", text: "written as an integral over the ring, [[:e11]]", to: "e11" },
-    split: { wide: [0.655, 0.955, 1], small: [0.52, 0.93, 2], title: "Step 4: separation", text: "integrand as strains minus rotation, [[:e15]]", to: "e15" },
-    zero: { wide: [0.735, 1, 2], small: [0.64, 1, 3], title: "Step 5: rotation", text: "this part is a divergence, and its integral is zero, [[:e17]]", to: "e17" },
+    split: { wide: [0.655, 0.955, 1], small: [0.52, 0.93, 2], title: "Step 4: separation", text: "integrand as strains minus rotation, [[:e15]]. The part with the rotation is a divergence, [[:e16]]", to: "e15" },
+    zero: { wide: [0.735, 1, 2], small: [0.64, 1, 3], title: "Step 5: rotation", text: "the integral of the divergence is zero, [[:e17]]", to: "e17" },
     rest: { wide: [0.035, 0.7, 2], small: [0.055, 0.6, 3], title: "Step 6: strains", text: "bound of the rest from the envelope, the creep strain and the force function, [[:e18]]", to: "e18" },
     limit: { wide: [0, 1, 3], small: [0, 1, 4], title: "Step 7: three terms", text: "All three tend to zero with *ϵ*, equation [[:e20]]. The term [[$r]] [[$envelope]]^{2} needs [[$n]] ≥ 3, the other two only [[$n]] > 1", to: "e20", colour: "red" },
     result: { wide: [0, 1, 4], small: [0, 1, 5], title: "Statement (a)", text: "The mean of the flux over the ring tends to zero", to: "statement", colour: "ink" },
@@ -209,7 +210,7 @@
     const arrows = ARROWS.map(([from, to, ...at]) => { const a = boxes[from], b = boxes[to], x = at[k === "wide" ? 0 : 1], y = a.y + a.h / 2; return { from, to, path: x ? [X(x), a.y + a.h, X(x), b.y - 1] : [a.x + a.w, y, b.x - 1, y] }; });
     return { boxes, arrows, height: tops.at(-1) + rows.at(-1) + 4 };
   };
-  if (typeof module !== "undefined") Object.assign(module.exports, { ARROWS, layout });
+  if (typeof module !== "undefined") Object.assign(module.exports, { ARROWS, layout, places });
   Book.figure("proof-map", {
     alt: "Map of the seven steps of the proof and of the results of each step that the others use", height: w => layout(w).height,
     draw(v, g) {
@@ -217,7 +218,7 @@
       for (const b of Object.values(boxes)) { const c = b.colour || "blue"; g.raw(`<a href="#${b.to === "statement" ? "" : "eq-"}${b.to}"><rect x="${b.x.toFixed(1)}" y="${b.y}" width="${b.w.toFixed(1)}" height="${b.h}" rx="3" fill="var(--wash)" stroke="${hex[c]}" stroke-width="2"/>`); [...b.titles, ...b.lines].forEach((t, i) => g.text(b.x + 9, b.y + 20 + 19 * i, t.replace(/>/g, "&gt;").replace(/</g, "&lt;"), { bold: i < b.titles.length, halo: false })); g.raw("</a>"); }
     },
     legend: () => [["box", "blue", "step and the equation that it gives"], ["box", "red", "step in which the condition [[$n]] ≥ 3 is used"], ["box", "ink", "result"], ["arrow", "soft", "the step at the point of the arrow uses a result of the other"]],
-    caption: () => "Map of the proof of (a). The arrows show which step uses which in the proof in Lean. Each box leads to its equation. The part with the rotation has no bound at a point, but its integral is zero. The part with the strains is bounded by the creep strain of step 1 and the force function of step 2. The small number *ϵ* enters step 7 directly from step 1. All later steps contain the weight of step 3 and the two parts of step 4. For these, only the arrows to the next steps are drawn. Two uses concern the existence of integrals and are not drawn: step 5 takes it from the bound of step 6, and step 3 from step 5."
+    caption: () => "Map of the proof of (a). The arrows show which step uses which in the proof in Lean. Each box leads to its equation. The part with the rotation has no bound at a point, but its integral is zero. The part with the strains is bounded by the creep strain of step 1 and the force function of step 2. The small number *ϵ* enters step 7 directly from step 1. All later steps contain the weight of step 3 and the two parts of step 4. For these, only the arrows to the next steps are drawn. Three further uses are not drawn. Step 5 takes the bounds of the weight and the existence of its integral from step 6, and step 3 takes the existence of the integral [[:e11]] from step 5."
   });
 
   const half = w => isWide(w) ? 150 : Math.min(128, (w - 102) / 2); // of the square
