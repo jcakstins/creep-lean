@@ -242,7 +242,7 @@
     alt: "Adaptation against stress with the ranges in which the criterion supports one or the other exponent", height: 430,
     controls: { d: { label: "Difference [[$rapidexponent]] − [[$minexponent]]", min: 1, max: 7, step: 0.5, value: 5 }, w: { label: "Ratio of creep rate and elastic strain rate [[$rateratio]]", min: 0.3, max: 3, step: 0.1, value: 1 } },
     draw({ d, w }, g) {
-      const a = g.axes({ x: { from: 50, to: 1000, log: true, ticks: [...Book.ticks(50, 100, 200, 500), [1000, "1,000"]], label: "stress [[$sigma]] in MPa" }, y: { from: 1, to: 1e7, log: true, ticks: Book.decades(0, 7), label: "adaptation [[$adaptation]] per unit of creep strain" } }), high = needed(HIGH(d), w), low = needed(LOW, w);
+      const a = g.axes({ box: [54, 34, g.width - 24, g.height - 50], x: { from: 50, to: 1000, log: true, ticks: [...Book.ticks(50, 100, 200, 500), [1000, "1,000"]], label: "stress [[$sigma]] in MPa" }, y: { from: 1, to: 1e7, log: true, ticks: Book.decades(0, 7), label: "adaptation [[$adaptation]] per unit of creep strain" } }), high = needed(HIGH(d), w), low = needed(LOW, w);
       a.area([[50, high(50)], [50, 1e7], [1000, 1e7], [1000, high(1000)]], { colour: "blue", fade: 0.12 }); a.area([[50, 1], [50, low(50)], [1000, low(1000)], [1000, 1]], { colour: "red", fade: 0.12 });
       a.curve(high, { colour: "blue" }); a.curve(low, { colour: "red" }); a.point(150, high(150), { colour: "blue" });
       a.label(58, 2.2e6, "criterion: [[$minexponent]]"); a.label(58, 2.6, "criterion: [[$rapidexponent]]"); a.label(58, 2000, "no exponent");
