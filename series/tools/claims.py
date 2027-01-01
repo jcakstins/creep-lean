@@ -26,7 +26,7 @@ sentence is worded once, in the paper's `claims.toml`, and every other place tak
     rests = ["F13"]                      # its Lean statements
     advice = true                        # it tells an assessor what is conservative
     text = "For Norton creep without a primary load ... at most {kappa} times ..."
-    numbers.kappa = "master_curve.peak:2"           # from results.json, to two digits
+    numbers.kappa = "master_curve.peak:2+"          # from results.json, to two digits, up
     without."constant shelves" = "the claim is about the case without them"
 
 What Lean asks for in a statement is every condition listed in `statements.md`, and every definition
@@ -58,6 +58,7 @@ import textwrap
 import tomllib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Context, Decimal
 
 from papers import PAPERS, Paper, papers
 
@@ -222,14 +223,16 @@ class Claims:
         return said
 
     def number(self, source: str) -> str:
-        """`"master_curve.peak:2"` is that entry of results.json to two significant digits."""
+        """`"master_curve.peak:2"` is that entry of results.json to two significant digits. A limit
+        is rounded to the side on which it stays true: `:2+` rounds up and `:2-` rounds down."""
         path, _, digits = source.partition(":")
         value = self.results
         for name in path.split("."):
             value = value[int(name) if isinstance(value, list) else name]
-        rounded = float(f"{float(value):.{int(digits) - 1}e}")
-        decimals = max(int(digits) - 1 - int(f"{rounded:e}".partition("e")[2]), 0)
-        return f"{rounded:.{decimals}f}"
+        rounding = {"+": ROUND_CEILING, "-": ROUND_FLOOR}.get(digits[-1], ROUND_HALF_EVEN)
+        count = int(digits.rstrip("+-"))
+        rounded = Context(count, rounding).create_decimal(str(float(value)))
+        return f"{rounded.quantize(Decimal(1).scaleb(rounded.adjusted() + 1 - count)):f}"
 
     # --------------------------------------------------------------------------- what is wrong
 

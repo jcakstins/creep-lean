@@ -472,6 +472,23 @@ class ClaimsCase(PaperCase):
 class ClaimsOfAPaper(ClaimsCase):
     """In all eight papers, sentences that repeated a result left out conditions that Lean has."""
 
+    def test_a_limit_is_rounded_to_the_side_on_which_it_stays_true(self):
+        """Part VI printed a limit of 2.75 mm for the wall as 2.8 mm."""
+        paper = claims.Claims(self.paper)
+        paper.results = {"walls": [2.754, 28.66, 0.5, 9.96, 146000.0]}
+        for source, printed in {
+            "walls.0:2": "2.8",
+            "walls.0:2-": "2.7",
+            "walls.1:2-": "28",
+            "walls.1:2+": "29",
+            "walls.2:2": "0.50",
+            "walls.2:2+": "0.50",
+            "walls.3:2": "10",
+            "walls.4:3": "146000",
+        }.items():
+            with self.subTest(source):
+                self.assertEqual(paper.number(source), printed)
+
     def test_a_claim_with_every_condition_passes(self):
         self.assertEqual(self.problems(), "")
         readme = (self.paper.folder / "README.md").read_text(encoding="utf-8")
