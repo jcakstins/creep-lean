@@ -865,6 +865,9 @@ inductive Elsewhere.Small : ℕ → Prop
 private def Elsewhere.hidden : ℕ := 5
 /-- **X9.** It rests on definitions outside the namespace of the paper. -/
 theorem Part1.outside (h : Elsewhere.Small Elsewhere.factor) : Elsewhere.hidden = 5 := rfl
+def Elsewhere.unrelated : Fin 7 := ⟨3, by omega⟩
+/-- **X10.** Lean takes the proof of `3 < 7` from `unrelated`, which the statement does not name. -/
+theorem Part1.apart : (⟨3, by omega⟩ : Fin 7).val = 3 := rfl
 """
 
     def test_what_a_statement_rests_on(self):
@@ -886,6 +889,7 @@ theorem Part1.outside (h : Elsewhere.Small Elsewhere.factor) : Elsewhere.hidden 
         self.assertIn(":=\n  2", below["factor"])
         self.assertIn("zero : Elsewhere.Small 0", below["Small"])
         self.assertIn(":=\n  5", below["hidden"])
+        self.assertEqual(record.definitions(planted["X10"]), [])
 
     def test_a_false_declaration_that_lean_was_told_not_to_check(self):
         """`planted` claims `False` and gives `True.intro` as its proof."""

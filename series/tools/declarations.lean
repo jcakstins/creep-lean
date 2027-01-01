@@ -116,6 +116,11 @@ def written (n : Name) (i : ConstantInfo) : MetaM Bool := do
     !env.isProjectionFn n && !isAuxRecursor env n && !isNoConfusion env n &&
     (i.isTheorem || i.isDefinition || i matches .inductInfo _)
 
+/-- Does a name in a statement say something? A proof that Lean made itself does not. Lean keeps it
+once, under the definition that needed it first, and all proofs of a proposition are equal. -/
+def meaning (env : Environment) (n : Name) : Bool :=
+  ours env n && !(n.isInternalDetail && (env.find? n).any (·.isTheorem))
+
 /-- Everything to say of a declaration that is written by hand. -/
 def reading (n : Name) (i : ConstantInfo) : MetaM (List (String × Json)) := do
   let env ← getEnv
@@ -128,7 +133,7 @@ def reading (n : Name) (i : ConstantInfo) : MetaM (List (String × Json)) := do
   return [("kind", kind), ("needs", toJson conditions), ("line", toJson (line.getD 0)),
     ("doc", toJson ((← findDocString? env n).getD "")),
     ("statement", (signature.fmt.pretty 98) ++ value),
-    ("mentions", toJson ((whole.getUsedConstants.filter (ours env)).map toString)),
+    ("mentions", toJson ((whole.getUsedConstants.filter (meaning env)).map toString)),
     ("traps", toJson (traps whole))]
 
 /-- The axioms beyond Lean's own three that some theorems rest on: `sorryAx` for a missing proof.
