@@ -66,11 +66,18 @@ class Declaration:
     needs: tuple[str, ...] = ()  # every condition in the statement, also those in its conclusion
     mentions: tuple[str, ...] = ()  # declarations of the series that the statement names
     traps: tuple[str, ...] = ()  # functions that have a value in Lean where mathematics has none
+    inside: bool = False  # such a hypothesis stands inside the conclusion
+    named: tuple[str, ...] = ()  # theorems that it uses without giving them their conditions
 
     @property
     def root(self) -> str:
         """The root module of its library."""
         return self.module.partition(".")[0]
+
+    @property
+    def needs_case(self) -> bool:
+        """Whether nobody can see that its conditions can all hold at once."""
+        return self.conditions or self.inside
 
     @property
     def applies(self) -> bool:
@@ -131,8 +138,9 @@ class Record:
                 continue
             ahead = [example.name]
             while ahead:
-                for name in self.declarations[ahead.pop()].uses:
-                    if name in self.declarations and name not in found:
+                user = self.declarations[ahead.pop()]
+                for name in user.uses:
+                    if name in self.declarations and name not in (*found, *user.named):
                         found[name] = example.name
                         ahead.append(name)
         return found
@@ -276,7 +284,7 @@ def report(record: PaperRecord, write: bool) -> Report:
         name = statement.name.partition(".")[2]
         verdict = f"NOT PROVED (rests on {beyond})" if beyond else "proved"
         print(f"{statement.id:4s} {name:46s} {verdict}")
-    never = [s.id for s in numbered if s.conditions and s.name not in record.examples]
+    never = [s.id for s in numbered if s.needs_case and s.name not in record.examples]
     print(
         f"numbered statements: {sum(not record.axioms(s) for s in numbered)}/{len(numbered)} proved"
     )

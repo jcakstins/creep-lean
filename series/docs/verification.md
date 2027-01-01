@@ -25,13 +25,13 @@ reworded at any time, and a reader checks what it says.
 | Check | What it finds | What it cannot find |
 |---|---|---|
 | `lake build --wfail` | An invalid proof, and every warning of Lean and of the style rules of Mathlib. A letter that nobody declared is an error (`autoImplicit = false`) | A valid proof of the wrong statement |
-| `lake test` | A theorem of any library, also a private one, that rests on more than the three axioms of Lean. What the linters of Batteries see: a condition that no proof uses, an equation whose two sides are the same, a definition that should be a theorem | The same |
+| `lake test` | A theorem of any library, also a private one, that rests on more than the three axioms of Lean. What the linters of Batteries see: a condition that no proof uses, an equation whose two sides are the same, a definition that should be a theorem. A statement that looks like another one, because an order, an instance or the way in which Lean shows a formula was changed. Hypotheses that plainly contradict each other | A valid proof of the wrong statement. A contradiction that `linarith`, `nlinarith` and `grind` do not see |
 | `statements.py --all-proved` | A missing proof (`sorry`), an added axiom, trust in the compiler | The same |
 | `kernels.py` | A fault in Lean's kernel, or a tampered file: two other programs check every proof again | A fault that all three share. Mathlib's own proofs are taken as published |
-| `statements.py --all-applied` | An empty theorem: a statement whose conditions speak of all values of something, or name a definition of the series, has to be used on a written-out case. The others only have ranges of numbers as conditions | A case that is possible and that nobody meets in practice |
+| `statements.py --all-applied` | An empty theorem: a statement whose conditions speak of all values of something, or name a definition, a set or an object of the series, also inside the conclusion, has to be applied to a written-out case. A case that only names the theorem does not count. The other statements only have ranges of numbers as conditions | A case that is possible and that nobody meets in practice. Conditions that are left inside the conclusion of the case |
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
-| `book.py` | In the textbook: a label "proved" on something that is no theorem, or without a case with numbers. A page that shows an old statement | The same as `statements.py` |
-| `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break, or without a printed proof | A careless review |
+| `book.py` | In the textbook: a label "proved" on something that is no theorem, or without a case with numbers. A page that shows an old statement. `build.js` and `check.js` stop at a label that is written in another way, and at a theorem beside a label that does not name it | The same as `statements.py` |
+| `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break, or without a printed proof. A statement whose words stand outside of it, where no seal holds them. A test that asserts nothing | A careless or an invented review. A test that asserts too little: read it before you seal |
 | `claims.py`, an aid that stops nothing | In a part with a `claims.toml`: a sentence that repeats a result without one of its Lean conditions | A claim with all the conditions and the wrong conclusion. A slip anywhere else |
 | `readings.py`, an aid that stops nothing | A reader who misses faults that are known to be there, a repaired fault that comes back | What every reader misses |
 | `papers.py text --check` | A `printed.md` that is not what the paper prints | |
@@ -50,8 +50,8 @@ The gate passes a paper `in progress` with open problems and counts them in a li
 
 Who runs them: git at every commit (`hooks/pre-commit`, the quick gate), GitHub at every push (the
 full gate), and Claude Code while an agent works (`.claude/settings.json`). There a change to the
-checks themselves (`series/tools`, `series/checks`, the Lake files, `.github`, `.claude`) is put to
-the person. Some cloud sessions of
+checks themselves is put to the person. `CHECKS` in `tools/gate.py` lists these files, and CI reports
+a change to the same files. Some cloud sessions of
 Claude Code do not run the hooks of a repository, and say so when they start. There the agent sets
 `git config core.hooksPath series/tools/hooks` and runs `python3 tools/gate.py` itself.
 
@@ -160,8 +160,11 @@ The referee answers six questions, in writing:
    papers.
 6. **Values that exist only in Lean.** `1 / 0 = 0`, the root of a negative number is 0, the
    derivative of a function that has none is 0, `1 / 2 = 0` for whole numbers. `statements.md` says
-   where to look. Can all conditions hold at once, and do they hold for the numbers that the paper
-   puts in?
+   where to look. The variance of a quantity without a finite variance is 0. Can all conditions hold
+   at once, and do they hold for the numbers that the paper puts in? Name an object that meets every
+   condition, with the fields of every structure. Is it more than zero, one point or an empty set?
+   Does the case in `Example.lean` show the conclusion for numbers of a real component, or are
+   conditions left inside its own conclusion?
 
 **Each fault is judged by someone else.** The referee proposes faults, and proposes too many rather
 than too few. The one who leads the review reproduces each of them, with a calculation or with the two

@@ -47,19 +47,20 @@ const PROVED = /<status kind="proved"(?: by="([^"]*)")?\s*>([\s\S]*?)<\/status>/
 /** The Lean declarations that a page shows, by their full names. */
 const shownLean = (source) => new Set([...source.matchAll(/<lean name="([^"]+)"/g)].map((m) => m[1]));
 
+/** A page without its comments, as the reader gets it. */
+const visible = (source) => source.replace(/<!--[\s\S]*?-->/g, "");
+
 /** The labels "proved" of a page with the theorems that they name: by="first second". Those that the page does not show are missing.
- * `text` is what a label speaks for: from the heading above it to the end of the frame or to the next heading. `beside` are the
- * Lean declarations shown from the label to the next label or heading. In a table a row links to its statement instead. */
+ * `text` is what a label speaks for: from the heading above it to the next heading. `beside` are the Lean declarations shown from the
+ * label to the next label or heading. In a table a row links to its statement instead. */
 function proofLabels(source) {
-  const shown = shownLean(source);
+  const shown = shownLean(source), headings = [...source.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)];
   const tables = [...source.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => [m.index, m.index + m[0].length]);
   return [...source.matchAll(PROVED)].filter((m) => !tables.some(([from, to]) => from < m.index && m.index < to)).map((m) => {
-    const theorems = (m[1] || "").split(" ").filter(Boolean);
-    const heading = source.slice(0, m.index).match(/<h[1-6]\b[^>]*>(?![\s\S]*<h[1-6]\b)([\s\S]*?)<\/h[1-6]>/);
-    const below = source.slice(m.index + m[0].length), from = heading ? heading.index + heading[0].length : 0;
-    const text = source.slice(from, m.index) + m[0] + below.split(/<\/div>|<h[1-6]\b/)[0];
-    const beside = [...shownLean(below.split(/<status kind="proved" by|<h[1-6]\b/)[0])];
-    return { at: m.index, length: m[0].length, text, words: m[2].trim(), title: heading?.[1] ?? "", theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
+    const theorems = (m[1] || "").split(" ").filter(Boolean), end = m.index + m[0].length;
+    const above = headings.findLast((h) => h.index < m.index), next = headings.find((h) => h.index > m.index)?.index ?? source.length;
+    const text = source.slice(above?.index ?? 0, next), beside = [...shownLean(source.slice(end, next).split('<status kind="proved" by')[0])];
+    return { at: m.index, length: m[0].length, words: m[2].trim(), title: above?.[1] ?? "", text, theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
   });
 }
 
@@ -127,4 +128,4 @@ function open(folder) {
   return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphText };
 }
 
-module.exports = { KINDS, REFERENCE, arrange, equationNames, shownLean, proofLabels, open };
+module.exports = { KINDS, REFERENCE, arrange, equationNames, visible, shownLean, proofLabels, open };

@@ -1,6 +1,6 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references");
+const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references");
 
 const MACROS = {
   "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}",
@@ -121,16 +121,28 @@ function proofLink(model, { title, words, theorems, missing }) {
   return `<a class="status proved" href="#lean-${theorems[0]}">${words || KINDS.proved}</a>${names}`;
 }
 
+/** A label that is written in another way, or that comes from a file of data, would be printed and seen by no check. `labels` is
+ * the number of labels "proved" in the source of the page. */
+function labelsAreUnderstood(s, labels) {
+  const forms = /<status kind="(?:proved"(?: by="[^"]*")?|\w+")\s*>/g, strange = s.replace(forms, "").match(/<status\b[^>]*>|class\s*=[^>]*\bstatus\b[^>]*>/i);
+  if (strange) throw new Error(`label not understood: ${strange[0]}`);
+  if (proofLabels(s).length !== labels) throw new Error('a label "proved" stands outside of the source of the page');
+  for (const [row] of s.matchAll(/<tr\b[\s\S]*?<\/tr>/g))
+    if (/<status kind="proved"/.test(row) && !/<a href=/.test(row)) throw new Error(`a row with the label "proved" has no link to its statement: ${row.slice(0, 80)}`);
+}
+
 /** The inner HTML of a page. Finished pieces are kept aside, so that later steps do not change them. */
 function render(model, slug, repository) {
   const kept = [], keep = (html) => `\u0001${kept.push(html) - 1}\u0002`;
   const { book, symbols } = model, page = model.bySlug[slug];
-  let s = model.source(slug).replace(/<!--[\s\S]*?-->/g, "");
+  let s = visible(model.source(slug));
+  const labels = proofLabels(s).length;
 
   s = s.replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
   s = s.replace(/<datatable file="([^"]+)" name="([^"]+)"\s*>\s*<\/datatable>/g, (_, file, name) => dataTable(model, file, name));
   s = s.replace(LIST, () => referenceList(model, slug)).replace(ALL, () => bibliography(model));
   s = model.linkReferences(s, slug);
+  labelsAreUnderstood(s, labels);
   for (const label of proofLabels(s).reverse()) s = s.slice(0, label.at) + proofLink(model, label) + s.slice(label.at + label.length);
   const shown = shownLean(s);
   s = s.replace(/<lean name="([^"]+)"\s*>\s*<\/lean>/g, (_, name) => keep(leanBlock(model, name, shown)));
@@ -143,6 +155,7 @@ function render(model, slug, repository) {
   s = s.replace(/<symbols>([\s\S]*?)<\/symbols>/g, (_, text) => symbolList(text, symbols));
   s = s.replace(/<status kind="(\w+)"\s*>([\s\S]*?)<\/status>/g, (_, kind, words) => {
     if (!KINDS[kind]) throw new Error(`status ${kind}`);
+    if (kind !== "proved" && /(?<!\bnot )\bproved\b/i.test(words)) throw new Error(`a label of the kind "${kind}" says "${words.trim()}"`);
     return `<span class="status ${kind}">${words.trim() || KINDS[kind]}</span>`;
   });
   s = s.replace(/<eq(?: id="([^"]+)")?>([\s\S]*?)<\/eq>/g, (_, name, tex) => {

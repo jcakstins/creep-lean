@@ -1,6 +1,6 @@
 // Tests of the build: node --test test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
-const { arrange, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references");
+const { arrange, visible, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references");
 
 const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
 const part = (title, ...chapters) => ({ title, about: "about", chapters });
@@ -150,10 +150,36 @@ test("every label of a proved statement names its theorems", () => {
   assert.deepEqual(labelled(box(' by="one"') + lean("one") + "<h3>Proof</h3>" + lean("two")), []);
 });
 
+test("a label that no check would see stops the build", () => {
+  const lean = { "N.t": { kind: "theorem", file: "F.lean", line: 1, doc: "", statement: "N.t : 1 = 1", rests: [], example: "" } };
+  const build = (source, chapters = [chapter("a")]) => {
+    const { model, folder } = small([part("One", ...chapters)], { a: source }, {}, [], lean);
+    fs.writeFileSync(path.join(folder, "data/t.json"), JSON.stringify({ tables: { t: { head: ["x"], rows: [['<status kind="proved"></status>']], text: true } } }));
+    return render(model, "a", folder);
+  };
+  const shown = '<lean name="N.t"></lean>';
+  build(`<h2>T</h2><status kind="proved" by="N.t"></status>${shown}<table><tr><td><a href="#lean-N.t">T</a> <status kind="proved"></status></td></tr></table><status kind="open">Conjecture, not proved</status>`);
+  for (const label of ['<status by="N.t" kind="proved">', "<status kind='proved'>", '<status  kind="proved">', '<status kind="proved"\n by="N.t">', '<STATUS kind="proved">', '<span class="status proved">', "<b class='status'>"])
+    assert.throws(() => build(`<h2>T</h2>${label}Proved</status>${shown}`), /label not understood/, label);
+  assert.throws(() => build('<h2>T</h2><status kind="computed">Proved in Lean 4</status>'), /of the kind "computed" says/);
+  assert.throws(() => build('<table><tr><td>Claim</td><td><status kind="proved"></status></td></tr></table>'), /no link to its statement/);
+  assert.throws(() => build('<datatable file="t" name="t"></datatable>'), /no link to its statement/);
+  const about = { ...chapter("a", "b"), pages: [{ slug: "b", title: "b", short: "b", about: '<status kind="proved" by="N.t"></status>' }] };
+  assert.throws(() => build(`<sections></sections>${shown}`, [about]), /outside of the source/);
+});
+
 test("a label speaks for the text from its heading to the next one", () => {
-  const label = '<status kind="proved" by="one"></status>';
-  assert.equal(proofLabels(`<h2>A</h2><p>x</p><h3>B</h3><p>Claim.</p>${label}<p>Limit.</p><h3>C</h3><p>y</p>`)[0].text, `<p>Claim.</p>${label}<p>Limit.</p>`);
-  assert.equal(proofLabels(`<div class="statement"><h3>S</h3>${label}<p>Claim.</p></div><p>y</p>`)[0].text, `${label}<p>Claim.</p>`);
+  const source = '<h2>A</h2><p>before</p><div><status kind="proved" by="N.t"></status><div>in</div><p>after</p></div><h3>B</h3><p>other</p>';
+  assert.match(proofLabels(source)[0].text, /^<h2>A.*before.*in.*after/);
+  assert.doesNotMatch(proofLabels(source)[0].text, /other/);
+  assert.deepEqual(proofLabels(visible(`<h2>A</h2><!-- ${source} -->`)), []);
+  assert.equal(proofLabels(visible('<h2>A</h2><status kind="proved"<!-- x --> by="N.t"></status>')).length, 1);
+});
+
+test("a statement in any frame has a label", () => {
+  for (const frame of ['<div id="s" class="statement">', "<div class='statement'>", '<div class="wide statement">'])
+    assert.deepEqual(rules.statementsAreLabelled(`${frame}<h3>S</h3><p>x</p></div>`), ['statement "S" has no status'], frame);
+  assert.deepEqual(rules.statementsAreLabelled('<div class="statement"><p>x</p></div>'), ['statement "" has no status']);
 });
 
 test("a Lean statement is shown as Lean reads it, with links to its definitions, its case and its file", () => {
