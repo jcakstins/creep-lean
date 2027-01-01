@@ -8,10 +8,7 @@ Units: mu = v = A = 1.
 3. solve: a crack with equilibrium, compatibility and the flow rule, by finite elements.
 
 `uv run tip_numbers.py --write` writes the tables into results/. Without --write it compares the
-numbers with these files. It needs less than a minute on 4 cores.
-
-The iteration in solve stops at a residual of 1e-6. In the bodies of size 100 this leaves an error
-in the last printed digits that depends on the type of the processor. The comparison then fails.
+numbers with these files. It needs a few minutes on 4 cores.
 """
 
 import os
@@ -31,6 +28,7 @@ FIELDS = (1, 4, 7, 10)  # the radii of random_case are 10^-k
 WAKE = (3, 6, 9, 12, 15)  # those of wake_case
 CRACK = (1, 2, 3, 4, 5)  # those of the crack
 BODIES = ((100, 72), (1, 72), (1, 50))  # size of the body, and cells along the radius
+RESIDUAL = 1e-12  # of the iteration. From 1e-10 on the flux changed by less than 1e-6 of its value
 
 
 # --- 1. random fields: tau = r^-s f(theta) with a smooth |f| < 1.
@@ -120,7 +118,7 @@ def wake_case(_=None):
 
 # --- 3. the crack: finite elements on a grid graded towards the tip.
 # The points of a row of cells lie on one line y = const, along which the material moves
-def solve(n, R, rmin, nx, K=1.0, tol=1e-6, itmax=600):
+def solve(n, R, rmin, nx, K=1.0, tol=RESIDUAL, itmax=600):
     a = np.geomspace(rmin, R / 2, nx - 9)
     g = np.concatenate([[0], a, R - np.geomspace(R / 2, R / 50, 9)[1:], [R]])
     xs = np.concatenate([-g[::-1], g[1:]])
@@ -249,7 +247,7 @@ def solve(n, R, rmin, nx, K=1.0, tol=1e-6, itmax=600):
 
 def crack_case(a):
     o, res = solve(*a)
-    assert res < 1e-5, (a, res)
+    assert res < RESIDUAL, (a, res)
     lr = np.log(o[:, 0])
 
     def at(r, k):

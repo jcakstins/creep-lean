@@ -52,15 +52,15 @@ All random numbers are drawn at the start and used up by the events.
    strain divided by the time tends to the same number. For large cells this number tends to a limit R, the creep rate.
    If R depends on the density at the start, then that density has to be on the list, with 1/√density as a length.
 
-**Theorem 1.** c times the stress does the same as lengths c times as long and strengths c times as low, apart from a factor:
+**Theorem 1.** *[Lean: `trade`]* c times the stress does the same as lengths c times as long and strengths c times as low, apart from a factor:
 R(cσ, l, τ) = c^(m+2) · R(σ, c·l, τ/c).
 
-**Theorem 2.** If R exists for all positive values and does not depend on the lengths and strengths, or if there are none, then R = C σ^(m+2).
+**Theorem 2.** *[Lean: `natural`]* If R exists for all positive values and does not depend on the lengths and strengths, or if there are none, then R = C σ^(m+2).
 
-**Theorem 3.** If c times the stress makes creep c^n times as fast, then at the *same* stress *all* lengths c times as long and *all* strengths
+**Theorem 3.** *[Lean: `structure_pays`]* If c times the stress makes creep c^n times as fast, then at the *same* stress *all* lengths c times as long and *all* strengths
 c times as low make it c^(n − m − 2) times as fast.
 
-**Theorem 4 (sum rule).** Let R exist and be positive near the point considered, and let ln R have a total derivative there in the logarithms of all quantities. Let n be
+**Theorem 4 (sum rule).** *[Lean: `sum_rule`]* Let R exist and be positive near the point considered, and let ln R have a total derivative there in the logarithms of all quantities. Let n be
 the exponent of the stress, p_k that of the length l_k and q_j that of the strength τ_j, each with all others held fixed. Then
 
 $$n + \sum_j q_j - \sum_k p_k = m + 2 .$$

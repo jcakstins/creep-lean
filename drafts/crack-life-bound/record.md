@@ -36,7 +36,7 @@ grown.
 4. The grown area is the one that the fronts sweep. All fronts together are at no time longer than S. For cracks through a plate of unit thickness, S is
    the number of tips. S > 0.
 
-**Theorem 1 (one step).** In the time T the cracks grow by the area ΔA, and Ω rises by ΔΩ. Then
+**Theorem 1 (one step).** *[Lean: `Growth.one_step`]* In the time T the cracks grow by the area ΔA, and Ω rises by ΔΩ. Then
 
 ```math
 \Delta A^{\,1+q} \le D\,S\,T\;\Delta\Omega^{\,q}
@@ -45,7 +45,7 @@ grown.
 This cannot be improved. It is an equality if C\* is the same at every point and time, every point of the fronts moves exactly at
 the speed D C\*^q, the fronts always have the length S, and Ω rises by exactly C\* per new area.
 
-**Theorem 2 (steps).** Let 0 = α₀ < α₁ < … < α_k be grown areas. Let U_i be at least the creep power
+**Theorem 2 (steps).** *[Lean: `Growth.life`]* Let 0 = α₀ < α₁ < … < α_k be grown areas. Let U_i be at least the creep power
 whenever the grown area is α_i (i ≥ 1), and let U₀ be at most the creep power at the start. Let
 p_i = (U_{i+1} − U_i)/(α_{i+1} − α_i) be the slopes. If the slopes are positive and do not fall, and the
 cracks have grown by at least α_k in the time T, then
@@ -57,7 +57,7 @@ T \ge \frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}}
 So an upper estimate of the creep power takes the place of C\*. Its slope need not be an upper estimate of
 C\* at any single moment. The time is a lower bound all the same.
 
-**Theorem 3 (creep power of a cracked body).** Ω is the least creep power of all stress fields that are in
+**Theorem 3 (creep power of a cracked body).** *[Lean: `creepPower_mono`, `creepPower_bar_le`, `le_creepPower_bar`, `creepPower_bundle`]* Ω is the least creep power of all stress fields that are in
 equilibrium with the loads.
 
 - Every such stress field gives an upper bound of Ω.
@@ -77,7 +77,7 @@ equilibrium with the loads.
 - For a bundle of separate wires with plane, parallel ends and with free lateral contraction of each wire,
   of which the cracks cut some, the bound is Ω itself.
 
-**Theorem 4 (guaranteed life of the bar).** Take the bar of Theorem 3 under conditions 1 to 4, with nothing
+**Theorem 4 (guaranteed life of the bar).** *[Lean: `bar_life`, `walled_life`, `partly_walled_life`, `walled_life_free`]* Take the bar of Theorem 3 under conditions 1 to 4, with nothing
 that hinders its lateral contraction. The cracks cover at most the area a₀ at the start, and all further cracked
 area comes from fronts that grow. Area that is cut when cracks join has to be counted in a₀. An uncracked area
 F − a₀ − α_k > 0 is left. Then the time in Theorem 2 holds with U₀ for a = F and U_i for a = F − a₀ − α_i, if
@@ -108,7 +108,7 @@ The same name is used for the time in which the whole creep strain, with its pri
 (`shorter_time` and `least_anti` in `CrackLifeNotes/EarlyCreep.lean`). It must not be used as τ here: with it the bound can be false
 (`shorter_fails`, an example with h = 2 and q = 3/4).
 
-**Theorem 5 (faster growth at the start).** Let conditions 3 and 4 hold, where C\* and Ω are those that the body with its
+**Theorem 5 (faster growth at the start).** *[Lean: `Early.life`]* Let conditions 3 and 4 hold, where C\* and Ω are those that the body with its
 present cracks would have in steady creep. Let every point of every front move at most at the speed g(t) D C\*^q, with an
 integrable g > 0, D > 0 and q > 0. Let T_s be the least time of Theorem 2. If the cracks have grown by α_k in the time T, then
 
@@ -116,7 +116,7 @@ integrable g > 0, D > 0 and q > 0. Let T_s be the least time of Theorem 2. If th
 \int_0^T g(t)\,dt \ge T_s
 ```
 
-**Theorem 6 (early creep with the formula of R5).** Let conditions 3 and 4 hold as in Theorem 5, with D > 0 and 0 < q < 1, and let every point
+**Theorem 6 (early creep with the formula of R5).** *[Lean: `Transient.life`, `Transient.sharp`]* Let conditions 3 and 4 hold as in Theorem 5, with D > 0 and 0 < q < 1, and let every point
 of every front move at most at the speed D C(t)^q with
 
 ```math

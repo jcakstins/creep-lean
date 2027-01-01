@@ -41,41 +41,41 @@ The law by which the microstructure changes and the number of its variables are 
 
 ## Theoretical results
 
-**Theorem 1 (equation of state).** Let ln R = f(ln σ, T, X), where f is differentiable at the state considered and X is the state, a vector of any dimension, and let the rate of change of X depend on σ, T and X only. Let ln σ and T have derivatives with respect to time. In every test, at every such moment,
+**Theorem 1 (equation of state).** *[Lean: `chain`]* Let ln R = f(ln σ, T, X), where f is differentiable at the state considered and X is the state, a vector of any dimension, and let the rate of change of X depend on σ, T and X only. Let ln σ and T have derivatives with respect to time. In every test, at every such moment,
 
   d ln R/dt = n_i d ln σ/dt + Q_i/(R_g T²) dT/dt + (d ln R/dt)_c ,
 
 where (d ln R/dt)_c is the rate of change of ln R in a creep test at the same stress and temperature, at the moment at which it has the same state.
 
-**Theorem 2 (relaxation).** At constant temperature, and if the stress decreases at the rate E R with a constant Young's modulus E,
+**Theorem 2 (relaxation).** *[Lean: `relaxation`]* At constant temperature, and if the stress decreases at the rate E R with a constant Young's modulus E,
 
   n_r = n_i − (σ/E)(d ln R/dε)_c .
 
 With a constant elastic follow-up, E is replaced by the stiffness −dσ/dε of the test, which is E/Z. While the creep curve of the same state hardens, n_r exceeds n_i. Where it softens, n_r is smaller than n_i.
 
-**Theorem 3 (constant creep rate).** Let the creep rate be constant in an interval of time at constant temperature, and let ln σ have a derivative with respect to time at the moment considered. Then n_i d ln σ/dε = −(d ln R/dε)_c. The condition on ln σ is needed: for ln R = x³ − t with x = ln σ, a continuous stress keeps the creep rate constant, and its slope is infinite at t = 0, where n_i = 0 (theorem `slopeNeeded` in [`StrengthNotes/Relaxation.lean`](../textbook/StrengthNotes/Relaxation.lean)).
+**Theorem 3 (constant creep rate).** *[Lean: `constantRate`]* Let the creep rate be constant in an interval of time at constant temperature, and let ln σ have a derivative with respect to time at the moment considered. Then n_i d ln σ/dε = −(d ln R/dε)_c. The condition on ln σ is needed: for ln R = x³ − t with x = ln σ, a continuous stress keeps the creep rate constant, and its slope is infinite at t = 0, where n_i = 0 (theorem `slopeNeeded` in [`StrengthNotes/Relaxation.lean`](../textbook/StrengthNotes/Relaxation.lean)).
 
-**Theorem 4 (one state variable).** At constant true stress and temperature, a state of one variable with any law X′ = h(X) changes in one direction only. If the creep rate is a monotonic function of X, it has no minimum with higher values before and after.
+**Theorem 4 (one state variable).** *[Lean: `oneDirection`]* At constant true stress and temperature, a state of one variable with any law X′ = h(X) changes in one direction only. If the creep rate is a monotonic function of X, it has no minimum with higher values before and after.
 
-**Theorem 5 (increase without loss of strength).** At constant temperature, let the creep rate depend on the true stress and one strength only, and let a higher strength not increase it. The stress increases. At the strength before the increase, let the exponent exist and be at most N for all stresses between the two. If the strength has not decreased, ln R has increased by at most N times the increase of ln σ.
+**Theorem 5 (increase without loss of strength).** *[Lean: `noLoss`]* At constant temperature, let the creep rate depend on the true stress and one strength only, and let a higher strength not increase it. The stress increases. At the strength before the increase, let the exponent exist and be at most N for all stresses between the two. If the strength has not decreased, ln R has increased by at most N times the increase of ln σ.
 
-**Theorem 6 (common factor).** Two creep tests have the same stress and the same initial state, which includes the creep strain. All rates of change are proportional to one factor D and are otherwise the same Lipschitz continuous function of the state. The creep curves then coincide as functions of D t, and the product of creep rate and time is the same function of D t.
+**Theorem 6 (common factor).** *[Lean: `commonFactor`]* Two creep tests have the same stress and the same initial state, which includes the creep strain. All rates of change are proportional to one factor D and are otherwise the same Lipschitz continuous function of the state. The creep curves then coincide as functions of D t, and the product of creep rate and time is the same function of D t.
 
-**Theorem 7 (strength of the initial state).** If R = D σ^k F(σ/S₀), ln F is differentiable and the exponent at constant S₀ is n, a small relative decrease of the initial strength S₀ increases ln R by (n − k) times this decrease.
+**Theorem 7 (strength of the initial state).** *[Lean: `initial`]* If R = D σ^k F(σ/S₀), ln F is differentiable and the exponent at constant S₀ is n, a small relative decrease of the initial strength S₀ increases ln R by (n − k) times this decrease.
 
-**Theorem 8 (equal state).** Let the state be one number, let both tests obey the same functions f and g, and let different states have different creep rates at the same stress and temperature. If a relaxation test and a creep test have the same temperature, the same stress and the same creep rate, they are in the same state, and
+**Theorem 8 (equal state).** *[Lean: `equalState`, `stationary`]* Let the state be one number, let both tests obey the same functions f and g, and let different states have different creep rates at the same stress and temperature. If a relaxation test and a creep test have the same temperature, the same stress and the same creep rate, they are in the same state, and
 
   n_i = n_r + (σ/E)(d ln R/dε)_c
 
 with the measured slope of the creep curve at this moment. If the creep rate is stationary there, n_i = n_r.
 
-**Theorem 9 (two relaxation tests).** Under the conditions of Theorem 8, two relaxation tests with the same temperature and stiffness that reach the same stress and the same creep rate have the same n_r there. Different values of n_r at such a point show that at least one of the conditions is not met. If the order of two continuous curves of ln R reverses between two stresses, a common point lies between them (theorem `commonPoint` in `StrengthNotes/Relaxation.lean`). If the rates are only nearly equal, a conclusion needs in addition that the exponent at constant strength does not decrease with the stress (theorem `unequalRates`).
+**Theorem 9 (two relaxation tests).** *[Lean: `sameExponent`]* Under the conditions of Theorem 8, two relaxation tests with the same temperature and stiffness that reach the same stress and the same creep rate have the same n_r there. Different values of n_r at such a point show that at least one of the conditions is not met. If the order of two continuous curves of ln R reverses between two stresses, a common point lies between them (theorem `commonPoint` in `StrengthNotes/Relaxation.lean`). If the rates are only nearly equal, a conclusion needs in addition that the exponent at constant strength does not decrease with the stress (theorem `unequalRates`).
 
-**Theorem 10 (two temperatures).** Let two relaxation tests at different temperatures pass one stress in the same state. Let both have the same stress at the same creep strain since then, and let the change of the state per unit of creep strain depend on the stress and the state, not on the temperature, and be Lipschitz continuous in the state. Then both are in the same state at every later common creep strain, and Q_r is the mean value of Q_i over 1/T between the two temperatures (theorem `meanEnergy` in `StrengthNotes/Relaxation.lean`).
+**Theorem 10 (two temperatures).** *[Lean: `twoTemperatures`]* Let two relaxation tests at different temperatures pass one stress in the same state. Let both have the same stress at the same creep strain since then, and let the change of the state per unit of creep strain depend on the stress and the state, not on the temperature, and be Lipschitz continuous in the state. Then both are in the same state at every later common creep strain, and Q_r is the mean value of Q_i over 1/T between the two temperatures (theorem `meanEnergy` in `StrengthNotes/Relaxation.lean`).
 
 The stresses of a relaxation test and its creep strain are related by the elastic modulus, which decreases by about 4 % between 500 and 550 °C. Both tests have the same stress at the same creep strain only if the moduli are equal.
 
-**Theorem 11 (one factor and one scale of strength).** Let R = D(T) σ^k F(σ/s(T)), let R t_r be a function of σ/s(T) only, where t_r is the time to rupture, and let θ = −R_g T² d ln s/dT. At one stress, the activation energy of R minus that of 1/t_r is then θ times the difference Δn of their exponents. If Δn is not zero, this gives θ. If s is proportional to the elastic modulus, the two activation energies are equal at equal σ/E.
+**Theorem 11 (one factor and one scale of strength).** *[Lean: `oneScale`, `sameRatio`]* Let R = D(T) σ^k F(σ/s(T)), let R t_r be a function of σ/s(T) only, where t_r is the time to rupture, and let θ = −R_g T² d ln s/dT. At one stress, the activation energy of R minus that of 1/t_r is then θ times the difference Δn of their exponents. If Δn is not zero, this gives θ. If s is proportional to the elastic modulus, the two activation energies are equal at equal σ/E.
 
 ## Data and evaluation
 

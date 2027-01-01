@@ -345,10 +345,17 @@ Four faults stood in the textbook only:
 - The creep part of the flux in a graph was up to 0.4 % too low, because of an inaccurate quadrature. The program now compares it with
   a second formula and stops at a relative difference of $10^{-6}$.
 
+## Residual of the iteration in anti-plane shear
+
+Table 3 above was calculated with an iteration that ended at a residual of $10^{-6}$. In the bodies of size 100 the flux
+near the tip had not converged. For $n = 9.82$ the value at $r = 10^{-5}$ was 2.6 % too high, 0.000818 and not 0.000797. In the
+other rows the flux changes by less than 0.1 %. The iteration now ends at $10^{-12}$. Between $10^{-10}$ and $10^{-12}$ the flux
+changed by less than $10^{-6}$ of its value in three bodies of size 100. `results/antiplane-crack.json` and the textbook hold
+the new values. No conclusion changes.
+
 ## Commands
 
-From `series/`: `lake build CrackTipEnergy`.
-From this folder: `python3 tip_numbers.py --write` (numpy and scipy) and `python3 opening_mode.py --write` (sympy as well).
+See [README.md](README.md).
 
 [1] C. Y. Hui, H. Riedel, "The asymptotic stress and strain field near the tip of a growing crack under creep conditions",
 International Journal of Fracture 17 (1981) 409-425.
