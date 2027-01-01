@@ -5,7 +5,7 @@
 <p>The layer is divided into thin slices parallel to the surface. Each slice has its own creep strength. Bulk and slices stretch together and carry a constant load. This is the model of bars in parallel of [[parallel-bars]], with its equations [[parallel-bars:balance]] to [[parallel-bars:law]] and its steady state [[parallel-bars:steady]]. In a uniform layer all slices have one creep strength.</p>
 <p>The hardness of carburised layers of Type 316H steel was measured on sections ([[@eaton-mckay-2022]]). The highest hardness in the layer was 1.9 to 2.3 times that of the bulk. The depth of the layer is defined there by the position at which the hardness is 1.2 times that of the bulk. The word gradient has the meaning of this fall of hardness over the depth.</p>
 
-<h2>Steady creep with a graded and with a uniform layer</h2>
+<h2 id="theorem-1">Steady creep with a graded and with a uniform layer</h2>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part2.uniform_layer_in_section Part2.slice_stress_over_uniform"></status>
 <p>Let a section consist of the slices $i$ of a layer and of any number of other parts. Let all of them follow the Norton law with their own constants $\norton_i\gt0$ and one exponent $n\gt0$. Let the area fractions be positive and $\meanstress\ge0$. Replace the slices by one uniform layer with the sum of their area fractions and with the mean creep strength</p>
 <eq id="mean">\bar\creepstrength=\frac{\sum_i\share_i\,\creepstrength_i}{\sum_i\share_i}</eq>
@@ -24,6 +24,7 @@ steadystress | $\steadystress_i$ is that of slice $i$, $\steadystress_{\mathrm U
 steadyrate
 meanstress | Constant in time
 </symbols>
+<figure data-figure="mean-strength"></figure>
 <ol class="proof">
 <li><h4>How the layer enters the steady state</h4>
 <p>By [[parallel-bars:steady]] and [[parallel-bars:steadyrate]], with sums over all parts of the section,</p>
@@ -42,7 +43,7 @@ meanstress | Constant in time
 <lean name="Part2.uniform_layer_in_section"></lean>
 <lean name="Part2.slice_stress_over_uniform"></lean>
 
-<h2>Damage rate in steady creep</h2>
+<h2 id="theorem-2">Damage rate in steady creep</h2>
 <p>Creep damage is the creep strain divided by the ductility, added up over time. This is the method of ductility exhaustion ([[@ainsworth-2006]]). If the ductility depends on stress and creep rate, the damage rate of slice $i$ is</p>
 <eq id="damage">\dot\damage_i=\frac{\rate_i}{\ductility(\rate_i,\sigma_i)}</eq>
 <p>For Type 316H steel a ductility of the following form was fitted to creep tests ([[@spindler-2006]]):</p>
@@ -85,7 +86,7 @@ ductilitystress | 4.3 in the source
 </ul>
 <p>The factors hold in steady creep. Before it they are different: after elastic loading of slices with one modulus all slices have the same stress at the start.</p>
 
-<h2>Creep strain of a slice and strain of the specimen</h2>
+<h2 id="theorem-3">Creep strain of a slice and strain of the specimen</h2>
 <p>In a creep test the strain of the whole specimen is recorded. The damage of a slice depends on the creep strain of the slice. The two are not equal, because the elastic strain of the slice changes during the redistribution.</p>
 <div class="statement"><h3>Theorem 3</h3><status kind="proved" by="Part3.bars_creepStrain_eq Part3.bars_creepStrain_near_measured"></status>
 <p>Let a section of any finite number of parts satisfy the equations [[parallel-bars:balance]] to [[parallel-bars:law]]. Then at every time of the hold</p>
@@ -93,7 +94,7 @@ ductilitystress | 4.3 in the source
 <p>Let in addition the moduli and area fractions be positive, the creep rate of each part depend on its stress alone and not fall when the stress rises, and a steady state exist. Then</p>
 <eq id="near">\bigl\lvert\strain_i(t)-[\varepsilon(t)-\varepsilon(0)]-\overstrain_i\bigr\rvert\;\le\;\allowance</eq></div>
 <symbols>
-strain | $\strain_i$ is that of slice $i$
+strain | $\strain_i$ is that of slice $i$, continuous in time
 varepsilon | Equal in all parts. $\varepsilon(t)-\varepsilon(0)$ is the strain that the specimen gained since loading
 E | $E_i$ is that of slice $i$
 t | Counted from the start of the hold
@@ -116,7 +117,7 @@ allowance
 <lean name="Part3.bars_creepStrain_eq"></lean>
 <lean name="Part3.bars_creepStrain_near_measured"></lean>
 
-<h2>Order of cracking</h2>
+<h2 id="theorem-4">Order of cracking</h2>
 <p>If the ductility of a slice is a fixed number, its damage is its creep strain divided by this number, and the slice is taken as cracked when the creep strain reaches it. Because the creep strains of the slices are nearly equal, the ductilities decide which slice cracks first.</p>
 <div class="statement"><h3>Theorem 4</h3><status kind="proved" by="Part3.bars_damage_order"></status>
 <p>Let all conditions of Theorem 3 hold. Let each part have a ductility $d_i$ that does not depend on stress or creep rate. Let two parts $i$ and $j$ satisfy</p>
@@ -135,6 +136,7 @@ $\overstrain_{\max},\,\overstrain_{\min}$ | largest and smallest over-strain of 
 $d_i,\,d_j$ | ductilities of two parts, constant | none
 $j$ | second part, compared with part $i$ | none
 </symbols>
+<figure data-figure="crack-order"></figure>
 <p>The creep strengths enter only through $\allowance$. The condition is sufficient. In constructed numerical cases the order was reversed for ductilities that differed by up to $1.96\,\allowance$, so that little can be gained by a better proof.</p>
 <lean name="Part3.bars_damage_order"></lean>
 
@@ -155,7 +157,7 @@ $j$ | second part, compared with part $i$ | none
 <div class="scroll"><table class="stack">
 <tr><th>Result</th><th>Conditions</th><th>In Lean</th></tr>
 <tr><td>A uniform layer with the area mean of the Norton constants is never stronger than the layer with $\bar\creepstrength$.</td><td>Positive area fractions and Norton constants, one exponent $n\gt0$.</td><td><a href="#lean-Part2.mean_coefficient_understates"><code>mean_coefficient_understates</code></a></td></tr>
-<tr><td>In a solid round bar in steady creep the radial and the hoop stress are zero, so that the model of parallel slices is exact there. The creep law may change with the radius and may jump.</td><td>One axial creep rate at all radii, no change of volume, flow rule of Levy and Mises with a positive factor, equilibrium, no load on the surface, jumps at countably many radii.</td><td><a href="#lean-Part3.bar_steady_uniaxial_full"><code>bar_steady_uniaxial_full</code></a></td></tr>
+<tr><td>In a solid round bar in steady creep the radial and the hoop stress are zero, so that the model of parallel slices is exact there. The creep law may change with the radius and may jump.</td><td>One axial creep rate at all radii, no change of volume, flow rule of Levy and Mises with a positive factor, equilibrium, no load on the surface. Radial stress and radial velocity are continuous. Jumps at countably many radii.</td><td><a href="#lean-Part3.bar_steady_uniaxial_full"><code>bar_steady_uniaxial_full</code></a></td></tr>
 <tr><td>In steady creep the damage rate of a slice with its own factor $\ductilityfactor_i$ of the ductility varies with $\creepstrength_i^{\,\ductilitystress}/\ductilityfactor_i$.</td><td>Norton law with one exponent, ductility [[:ductility]] with one $\ductilityrate$ and $\ductilitystress$, $\ductilityfactor_i\gt0$, $\steadyrate\gt0$.</td><td><a href="#lean-Part3.norton_smde_steady_damageRate"><code>norton_smde_steady_damageRate</code></a></td></tr>
 </table></div>
 <symbols>

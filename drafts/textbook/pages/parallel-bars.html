@@ -15,7 +15,7 @@
 <symbols>
 meanstress | Constant in time
 share | $\share_i$ is that of part $i$, positive
-sigma | $\sigma_i$ is the stress of part $i$ along the axis
+sigma | $\sigma_i$ is the stress of part $i$ along the axis, positive in tension
 E | $E_i$ is that of part $i$, positive
 strain | $\strain_i$ is that of part $i$, a continuous function of time
 $m_i$ | mismatch strain of part $i$: strain that is neither elastic strain nor creep strain of the hold, for instance plastic strain of the loading or a difference of thermal expansion | none
@@ -23,9 +23,15 @@ varepsilon | Here with the mismatch strain. Equal in all parts
 creeplaw | $\creeplaw_i$ is that of part $i$
 t | Counted from the start of the hold
 </symbols>
+<figure data-figure="strain-parts"></figure>
+<symbols>
+n | That of the Norton law, equal in both parts of the example
+sigma
+rate
+</symbols>
 <p>After elastic loading $m_i=0$, and the stresses are in the ratio of the moduli. The mismatch strain describes every other state at the start. Each creep law is assumed not to fall when the stress rises. In the proofs the rate of change is the right derivative, so that the creep strain may have a corner.</p>
 
-<h2>Steady creep</h2>
+<h2 id="theorem-1">Steady creep</h2>
 <p>In steady creep the stresses no longer change, and all parts creep at one common rate $\steadyrate$. A set of stresses with these properties is called a steady state of the section: $\sum_i\share_i\,\steadystress_i=\meanstress$ and $\creeplaw_i(\steadystress_i)=\steadyrate$ for every $i$. For the Norton law it can be written down.</p>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part2.nortonBars_steady Part2.bars_steady_unique"></status>
 <p>Let every part follow the Norton law with its own constant $\norton_i\gt0$ and one common exponent $n\gt0$. Let the area fractions be positive and $\meanstress\ge0$. Then the stresses</p>
@@ -41,6 +47,7 @@ n | Equal for all parts
 rate
 creepstrength | $\creepstrength_i$ is that of part $i$
 </symbols>
+<figure data-figure="common-rate"></figure>
 <ol class="proof">
 <li><h4>Stress at a given rate</h4>
 <p>In steady creep all parts have the rate $\steadyrate\ge0$. The Norton law of part $i$ is solved for the stress:</p>
@@ -80,6 +87,7 @@ $u(t),\,v(t)$ | two functions of time, compared with each other | any
 $u',\,v'$ | their right derivatives | unit of $u$ per h
 finaltime
 </symbols>
+<figure data-figure="no-overtaking"></figure>
 <ol class="proof">
 <li><h4>A function slightly above $v$</h4>
 <p>For any $\eta\gt0$ let $v_\eta(t)=v(t)+\eta\,(1+t)$. Then $u(0)\lt v_\eta(0)$ and $v_\eta'=v'+\eta$.</p></li>
@@ -98,7 +106,7 @@ $s$ | first time at which $u$ could overtake $v_\eta$ | h
 </symbols>
 <lean name="Part2.comparison_principle"></lean>
 
-<h2>Two bars</h2>
+<h2 id="theorem-2">Two bars</h2>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part2.twoBar_bounds Part2.twoBar_creepStrain_bounds Part2.twoBar_spread_eq_allowance"></status>
 <p>Let bulk and layer satisfy [[:balance]] to [[:law]] for $0\le t\le \finaltime$, with positive moduli and area fractions. Let the following conditions hold.</p>
 <ol>
@@ -116,7 +124,7 @@ allowance
 overstrain | $\overstrain_i=(\sigma_i(0)-\steadystress_i)/E_i$ is that of part $i$
 followup | Here that of the layer beside a bulk that does not creep
 </symbols>
-<p>The part that sheds stress creeps more than in steady creep, and the part that gains stress creeps less. Neither deviation exceeds $\allowance$, however long the hold is. The allowance contains no creep property except the steady stress. The time that the redistribution needs does not enter.</p>
+<p>Stresses and strains count with their sign. The part that sheds stress creeps more than in steady creep, and the part that gains stress creeps less. Neither deviation exceeds $\allowance$, however long the hold is. The allowance contains no creep property except the steady stress. The time that the redistribution needs does not enter.</p>
 <figure data-figure="two-bar-creep"></figure>
 <h3>Idea of the proof</h3>
 <p>Equilibrium and equal strains leave one unknown stress. Its rate of change is governed by the difference of the two creep rates. This difference has the sign of the distance to the steady state, so that the stress approaches the steady state from one side. The rest is the addition of creep rates over time.</p>
@@ -155,7 +163,7 @@ $x$ | stress of the layer as the variable of $g$ | MPa
 <lean name="Part2.twoBar_creepStrain_bounds"></lean>
 <lean name="Part2.twoBar_spread_eq_allowance"></lean>
 
-<h2>Any number of bars</h2>
+<h2 id="theorem-3">Any number of bars</h2>
 <p>A layer whose hardness falls with the depth is described by many thin slices. With three or more parts a stress can first rise and then fall, so that the proof above is not applicable. Limits of the same form hold.</p>
 <div class="statement"><h3>Theorem 3</h3><status kind="proved" by="Part2.bars_creepStrain_bounds Part2.bars_totalStrain_bounds Part2.bars_stress_bounds"></status>
 <p>Let a section of any finite number of parts satisfy [[:balance]] to [[:law]], with positive moduli and area fractions. Let the creep rate of each part depend on its stress alone and not fall when the stress rises, and let the section have a steady state with the stresses $\steadystress_i$ and the rate $\steadyrate$. Let $\overstrain_{\max}$ and $\overstrain_{\min}$ be the largest and the smallest over-strain at the start, and $\allowance=\overstrain_{\max}-\overstrain_{\min}$. Then at every time of the hold and for every part</p>
@@ -254,7 +262,8 @@ euler
 <li>The load is constant. A hold at constant displacement with a mean stress that falls is treated in [[layer-dwell]].</li>
 <li>Each part has one stress. Bending of the wall and the stresses in the other directions are not described.</li>
 <li>The properties do not change with time. A layer that forms during service is treated in [[layer-under-load]].</li>
-<li>Steady creep is assumed to exist. For creep laws that approach a limit, the stronger part may be unable to carry its share at the common rate.</li>
+<li>Theorems 2 and 3 hold for every solution of the equations [[:balance]] to [[:law]]. That a solution exists is assumed. In Lean it is shown for examples with numbers only.</li>
+<li>In Theorems 2 and 3 steady creep is assumed to exist. For the Norton law with one exponent Theorem 1 gives it. For creep laws that approach a limit, the stronger part may be unable to carry its share at the common rate.</li>
 <li>The creep rate of a carburised layer has not been measured on its own. The strength ratios of this page follow from tests on whole bars, with the assumption of one stress exponent.</li>
 </ul>
 

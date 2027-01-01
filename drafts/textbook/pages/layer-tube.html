@@ -13,12 +13,12 @@
 radius | At the bore it is $a$, at the outer surface $b$ | mm
 $a,\,b$ | inner and outer radius, $0\lt a\lt b$ | mm
 $P$ | pressure in the bore, positive | MPa
-$\sigma_r,\,\sigma_\theta,\,\sigma_z$ | radial stress, hoop stress and axial stress, positive in tension | MPa
+$\sigma_r,\,\sigma_\theta,\,\sigma_z$ | radial stress, hoop stress and axial stress, positive in tension. The radial stress is continuous | MPa
 $\sigma_{\mathrm m}$ | mean normal stress $(\sigma_r+\sigma_\theta+\sigma_z)/3$ | MPa
 mises
 triaxiality | $\triaxiality=\sigma_{\mathrm m}/\mises$
 rate | $\rate_r$, $\rate_\theta$ and $\rate_z$ are the rates in the three directions. Without an index: the equivalent creep rate $(\mises/\creepstrength)^n$, which is the creep rate of a tensile test at the stress $\mises$
-$v$ | radial velocity: increase of the radius per unit of time | mm/h
+$v$ | radial velocity: increase of the radius per unit of time, continuous | mm/h
 creepstrength | Here a function of the radius, positive at every radius
 norton
 sigma
@@ -26,7 +26,7 @@ n | One value for the whole wall, $n\gt0$
 </symbols>
 <p>The steady creep of pressurised cylinders is a classical subject. The creep rate in proportion to $1/\radius^2$, the axial force, and a wall whose creep rate varies with the radius through the temperature are given in [[@boyle-1983]], <work>Section 4.3</work>, and two concentric cylinders of unequal strength in [[@hyde-1996]], <work>Section 3.4</work>. In [[@cakstins-2020]] this solution was applied to rings that represent carburised Type 316H steel.</p>
 
-<h2>Steady state for any creep strength through the wall</h2>
+<h2 id="theorem-1">Steady state for any creep strength through the wall</h2>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part4.IsSteadyTube.solution Part4.exists_isSteadyTube Part4.IsSteadyTube.rate_from_surface Part4.IsSteadyTube.axial_force"></status>
 <p>Let $0\lt a\lt b$, $n\gt0$ and $P\gt0$. Let the creep strength be positive, with jumps at most at countably many radii and continuous elsewhere, and let the integral $W$ of [[:steady]] exist. Then a steady state exists that satisfies [[:equil]], [[:flow]] and [[:kin]], and every one of them has at every radius</p>
 <eq id="steady">\begin{aligned}\mises&=\frac{\sqrt3}{2}\,P\,\frac{\creepstrength\,\radius^{-2/n}}{W}\\ W&=\int_a^b\creepstrength(s)\,s^{-1-2/n}\,\dd s\end{aligned}</eq>
@@ -73,14 +73,14 @@ $\rate_\theta(b)$ | hoop creep rate of the outer surface, which is the relative 
 <symbols>
 $c$ | constant of the solution, $c^{\,n}$ is the equivalent creep rate times $\radius^2$ | –
 </symbols>
-<p><b>Meaning.</b> The wall enters the stress at a point only through its local creep strength and the one number $W$. The reduced stress $\mises\,\radius^{2/n}$ is in proportion to the creep strength, just as the stress of parallel bars in [[parallel-bars]]. A tube with a layer is a set of parallel bars with other weights. The growth of the diameter gives the creep rate at every depth, whatever the wall is made of.</p>
+<p><b>Meaning.</b> The wall enters the stress at a point only through its local creep strength and the one number $W$. The reduced stress $\mises\,\radius^{2/n}$ is in proportion to the creep strength, just as the stress of parallel bars in [[parallel-bars]]. A tube with a layer is a set of parallel bars with other weights. In steady creep the rate at which the diameter grows gives the creep rate at every depth, whatever the wall is made of.</p>
 <figure data-figure="tube-stress"></figure>
 <lean name="Part4.IsSteadyTube.solution"></lean>
 <lean name="Part4.exists_isSteadyTube"></lean>
 <lean name="Part4.IsSteadyTube.rate_from_surface"></lean>
 <lean name="Part4.IsSteadyTube.axial_force"></lean>
 
-<h2>Stress state in the wall and at the free surface</h2>
+<h2 id="theorem-2">Stress state in the wall and at the free surface</h2>
 <p>Under a multiaxial stress a steel fails at another creep strain than in a tensile test. An assessment multiplies the uniaxial ductility by a factor $F$. The published factors are functions of the triaxiality and of the largest principal stress over the equivalent stress ([[@wen-2016]]).</p>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part4.cylinder_triaxiality Part4.IsSteadyTube.free_surface Part4.IsSteadyTube.factor_ge_surface"></status>
 <p>In the steady state of Theorem 1, under its conditions, the hoop stress is the largest principal stress at every radius, the radial stress is not tensile, and</p>
@@ -108,7 +108,7 @@ $F$ | multiaxial factor: creep ductility under the stress state considered over 
 <lean name="Part4.IsSteadyTube.free_surface"></lean>
 <lean name="Part4.IsSteadyTube.factor_ge_surface"></lean>
 
-<h2>Stress state within the layer</h2>
+<h2 id="theorem-3">Stress state within the layer</h2>
 <div class="statement"><h3>Theorem 3</h3><status kind="proved" by="Part4.IsSteadyTube.layer_ratio_le"></status>
 <p>In the steady state of Theorem 1, under its conditions, let the creep strength at no radius between $\radius$ and the outer surface be below that at $\radius$. Then</p>
 <eq id="within">\frac{\sigma_r}{\mises}\le-\frac n{\sqrt3}\Bigl[1-\Bigl(\frac{\radius}b\Bigr)^{2/n}\Bigr]</eq>
@@ -126,9 +126,10 @@ $F$ | multiaxial factor: creep ductility under the stress state considered over 
 <eq>\sigma_r(\radius)\le-\frac n{\sqrt3}\,\mises(\radius)\Bigl[1-\Bigl(\frac{\radius}b\Bigr)^{2/n}\Bigr]</eq></li>
 </ol>
 <p>The right side of [[:within]] belongs to a tube of one material. With [[:state]]: a uniform layer has at every depth within itself the triaxiality of a tube without a layer. This was found numerically in [[@cakstins-2020()]]. A layer that hardens towards the surface has a lower one below its surface. Close to the surface the difference is small, because both tend to $1/\sqrt3$.</p>
+<figure data-figure="layer-ratio"></figure>
 <lean name="Part4.IsSteadyTube.layer_ratio_le"></lean>
 
-<h2>Damage at the surface</h2>
+<h2 id="theorem-4">Damage at the surface</h2>
 <div class="statement"><h3>Theorem 4</h3><status kind="proved" by="Part4.surface_damage_time_ratio"></status>
 <p>Two tubes have the same radii, pressure and exponent $n$, and both are in the steady state of Theorem 1 under its conditions. The first has a layer and the integral $W$, the second none and the integral $W_0$. The uniaxial ductility at the outer surface is constant in time, and in the second tube it is $f\gt0$ times that in the first. The damage rate is the equivalent creep rate divided by the uniaxial ductility and by any factor $F$ that is a function of the two ratios of [[:state]] and is positive at the free surface. Then the times $t_{\mathrm{layer}}$ and $t_{\mathrm{plain}}$ to one and the same damage at the outer surface have the ratio</p>
 <eq id="time">\frac{t_{\mathrm{layer}}}{t_{\mathrm{plain}}}=\frac1f\Bigl(\frac W{W_0}\Bigr)^{n}</eq></div>
@@ -162,7 +163,7 @@ $F_0$ | value of the multiaxial factor at the free surface | none
 $(W/W_0)^n$ | factor by which the layer extends the time to a given damage at equal ductility | none
 </symbols>
 
-<h2>Hoop strain at a given damage</h2>
+<h2 id="theorem-5">Hoop strain at a given damage</h2>
 <div class="statement"><h3>Theorem 5</h3><status kind="proved" by="Part4.IsSteadyTube.surface_strain_of_damage"></status>
 <p>Let a tube be in the steady state of Theorem 1, under its conditions, from the start of creep. Let the multiaxial ductility at the depth $x$ below the outer surface, $0\le x\le b-a$, be the constant $F\,\ductility(x)$. When the creep damage at this depth is one, the hoop creep strain of the outer surface is</p>
 <eq id="hoop">\varepsilon_\theta(b)=\frac{\sqrt3}2\Bigl(\frac{b-x}b\Bigr)^{2}F\,\ductility(x)</eq></div>
@@ -177,7 +178,8 @@ $\varepsilon_\theta(b)$ | hoop creep strain of the outer surface: relative growt
 <li><h4>Damage of one</h4>
 <p>Damage one means that this strain is $F\,\ductility(x)$. Solved for the strain of the surface this is [[:hoop]].</p></li>
 </ol>
-<p>The creep strength of the layer does not enter. The growth of the diameter is therefore a measure of the damage at a depth that does not depend on how strong the layer is. What it needs is the multiaxial ductility of the layer.</p>
+<figure data-figure="tube-growth"></figure>
+<p>The creep strength of the layer does not enter. In a tube that creeps steadily from the start, the growth of the diameter is therefore a measure of the damage at a depth that does not depend on how strong the layer is. What it needs is the multiaxial ductility of the layer. If the stresses first have to redistribute, the strains before the steady state are not covered.</p>
 <lean name="Part4.IsSteadyTube.surface_strain_of_damage"></lean>
 
 <h3>Published multiaxial factors</h3><status kind="computed">Computed with an assumed ductility</status>
@@ -188,7 +190,7 @@ $p,\,q$ | constants of the factor of Spindler, fitted to steels without a layer 
 $\sigma_1$ | largest principal stress, in the tube the hoop stress | MPa
 $k$ | $(n-\frac12)/(n+\frac12)$ with $n=9.82$ | none
 </symbols>
-<p>All forms are quoted from the review [[@wen-2016()]]. The original papers were not read. At one and the same stress state the factors range from 0.47 to 0.69. A creep test on a carburised tube under pressure, stopped and sectioned, could distinguish them. No such test was identified.</p>
+<p>All forms are quoted from the review [[@wen-2016()]]. The original papers were not read. At one and the same stress state the factors range from 0.47 to 0.69. A creep test on a carburised tube under pressure, stopped and sectioned, could distinguish those that differ most, if the depths of the cracks scatter little. No such test was identified.</p>
 
 <h2>Further results</h2><status kind="proved" by="Part4.wallStrength_rings Part4.uniform_layer_in_tube Part4.IsSteadyTube.reduced_stress_lt_iff Part4.spindler_cylinder Part4.published_factors_antitone Part4.cylinder_strain_from_surface">Proved in Lean 4: every row, with its conditions</status>
 <div class="scroll"><table class="stack">
@@ -197,7 +199,7 @@ $k$ | $(n-\frac12)/(n+\frac12)$ with $n=9.82$ | none
 <tr><td>The rings of a layer can be replaced by one uniform layer of the strength $\sum w_j\,\creepstrength_j/\sum w_j$, summed over the layer. The creep rate at every radius and all stresses outside the layer stay. Within the layer, ring $j$ carries $\creepstrength_j$ over this strength times the equivalent stress of the uniform layer.</td><td>Steady state in both tubes, same edges and pressure, one exponent.</td><td><a href="#lean-Part4.uniform_layer_in_tube"><code>uniform_layer_in_tube</code></a></td></tr>
 <tr><td>The reduced stress $\mises\,\radius^{2/n}$ is higher at one radius than at another exactly if the creep strength is.</td><td>Steady state of Theorem 1.</td><td><a href="#lean-Part4.IsSteadyTube.reduced_stress_lt_iff"><code>reduced_stress_lt_iff</code></a></td></tr>
 <tr><td>The factor of Spindler is $F=F_0\exp[-(p+\frac32q)\,\sigma_r/\mises]$ with $F_0=\exp[-(\frac2{\sqrt3}-1)p-\frac{\sqrt3-1}2q]$.</td><td>$\mises\gt0$, axial stress equal to the mean of the other two, $\sigma_\theta\gt\sigma_r$.</td><td><a href="#lean-Part4.spindler_cylinder"><code>spindler_cylinder</code></a></td></tr>
-<tr><td>None of the factors of the table rises with the triaxiality where it is positive, so that Theorem 2 applies to them.</td><td>Stress state of the tube, [[:state]]. $p+\frac32q\ge0$ for that of Spindler, $n\gt\frac12$ for those with $k$.</td><td><a href="#lean-Part4.published_factors_antitone"><code>published_factors_antitone</code></a></td></tr>
+<tr><td>None of the factors of the table rises with the triaxiality where it is positive, so that Theorem 2 applies to them at every radius with a positive triaxiality.</td><td>Stress state of the tube, [[:state]]. $p+\frac32q\ge0$ for that of Spindler, $n\gt\frac12$ for those with $k$.</td><td><a href="#lean-Part4.published_factors_antitone"><code>published_factors_antitone</code></a></td></tr>
 <tr><td>Before the steady state: if the sum of hoop strain and radial strain is at most $m_{\mathrm e}$ in size at every radius, then $|b\,u(b)-\radius\,u(\radius)|\le m_{\mathrm e}(b^2-\radius^2)/2$.</td><td>Fixed axial strain. The sum is then an elastic strain, because creep keeps the volume.</td><td><a href="#lean-Part4.cylinder_strain_from_surface"><code>cylinder_strain_from_surface</code></a></td></tr>
 </table></div>
 <symbols>
