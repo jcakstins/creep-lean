@@ -199,6 +199,7 @@ their `faults.toml`.
 | I, ductility of a carburised layer (advice) | The cracking was insensitive to creep rate, and accordingly the highest creep rate is the most damaging | It depended only weakly on it, and the tests do not isolate the creep rate. The advice is for a ductility that is a function of stress only, Norton creep without a primary load and scatter of the coefficient only | Comparison with Part III after its reading | `faults.toml` |
 | VII, wall free to bend (advice) | The homogeneous assessment is non-conservative for the bulk of such a wall | At the face opposite to the layer. Nearer to the layer the bulk creeps less than without a layer | Found while a finding of a reader was repaired | `faults.toml` |
 | VII, wall free to bend | A layer in tension provides almost no relief, whatever its properties | A thin layer. With an area fraction of 40 % the limit of the theorem is 44 % | A reader of the whole paper, by comparing with the theorem | `faults.toml` |
+| VII, wall under cyclic heating | It examines the bound for a material that yields in every cycle, and the faces yield at each start-up | They yield at the first start-up only. The thermal stress changes by 1.6 times the yield stress, and yielding in every cycle needs more than twice the yield stress. The values of the table are right, and the case of yielding in every cycle was not examined | A referee of the textbook, by repeating the calculation | A test of the eight rows of the table |
 
 ## How to add an entry
 

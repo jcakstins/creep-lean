@@ -644,6 +644,13 @@ test = [
 ]
 
 [[claim]]
+what = "In the heated wall the most adverse metal found flows at the first start-up only"
+study = ["real loads"]
+test = [
+    "test_yielding.py: test_the_heated_wall_of_the_table_flows_at_the_first_start_up_only",
+]
+
+[[claim]]
 what = "Two histories of one metal under the same loads come closer in energy"
 lean = ["Solid.IsMetalRun.unique"]
 given = "known: [@halphen1975]"
