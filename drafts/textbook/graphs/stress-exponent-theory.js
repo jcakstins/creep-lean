@@ -1,6 +1,6 @@
 // Graphs of [[stress-exponent]], theory: stress-exponent, scaling-law, sum-rule, temperature-test, forms-of-law
 {
-  const num = Book.num, { GAS: RG } = Book.data("constants"), { log, exp, sqrt, sinh, cosh, PI } = Math;
+  const num = Book.num, { GAS: RG } = Book.data("constants"), { log, exp, sqrt, sin, cos, sinh, cosh, PI } = Math;
   const slope = (f, x, h = 1e-4) => (f(x + h) - f(x - h)) / (2 * h);
   const many = v => v < 10 ? num(v, 1) : v < 1e4 ? num(v, 0).replace(/\B(?=(\d{3})+$)/g, ",") : (e => `${num(v / 10 ** e, 1)} · 10^{${e}}`)(Math.floor(Math.log10(v)));
   const small = v => v >= 0.001 ? num(v, 3) : (e => `${num(v / 10 ** e, 1)} · 10^{−${-e}}`)(Math.floor(Math.log10(v) + 1e-9));
@@ -53,9 +53,10 @@
   // ---------------------------------------------------------------- scaling law
   const places = [[0.16, 0.2, 1], [0.52, 0.12, -1], [0.83, 0.3, 1], [0.34, 0.47, -1], [0.68, 0.55, 1], [0.13, 0.72, 1], [0.48, 0.83, -1], [0.86, 0.85, -1]], SIDE = 9;
   const field = (x, y) => { const q = x * x + y * y; return q ? x * (x * x - y * y) / (q * q) : 0; };
-  const speeds = (side, stress) => places.map(([x, y, s]) => { // glide velocity in units of M b, lengths in units of G b/(2π(1-ν)) per unit of stress
-    let f = s * stress; for (const [u, v, r] of places) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) f += s * r * field((x - u - i) * side, (y - v - j) * side); return f;
+  const speeds = (side, stress, modulus = 1) => places.map(([x, y, s]) => { // glide velocity in units of M b, lengths in units of G b/(2π(1-ν)) per unit of stress
+    let f = s * stress; for (const [u, v, r] of places) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) f += s * r * modulus * field((x - u - i) * side, (y - v - j) * side); return f;
   });
+  const climb = (x, y) => { const q = x * x + y * y; return q ? y * (3 * x * x + y * y) / (q * q) : 0; };
   Book.figure("scaling-copy", {
     alt: "An arrangement of dislocations and a copy reduced by the factor c, with velocities c times as high", height: w => Math.min((w - 34) / 2, 350) + 92,
     controls: { c: { label: "Scale factor [[$scale]]", min: 1, max: 2, step: 0.1, value: 1.6 } },
@@ -76,6 +77,81 @@
     legend: ({ p }) => [["tee", "blue", "edge dislocation, seen along its line. Turned by 180°: opposite sign"], ["arrow", "soft", "velocity *v*_{i} from the force of the stress and of all neighbours"], ["arrow", "red", "applied stress"], ...(p === "yes" ? [["dot", "gold", "particle: spacing [[$l]] on the left, [[$l]]/[[$scale]] on the right"]] : [])],
     values: ({ c }) => { const u = speeds(SIDE, 1), v = speeds(SIDE / c, c), r = v.map((x, i) => x / u[i]); return [[num(Math.min(...r), 2) + (Math.max(...r) - Math.min(...r) > 0.005 ? " to " + num(Math.max(...r), 2) : ""), "velocity on the right / velocity on the left, for every dislocation"], [num(c * c, 2), "density on the right / density on the left, [[$scale]]^{2}"], [num(c ** 3, 2), "creep rate on the right / creep rate on the left, [[$scale]]^{3}"]]; },
     caption: ({ p }) => "Calculated velocities for a velocity proportional to the force ([[$velocitypower]] = 1) and glide in the horizontal direction, with the elastic field of equation [[:e2]] and seven by seven copies of the cell. Example arrangement." + (p === "yes" ? " The particles of a given steel have a fixed spacing. The picture on the right therefore belongs to another material, whose spacing is smaller by the factor [[$scale]]." : "")
+  });
+
+  // A cell with its dislocations and their velocities
+  function cell(g, left, top, side, list, v, unit) {
+    g.raw(`<rect x="${left.toFixed(1)}" y="${top.toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}" fill="var(--wash)" stroke="var(--ink)"/>`);
+    list.forEach(([x, y, s], i) => { const X = left + x * side, Y = top + y * side, d = Math.sign(v[i]); g.arrow(X + d * 8, Y, X + d * 8 + v[i] * unit, Y, { colour: "soft", width: 1.8, head: 5 }); g.raw(tee(X, Y, s)); });
+  }
+  const measure = (g, x, y, side, text) => { g.raw(`<path d="M${x.toFixed(1)} ${y}h${side.toFixed(1)}M${x.toFixed(1)} ${y - 4}v8M${(x + side).toFixed(1)} ${y - 4}v8" stroke="var(--ink)" fill="none"/>`); g.text(x + side / 2, y + 20, text, { at: "middle" }); };
+
+  const ONE = 4, OTHER = 3; // the dislocation i whose forces are drawn, and its neighbour j
+  const neighbours = () => { // force of all others on dislocation i in units of b σ, with y upwards
+    const [x, y, s] = places[ONE], f = [0, 0]; for (const [u, v, r] of places) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const q = [(x - u - i) * SIDE, (v + j - y) * SIDE]; f[0] += s * r * field(...q); f[1] += s * r * climb(...q); } return f;
+  };
+  Book.figure("scaling-force", {
+    alt: "Forces on one dislocation of a cell, and the elastic force around a dislocation at two distances", height: w => w < 600 ? 690 : 372,
+    draw(_, g) {
+      const small = g.width < 600, a = small ? 280 : 300, left = small ? (g.width - a) / 2 : Math.max(20, g.width / 4 - a / 2), top = 32, unit = 56;
+      g.text(left + a / 2, 15, "Cell and forces on dislocation *i*", { at: "middle", bold: true });
+      g.raw(`<rect x="${left}" y="${top}" width="${a}" height="${a}" fill="var(--wash)" stroke="var(--ink)"/>`);
+      const at = i => [left + places[i][0] * a, top + places[i][1] * a], [X, Y] = at(ONE), [U, V] = at(OTHER), f = neighbours();
+      g.raw(`<path d="M${U} ${V}H${X}V${Y}" fill="none" stroke="var(--ink)" stroke-dasharray="3 3"/><path d="M${U} ${V}L${X} ${Y}" stroke="var(--ink)"/>`);
+      g.text((U + X) / 2, V - 7, "*x*", { at: "middle" }); g.text(X + 8, (V + Y) / 2 + 2, "*y*");
+      g.arrow(X, Y, X + unit, Y, { colour: "red", width: 2.8 }); g.arrow(X, Y, X + f[0] * unit, Y - f[1] * unit, { colour: "gold", width: 2.8 }); g.arrow(X, Y, X + (1 + f[0]) * unit, Y - f[1] * unit, { colour: "ink", width: 2.8 });
+      places.forEach(([, , s], i) => g.raw(tee(...at(i), s, i === ONE ? "var(--red)" : "var(--blue)")));
+      g.text(X - 10, Y + 17, "*i*", { at: "end", bold: true }); g.text(U - 12, V + 16, "*j*", { at: "end", bold: true });
+      measure(g, left, top + a + 14, a, "side [[$cell]]");
+      const cx = small ? g.width / 2 : g.width * 0.75, cy = small ? top + a + 220 : top + a / 2 + 6, R = 58, arrow = 34;
+      g.text(cx, small ? top + a + 66 : 15, "Elastic force of one dislocation", { at: "middle", bold: true });
+      for (const k of [1, 2]) {
+        g.raw(`<circle cx="${cx}" cy="${cy}" r="${R * k}" fill="none" stroke="var(--soft)" stroke-dasharray="2 4"/>`);
+        for (let i = 0; i < 12; i++) { const t = PI * i / 6, x = k * cos(t), y = k * sin(t), q = [cx + R * x, cy - R * y]; g.arrow(...q, q[0] + arrow * field(x, y), q[1] - arrow * climb(x, y), { colour: k === 1 ? "blue" : "violet", width: 2, head: 6 }); }
+      }
+      g.raw(tee(cx, cy, 1));
+    },
+    legend: () => [["tee", "blue", "edge dislocation, seen along its line. Turned by 180°: opposite sign"], ["arrow", "red", "force of the applied stress on *i*, [[$burgers]] [[$sigma]]"], ["arrow", "gold", "force of all other dislocations on *i*, the sum in equation [[:e1]]"], ["arrow", "ink", "total force on *i*. Its components drive glide (horizontal) and climb (vertical)"], ["arrow", "blue", "elastic force of one dislocation at the distance [[$separation]], equation [[:e2]]"], ["arrow", "violet", "the same at the distance 2[[$separation]]: same directions, half the magnitude"]],
+    caption: () => "Calculated from equations [[:e1]] and [[:e2]] for the example arrangement of the figure above, with seven by seven copies of the cell. The lengths of the arrows are in proportion to the forces within each picture. *x* and *y* are the components of the distance between *i* and *j*. The elastic force of one dislocation is drawn for a second one of the same sign. Its direction does not depend on the distance, and its magnitude decreases as 1/[[$separation]]. The field contains no length with which the distance could be compared."
+  });
+
+  Book.figure("scaling-strain", {
+    alt: "Slip of a crystal by the motion of one dislocation and by the annihilation of two", height: w => w < 600 ? 590 : 318,
+    controls: { u: { label: "Displacement of the dislocation as a part of the side, Δ*x*_{i}/[[$cell]]", min: 0, max: 1, step: 0.05, value: 0.6 } },
+    draw({ u }, g) {
+      const small = g.width < 600, a = small ? 210 : 220, b = 9, top = 34, lines = 11;
+      const block = (left, top, title, slipped, more) => { // upper part is shifted by b where the plane has slipped
+        const mid = top + a / 2, X = x => left + x * a; g.text(left + a / 2, top - 18, title, { at: "middle", bold: true });
+        g.raw(`<path d="M${left} ${top + a}V${mid}H${X(0) + (slipped(0) ? b : 0)}V${top}H${X(1) + (slipped(1) ? b : 0)}V${mid}H${X(1)}V${top + a}Z" fill="var(--wash)"/>`);
+        for (let i = 0; i <= lines; i++) { const x = i / lines, d = slipped(x) ? b : 0; g.raw(`<path d="M${X(x).toFixed(1)} ${top + a}V${mid}M${(X(x) + d).toFixed(1)} ${mid}V${top}" stroke="var(--soft)" stroke-width="1.3"/>`); }
+        g.raw(`<path d="M${left - 4} ${mid}h${a + b + 8}" stroke="var(--ink)" stroke-width="1"/>`); more(X, mid); measure(g, left, top + a + 14, a, "side [[$cell]]");
+      };
+      const x1 = small ? (g.width - a) / 2 : g.width / 4 - a / 2, x2 = small ? x1 : g.width * 0.75 - a / 2, y2 = small ? top + a + 84 : top;
+      block(x1, top, "Motion of one dislocation", x => x < u - 1e-9 || u === 1, (X, y) => {
+        if (u) g.raw(`<path d="M${X(0)} ${y}H${X(u)}" stroke="var(--red)" stroke-width="4"/>`); g.raw(tee(X(u), y - 3, 1)); if (u > 0.2) { g.arrow(X(0), y + 24, X(u), y + 24, { colour: "red" }); g.text(X(u / 2), y + 44, "Δ*x*_{i}", { at: "middle" }); }
+      });
+      block(x2, y2, "Event: two dislocations annihilate", x => x > 0.25 && x < 0.75, (X, y) => {
+        g.raw(`<path d="M${X(0.25)} ${y}H${X(0.75)}" stroke="var(--red)" stroke-width="4"/>`); g.raw(tee(X(0.25), y - 3, 1, "var(--violet)")); g.raw(tee(X(0.75), y + 3, -1, "var(--violet)"));
+        g.raw(`<path d="M${X(0.25)} ${y + 24}H${X(0.75)}M${X(0.25)} ${y + 19}v10M${X(0.75)} ${y + 19}v10" stroke="var(--red)" stroke-width="2" fill="none"/>`); g.text(X(0.5), y + 44, "*d*_{ev}", { at: "middle" });
+      });
+    },
+    legend: () => [["tee", "blue", "dislocation after the displacement Δ*x*_{i} from the left side of the cell"], ["tee", "violet", "places of two dislocations of opposite sign before they annihilate"], ["line", "red", "part of the glide plane that has slipped by the Burgers vector [[$burgers]]"], ["line", "soft", "lines of the crystal that were straight before. The step at the glide plane is [[$burgers]]"]],
+    values: ({ u }) => [[`${num(u, 2)} [[$burgers]]/[[$cell]]`, "contribution [[$burgers]] Δ*x*_{i}/[[$cell]]^{2} of the motion to the creep strain"], ["0.50 [[$burgers]]/[[$cell]]", "contribution [[$burgers]] *d*_{ev}/[[$cell]]^{2} of the event, for *d*_{ev} = [[$cell]]/2"]],
+    caption: () => "Sketch of the two sums in equation [[:e3]], not to scale: in a real cell [[$burgers]] is far smaller than [[$cell]]. A dislocation that has crossed the whole cell has displaced the upper part against the lower part by [[$burgers]], and contributes the strain [[$burgers]]/[[$cell]]. On a shorter path it contributes the corresponding part."
+  });
+
+  Book.figure("scaling-density", {
+    alt: "A cell at the stress sigma and a cell of the same size at twice the stress with four reduced copies", height: w => w < 600 ? 2 * (Math.min(w - 50, 300) + 92) : Math.min((w - 34) / 2, 330) + 88,
+    draw(_, g) {
+      const small = g.width < 600, a = small ? Math.min(g.width - 50, 300) : Math.min((g.width - 34) / 2, 330), x0 = (small ? g.width : g.width - 34) / 2 - (small ? a / 2 : a), x1 = small ? x0 : (g.width + 34) / 2, top = 46, next = small ? top + a + 92 : top, unit = small ? 14 : 20;
+      const four = [0, 1].flatMap(i => [0, 1].flatMap(j => places.map(([x, y, s]) => [(x + i) / 2, (y + j) / 2, s]))), fast = speeds(SIDE / 2, 2);
+      cell(g, x0, top, a, places, speeds(SIDE, 1), unit); cell(g, x1, next, a, four, [...fast, ...fast, ...fast, ...fast], unit);
+      g.raw(`<path d="M${x1 + a / 2} ${next}v${a}M${x1} ${next + a / 2}h${a}" stroke="var(--ink)" stroke-dasharray="4 4"/>`);
+      [["stress [[$sigma]]", x0, 1, top], ["stress 2[[$sigma]]", x1, 2, next]].forEach(([t, x, k, y]) => { g.text(x + a / 2, y - 31, t, { at: "middle" }); g.arrow(x + a / 2 - 18 * k, y - 16, x + a / 2 + 18 * k, y - 16, { colour: "red", width: 2.5 }); measure(g, x, y + a + 14, a, "side [[$cell]]"); });
+    },
+    legend: () => [["tee", "blue", "edge dislocation, seen along its line"], ["arrow", "soft", "velocity *v*_{i}, in proportion to the force"], ["arrow", "red", "applied stress"], ["dash", "ink", "sides of the four reduced copies"]],
+    values: () => [["4 = 2^{2}", "times as many dislocations in the same area"], ["2 = 2^{[[$velocitypower]]}", "times the velocity, for [[$velocitypower]] = 1"], ["8 = 2^{[[$velocitypower]]+2}", "times the creep rate: exponent [[$n]] = [[$velocitypower]] + 2 = 3"]],
+    caption: () => "Origin of the exponent [[$velocitypower]] + 2, for the scale factor [[$scale]] = 2 and a material without a length or a strength. Calculated velocities as in the first figure of this page. The same area contains four reduced copies of the cell. In equation [[:e3]] the number of dislocations contributes the factor 2^{2} and their velocity the factor 2^{[[$velocitypower]]}."
   });
 
   Book.figure("scaling-history", {
@@ -284,4 +360,6 @@
     values: ({ q, u }) => { const S = 10 ** q, r = step(1, S) / step(u, S); return [[num(r, r < 10 ? 1 : 0), "*P*_{2}/*P*_{1}"], [num(3 + log(r) / log(1 / u), 1), "mean exponent of both curves between [[$sigma]]_{1} and [[$sigma]]_{2}"]]; },
     caption: () => "Calculation for [[$baseexponent]] = 3 with an example curve. Both curves give the same creep rates at [[$sigma]]_{1} and [[$sigma]]_{2}, and therefore the same mean exponent. Statement 1 gives at least one stress between them at which the exponent of the transition has this value."
   });
+
+  if (typeof module !== "undefined") module.exports = { places, SIDE, field, climb, speeds, neighbours };
 }
