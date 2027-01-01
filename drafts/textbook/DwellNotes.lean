@@ -19,12 +19,12 @@ open Real
 
 namespace DwellNotes
 
-/-- **Follow-up factor of two bars in series.** A bar of the length `L₁`, the section `F₁` and the
-modulus `E` creeps. It is in series with an elastic bar of the length `L₂`, the section `F₂` and the
-modulus `E₂`, and the ends are fixed. At the start the stress of the creeping bar is `σ₀`, later it
-is `σ`, and it has the creep strain `e`. The force is the same in both bars, so the elastic bar has
-the stress `σ₀ F₁/F₂`, and later `σ F₁/F₂`. `fixed` says that the total length does not change. Then
-`e = Z (σ₀ - σ)/E` with `Z = 1 + E F₁ L₂/(E₂ F₂ L₁)`. -/
+/-- **Follow-up factor of two bars in series.** A bar of the length `L₁`, the cross-section `F₁`
+and the modulus `E` creeps. It is in series with an elastic bar of the length `L₂`, the cross-
+section `F₂` and the modulus `E₂`, and the ends are fixed. At the start the stress of the creeping
+bar is `σ₀`, later it is `σ`, and it has the creep strain `e`. The force is the same in both bars,
+so the elastic bar has the stress `σ₀ F₁/F₂`, and later `σ F₁/F₂`. `fixed` says that the total
+length does not change. Then `e = Z (σ₀ - σ)/E` with `Z = 1 + E F₁ L₂/(E₂ F₂ L₁)`. -/
 theorem series_follow_up {L₁ L₂ F₁ F₂ E E₂ σ₀ σ e : ℝ} (hL₁ : 0 < L₁) (hF₂ : 0 < F₂) (hE : 0 < E)
     (hE₂ : 0 < E₂)
     (fixed : L₁ * (σ₀ / E) + L₂ * (σ₀ * F₁ / F₂ / E₂)
@@ -76,9 +76,9 @@ theorem relax_iff {E A n Z σ₀ t x : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < 
 
 /-! ## Examples with numbers -/
 
-/-- A creeping bar of the length 1 and the section 1 in series with an elastic bar of the length 4
-and the section 2, both with the modulus 160000. The stress decreases from 300 to 220 while the
-bar creeps by 0.0015: the follow-up factor is 3. -/
+/-- A creeping bar in series with an elastic bar that is four times as long and has twice the
+cross-section, both with the modulus 160000. The stress decreases from 300 to 220 while the bar
+creeps by 0.0015: the follow-up factor is 3. -/
 theorem Example.series_applied : (3 / 2000 : ℝ)
     = (1 + 160000 * 1 * 4 / (160000 * 2 * 1)) * (300 - 220) / 160000 :=
   series_follow_up (L₁ := 1) (L₂ := 4) (F₁ := 1) (F₂ := 2) (E := 160000) (E₂ := 160000)

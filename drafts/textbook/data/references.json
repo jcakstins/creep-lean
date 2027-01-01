@@ -1351,5 +1351,213 @@
   "volume": "149",
   "pages": "19–28",
   "doi": "10.1016/j.actamat.2018.02.001"
+ },
+ {
+  "key": "ainsworth-2006",
+  "authors": [
+   "R. A. Ainsworth"
+  ],
+  "year": 2006,
+  "title": "R5 procedures for assessing structural integrity of components under creep and creep–fatigue conditions",
+  "journal": "International Materials Reviews",
+  "volume": "51",
+  "pages": "107–126",
+  "doi": "10.1179/174328006X79463"
+ },
+ {
+  "key": "hughes-2019",
+  "authors": [
+   "D. G. J. Hughes",
+   "M. Chevalier",
+   "D. W. Dean"
+  ],
+  "year": 2019,
+  "title": "Recent developments in the R5 procedures for assessing the high temperature response of structures",
+  "journal": "Proceedings of the ASME 2019 Pressure Vessels & Piping Conference"
+ },
+ {
+  "key": "hales-1994",
+  "authors": [
+   "R. Hales"
+  ],
+  "year": 1994,
+  "title": "The role of cavity growth mechanisms in determining creep-rupture under multiaxial stresses",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "17",
+  "pages": "579–591"
+ },
+ {
+  "key": "spindler-2004",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2004,
+  "title": "The multiaxial creep ductility of austenitic stainless steels",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "27",
+  "pages": "273–281",
+  "doi": "10.1111/j.1460-2695.2004.00732.x"
+ },
+ {
+  "key": "spindler-2006",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2006,
+  "title": "An improved method to calculate the creep-fatigue endurance of Type 316H stainless steel",
+  "journal": "Materials for Advanced Power Engineering 2006: Proceedings of the 8th Liège Conference, Part III",
+  "volume": "53",
+  "pages": "1673–1682",
+  "publisher": "Forschungszentrum Jülich",
+  "url": "https://www.osti.gov/etdeweb/biblio/20910531"
+ },
+ {
+  "key": "spindler-2007",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2007,
+  "title": "An improved method for calculation of creep damage during creep–fatigue cycling",
+  "journal": "Materials Science and Technology",
+  "volume": "23",
+  "pages": "1461–1470",
+  "doi": "10.1179/174328407X243924"
+ },
+ {
+  "key": "robinson-1955",
+  "authors": [
+   "E. L. Robinson"
+  ],
+  "year": 1955,
+  "title": "Steam-Piping Design to Minimize Creep Concentrations",
+  "journal": "Transactions of the American Society of Mechanical Engineers",
+  "volume": "77",
+  "pages": "1147–1158",
+  "doi": "10.1115/1.4014623"
+ },
+ {
+  "key": "boyle-1987",
+  "authors": [
+   "J. T. Boyle",
+   "K. Nakamura"
+  ],
+  "year": 1987,
+  "title": "The assessment of elastic follow-up in high temperature piping systems—Overall survey and theoretical aspects",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "29",
+  "pages": "167–194",
+  "doi": "10.1016/0308-0161(87)90049-4"
+ },
+ {
+  "key": "wen-2016",
+  "authors": [
+   "J.-F. Wen",
+   "S.-T. Tu",
+   "F.-Z. Xuan",
+   "X.-W. Zhang",
+   "X.-L. Gao"
+  ],
+  "year": 2016,
+  "title": "Effects of stress level and stress state on creep ductility: evaluation of different models",
+  "journal": "Journal of Materials Science & Technology",
+  "doi": "10.1016/j.jmst.2016.02.014",
+  "note": "Read in the article in press"
+ },
+ {
+  "key": "quintero-2016",
+  "authors": [
+   "H. Quintero",
+   "A. Mehmanparast"
+  ],
+  "year": 2016,
+  "title": "Prediction of creep crack initiation behaviour in 316H stainless steel using stress dependent creep ductility",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "97–98",
+  "pages": "101–115"
+ },
+ {
+  "key": "wang-2016",
+  "authors": [
+   "Y. Q. Wang",
+   "M. W. Spindler",
+   "C. E. Truman",
+   "D. J. Smith"
+  ],
+  "year": 2016,
+  "title": "Critical analysis of the prediction of stress relaxation from forward creep of Type 316H austenitic stainless steel",
+  "journal": "Materials & Design",
+  "volume": "95",
+  "pages": "656–668",
+  "doi": "10.1016/j.matdes.2016.01.118"
+ },
+ {
+  "key": "wang-2018",
+  "authors": [
+   "Y. Q. Wang",
+   "H. E. Coules",
+   "C. E. Truman",
+   "D. J. Smith"
+  ],
+  "year": 2018,
+  "title": "Effect of elastic follow-up and ageing on the creep of an austenitic stainless steel",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "135",
+  "pages": "219–232",
+  "doi": "10.1016/j.ijsolstr.2017.11.022",
+  "note": "Read in the open preprint UKAEA-CCFE-PR(18)9"
+ },
+ {
+  "key": "coules-2020",
+  "authors": [
+   "H. E. Coules",
+   "S. O. Nneji",
+   "J. A. James",
+   "S. Kabra",
+   "J. N. Hu",
+   "Y. Wang"
+  ],
+  "year": 2020,
+  "title": "Full-tensor measurement of multiaxial creep stress relaxation in Type 316H stainless steel",
+  "number": "UKAEA-CCFE-PR(20)132",
+  "publisher": "United Kingdom Atomic Energy Authority",
+  "url": "https://scientific-publications.ukaea.uk/wp-content/uploads/UKAEA-CCFE-PR20132.PDF"
+ },
+ {
+  "key": "walter-1998",
+  "authors": [
+   "W. Walter"
+  ],
+  "year": 1998,
+  "title": "Ordinary Differential Equations",
+  "publisher": "Springer",
+  "doi": "10.1007/978-1-4612-0601-9"
+ },
+ {
+  "key": "bradford-2015a",
+  "authors": [
+   "R. Bradford"
+  ],
+  "year": 2015,
+  "title": "Application of probabilistic assessments to the lifetime management of nuclear boilers in the creep regime",
+  "journal": "Transactions of the 23rd International Conference on Structural Mechanics in Reactor Technology (SMiRT-23), Division II",
+  "url": "http://rickbradford.co.uk/SMiRT-23_Paper.pdf"
+ },
+ {
+  "key": "bradford-2015b",
+  "authors": [
+   "R. A. W. Bradford"
+  ],
+  "year": 2015,
+  "title": "Tutorial Session 31 (T73S04: R5V2/3): Materials Data Requirements",
+  "url": "http://rickbradford.co.uk/T73S04TutorialNotes31.pdf"
+ },
+ {
+  "key": "bradford-2014",
+  "authors": [
+   "R. A. W. Bradford"
+  ],
+  "year": 2014,
+  "title": "Tutorial Session 23: T73S06 (Creep Rupture / R5V6): Creep Mechanisms",
+  "url": "http://rickbradford.co.uk/T73S06TutorialNotes23.pdf"
  }
 ]

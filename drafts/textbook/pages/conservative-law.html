@@ -1,0 +1,185 @@
+<!-- known: d -->
+<p class="lead">The creep rate of a steel scatters from cast to cast. An assessment of a dwell takes one end of the scatter band and needs to know which one gives the greater damage. This page proves that the answer depends on how the ductility depends on the creep rate and the stress, that tests on one cast cannot decide it under Norton creep, and that a mean stress that does not relax changes it.</p>
+
+<h2>Gain and loss</h2>
+<p>A dwell with the length $\dwelltime$ starts at the stress $\startstress$ and ends at $\finalstress$. The creep law is Norton creep $\rate=\norton\sigma^n$, the follow-up factor $\followup$ is constant, there is no primary stress, and the ductility is the power law</p>
+<eq id="e1">\ductility=\ductilityfactor\;(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
+<p>The scatter of the creep rate is expressed by the creep coefficient $\norton$ alone. All other quantities are the same for the whole band. The damage rate is $\damagerate=\rate/\ductility$, and the damage $\dwelldamage$ of the dwell is its integral over the time ([[^damage-maximum]]).</p>
+<symbols>
+dwelltime
+startstress
+finalstress
+sigma
+t
+rate
+norton
+n
+followup
+ductility | Here at the present creep rate and stress
+ductilityfactor
+ductilityrate
+ductilitystress
+damagerate
+dwelldamage
+damagerateexponent
+E | For a multiaxial stress state the equivalent modulus
+</symbols>
+<div class="statement" id="sensitivity"><h3>Theorem: derivative with respect to the creep coefficient</h3><status kind="proved" by="Part1.nortonSmdeDamage_hasDerivAt_A"></status>
+<p>Let $n\gt1$, let $E$, $\norton$, $\startstress$, $\ductilityfactor$ and the constant $\followup$ be positive, $\dwelltime\ge0$, and let [[:e1]] hold without shelves and without a primary stress. Then</p>
+<eq id="e2">\norton\,\frac{\pd\dwelldamage}{\pd\norton}=\dwelltime\,\damagerate(\finalstress)-\ductilityrate\,\dwelldamage</eq>
+<p>Here $\damagerate(\finalstress)$ is the damage rate at the end of the dwell.</p></div>
+<p><b>Idea.</b> A creep coefficient that is higher by 1 % runs the same stress history 1 % faster. The dwell covers a little more of this history, and every part of it is passed at a higher ductility.</p>
+<ol class="proof">
+<li><h4>One history</h4><p>The stress of a Norton dwell depends on $\norton$ and $t$ only through the product $u=\norton\,t$ ([[^elastic-follow-up]]). Let $S(u)$ be the stress as a function of $u$.</p></li>
+<li><h4>Damage in the new variable</h4><p>The damage rate is $\norton^{1-\ductilityrate}\sigma^{\,\damagerateexponent}/\ductilityfactor$ with $\damagerateexponent=n(1-\ductilityrate)+\ductilitystress$. With $\dd t=\dd u/\norton$</p><eq id="e3">\dwelldamage=\frac{\norton^{-\ductilityrate}}{\ductilityfactor}\int_0^{\norton\dwelltime}S(u)^{\,\damagerateexponent}\,\dd u</eq></li>
+<li><h4>Product rule</h4><p>The derivative of the factor in front gives $-\ductilityrate\dwelldamage/\norton$. The derivative of the upper limit gives</p><eq>\frac{\norton^{-\ductilityrate}}{\ductilityfactor}\,\dwelltime\,S(\norton\dwelltime)^{\,\damagerateexponent}=\frac{\dwelltime\,\damagerate(\finalstress)}{\norton}</eq><p>because $S$ is continuous and $S(\norton\dwelltime)=\finalstress$. The sum times $\norton$ is [[:e2]].</p></li>
+</ol>
+<symbols>
+$u$ | time multiplied by the creep coefficient | 1/MPa$^n$
+$S(u)$ | stress of the dwell as a function of $u$. It does not depend on $\norton$ | MPa
+</symbols>
+<lean name="Part1.nortonSmdeDamage_hasDerivAt_A"></lean>
+<details class="more"><summary>Definitions in Lean: ductility and damage</summary>
+<lean name="Part1.smde"></lean>
+<lean name="Part1.norton"></lean>
+<lean name="Part1.nortonRelax"></lean>
+<lean name="Part1.nortonSmdeDamage"></lean>
+<lean name="Part1.damageRate"></lean>
+</details>
+<figure data-figure="sensitivity-terms"></figure>
+<p>In a short dwell the damage rate hardly changes, the gain is about equal to the damage, and the loss is only the part $\ductilityrate$ of it. The damage increases with $\norton$. In a long dwell the damage rate at the end is small, and the loss is larger.</p>
+
+<h2>Three cases</h2>
+<div class="statement" id="types"><h3>Theorem: conservative end of a scatter band</h3><status kind="proved" by="Part1.nortonSmdeDamage_mono_A Part1.nortonSmdeDamage_anti_A Part1.band_worst_iff"></status>
+<p>Let the conditions of the derivative hold.</p>
+<ol>
+<li><b>Ductility that does not increase with the creep rate</b>, $\ductilityrate\le0$. The damage never decreases when $\norton$ increases. The highest creep coefficient is conservative. The case $\ductilityrate=0$ is a ductility that depends on the stress only.</li>
+<li><b>Ductility that increases at least in proportion to the creep rate</b>, $\ductilityrate\ge1$, and $\damagerateexponent\ge0$. The damage never increases when $\norton$ increases. The lowest creep coefficient is conservative. The case $\ductilityrate=1$ is a damage rate that depends on the stress only.</li>
+<li><b>Between the two</b>, $0\lt\ductilityrate\lt1$, with $\ductilitystress\ge0$ and $\dwelltime\gt0$. Let $\worstratio$ be the relaxation ratio of the greatest damage ([[^damage-maximum]]). In a band from $\norton_1\gt0$ to $\norton_2\gt\norton_1$ the greatest damage is at $\norton_2$ exactly if the dwell with $\norton_2$ ends at $\finalstress\ge\worstratio\startstress$. It is at $\norton_1$ exactly if the dwell with $\norton_1$ ends at $\finalstress\le\worstratio\startstress$. Otherwise it is inside the band.</li>
+</ol></div>
+<symbols>
+worstratio
+$\norton_1,\ \norton_2$ | lowest and highest creep coefficient of the band | 1/(h MPa$^n$)
+</symbols>
+<p><b>Idea.</b> The first two cases follow from the signs in [[:e2]]. The third follows from the only maximum of the damage.</p>
+<ol class="proof">
+<li><h4>First case</h4><p>The damage and the damage rate are not negative. For $\ductilityrate\le0$ neither term on the right side of [[:e2]] is negative.</p></li>
+<li><h4>Second case</h4><p>For $\damagerateexponent\ge0$ the damage rate does not increase while the stress falls. It is smallest at the end, so $\dwelltime\,\damagerate(\finalstress)\le\dwelldamage$. Then</p><eq>\norton\,\frac{\pd\dwelldamage}{\pd\norton}\le(1-\ductilityrate)\,\dwelldamage\le0</eq><p>since $\ductilityrate\ge1$.</p></li>
+<li><h4>Third case</h4><p>The damage increases with $\norton$ up to the value at which $\finalstress=\worstratio\startstress$ and decreases beyond it. A higher $\norton$ gives a lower $\finalstress$. If the dwell with $\norton_2$ ends at or above $\worstratio\startstress$, the whole band lies on the increasing side. If the dwell with $\norton_1$ ends at or below it, the whole band lies on the decreasing side. Otherwise the maximum is inside.</p></li>
+</ol>
+<lean name="Part1.nortonSmdeDamage_mono_A"></lean>
+<lean name="Part1.nortonSmdeDamage_anti_A"></lean>
+<lean name="Part1.band_worst_iff"></lean>
+<figure data-figure="three-ductilities"></figure>
+<h3>General creep laws</h3><status kind="proved" by="Part1.dwellDamage_mono_creepRate_of_stressOnly Part1.floor_dwellDamage_mono_creepRate_of_stressOnly Part1.integral_mono_of_slower_law"></status>
+<p>The first two cases do not need Norton creep. Let $E$ and the constant $\followup$ be positive, $\startstress\ge0$ and $\dwelltime\ge0$.</p>
+<ul>
+<li>Let the creep rate be $k\,\creeplaw(\sigma)$ with $k\gt0$, where $\creeplaw$ does not decrease and is zero at zero stress, and let the ductility be a positive and continuous function of the stress only. Then a larger factor $k$ never gives less damage. With a primary stress $\primarystress\le\startstress$ the same holds if $\creeplaw(\primarystress)\ge0$.</li>
+<li>Let two creep laws not decrease with the stress and be zero at zero stress, and let the second give at most the creep rate of the first at every stress of its own dwell. Then the dwell with the second law has at every time at least the stress of the first. If the damage rate is the same function of the stress for both laws and does not decrease with the stress, the second law, with the lower creep rate, gives at least as much damage.</li>
+</ul>
+<symbols>
+$k$ | factor of the creep rate, the same at all stresses | none
+creeplaw
+primarystress
+</symbols>
+<p>The second statement needs no primary stress. In Lean <code>h</code> is the damage rate as a function of the stress.</p>
+<lean name="Part1.dwellDamage_mono_creepRate_of_stressOnly"></lean>
+<lean name="Part1.floor_dwellDamage_mono_creepRate_of_stressOnly"></lean>
+<lean name="Part1.integral_mono_of_slower_law"></lean>
+<details class="more"><summary>Definitions in Lean: dwell with and without a primary stress</summary>
+<lean name="Part1.IsDwell"></lean>
+<lean name="Part1.IsFloorDwell"></lean>
+<lean name="Part1.dwellDamage"></lean>
+</details>
+
+<h2>Tests on one cast</h2>
+<div class="statement" id="onecast"><h3>Theorem: equal damage from different models of the ductility</h3><status kind="proved" by="Part1.nortonSmdeDamage_eq_of_same_exponent"></status>
+<p>Let the conditions of the derivative hold for two ductilities of the form [[:e1]], one with $\ductilityfactor$, $\ductilityrate$, $\ductilitystress$ and one with $\ductilityfactor'$, $\ductilityrate'$, $\ductilitystress'$. If</p>
+<eq id="e4">\begin{aligned}\ductilitystress-n\,\ductilityrate&=\ductilitystress'-n\,\ductilityrate',\\ \ductilityfactor\,\norton^{\ductilityrate}&=\ductilityfactor'\,\norton^{\ductilityrate'}\end{aligned}</eq>
+<p>both give the same damage for every $\startstress$, $\followup$ and $\dwelltime$.</p></div>
+<symbols>
+$\ductilityfactor'$ | factor of the second ductility | h$^{\ductilityrate'}$ MPa$^{\ductilitystress'}$
+$\ductilityrate',\ \ductilitystress'$ | exponents of the second ductility | none
+</symbols>
+<ol class="proof">
+<li><h4>Ductility along the dwell</h4><p>Under Norton creep with one $\norton$ the ductility is a function of the stress alone:</p><eq>\ductility=\ductilityfactor\,\norton^{\ductilityrate}\,\sigma^{\,n\ductilityrate-\ductilitystress}</eq></li>
+<li><h4>Equal functions</h4><p>By [[:e4]] this function is the same for both models at every stress. The stress history does not depend on the ductility. The damage is therefore the same.</p></li>
+</ol>
+<lean name="Part1.nortonSmdeDamage_eq_of_same_exponent"></lean>
+<p>Tests on one cast that follows Norton creep determine only the two combinations in [[:e4]]. They fit a ductility that depends on the stress only, one that depends on the creep rate only, and a damage rate that depends on the stress only equally well. For another cast with another $\norton$ the three models differ, and they have different conservative ends. To separate them, casts with different creep rates have to be tested at the same stress. Primary creep also gives different creep rates at one stress, so that tests with much primary creep can contain some of this information.</p>
+<p>Published descriptions of austenitic steels use several forms. Ductility against creep rate is the classical one ([[@hales-1994]]). The stress-modified form has both exponents ([[@spindler-2006]], [[@spindler-2007]]). With the time-fraction rule the damage rate depends on the stress alone ([[@wen-2016]]), which is the third form.</p>
+
+<h2>Mean stress that does not relax</h2>
+<p>The ductility is lower if the mean stress is tensile, because cavities grow faster. A multiaxial factor describes this. The form used here is exponential ([[@spindler-2004]]):</p>
+<eq id="e5">\exp\Bigl[\alpha\Bigl(1-\frac{\sigma_{\mathrm I}}{\mises}\Bigr)+\beta\Bigl(\frac12-\frac{3\,\sigma_{\mathrm m}}{2\,\mises}\Bigr)\Bigr]</eq>
+<p>It is 1 in uniaxial tension. Creep relaxes the equivalent stress. It does not relax the part of the mean stress that the surrounding material maintains, for instance below a surface or near a weld. Let the directions and the ratios of the deviatoric stresses stay constant, and let the mean stress be a constant multiple of $\mises$ plus a constant part $\sigma_{\mathrm H}\ge0$. The product of [[:e1]] and [[:e5]] is then</p>
+<eq id="e6">\begin{aligned}\ductility&=\ductilityfactor\,(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}\,\euler^{-\heldratio\,\startstress/\sigma},\\ \heldratio&=\Bigl(\alpha+\frac{3\beta}{2}\Bigr)\frac{\sigma_{\mathrm H}}{\startstress}\end{aligned}</eq>
+<p>with $\sigma$ for the equivalent stress. All constant factors of [[:e5]] are contained in $\ductilityfactor$. <status kind="proved" by="Part1.smde_mul_multiaxialFactor"></status></p>
+<symbols>
+mises
+$\sigma_{\mathrm I}$ | largest principal stress | MPa
+$\sigma_{\mathrm m}$ | mean stress: one third of the sum of the principal stresses | MPa
+$\sigma_{\mathrm H}$ | part of the mean stress that stays constant during the dwell | MPa
+$\alpha,\ \beta$ | constants of the multiaxial factor, material data | none
+heldratio
+criticalheld
+euler
+</symbols>
+<lean name="Part1.smde_mul_multiaxialFactor"></lean>
+<details class="more"><summary>Definitions in Lean: equivalent stress, multiaxial factor and ductility with a held mean stress</summary>
+<p><code>c</code> is the product $\heldratio\,\startstress$.</p>
+<lean name="Part1.vonMises"></lean>
+<lean name="Part1.multiaxialFactor"></lean>
+<lean name="Part1.smdeConstrained"></lean>
+</details>
+<div class="statement" id="held"><h3>Theorem: dwell with a held mean stress</h3><status kind="proved" by="Part1.nortonConstrainedDamage_strictMono_A Part1.nortonConstrainedDamage_unbounded Part1.critical_constraint"></status>
+<p>Let $n\gt1$, let $E$, $\startstress$, $\dwelltime$, $\ductilityfactor$ and the constant $\followup$ be positive, let the creep law be Norton creep without a primary stress, and let the ductility be [[:e6]] without shelves.</p>
+<ol>
+<li>If $\ductilityrate\lt1$, $\heldratio\ge0$ and $\heldratio\ge1+\ductilitystress-\ductilityrate$, the damage increases with $\norton$ for all $\norton\gt0$.</li>
+<li>If $\ductilityrate\le1$ and $\heldratio\gt0$, the damage exceeds every number for some $\norton$. It has no upper bound.</li>
+<li>If $0\lt\ductilityrate\lt1$ and $\ductilitystress\ge0$, a critical value $\criticalheld$ exists with $0\lt\criticalheld\le1+\ductilitystress-\ductilityrate$. It depends only on $n$, $\ductilityrate$ and $\ductilitystress$. For $\heldratio\ge0$ the damage never decreases with $\norton$ exactly if $\heldratio\ge\criticalheld$.</li>
+</ol></div>
+<p><b>Idea.</b> The further the stress relaxes, the larger is the ratio of the mean stress to it, and the lower is the ductility. A high creep coefficient brings the dwell to the states of lowest ductility.</p>
+<ol class="proof">
+<li><h4>Damage as an integral</h4><p>The stress history is that without the multiaxial factor. With $\sigma=\startstress\,z$ and $\damagepower=1+\ductilitystress-n\ductilityrate$ the integral over the stress gives, with a factor $C$ that does not contain $\norton$,</p><eq>\begin{aligned}\dwelldamage&=C\,\norton^{-\ductilityrate}J(\relaxationratio),\\ J(\relaxationratio)&=\int_{\relaxationratio}^{1}z^{\,\damagepower-1}\,\euler^{\heldratio/z}\,\dd z\end{aligned}</eq></li>
+<li><h4>Sign of the derivative</h4><p>From $\relaxationratio^{\,1-n}=1+(n-1)E\norton\startstress^{\,n-1}\dwelltime/\followup$ follows $\pd\relaxationratio/\pd\norton=-\relaxationratio(1-\relaxationratio^{\,n-1})/((n-1)\norton)$. The derivative of the damage is a positive factor times</p><eq id="e7">g(\relaxationratio)=\relaxationratio^{\,\damagepower}\,\euler^{\heldratio/\relaxationratio}\,(1-\relaxationratio^{\,n-1})-\ductilityrate\,(n-1)\,J(\relaxationratio)</eq></li>
+<li><h4>First statement</h4><p>$g(1)=0$. The derivative $g'(\relaxationratio)$ is $\relaxationratio^{\,\damagepower-2}\,\euler^{\heldratio/\relaxationratio}$ times</p><eq>\begin{aligned}&(1-\relaxationratio^{\,n-1})\bigl[(1+\ductilitystress-\ductilityrate)\,\relaxationratio-\heldratio\bigr]\\ &\quad-(n-1)(1-\ductilityrate)\,\relaxationratio^{\,n}\end{aligned}</eq><p>For $0\lt\relaxationratio\lt1$ and $\heldratio\ge1+\ductilitystress-\ductilityrate$, $\heldratio\ge0$, the bracket is not positive. The last term is negative because $\ductilityrate\lt1$. Thus $g$ decreases towards $g(1)=0$ and is positive before it.</p></li>
+<li><h4>Second statement</h4><p>In the variable $u=\norton t$ the damage is $\norton^{-\ductilityrate}/\ductilityfactor$ times the integral of $S^{\,\damagerateexponent}\euler^{\heldratio\startstress/S}$ up to $\norton\dwelltime$. Since $S\to0$ and $\heldratio\gt0$, the integrand exceeds every number. From some $u$ on it is above $2M$, and for a large $\norton$ half of the range lies there. The damage is then at least $\norton^{1-\ductilityrate}M\dwelltime/\ductilityfactor$. Since $\ductilityrate\le1$, it exceeds every number if $M$ is chosen large.</p></li>
+<li><h4>Third statement</h4><p>The damage never decreases exactly if $g\ge0$ for all $\relaxationratio$ between 0 and 1. Divide $g$ by $\euler^{\heldratio/\relaxationratio}$. The second term becomes the integral of $z^{\,\damagepower-1}\euler^{-\heldratio(1/\relaxationratio-1/z)}$, which does not increase with $\heldratio$. The values of $\heldratio$ with $g\ge0$ therefore form an interval without an upper end, and it is closed because the expression is continuous in $\heldratio$. It contains $1+\ductilitystress-\ductilityrate$ by the first statement. It does not contain 0, because without a held mean stress the damage has a maximum and decreases beyond it ([[^damage-maximum]]). Its lower end is $\criticalheld$.</p></li>
+</ol>
+<symbols>
+relaxationratio
+damagepower
+$z$ | stress divided by the stress at the start, as the variable of integration | none
+$C$ | factor of the damage without $\norton$: $\followup\startstress^{\,\damagepower}/(E\,\ductilityfactor)$ | (1/(h MPa$^n$))$^{\ductilityrate}$
+$J(\relaxationratio)$ | integral over the relative stress | none
+$g$ | function with the sign of the derivative of the damage with respect to $\norton$ | none
+$M$ | any positive number | MPa$^{\damagerateexponent}$
+</symbols>
+<lean name="Part1.nortonConstrainedDamage_strictMono_A"></lean>
+<lean name="Part1.nortonConstrainedDamage_unbounded"></lean>
+<lean name="Part1.critical_constraint"></lean>
+<details class="more"><summary>Definition in Lean: damage with a held mean stress</summary>
+<lean name="Part1.nortonConstrainedDamage"></lean>
+</details>
+<figure data-figure="held-stress"></figure>
+<h3>Size of the critical value</h3><status kind="computed"></status>
+<p>For $n=8.2$, $\ductilityrate=0.28$ and $\ductilitystress=0$ the critical held ratio is 0.198, and the theorem guarantees only that it is at most 0.72. With the constants that [[@spindler-2004()]] recommends where the ductility depends on the creep rate, $\alpha+3\beta/2=3.94$. The critical held mean stress is then 5 % of the stress at the start. In uniaxial tension the mean stress is one third of the stress. A small part of the mean stress that does not relax is thus sufficient to make the highest creep coefficient conservative for these exponents. For the stress-modified ductility of one cast, $n=6.1$, $\ductilityrate=0.84$ and $\ductilitystress=4.3$, the critical ratio is 3.1, and the corresponding held mean stress is 79 % of the stress at the start.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Only the creep coefficient scatters. If casts with a high creep rate also have another $\ductilityfactor$ or other exponents, the statements do not apply.</li>
+<li>The case $0\lt\ductilityrate\lt1$ is proved for Norton creep without a primary stress and without shelves. On a shelf a higher creep rate gives no higher ductility, which reduces the loss term.</li>
+<li>Strain hardening is not contained in the creep laws of this page.</li>
+<li>The held mean stress is a given constant. Its size requires a stress analysis of the component.</li>
+</ul>
+
+<h2>Exercises</h2>
+<p><b>1.</b> A cast of Type 316H steel has the creep coefficient $\norton$ and $n=8.2$. Its ductility is described by $\ductilityrate=0.28$ and $\ductilitystress=0$. Which $\ductilitystress'$ and $\ductilityfactor'$ describe the same tests with a ductility that depends on the stress only?</p>
+<details class="more"><summary>Solution</summary>
+<p>With $\ductilityrate'=0$, [[:e4]] gives $\ductilitystress'=0-8.2\times0.28=-2.30$ and $\ductilityfactor'=\ductilityfactor\,\norton^{0.28}$. The ductility increases with the stress to the power 2.30. The cast is the same, but for a cast with a higher creep rate the second model gives no higher ductility at the same stress.</p></details>
+<p><b>2.</b> The ductility of a steel increases with the power 0.28 of the creep rate. Show that in a dwell in which the damage rate falls to less than 0.28 of its mean value, a higher creep coefficient reduces the damage. Which conditions are used?</p>
+<details class="more"><summary>Solution</summary>
+<p>The mean damage rate is $\dwelldamage/\dwelltime$. If $\damagerate(\finalstress)\lt0.28\,\dwelldamage/\dwelltime$, the right side of [[:e2]] is negative. This uses Norton creep with $n\gt1$, a constant $\followup$, no primary stress, a power law without shelves, and a scatter of $\norton$ alone. The statement is about a small change of $\norton$.</p></details>
+<h2>References</h2>
+<references></references>

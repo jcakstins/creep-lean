@@ -200,7 +200,7 @@
        "slug": "conservative-law",
        "title": "Conservative choice of the creep law",
        "short": "Conservative creep law",
-       "about": "Three types of ductility model, and the limit of the creep strain under a non-relaxing mean stress"
+       "about": "Three types of ductility model, tests on one cast, and a mean stress that does not relax"
       },
       {
        "slug": "follow-up-factor",
