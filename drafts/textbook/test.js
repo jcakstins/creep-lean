@@ -1,6 +1,6 @@
 // Tests of the build: node --test test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
-const { arrange, visible, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references"), { markup, spelledOut } = require("./lib/symbols");
+const { arrange, visible, proofLabels, open } = require("./lib/model"), { render, navigation, document } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references"), { markup, spelledOut } = require("./lib/symbols");
 
 const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
 const part = (title, ...chapters) => ({ title, about: "about", chapters });
@@ -303,6 +303,20 @@ test("rules: a quantity of two pages stands in symbols.json, and every quantity 
   const faults = rules.sharedQuantities({ a: list("sigma", width), b: list(width) }, { sigma, n });
   assert.match(faults[0], /is defined on a and b: give it a name/);
   assert.match(faults[1], /no page uses n/);
+});
+
+test("a page gets the solver only if one of its graphs calls it", () => {
+  const graph = (name, text) => `Book.figure("${name}", { draw: () => ${text} });`, page = (name) => `<figure data-figure="${name}"></figure>`;
+  const { model, folder } = small([part("One", chapter("a", "b"))], { a: page("f"), b: page("g") }, { "f.js": graph("f", "Book.solve(rates, [1], [0, 1])"), "g.js": graph("g", "0") });
+  const solver = '<script src="book.js"></script>\n<script src="solve.js"></script>\n<script src="graphs/f.js"></script>';
+  assert.ok(document(model, "a", folder).includes(solver) && !document(model, "b", folder).includes("solve.js"));
+});
+
+test("rules: a page opens quickly, with its scripts and data", () => {
+  const faults = (page, script) => rules.pagesOpenQuickly(`${"x".repeat(page)}<script src="a.js"></script>`, () => script);
+  assert.deepEqual(faults(1000, 1000), []);
+  assert.match(faults(2e6, 0)[0], /the page has 2000 kB/);
+  assert.match(faults(0, 4e5)[0], /scripts and data have 400 kB/);
 });
 
 test("the text that a review is sealed to changes with a meaning and not with a symbol", () => {

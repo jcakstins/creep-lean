@@ -82,6 +82,7 @@ async function main(asked) {
   faults.push(...slugs.filter((s) => !text[s]).map((s) => `${s}: the page is not built`));
 
   const built = slugs.filter((s) => text[s]);
+  for (const slug of built) faults.push(...rules.pagesOpenQuickly(text[slug], (file) => fs.statSync(path.join(SITE, file)).size).map((t) => `${slug}: ${t}`));
   const checked = await onEachPage(built, (b) => b.newPage(), (tab, slug) => checkPage(tab, slug, model, places));
   const still = await onEachPage(built, async (b) => (await b.newContext({ javaScriptEnabled: false })).newPage(), async (tab, slug) => {
     await tab.goto(address(slug));

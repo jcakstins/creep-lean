@@ -99,6 +99,9 @@ command extracts from the files of the drafts (say in the caption where the data
 `a.curve(f, {colour, dash, width, from, to})`, `a.line(points, …)`, `a.area(points, …)`, `a.point(x, y, {colour, open, size, title})`, `a.error(x, y, e)`, `a.across(y)`, `a.up(x)`,
 `a.label(x, y, text, {dx, dy, at, bold})`; for diagrams `g.raw(svg)`, `g.arrow(x1, y1, x2, y2, {colour})`, `g.dot`, `g.text(x, y, text)`, `g.width`, `g.height`.
 Labels use `[[$name]]` for a quantity, and `*italic*`, `_{sub}`, `^{super}` and `@` for ε with a dot. Colours: blue, red, ink, soft, gold, violet, bg, wash. Ticks: `Book.ticks(1, 2, 5)`, `Book.decades(-3, 3)`.
+A model that a page calculates itself uses `Book.solve(f, start, times)`, the values of the solution of y′ = f(t, y) at the given times (`lib/solve.js`).
+Use it only for models of a few equations: a new position of a slider has to be drawn within about 50 ms. Larger calculations are stored in `data/` by a
+program. `check.js` reports a page above 1.5 MB, or above 300 kB of scripts and data. The caption says what the page calculates and with which equations.
 Width is about 820 px on a screen and 358 px on a phone: place labels so that they do not collide in either. Axis labels at most 44 characters.
 
 ## Commands

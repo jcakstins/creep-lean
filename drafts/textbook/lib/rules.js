@@ -109,4 +109,14 @@ function citationsAreNotTyped(source, works) {
   });
 }
 
-module.exports = { symbolsAreDefined, quantitiesAreNamed, symbolsAreUnique, graphsNameQuantities, sharedQuantities, statementsAreLabelled, numbersAreNotTyped, citationsAreNotTyped };
+/** A page opens without a delay on a phone: at most 1.5 MB with its formulas, and 300 kB of scripts and data. `size` gives the bytes of a file. */
+function pagesOpenQuickly(html, size) {
+  const sum = (sizes) => sizes.reduce((a, b) => a + b, 0), kB = (bytes) => `${Math.round(bytes / 1000)} kB`;
+  const data = [...html.matchAll(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1].length), files = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => size(m[1]));
+  const page = Buffer.byteLength(html), scripts = sum([...data, ...files]), faults = [];
+  if (page > 1.5e6) faults.push(`the page has ${kB(page)}, more than 1500 kB: divide it`);
+  if (scripts > 3e5) faults.push(`its scripts and data have ${kB(scripts)}, more than 300 kB: store fewer points`);
+  return faults;
+}
+
+module.exports = { pagesOpenQuickly, symbolsAreDefined, quantitiesAreNamed, symbolsAreUnique, graphsNameQuantities, sharedQuantities, statementsAreLabelled, numbersAreNotTyped, citationsAreNotTyped };

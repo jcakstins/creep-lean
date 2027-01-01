@@ -191,7 +191,8 @@ function document(model, slug, repository) {
     if (!model.figures[name]) throw new Error(`no figure ${name} in graphs/`);
     return model.figures[name].file;
   }))];
-  const data = [...new Set(scripts.flatMap((f) => [...model.read(`graphs/${f}`).matchAll(/Book\.data\("([^"]+)"\)/g)].map((m) => m[1])))];
+  const code = scripts.map((f) => model.read(`graphs/${f}`)), libraries = ["book.js", ...(code.some((text) => text.includes("Book.solve(")) ? ["solve.js"] : [])];
+  const data = [...new Set(code.flatMap((text) => [...text.matchAll(/Book\.data\("([^"]+)"\)/g)].map((m) => m[1])))];
   const path = [`<a href="${book.front.slug}.html">Contents</a>`];
   if (page.chapter && page.chapter.slug !== slug) path.push(`<a href="${page.chapter.slug}.html">${page.chapter.title}</a>`);
   const turn = (p, word) => (p ? `<a href="${p.slug}.html"><small>${word}</small>${p.title}</a>` : "");
@@ -214,7 +215,7 @@ ${inner}
 </main></div>
 ${data.map((n) => `<script type="application/json" id="data-${n}">${model.read(`data/${n}.json`).replace(/</g, "\\u003c")}</script>`).join("\n")}
 <script>${OPEN_TARGET}</script>
-${scripts.length ? `<script src="book.js"></script>\n${scripts.map((f) => `<script src="graphs/${f}"></script>`).join("\n")}\n<script>Book.start()</script>` : ""}
+${scripts.length ? `${[...libraries, ...scripts.map((f) => `graphs/${f}`)].map((f) => `<script src="${f}"></script>`).join("\n")}\n<script>Book.start()</script>` : ""}
 </body></html>`;
 }
 
