@@ -44,32 +44,32 @@ meanstress | Constant in time
 
 <h2>Damage rate in steady creep</h2>
 <p>Creep damage is the creep strain divided by the ductility, added up over time. This is the method of ductility exhaustion ([[@ainsworth-2006]]). If the ductility depends on stress and creep rate, the damage rate of slice $i$ is</p>
-<eq id="damage">\dot\creepdamage_i=\frac{\rate_i}{\ductility(\rate_i,\sigma_i)}</eq>
+<eq id="damage">\dot\damage_i=\frac{\rate_i}{\ductility(\rate_i,\sigma_i)}</eq>
 <p>For Type 316H steel a ductility of the following form was fitted to creep tests ([[@spindler-2006]]):</p>
-<eq id="ductility">\ductility=C_{\mathrm f}\,(\rate)^{n_1}\,\sigma^{-m_1}</eq>
+<eq id="ductility">\ductility=\ductilityfactor\,(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
 <status kind="assumed">Assumption, with source. Fitted to another cast at 570 to 700 °C, without a layer</status>
 <symbols>
-creepdamage | $\dot\creepdamage_i$ is the damage rate of slice $i$, in 1/h
+damage | $\dot\damage_i$ is the damage rate of slice $i$, in 1/h
 ductility | Here a function of creep rate and stress
-$C_{\mathrm f}$ | constant of the ductility | MPa$^{m_1}$ h$^{n_1}$
-$n_1$ | exponent of the creep rate in the ductility, 0.84 in the source | none
-$m_1$ | exponent of the stress in the ductility, 4.3 in the source | none
+ductilityfactor
+ductilityrate | 0.84 in the source
+ductilitystress | 4.3 in the source
 </symbols>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part3.graded_section_against_uniform Part3.uniform_layer_damage_understates"></status>
-<p>Let a bulk carry a layer of slices, in steady creep under $\meanstress\gt0$. Let the conditions of Theorem 1 hold. Let the slices and the uniform layer have one ductility law [[:ductility]], with one constant $C_{\mathrm f}\gt0$ at every depth and with $m_1\ge0$. Then the damage rate of slice $i$ and that of the uniform layer, $\dot\creepdamage_{\mathrm U}$, are in the ratio</p>
-<eq id="ratio">\frac{\dot\creepdamage_i}{\dot\creepdamage_{\mathrm U}}=\Bigl(\frac{\steadystress_i}{\steadystress_{\mathrm U}}\Bigr)^{m_1}=\Bigl(\frac{\creepstrength_i}{\bar\creepstrength}\Bigr)^{m_1}</eq>
+<p>Let a bulk carry a layer of slices, in steady creep under $\meanstress\gt0$. Let the conditions of Theorem 1 hold. Let the slices and the uniform layer have one ductility law [[:ductility]], with one factor $\ductilityfactor\gt0$ at every depth and with $\ductilitystress\ge0$. Then the damage rate of slice $i$ and that of the uniform layer, $\dot\damage_{\mathrm U}$, are in the ratio</p>
+<eq id="ratio">\frac{\dot\damage_i}{\dot\damage_{\mathrm U}}=\Bigl(\frac{\steadystress_i}{\steadystress_{\mathrm U}}\Bigr)^{\ductilitystress}=\Bigl(\frac{\creepstrength_i}{\bar\creepstrength}\Bigr)^{\ductilitystress}</eq>
 <p>In the slice with the highest creep strength this ratio is at least 1.</p></div>
 <ol class="proof">
 <li><h4>Equal creep rates</h4>
 <p>In steady creep slice and uniform layer creep at the same rate $\steadyrate$ by Theorem 1. So the power of the creep rate in [[:ductility]] is the same for both.</p></li>
 <li><h4>Damage rate</h4>
 <p>Insertion of [[:ductility]] in [[:damage]]:</p>
-<eq>\dot\creepdamage_i=\frac{\steadyrate}{C_{\mathrm f}\,(\steadyrate)^{n_1}(\steadystress_i)^{-m_1}}=\frac{(\steadyrate)^{1-n_1}}{C_{\mathrm f}}\,(\steadystress_i)^{m_1}</eq>
+<eq>\dot\damage_i=\frac{\steadyrate}{\ductilityfactor\,(\steadyrate)^{\ductilityrate}(\steadystress_i)^{-\ductilitystress}}=\frac{(\steadyrate)^{1-\ductilityrate}}{\ductilityfactor}\,(\steadystress_i)^{\ductilitystress}</eq>
 <p>For the uniform layer $\steadystress_{\mathrm U}$ stands in place of $\steadystress_i$. In the ratio the first factor cancels. With [[:slice]] this is [[:ratio]].</p></li>
 <li><h4>Strongest slice</h4>
-<p>A mean is not larger than its largest member, so that $\creepstrength_i/\bar\creepstrength\ge1$ in this slice. Because $m_1\ge0$, the power is at least 1.</p></li>
+<p>A mean is not larger than its largest member, so that $\creepstrength_i/\bar\creepstrength\ge1$ in this slice. Because $\ductilitystress\ge0$, the power is at least 1.</p></li>
 </ol>
-<p>If the ductility does not depend on the stress, $m_1=0$ and the damage rates are equal, although the stresses are not. If the constant $C_{\mathrm f}$ is lower at the surface than in the uniform layer, the damage rate there is higher in proportion, and the theorem does not apply.</p>
+<p>If the ductility does not depend on the stress, $\ductilitystress=0$ and the damage rates are equal, although the stresses are not. If the factor $\ductilityfactor$ is lower at the surface than in the uniform layer, the damage rate there is higher in proportion, and the theorem does not apply.</p>
 <figure data-figure="graded-profile"></figure>
 <lean name="Part3.graded_section_against_uniform"></lean>
 <lean name="Part3.uniform_layer_damage_understates"></lean>
@@ -81,7 +81,7 @@ $m_1$ | exponent of the stress in the ductility, 4.3 in the source | none
 <ul>
 <li>The creep strength is taken in proportion to the hardness. There is no direct support for this. In one study, compression by 8 % raised the proof stress of Type 316H steel at 550 °C from 170 to about 257 MPa, but lowered its minimum creep rate at 300 MPa only by a factor of slightly more than 2 (read from a graph of [[@mehmanparast-2013()]]). With an exponent near 10 this is less than a tenth more creep strength. Hardening by deformation is not hardening by carbon, but the example shows that the proportionality cannot be presumed. A weaker dependence on hardness gives smaller factors.</li>
 <li>The shape of the profile was not available, only its ends.</li>
-<li>The exponent $m_1$ was fitted to another cast at higher temperatures, and the constant of the ductility is the same at every depth.</li>
+<li>The exponent $\ductilitystress$ was fitted to another cast at higher temperatures, and the factor of the ductility is the same at every depth.</li>
 </ul>
 <p>The factors hold in steady creep. Before it they are different: after elastic loading of slices with one modulus all slices have the same stress at the start.</p>
 
@@ -156,10 +156,10 @@ $j$ | second part, compared with part $i$ | none
 <tr><th>Result</th><th>Conditions</th><th>In Lean</th></tr>
 <tr><td>A uniform layer with the area mean of the Norton constants is never stronger than the layer with $\bar\creepstrength$.</td><td>Positive area fractions and Norton constants, one exponent $n\gt0$.</td><td><a href="#lean-Part2.mean_coefficient_understates"><code>mean_coefficient_understates</code></a></td></tr>
 <tr><td>In a solid round bar in steady creep the radial and the hoop stress are zero, so that the model of parallel slices is exact there. The creep law may change with the radius and may jump.</td><td>One axial creep rate at all radii, no change of volume, flow rule of Levy and Mises with a positive factor, equilibrium, no load on the surface, jumps at countably many radii.</td><td><a href="#lean-Part3.bar_steady_uniaxial_full"><code>bar_steady_uniaxial_full</code></a></td></tr>
-<tr><td>In steady creep the damage rate of a slice with its own constant $C_i$ of the ductility varies with $\creepstrength_i^{\,m_1}/C_i$.</td><td>Norton law with one exponent, ductility [[:ductility]] with one $n_1$ and $m_1$, $C_i\gt0$, $\steadyrate\gt0$.</td><td><a href="#lean-Part3.norton_smde_steady_damageRate"><code>norton_smde_steady_damageRate</code></a></td></tr>
+<tr><td>In steady creep the damage rate of a slice with its own factor $\ductilityfactor_i$ of the ductility varies with $\creepstrength_i^{\,\ductilitystress}/\ductilityfactor_i$.</td><td>Norton law with one exponent, ductility [[:ductility]] with one $\ductilityrate$ and $\ductilitystress$, $\ductilityfactor_i\gt0$, $\steadyrate\gt0$.</td><td><a href="#lean-Part3.norton_smde_steady_damageRate"><code>norton_smde_steady_damageRate</code></a></td></tr>
 </table></div>
 <symbols>
-$C_i$ | constant of the ductility of slice $i$ | MPa$^{m_1}$ h$^{n_1}$
+$\ductilityfactor_i$ | factor of the ductility of slice $i$ | MPa$^{\ductilitystress}$ h$^{\ductilityrate}$
 </symbols>
 <details class="more"><summary>Lean statements of the table</summary>
 <lean name="Part2.mean_coefficient_understates"></lean>
@@ -175,7 +175,7 @@ $C_i$ | constant of the ductility of slice $i$ | MPa$^{m_1}$ h$^{n_1}$
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>In a flat wall the creep strength of the layer falls linearly from 2.0 times that of the bulk at the surface to 1.2 times at the depth of the layer. By which factors are the stress and the damage rate at the surface higher than in the uniform layer of Theorem 1, for $m_1=4.3$?</p>
+<p>In a flat wall the creep strength of the layer falls linearly from 2.0 times that of the bulk at the surface to 1.2 times at the depth of the layer. By which factors are the stress and the damage rate at the surface higher than in the uniform layer of Theorem 1, for $\ductilitystress=4.3$?</p>
 <details class="more"><summary>Solution</summary>
 <p>The mean of a linear profile is the mean of its ends, $\bar\creepstrength=1.6$ times the strength of the bulk. By [[:slice]] the stress at the surface is higher by $2.0/1.6=1.25$, and by [[:ratio]] the damage rate by $1.25^{4.3}=2.6$. The theorems are applied to very thin slices here.</p></details></div>
 <div class="box"><h3>Exercise 2</h3>

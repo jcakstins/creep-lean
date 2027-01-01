@@ -1,0 +1,294 @@
+<!-- known: d i j k -->
+<p class="lead">Plant is started, held at temperature and shut down many times. In each hold, the dwell, the stress relaxes by creep, and the next start raises it again. A carburised layer has a higher yield stress than the bulk, so that loading can raise its stress higher, and it creeps more slowly at equal stress. This page proves which of these two effects prevails: in one dwell, from cycle to cycle, and as a function of the strain range.</p>
+
+<h2>Situation</h2>
+<p>A section of slices is strained together with the surrounding structure. At the start of operation the strain of the section rises by the strain range $\Delta\varepsilon$. It is then held for the time $\dwelltime$. At shut-down the strain falls by the same range. All slices have the same strain at all times, as in [[parallel-bars]]. Creep outside the dwell is neglected. The layer is fully formed before the first cycle.</p>
+<p>The damage of a homogeneous component in a dwell and the elastic follow-up are treated in [[dwell-damage]]. Here the question is how the creep strain is divided between the layer and the bulk.</p>
+<figure data-figure="layer-cycle"></figure>
+<p>In the first cycle the slice of the layer starts at a much higher stress than the bulk. In later cycles it starts at a lower stress than in the first one: what it has lost in the dwell does not come back, because it does not yield in tension again. The bulk yields in both directions and starts every dwell at its yield stress.</p>
+
+<h2>One dwell with elastic follow-up</h2>
+<p>During the dwell the surrounding structure springs back as the stress relaxes, and adds strain to the section. With the follow-up factor $\followup$ this additional strain is in proportion to the decrease of the mean stress:</p>
+<eq id="follow">\varepsilon(t)-\varepsilon(0)=(\followup-1)\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq>
+<eq id="compat">\begin{aligned}\meanstress&=\sum_i\share_i\,\sigma_i,\qquad \bar E=\sum_i\share_i\,E_i\\ \varepsilon&=\frac{\sigma_i}{E_i}+\strain_i+m_i\end{aligned}</eq>
+<p>For $\followup=1$ the strain is constant. A very high $\followup$ approaches a constant load.</p>
+<symbols>
+followup | That of the section in its structure, constant during the dwell
+varepsilon | Equal in all slices. Here with the mismatch strain
+meanstress | Changes here during the dwell
+share | $\share_i$ is that of slice $i$
+sigma | $\sigma_i$ is the stress of slice $i$ along the axis
+E | $E_i$ is that of slice $i$
+$\bar E$ | mean modulus of the section, weighted by area | MPa
+strain | $\strain_i$ is that of slice $i$ since the start of the dwell
+$m_i$ | mismatch strain of slice $i$, such as plastic strain. Constant during the dwell, so that no slice yields in it | none
+t | Counted from the start of the dwell
+dwelltime | All statements on one dwell hold for $0\le t\le\dwelltime$
+$\Delta\varepsilon$ | strain range: increase of the strain from the lowest strain of the cycle to the start of the dwell | none
+</symbols>
+<div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part5.followUpBars_creepStrain_eq Part5.followUpBars_mean_creepStrain Part5.followUpBars_excess Part5.followUpBars_excess_le"></status>
+<p>Let a section of any finite number of slices with positive moduli and area fractions satisfy [[:follow]] and [[:compat]] in a dwell. Then, for any creep laws, the creep strain of slice $i$ and the mean $\bar\varepsilon^{\mathrm c}$ of the creep strains, weighted by area and modulus, are</p>
+<eq id="slice">\begin{aligned}\strain_i(t)={}&(\followup-1)\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}\\&+\frac{\sigma_i(0)-\sigma_i(t)}{E_i}\end{aligned}</eq>
+<eq id="mean">\bar\varepsilon^{\mathrm c}=\frac{1}{\bar E}\sum_i\share_i\,E_i\,\strain_i=\followup\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq>
+<p>Let in addition $\followup\gt0$, let the creep rate of each slice be a function of its stress that is not negative in tension, and let no slice be in compression during the dwell. Then</p>
+<eq id="lead">\strain_i(t)-\bar\varepsilon^{\mathrm c}(t)\le\frac{\sigma_i(0)}{E_i}</eq></div>
+<symbols>
+$\bar\varepsilon^{\mathrm c}$ | mean creep strain of the section, weighted by area and modulus | none
+</symbols>
+<ol class="proof">
+<li><h4>Creep strain of a slice</h4>
+<p>The last equation of [[:compat]] at the time $t$ minus the same equation at the start, with $\strain_i(0)=0$:</p>
+<eq>\strain_i(t)=\varepsilon(t)-\varepsilon(0)+\frac{\sigma_i(0)-\sigma_i(t)}{E_i}</eq>
+<p>Insertion of [[:follow]] gives [[:slice]].</p></li>
+<li><h4>Mean</h4>
+<p>Multiply [[:slice]] by $\share_iE_i/\bar E$ and add. The first term is common to all slices and stays. The second gives the decrease of the mean stress over $\bar E$:</p>
+<eq>\bar\varepsilon^{\mathrm c}=(\followup-1)\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}+\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq></li>
+<li><h4>Difference</h4>
+<p>The follow-up factor cancels:</p>
+<eq>\strain_i-\bar\varepsilon^{\mathrm c}=\frac{\sigma_i(0)-\sigma_i(t)}{E_i}-\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq></li>
+<li><h4>Limit</h4>
+<p>No slice is in compression and no creep rate is negative in tension, so that every $\strain_i\ge0$ and $\bar\varepsilon^{\mathrm c}\ge0$. By [[:mean]] with $\followup\gt0$ the mean stress has not risen, and the last fraction is not negative. With $\sigma_i(t)\ge0$ this leaves [[:lead]].</p></li>
+</ol>
+<p>A layer that is loaded to twice the stress of the bulk does not take up twice the creep strain of the follow-up. It takes up the same share as every other slice and, in addition, at most its own elastic strain at the start. This is the exact form, for this model, of the usual estimate that a redistribution of stress adds about one elastic strain ([[@webster-1994]], <work>Section 3.4.2</work>).</p>
+<figure data-figure="follow-up-slices"></figure>
+<lean name="Part5.followUpBars_creepStrain_eq"></lean>
+<lean name="Part5.followUpBars_mean_creepStrain"></lean>
+<lean name="Part5.followUpBars_excess"></lean>
+<lean name="Part5.followUpBars_excess_le"></lean>
+
+<h2>Slice and bulk in a dwell at constant strain</h2>
+<p>For $\followup=1$ each slice relaxes on its own. Bulk and slice follow the Norton law with one exponent:</p>
+<eq id="relax">\begin{aligned}\frac{\dd\sigma_{\mathrm B}}{\dd t}&=-E_{\mathrm B}\,\norton\,\sigma_{\mathrm B}^{\,n}\\ \frac{\dd\sigma_{\mathrm L}}{\dd t}&=-\modulusratio\,E_{\mathrm B}\,\frac{\norton}{\strengthratio^{\,n}}\,\sigma_{\mathrm L}^{\,n}\end{aligned}</eq>
+<symbols>
+$\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of the bulk and of the slice of the layer | MPa
+$E_{\mathrm B}$ | Young's modulus of the bulk | MPa
+norton | Here that of the bulk. The slice has $\norton/\strengthratio^{\,n}$
+n | Equal for bulk and slice
+modulusratio | Here of the slice considered
+strengthratio | Here of the slice considered. At equal stress the slice creeps $\strengthratio^{\,n}$ times more slowly than the bulk. In Lean <code>k</code> is $\strengthratio^{\,n}$
+creepstrength
+$\sigma_{0,\mathrm B},\,\sigma_{0,\mathrm L}$ | stresses of bulk and slice at the start of the dwell | MPa
+</symbols>
+<div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part5.nortonSlices_creep_le Part5.nortonSlices_creep_le_iff Part5.start_criterion_iff"></status>
+<p>Let bulk and slice relax by [[:relax]] with $n\gt0$ and positive $E_{\mathrm B}$, $\norton$, $\modulusratio$ and $\strengthratio$. Let neither start in compression.</p>
+<ul>
+<li>If $\sigma_{0,\mathrm L}\ge\max(\modulusratio,\strengthratio)\,\sigma_{0,\mathrm B}$, the creep strain of the slice is at every time of every dwell at least that of the bulk.</li>
+<li>If $\sigma_{0,\mathrm L}\le\min(\modulusratio,\strengthratio)\,\sigma_{0,\mathrm B}$, it is at every time at most that of the bulk.</li>
+<li>Let $n\gt1$ and let both start in tension. If $\sigma_{0,\mathrm L}/\sigma_{0,\mathrm B}$ lies strictly between $\modulusratio$ and $\strengthratio$, the length of the dwell decides: the slice has less creep strain than the bulk in some dwells and more in others.</li>
+</ul></div>
+<h3>Idea of the proof</h3>
+<p>The slice starts with at least the creep rate of the bulk if $\sigma_{0,\mathrm L}\ge\strengthratio\,\sigma_{0,\mathrm B}$, and with at least its elastic strain if $\sigma_{0,\mathrm L}\ge\modulusratio\,\sigma_{0,\mathrm B}$. The creep rate at the start decides short dwells. The elastic strain at the start is all that can become creep strain, and decides long ones.</p>
+<h3>Proof</h3>
+<ol class="proof">
+<li><h4>Elastic strain as the variable</h4>
+<p>Let $x=\sigma/E$ be the elastic strain of a slice with the modulus $E$ and the Norton constant $\norton'$. Then [[:relax]] becomes</p>
+<eq id="strainform">\begin{aligned}\frac{\dd x}{\dd t}&=-a\,x^n,\qquad a=\norton'E^{\,n}\\ \strain&=x(0)-x(t)\end{aligned}</eq>
+<p>Number the two parts so that part 1 starts with at least the creep rate and at least the elastic strain of part 2: $a_1x_1^n\ge a_2x_2^n$ and $x_1\ge x_2$ at $t=0$. It has to be shown that $\strain_1\ge\strain_2$. Creep stops at zero stress, so that $x_1,x_2\ge0$. Put $b=(a_2/a_1)^{1/n}$. At the start $x_1\ge b\,x_2$.</p></li>
+<li><h4>First case, $b\ge1$</h4>
+<p>While $x_1\lt b\,x_2$,</p>
+<eq>\begin{aligned}\frac{\dd(b\,x_2)}{\dd t}&=-b\,a_2x_2^n=-b\,a_1(b\,x_2)^n\\&\le-a_1x_1^n=\frac{\dd x_1}{\dd t}\end{aligned}</eq>
+<p>By the lemma of [[parallel-bars]] $x_1\ge b\,x_2$ at every time. Then $a_1x_1^n\ge a_1b^nx_2^n=a_2x_2^n$: part 1 has at every time at least the creep rate of part 2, and so at least its creep strain.</p></li>
+<li><h4>Second case, $b\le1$, that is $a_2\le a_1$</h4>
+<p>While $\strain_1\lt\strain_2$ one has $x_1=x_1(0)-\strain_1\gt x_2(0)-\strain_2=x_2$, and so</p>
+<eq>\frac{\dd\strain_1}{\dd t}=a_1x_1^n\ge a_2x_2^n=\frac{\dd\strain_2}{\dd t}</eq>
+<p>Part 1 is not the slower one while it is behind. The lemma gives $\strain_1\ge\strain_2$ at every time.</p></li>
+<li><h4>The two conditions as stresses</h4>
+<p>The slice has $\modulusratio$ times the modulus and $\strengthratio^{-n}$ times the Norton constant of the bulk. So</p>
+<eq>\begin{aligned}\frac{\sigma_{0,\mathrm L}}{\modulusratio E_{\mathrm B}}\ge\frac{\sigma_{0,\mathrm B}}{E_{\mathrm B}}\;&\Leftrightarrow\;\sigma_{0,\mathrm L}\ge\modulusratio\,\sigma_{0,\mathrm B}\\ \frac{\norton}{\strengthratio^{\,n}}\,\sigma_{0,\mathrm L}^{\,n}\ge\norton\,\sigma_{0,\mathrm B}^{\,n}\;&\Leftrightarrow\;\sigma_{0,\mathrm L}\ge\strengthratio\,\sigma_{0,\mathrm B}\end{aligned}</eq>
+<p>The slice is part 1 if both hold, and part 2 if both hold with $\le$. These are the first two statements.</p></li>
+<li><h4>Starts between the two limits</h4>
+<p>One of the two parts has the higher creep rate at the start and the other the higher elastic strain. In a short dwell the creep strain is the first creep rate times the time, up to a part that is small compared with the time. So the part with the lower rate is behind. For $n\gt1$ both stresses tend to zero in a long dwell, and each creep strain tends to the elastic strain at the start. So the same part is ahead in the end.</p></li>
+</ol>
+<symbols>
+$x,\,a$ | elastic strain of a part, and the constant of its relaxation in [[:strainform]] | none and 1/h
+rate
+$\norton'$ | Norton constant of the part considered | 1/(h MPa$^n$)
+$x_1,\,x_2,\,a_1,\,a_2,\,\strain_1,\,\strain_2$ | the same quantities and the creep strains of parts 1 and 2 | none and 1/h
+$b$ | $(a_2/a_1)^{1/n}$ | none
+</symbols>
+<figure data-figure="slice-dwell"></figure>
+<lean name="Part5.nortonSlices_creep_le"></lean>
+<lean name="Part5.nortonSlices_creep_le_iff"></lean>
+<lean name="Part5.start_criterion_iff"></lean>
+
+<h2>Time at which the creep rates are equal</h2>
+<div class="statement"><h3>Theorem 3</h3><status kind="proved" by="Part5.slice_crossover Part5.crossoverTime_pos_iff Part5.slice_ahead_in_long_dwell"></status>
+<p>Let bulk and slice relax by [[:relax]] from positive stresses, with $n\gt1$, positive $E_{\mathrm B}$ and $\norton$, and $0\lt\modulusratio\lt\strengthratio$. Put</p>
+<eq id="cross">t_{\mathrm r}=\frac{\strengthratio^{\,n-1}\,\sigma_{0,\mathrm L}^{\,1-n}-\sigma_{0,\mathrm B}^{\,1-n}}{(n-1)\,E_{\mathrm B}\,\norton\,(1-\modulusratio/\strengthratio)}</eq>
+<ul>
+<li>The creep rate of the slice is at least that of the bulk exactly from $t_{\mathrm r}$ on. $t_{\mathrm r}$ is positive exactly if $\sigma_{0,\mathrm L}\lt\strengthratio\,\sigma_{0,\mathrm B}$.</li>
+<li>For $0\lt t\le t_{\mathrm r}$ the creep strain of the slice is below that of the bulk.</li>
+<li>If $\sigma_{0,\mathrm L}\gt\modulusratio\,\sigma_{0,\mathrm B}$, the slice has more creep strain than the bulk at the end of every dwell that is long enough.</li>
+</ul></div>
+<symbols>
+$t_{\mathrm r}$ | time of the dwell from which on the slice creeps at least as fast as the bulk, if it is positive | h
+</symbols>
+<ol class="proof">
+<li><h4>Solution of the relaxation</h4>
+<p>From [[:relax]] the power $1-n$ of the stress grows in proportion to the time, because $\dd\sigma^{1-n}/\dd t=(1-n)\,\sigma^{-n}\,\dd\sigma/\dd t$:</p>
+<eq>\begin{aligned}\sigma_{\mathrm B}^{\,1-n}&=\sigma_{0,\mathrm B}^{\,1-n}+(n-1)E_{\mathrm B}\norton\,t\\ \sigma_{\mathrm L}^{\,1-n}&=\sigma_{0,\mathrm L}^{\,1-n}+(n-1)\modulusratio E_{\mathrm B}\norton\,\strengthratio^{-n}\,t\end{aligned}</eq></li>
+<li><h4>Condition for the rates</h4>
+<p>The slice creeps at least as fast if $\sigma_{\mathrm L}\ge\strengthratio\,\sigma_{\mathrm B}$. The power $1-n$ is negative and reverses the order:</p>
+<eq>\strengthratio^{\,n-1}\,\sigma_{\mathrm L}^{\,1-n}\le\sigma_{\mathrm B}^{\,1-n}</eq></li>
+<li><h4>Insertion and solution for the time</h4>
+<p>Both sides are linear in $t$. On the left the factor of $t$ is $(n-1)E_{\mathrm B}\norton\,\modulusratio/\strengthratio$:</p>
+<eq>\strengthratio^{\,n-1}\sigma_{0,\mathrm L}^{\,1-n}-\sigma_{0,\mathrm B}^{\,1-n}\le(n-1)E_{\mathrm B}\norton\Bigl(1-\frac{\modulusratio}{\strengthratio}\Bigr)t</eq>
+<p>The bracket is positive because $\modulusratio\lt\strengthratio$. Division gives $t\ge t_{\mathrm r}$. The numerator of [[:cross]] is positive exactly if $\sigma_{0,\mathrm L}\lt\strengthratio\,\sigma_{0,\mathrm B}$.</p></li>
+<li><h4>Creep strains</h4>
+<p>Before $t_{\mathrm r}$ the slice has the lower creep rate. Its creep strain is the integral of this rate and is still lower at $t_{\mathrm r}$. In a long dwell the creep strains tend to the elastic strains at the start, $\sigma_{0,\mathrm L}/(\modulusratio E_{\mathrm B})$ and $\sigma_{0,\mathrm B}/E_{\mathrm B}$.</p></li>
+</ol>
+<p>So equal creep rates do not mean equal creep strains. The slice overtakes the bulk later than $t_{\mathrm r}$, or not within the dwell.</p>
+<lean name="Part5.slice_crossover"></lean>
+<lean name="Part5.crossoverTime_pos_iff"></lean>
+<lean name="Part5.slice_ahead_in_long_dwell"></lean>
+
+<h3>Carburised Type 316H steel</h3><status kind="computed"></status>
+<p>A creep rate lower by a factor of 22 at equal stress and a ratio of the moduli of 1.31 were determined for carburised Type 316H steel in [[@cakstins-2020]]. With the exponent 9.8 of a cast tested at 550 °C ([[@eaton-mckay-2022]]), the factor of 22 corresponds to a strength ratio of only 1.37. The proof stress of the layer of that cast is 2.73 times that of the bulk. The table gives the creep strain of the slice relative to that of the bulk in one dwell at constant strain. The length of the dwell is given by the stress to which the bulk has relaxed, as a fraction of its stress at the start.</p>
+<datatable file="layers" name="onedwell"></datatable>
+<p>The two limits of Theorem 2, 1.31 and 1.37, lie close together. If both parts start at yield, the slice is far above them and takes up several times the creep strain of the bulk. The result thus depends on the stress at which the slice starts its dwells.</p>
+
+<h2>Stress at the start of the dwells over many cycles</h2>
+<p>Now the strain is cycled and the stress at the start of each dwell follows from the cycle before. Each slice is elastic and perfectly plastic: its stress changes by the modulus times the change of its elastic strain and stays between $-\sigma_{\mathrm y}$ and $\sigma_{\mathrm y}$. Its plastic strain grows only at $\sigma_{\mathrm y}$ and falls only at $-\sigma_{\mathrm y}$.</p>
+<div class="statement"><h3>Theorem 4</h3><status kind="proved" by="Part5.IsPlasticStep.stress_eq Part5.nextStart_of_plasticSteps Part5.nextStart_reset Part5.nextStart_shift Part5.startStress_tendsto_steady Part5.steadyStart_le_half"></status>
+<p>A slice with the modulus $E\gt0$ and the yield stress $\sigma_{\mathrm y}\gt0$ is elastic and perfectly plastic. It is cycled through the constant strain range $\Delta\varepsilon\ge0$ with dwells of one length $\dwelltime\gt0$ at the highest, constant strain. Let $\sigma_\Delta=E\,\Delta\varepsilon$ be its elastic stress range.</p>
+<ul>
+<li>Let dwell $k$ start at $s_k\le\sigma_{\mathrm y}$, and let the stress fall by $w_k\ge0$ in it. For $\sigma_\Delta\ge2\sigma_{\mathrm y}$ the next dwell starts at $s_{k+1}=\sigma_{\mathrm y}$, and for $\sigma_\Delta\le2\sigma_{\mathrm y}$ at</li>
+</ul>
+<eq id="next">s_{k+1}=\max(s_k-w_k,\;\sigma_\Delta-\sigma_{\mathrm y})</eq>
+<ul>
+<li>Let the creep rate depend on the stress alone, be zero at zero stress, positive in tension, and not fall when the stress rises. Let the first dwell start between 0 and $\sigma_{\mathrm y}$. Then the stress at the start of the dwells tends to</li>
+</ul>
+<eq id="steady">s_\infty=\max\bigl(0,\;\min(\sigma_{\mathrm y},\;\sigma_\Delta-\sigma_{\mathrm y})\bigr)</eq>
+<ul>
+<li>If $\sigma_\Delta\le2\sigma_{\mathrm y}$, it does not rise from the second dwell on.</li>
+<li>For $\Delta\varepsilon\gt0$ the limit is at most $\sigma_\Delta/2$, and equal to it only if $\sigma_{\mathrm y}=\sigma_\Delta/2$.</li>
+</ul></div>
+<symbols>
+$\sigma_{\mathrm y}$ | yield stress of the slice, constant | MPa
+$\sigma_\Delta$ | elastic stress range of the slice: modulus times strain range. In Lean <code>R</code> | MPa
+$s_k,\,s_\infty$ | stress at the start of dwell $k$, and its limit after many cycles | MPa
+$w_k$ | decrease of the stress in dwell $k$ | MPa
+</symbols>
+<ol class="proof">
+<li><h4>Stress after a change of the strain</h4>
+<p>If the strain changes in one direction only, the stress at the end is the stress that an elastic slice would have, limited to the interval from $-\sigma_{\mathrm y}$ to $\sigma_{\mathrm y}$.</p></li>
+<li><h4>One cycle</h4>
+<p>The dwell ends at $s_k-w_k$. Unloading leads to $\max(-\sigma_{\mathrm y},\,s_k-w_k-\sigma_\Delta)$. Reloading adds $\sigma_\Delta$ up to the yield stress:</p>
+<eq>s_{k+1}=\min\bigl(\sigma_{\mathrm y},\;\max(\sigma_\Delta-\sigma_{\mathrm y},\;s_k-w_k)\bigr)</eq>
+<p>For $\sigma_\Delta\ge2\sigma_{\mathrm y}$ the first member of the maximum is at least $\sigma_{\mathrm y}$. Otherwise both members are at most $\sigma_{\mathrm y}$. The first case gives $s_{k+1}=\sigma_{\mathrm y}$ and the second [[:next]].</p></li>
+<li><h4>Slices that yield in both directions</h4>
+<p>For $\sigma_\Delta\ge2\sigma_{\mathrm y}$ every dwell from the second on starts at $\sigma_{\mathrm y}$, which is then the smaller of $\sigma_{\mathrm y}$ and $\sigma_\Delta-\sigma_{\mathrm y}$.</p></li>
+<li><h4>Other slices: the stress falls</h4>
+<p>Let $\sigma_\Delta\le2\sigma_{\mathrm y}$. From the second dwell on $s_k\ge\sigma_\Delta-\sigma_{\mathrm y}$, so that neither member of the maximum in [[:next]] exceeds $s_k$. Creep stops at zero stress, and no dwell ends in compression. The sequence does not rise and is bounded below, so that it has a limit $s_\infty\ge\max(0,\sigma_\Delta-\sigma_{\mathrm y})$.</p></li>
+<li><h4>Value of the limit</h4>
+<p>Assume that $s_\infty$ is higher than both 0 and $\sigma_\Delta-\sigma_{\mathrm y}$. Then every $s_{k+1}$ is $s_k-w_k$. A dwell from a higher start takes off at least as much stress as one from a lower start, because the creep rate does not fall when the stress rises. So every $w_k$ is at least the decrease $w\gt0$ of a dwell that starts at $s_\infty$. After enough cycles $s_k$ would be below any value. This is a contradiction, and $s_\infty=\max(0,\sigma_\Delta-\sigma_{\mathrm y})$.</p></li>
+<li><h4>Highest limit</h4>
+<p>The smaller of two numbers is at most half their sum, here $\sigma_\Delta/2$, with equality only if both are equal.</p></li>
+</ol>
+<symbols>
+$w$ | decrease of the stress in a dwell that starts at $s_\infty$ | MPa
+</symbols>
+<figure data-figure="start-stress"></figure>
+<p>A higher yield stress therefore does not mean a higher stress in later cycles. Of slices with one modulus, the one whose yield stress is half the elastic stress range keeps the highest stress. Harder slices lose it. A slice with $\sigma_{\mathrm y}\ge\sigma_\Delta$ never yields in compression, and its stress tends to zero. For a single material the two values $\sigma_{\mathrm y}$ and $\sigma_\Delta-\sigma_{\mathrm y}$ are the simple estimates of the assessment procedure R5 for cycles outside and inside shakedown. R5 is not public and was not read. The statement follows public lecture notes ([[@bradford-2015c]]).</p>
+<lean name="Part5.IsPlasticStep.stress_eq"></lean>
+<lean name="Part5.nextStart_of_plasticSteps"></lean>
+<lean name="Part5.nextStart_reset"></lean>
+<lean name="Part5.nextStart_shift"></lean>
+<lean name="Part5.startStress_tendsto_steady"></lean>
+<lean name="Part5.steadyStart_le_half"></lean>
+
+<h2>Two strain ranges</h2>
+<p>In the steady cycle, slice and bulk start every dwell at their limits [[:steady]]. Theorem 2 then compares their creep strains. The strain range is divided by the yield strain of the bulk, $\varepsilon_{\mathrm{y,B}}=\sigma_{\mathrm{y,B}}/E_{\mathrm B}$.</p>
+<div class="statement"><h3>Theorem 5</h3><status kind="proved" by="Part5.steadyCycle_regions Part5.steadyCycle_between"></status>
+<p>Let bulk and slice follow the Norton law with one exponent $n\gt0$ as in [[:relax]], with positive $E_{\mathrm B}$, $\norton$, $\modulusratio$, $\strengthratio$ and $\sigma_{\mathrm{y,B}}$. Let both start their dwells, of any one length at constant strain, at the limits [[:steady]] for the same strain range. Put $y=\sigma_{\mathrm{y,L}}/\sigma_{\mathrm{y,B}}$ and</p>
+<eq id="ranges">\begin{aligned}\frac{\Delta\varepsilon_1}{\varepsilon_{\mathrm{y,B}}}&=\frac{y+\min(\modulusratio,\strengthratio)}{\modulusratio}\\ \frac{\Delta\varepsilon_2}{\varepsilon_{\mathrm{y,B}}}&=\frac{y+\max(\modulusratio,\strengthratio)}{\modulusratio}\end{aligned}</eq>
+<ul>
+<li>If $y\ge2\modulusratio-\min(\modulusratio,\strengthratio)$, the slice has at most the creep strain of the bulk in each dwell for every $\Delta\varepsilon\le\Delta\varepsilon_1$.</li>
+<li>If $y\ge\max(\modulusratio,\strengthratio)$, it has at least the creep strain of the bulk for every $\Delta\varepsilon\ge\Delta\varepsilon_2$.</li>
+<li>If $n\gt1$ and $y\gt\max(\modulusratio,\strengthratio)$, then for every strain range strictly between the two the length of the dwell decides: there are dwells in which the slice has less creep strain and dwells in which it has more.</li>
+</ul></div>
+<symbols>
+$\sigma_{\mathrm{y,B}},\,\sigma_{\mathrm{y,L}}$ | yield stresses of the bulk and of the slice | MPa
+$\varepsilon_{\mathrm{y,B}}$ | yield strain of the bulk: its yield stress over its modulus | none
+$y$ | yield stress of the slice over that of the bulk | none
+$\Delta\varepsilon_1,\,\Delta\varepsilon_2$ | first and second strain range of the slice | none
+</symbols>
+<ol class="proof">
+<li><h4>Starts of the dwells</h4>
+<p>Let $z=\Delta\varepsilon/\varepsilon_{\mathrm{y,B}}$. Divided by $\sigma_{\mathrm{y,B}}$, the bulk starts at $b=\max(0,\min(1,z-1))$ and the slice at $a=\max(0,\min(y,\modulusratio z-y))$. Write $c$ for the smaller and $C$ for the larger of $\modulusratio$ and $\strengthratio$.</p></li>
+<li><h4>From the second range on</h4>
+<p>$z\ge(y+C)/\modulusratio$ means $\modulusratio z-y\ge C$. With $y\ge C$ it follows that $a\ge C\ge C\,b$. Theorem 2 gives the second statement.</p></li>
+<li><h4>Up to the first range, if the bulk yields in both directions</h4>
+<p>Let $z\ge2$, so that $b=1$. From $z\le(y+c)/\modulusratio$ it follows that $\modulusratio z-y\le c$ and $a\le c\,b$.</p></li>
+<li><h4>Up to the first range, if the bulk does not</h4>
+<p>Let $1\le z\le2$, so that $b=z-1$. The difference $\modulusratio z-y-c\,(z-1)$ does not fall with $z$, because $\modulusratio\ge c$. At $z=2$ it is $2\modulusratio-c-y\le0$. So $a\le c\,b$. For $z\le1$ the bulk starts at zero, and so does the slice, because $\modulusratio z\le\modulusratio\le2\modulusratio-c\le y$. Theorem 2 gives the first statement.</p></li>
+<li><h4>Between the two ranges</h4>
+<p>Here $c\lt\modulusratio z-y\lt C\lt y$, so that $a=\modulusratio z-y$. For $z\ge2$ the ratio $a/b=a$ lies strictly between $c$ and $C$. For $z\lt2$ the bulk starts lower, at $b=z-1$, which is positive because $\modulusratio z\gt y\gt\modulusratio$. Then $a\gt c\gt c\,b$. The difference $\modulusratio z-y-C(z-1)$ does not rise with $z$, because $\modulusratio\le C$, and at $z=1$ it is $\modulusratio-y\lt0$, so that $a\lt C\,b$. The last statement of Theorem 2 applies.</p></li>
+</ol>
+<symbols>
+$z$ | strain range over the yield strain of the bulk | none
+$a,\,b$ | starts of the dwells of slice and bulk over the yield stress of the bulk | none
+$c,\,C$ | smaller and larger of $\modulusratio$ and $\strengthratio$ | none
+</symbols>
+<figure data-figure="range-map"></figure>
+<lean name="Part5.steadyCycle_regions"></lean>
+<lean name="Part5.steadyCycle_between"></lean>
+
+<h3>Example: surface of a layer of Type 316H steel</h3><status kind="computed"></status>
+<p>The table applies [[:ranges]] to the surface of the layer, with 2.73 times the proof stress of the bulk and the strength ratio 1.37. The ratio of the moduli 1.31 is that of [[@cakstins-2020()]]. The ratios 1.12 and 1.52 are the ends of the range given there. The strains in per cent belong to the cast of [[@eaton-mckay-2022()]], whose bulk yields at 0.129 %.</p>
+<datatable file="layers" name="ranges"></datatable>
+<p>At a strain range of 3 yield strains of the bulk, and for a dwell in which the bulk relaxes to 0.7 of its yield stress, the surface has 4.5 times the creep strain of the bulk in the first dwell, if the first loading takes it from zero stress through the whole range. In the steady cycle it has 0.60 times. At a strain range of 6 yield strains it has 4.5 times in every dwell.</p>
+<p>These numbers belong to the model and have not been compared with a test. They agree in tendency with the expectation in [[@hughes-2019]]: the treatment of the component as homogeneous is conservative at low strain ranges and not at high ones.</p>
+
+<h2>Further results</h2><status kind="proved" by="Part5.followUp_of_series Part5.total_drop_le Part5.steadyCycle_plastic Part5.nextStart_of_followUp Part5.steadyStart_of_repeat Part5.scaledSlice_spec">Proved in Lean 4: every row, with its conditions</status>
+<div class="scroll"><table class="stack">
+<tr><th>Result</th><th>Conditions</th><th>In Lean</th></tr>
+<tr><td>A section of length $L_{\mathrm s}$ and area $F_{\mathrm s}$ in series with an elastic structure of the compliance $C_{\mathrm s}$ has $\followup=1+C_{\mathrm s}F_{\mathrm s}\bar E/L_{\mathrm s}$. It is 1 only if the structure is rigid.</td><td>Ends of both together held at a constant distance. Positive length, area and modulus.</td><td><a href="#lean-Part5.followUp_of_series"><code>followUp_of_series</code></a></td></tr>
+<tr><td>A slice that never yields in compression uses up its elastic strain once: the creep strains of all its dwells add up to at most its elastic strain at the first start.</td><td>Constant strain in the dwells, each dwell starts at the stress at which the one before has ended, stress never in compression.</td><td><a href="#lean-Part5.total_drop_le"><code>total_drop_le</code></a></td></tr>
+<tr><td>In the steady cycle the slice yields in compression by the creep strain of the dwell. It does not yield in tension. The mean of highest and lowest stress is $-(\sigma_{\mathrm y}-\sigma_\Delta/2)$.</td><td>$\sigma_{\mathrm y}\le\sigma_\Delta\le2\sigma_{\mathrm y}$, perfect plasticity, dwell at constant strain that starts at $\sigma_\Delta-\sigma_{\mathrm y}$.</td><td><a href="#lean-Part5.steadyCycle_plastic"><code>steadyCycle_plastic</code></a></td></tr>
+<tr><td>With elastic follow-up, [[:next]] holds with the modulus times the creep strain of the slice in place of $w_k$.</td><td>No yielding in the dwell. The unloading also takes back the strain that the section gained in the dwell.</td><td><a href="#lean-Part5.nextStart_of_followUp"><code>nextStart_of_followUp</code></a></td></tr>
+<tr><td>A start that repeats from cycle to cycle is $\min(\sigma_{\mathrm y},\,\sigma_\Delta-\sigma_{\mathrm y})$ with follow-up too.</td><td>As in the row above, and a positive creep strain of the slice in the dwell.</td><td><a href="#lean-Part5.steadyStart_of_repeat"><code>steadyStart_of_repeat</code></a></td></tr>
+<tr><td>If a slice has $h_{\mathrm s}\ge1$ times the yield stress and the creep strength of the bulk and both start at yield, its creep strain is between 1 and $h_{\mathrm s}$ times that of the bulk.</td><td>Equal moduli, constant strain. The creep rate of the slice at $\sigma$ is that of the bulk at $\sigma/h_{\mathrm s}$. This law is zero at zero stress and does not fall when the stress rises.</td><td><a href="#lean-Part5.scaledSlice_spec"><code>scaledSlice_spec</code></a></td></tr>
+</table></div>
+<symbols>
+$L_{\mathrm s},\,F_{\mathrm s}$ | length and area of the section | m and m²
+$C_{\mathrm s}$ | compliance of the structure: its extension per unit of force | m/N
+$h_{\mathrm s}$ | common factor of yield stress and creep strength of the slice | none
+</symbols>
+<details class="more"><summary>Lean statements of the table</summary>
+<lean name="Part5.followUp_of_series"></lean>
+<lean name="Part5.total_drop_le"></lean>
+<lean name="Part5.steadyCycle_plastic"></lean>
+<lean name="Part5.nextStart_of_followUp"></lean>
+<lean name="Part5.steadyStart_of_repeat"></lean>
+<lean name="Part5.scaledSlice_spec"></lean></details>
+
+<h2>Limits</h2>
+<ul>
+<li>Theorems 2 to 5 hold for dwells at constant strain. With elastic follow-up only Theorem 1 and the two rows of the table apply.</li>
+<li>Bulk and slice are perfectly plastic in Theorems 4 and 5. The bulk of Type 316H steel hardens. In calculations with a hardening law whose constants were assumed, the strain range at which the surface creeps as much as the bulk was lower, 2.6 to 2.8 instead of 3.1 yield strains of the bulk.</li>
+<li>The Norton law has no primary creep. After each reversal of plastic strain a real steel can creep faster for some time.</li>
+<li>The theorems compare creep strains. The damage also depends on the ductility of the layer, which is lower than that of the bulk, and on fatigue.</li>
+<li>No test with a dwell at constant strain on carburised specimens was identified. Tests with dwells at constant load are reported to have tolerated more creep strain than the simplified assessment predicts ([[@energy-2024]]).</li>
+</ul>
+
+<div class="box"><h3>Exercise 1</h3>
+<p>A slice of the layer has the modulus of the bulk and the strength ratio 1.4. It starts a dwell at constant strain at 1.2 times the stress of the bulk. The exponent is 10. Which part has more creep strain in a short dwell, which in a long one? Express $t_{\mathrm r}$ by the time $t_1=1/(E_{\mathrm B}\norton\,\sigma_{0,\mathrm B}^{\,n-1})$.</p>
+<symbols>
+$t_1$ | time in which the bulk would creep by its elastic strain at the start, at its first creep rate | h
+</symbols>
+<details class="more"><summary>Solution</summary>
+<p>$\modulusratio=1$ and $\strengthratio=1.4$. The ratio 1.2 lies between them. By Theorem 2 the slice has less creep strain in short dwells and more in long ones. With [[:cross]] $t_{\mathrm r}/t_1=[(1.4/1.2)^9-1]/[9\,(1-1/1.4)]=(4.00-1)/2.57=1.17$.</p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>The bulk yields at 190 MPa, a slice of the layer at 400 MPa. Both have the modulus 150 GPa. The strain range is 0.36 %. At which stress do their dwells start after many cycles? What changes at 0.60 %?</p>
+<details class="more"><summary>Solution</summary>
+<p>At 0.36 % the elastic stress range is 540 MPa. The bulk yields in both directions, because $540\ge2\cdot190$, and starts at 190 MPa. For the slice $540\le2\cdot400$, and its start tends to $540-400=140$ MPa, below that of the bulk. At 0.60 % the range is 900 MPa, more than twice 400 MPa, and the slice starts every dwell at 400 MPa.</p></details></div>
+
+<references>
+webster-1994
+cakstins-2020
+eaton-mckay-2022
+bradford-2015c
+hughes-2019
+energy-2024
+</references>

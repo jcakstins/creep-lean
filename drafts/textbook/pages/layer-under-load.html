@@ -95,13 +95,13 @@ norton
 <eq id="lag">\begin{aligned}\frac{\sigma_{\mathrm L}-\meanstress}{E_{\mathrm L}(t)}&\le[\varepsilon(t)-\varepsilon(0)]-\strain_{\mathrm L}(t)\\&\le\frac{\sigma_{\lim}-\meanstress}{E_{\mathrm L}(0)}-\frac{\sigma_{\lim}-\sigma_{\mathrm L}}{E_{\mathrm L}(t)}\end{aligned}</eq>
 <p>Neither exceeds the creep strain of the same section without a layer:</p>
 <eq id="plain">\strain_{\mathrm L}(t)\le\varepsilon(t)-\varepsilon(0)\le\creeplaw_{\mathrm B}(\meanstress)\,t</eq>
-<p>Let in addition the creep rate of the layer be between 0 and $\rate_{\mathrm L}$, and let its ductility, which may change with time, be at least $d_{\min}\gt0$. Then the creep damage of the layer satisfies</p>
-<eq id="damage">\creepdamage(t)\le\frac{\varepsilon(t)-\varepsilon(0)}{d_{\min}}\le\frac{\creeplaw_{\mathrm B}(\meanstress)\,t}{d_{\min}}</eq></div>
+<p>Let in addition the creep rate of the layer be between 0 and $\rate_{\mathrm L}$, and let its ductility, which may change with time, be at least $\minductility\gt0$. Then the creep damage of the layer satisfies</p>
+<eq id="damage">\damage(t)\le\frac{\varepsilon(t)-\varepsilon(0)}{\minductility}\le\frac{\creeplaw_{\mathrm B}(\meanstress)\,t}{\minductility}</eq></div>
 <symbols>
 strain | $\strain_{\mathrm L}$ is that of the layer since loading. On this page it includes plastic strain after loading
-creepdamage | Here that of the layer
+damage | Here that of the layer
 ductility
-$d_{\min}$ | least ductility of the layer during its formation and afterwards | none
+minductility | Here the least ductility of the layer during its formation and afterwards
 </symbols>
 <ol class="proof">
 <li><h4>Rate of the lag</h4>
@@ -120,7 +120,7 @@ $d_{\min}$ | least ductility of the layer during its formation and afterwards | 
 <eq>\begin{aligned}\int_0^t\frac{1}{E_{\mathrm B}}\frac{\dd\sigma_{\mathrm B}}{\dd t}\,\dd t={}&\frac{\sigma_{\mathrm B}-\meanstress}{E_{\mathrm B}(t)}\\&-\int_0^t(\sigma_{\mathrm B}-\meanstress)\,\dd\Bigl(\frac{1}{E_{\mathrm B}}\Bigr)\le0\end{aligned}</eq>
 <p>The sum of both parts is the second inequality of [[:plain]].</p></li>
 <li><h4>Damage</h4>
-<p>The damage rate is the creep rate over the ductility, and so at most $\rate_{\mathrm L}/d_{\min}$. Integration and [[:plain]] give [[:damage]].</p></li>
+<p>The damage rate is the creep rate over the ductility, and so at most $\rate_{\mathrm L}/\minductility$. Integration and [[:plain]] give [[:damage]].</p></li>
 </ol>
 <p>The right side of [[:damage]] is the assessment of a homogeneous component with a reduced ductility: the creep strain of the section without a layer, divided by the least ductility of the layer. Under the conditions of the theorem it is conservative. It needs two facts about the layer: its least ductility, and that it does not creep faster than the bulk at equal stress.</p>
 <lean name="Part8.IsLayered.lag"></lean>

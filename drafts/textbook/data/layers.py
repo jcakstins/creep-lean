@@ -297,6 +297,28 @@ def main():
         "walls 3.5 to 11": span([float(r[6]) for r in tables["walls"]["rows"]]) == "3.5 to 11",
         "strength ratio 1.37 for 22": f"{five['strength_ratio']:.2f}" == "1.37",
         "yield strain 0.129 %": f"{100 * five['steel']['yield_strain']:.3f}" == "0.129",
+        "surface 2.73 times as hard": f"{five['surface_yield']:.2f}" == "2.73",
+        "first dwell 4.5 times, later 0.60 times": [
+            sig(r[key])
+            for r in five["transient"]["rows"]
+            if r["strain_range"] == 3
+            for key in ("first_creep_over_bulk", "last_creep_over_bulk")
+        ]
+        == ["4.5", "0.60"],
+        "range of 6 yield strains, 4.5 times": [
+            sig(at["creep_over_bulk"]["0.7"])
+            for r in five["stiffness"]["rows"]
+            if math.isclose(r["ratio"], five["stiffness_ratio"])
+            for at in r["at_strain_range"]
+            if at["strain_range"] == 6
+        ]
+        == ["4.5"],
+        "hardening 2.6 to 2.8 instead of 3.1": [
+            f"{r[law]:.1f}"
+            for r in five["hardening"]["surface_overtakes_at"].values()
+            for law in ("hardening", "perfectly_plastic")
+        ]
+        == ["2.6", "3.1", "2.8", "3.1"],
     }
     wrong = [what for what, right in said.items() if not right]
     if wrong:

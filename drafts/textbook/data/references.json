@@ -1487,5 +1487,23 @@
   "number": "6",
   "pages": "933–952",
   "doi": "10.1061/JMCEA3.0002555"
+ },
+ {
+  "key": "bradford-2015c",
+  "authors": [
+   "R. A. W. Bradford"
+  ],
+  "year": 2015,
+  "title": "Tutorial notes for the course T73S04 on R5 Volume 2/3, Sessions 32 to 34",
+  "url": "http://rickbradford.co.uk/T73S04TutorialNotes32.pdf"
+ },
+ {
+  "key": "energy-2024",
+  "authors": [
+   "EDF Energy"
+  ],
+  "year": 2024,
+  "title": "R5 and R6 Newsletter, Number 56",
+  "url": "https://fesi.org.uk/wp-content/uploads/2025/01/R5-R6_Newsletter56_Issue2.pdf"
  }
 ]

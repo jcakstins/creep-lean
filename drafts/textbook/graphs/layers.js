@@ -80,7 +80,7 @@
   Book.figure("graded-profile", {
     alt: "Stress and damage rate through the depth of a graded layer, relative to the uniform layer with the mean creep strength", height: w => w < 640 ? 690 : 360,
     choices: { shape: shapes },
-    controls: { peak: { label: "Creep strength at the surface over that of the bulk", min: 1.3, max: 2.5, step: 0.05, value: 2.3 }, m: { label: "Exponent *m*_{1} of the stress in the ductility", min: 0, max: 6, step: 0.1, value: 4.3 } },
+    controls: { peak: { label: "Creep strength at the surface over that of the bulk", min: 1.3, max: 2.5, step: 0.05, value: 2.3 }, m: { label: "Stress exponent [[$ductilitystress]] of the ductility", min: 0, max: 6, step: 0.1, value: 4.3 } },
     draw({ shape, peak, m }, g) {
       const w = g.width, narrow = w < 640, f = profile(shape, peak), mean = meanOf(f), x = { from: 0, to: 1, ticks: Book.ticks(0, 0.5, 1), label: "depth over the depth of the layer" };
       const a = g.axes({ x, y: { from: 0, to: 1.8, ticks: Book.ticks(0, 0.5, 1, 1.5), label: "stress over that of the uniform layer" }, box: narrow ? [54, 34, w - 14, 290] : [54, 34, w / 2 - 20, 305] });
@@ -205,5 +205,99 @@
     caption: () => "Calculation for a wall of 3 mm that stays straight, with a layer of 0.25 mm that grows with the square root of time. Norton law with [[$n]] = 10 for every fibre, one modulus. Within a front the creep rate changes from that of the bulk to that of the finished layer. Twelve fibres and the core, which extends beyond the graph."
   });
 
-  if (typeof module !== "undefined") module.exports = { bars, pair, run, three, early, profile, meanOf, slices, ahead, sequence, front, areas };
+  // ---------- layer in cycles with relaxation dwells ----------
+  const steel = { mu: 1.31, rho: 1.37, n: 9.8 };
+  /** Bulk and layer in a dwell with the follow-up Z. Stresses over the stress of the bulk at the start, strains over its elastic strain. Time is the creep
+   * strain of the bulk at its first rate. By the equal strains, creep strain = growth of the strain + elastic strain that the part has shed. */
+  function dwell({ Z, tau, rho, phi, mu = steel.mu, n = steel.n }, times) {
+    const stiff = 1 - phi + phi * mu, rates = (_, [b, l]) => { const rb = b ** n, rl = (Math.max(l, 0) / rho) ** n, mean = ((1 - phi) * rb + phi * mu * rl) / stiff * (1 - 1 / Z); return [mean - rb, mu * (mean - rl)]; };
+    return Book.solve(rates, [1, tau], times).map(([b, l]) => { const drop = ((1 - phi) * (1 - b) + phi * (tau - l)) / stiff, more = (Z - 1) * drop; return { bulk: more + 1 - b, layer: more + (tau - l) / mu, mean: Z * drop }; });
+  }
+  Book.figure("follow-up-slices", {
+    alt: "Creep strain of bulk and layer in a dwell with elastic follow-up, with the limit of Theorem 1 above the mean creep strain", height: 430,
+    controls: { Z: { label: "Elastic follow-up [[$followup]]", min: 1, max: 10, step: 0.5, value: 3 }, tau: { label: "Stress of the layer over that of the bulk at the start", min: 0.5, max: 3, step: 0.05, value: 2.75 }, rho: { label: "Strength ratio [[$strengthratio]]", min: 0.8, max: 3, step: 0.05, value: 1.35 }, phi: { label: "Area fraction of the layer", min: 0.02, max: 0.5, step: 0.01, value: 0.08 } },
+    draw(v, g) {
+      const t = early(10), r = dwell(v, t), limit = v.tau / steel.mu, top = Math.max(2, Math.ceil(1.05 * (last(r).mean + limit))), a = g.axes({ x: { from: 0, to: 10, ticks: Book.ticks(0, 2, 4, 6, 8, 10), label: "time [[$creeplaw]]_{B}([[$sigma]]_{0,B}) [[$t]] [[$E]]_{B}/[[$sigma]]_{0,B}" }, y: { from: 0, to: top, ticks: Book.range(0, top).map(x => [x, String(x)]), label: "creep strain over [[$sigma]]_{0,B}/[[$E]]_{B}" } });
+      const path = f => r.map((x, i) => [t[i], f(x)]); a.area([...path(x => x.mean), ...path(x => x.mean + limit).reverse()], { colour: "red" }); a.line(path(x => x.mean), { dash: true, width: 2 }); a.line(path(x => x.bulk), { colour: "blue", width: 3 }); a.line(path(x => x.layer), { colour: "red", width: 3 });
+    },
+    legend: () => [["line", "blue", "creep strain of the bulk"], ["line", "red", "creep strain of the layer"], ["dash", "ink", "mean creep strain of the section"], ["area", "red", "limit of Theorem 1 for the layer"]],
+    values: v => { const r = dwell(v, [0, ...early(10, 60).slice(1)]), ahead = Math.max(...r.map(x => x.layer - x.mean)); return [[num(last(r).layer / last(r).bulk), "creep strain of the layer over that of the bulk, at the end"], [num(ahead), "largest lead of the layer over the mean"], [up(v.tau / steel.mu), "its limit, elastic strain of the layer at the start"]]; },
+    caption: () => `Calculation: numerical solution of [[:follow]] and [[:compat]] for a bulk and a layer of one slice, with the Norton law, [[$n]] = ${steel.n} and [[$E]]_{L}/[[$E]]_{B} = ${steel.mu}. The index B belongs to the bulk. The mean is weighted by area and modulus.`
+  });
+
+  const relaxed = { bulk: (x, n) => (1 + (n - 1) * x) ** (1 / (1 - n)), slice: (x, { tau, mu, rho, n }) => (tau ** (1 - n) + (n - 1) * mu * rho ** -n * x) ** (1 / (1 - n)) };
+  const crept = (x, v) => ({ bulk: 1 - relaxed.bulk(x, v.n), slice: (v.tau - relaxed.slice(x, v)) / v.mu });
+  /** Time at which the creep rates of slice and bulk are equal. Below 0 or not finite: they are not equal at any time of the dwell. */
+  const equalRates = ({ tau, mu, rho, n }) => (rho ** (n - 1) * tau ** (1 - n) - 1) / ((n - 1) * (1 - mu / rho));
+  const verdict = ({ tau, mu, rho }) => tau >= Math.max(mu, rho) - 1e-9 ? "more" : tau <= Math.min(mu, rho) + 1e-9 ? "less" : "depends";
+  const span10 = [-4, 6];
+  Book.figure("slice-dwell", {
+    alt: "Creep strain of a slice and of the bulk in a dwell at constant strain, against the length of the dwell", height: 430,
+    choices: { view: { label: "View", options: [["ratio", "Slice over bulk"], ["strain", "Creep strains"]], value: "ratio" } },
+    controls: { tau: { label: "Stress of the slice over that of the bulk at the start", min: 0.5, max: 3, step: 0.05, value: 1.2 }, mu: { label: "Ratio of the moduli [[$modulusratio]]", min: 0.8, max: 1.6, step: 0.05, value: 1 }, rho: { label: "Strength ratio [[$strengthratio]]", min: 0.8, max: 2.5, step: 0.05, value: 1.35 }, n: { label: "Stress exponent [[$n]]", min: 3, max: 12, step: 0.5, value: 10 } },
+    draw(v, g) {
+      const ratio = v.view === "ratio", x = { from: 10 ** span10[0], to: 10 ** span10[1], log: true, ticks: Book.decades(-4, 6).filter((_, i) => i % 2 === 0), label: "length of the dwell [[$creeplaw]]_{B}([[$sigma]]_{0,B}) [[$t]] [[$E]]_{B}/[[$sigma]]_{0,B}" }, end = v.tau / v.mu, top = Math.max(1.2, 1.1 * end), xs = Book.range(0, 200).map(i => 10 ** (span10[0] + (span10[1] - span10[0]) * i / 200)), meet = equalRates(v);
+      const a = g.axes({ x, y: ratio ? { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "creep strain of the slice over that of the bulk" } : { from: 0, to: top, ticks: Book.ticks(0, 0.5, 1, ...(top > 1.6 ? [1.5] : []), ...(top > 2.1 ? [2] : []), ...(top > 3 ? [3] : [])), label: "creep strain over [[$sigma]]_{0,B}/[[$E]]_{B}" } });
+      if (meet > x.from && meet < x.to) a.up(meet, { colour: "violet" });
+      if (ratio) { a.across(1); a.across(end, { colour: "gold" }); a.line(xs.map(t => { const c = crept(t, v); return [t, fit(c.slice / c.bulk, 1e-3, 1e3)]; }), { colour: "red", width: 3 }); }
+      else { a.across(1, { colour: "blue" }); a.across(end, { colour: "red" }); a.line(xs.map(t => [t, crept(t, v).bulk]), { colour: "blue", width: 3 }); a.line(xs.map(t => [t, crept(t, v).slice]), { colour: "red", width: 3 }); }
+    },
+    legend: v => [...(v.view === "ratio" ? [["line", "red", "ratio of the creep strains"], ["dash", "ink", "equal creep strains"], ["dash", "gold", "ratio of the elastic strains at the start"]] : [["line", "blue", "creep strain of the bulk"], ["line", "red", "creep strain of the slice"], ["dash", "ink", "elastic strains at the start, in the same colours"]]), ["dash", "violet", "time at which the creep rates are equal, if there is one"]],
+    values: v => [[num(Math.min(v.mu, v.rho)), "up to this ratio of the start stresses the slice creeps at most as much as the bulk"], [num(Math.max(v.mu, v.rho)), "from this ratio on at least as much"], [{ more: "at least", less: "at most", depends: "depends" }[verdict(v)], verdict(v) === "depends" ? "on the length of the dwell, for the chosen ratio" : "the creep strain of the bulk in every dwell, for the chosen ratio"]],
+    caption: () => "Calculation with the closed form of relaxation for the Norton law with one exponent, at constant strain. The index B belongs to the bulk. The axis of time is logarithmic, and so is that of the ratio."
+  });
+
+  /** One slice, elastic and perfectly plastic, in cycles at the strain range `range` (in yield strains of the bulk) with the dwell in which the bulk relaxes
+   * from its yield stress to 0.7 of it. Yield stress `y` and stresses over the yield stress of the bulk. Starts of the first `count` dwells. */
+  const held = n => (0.7 ** (1 - n) - 1) / (n - 1);
+  const after = (s, { mu, rho, n }) => s > 0 ? relaxed.slice(held(n), { tau: s, mu, rho, n }) : s;
+  const settled = (y, range, mu) => Math.max(0, Math.min(y, mu * range - y));
+  function starts(y, range, law, count) { const R = law.mu * range, out = [Math.min(y, R)]; while (out.length < count) out.push(Math.min(y, Math.max(-y, after(last(out), law) - R) + R)); return out; }
+  const bulkLaw = { mu: 1, rho: 1, n: steel.n };
+  Book.figure("layer-cycle", {
+    alt: "Stress against strain of the bulk and of a slice of the layer in one cycle with a dwell at the highest strain", height: 430,
+    controls: { k: { label: "Cycle", min: 1, max: 30, step: 1, value: 1, show: k => String(k) }, range: { label: "Strain range over the yield strain of the bulk", min: 1, max: 7, step: 0.1, value: 3 }, y: { label: "Yield stress of the slice over that of the bulk", min: 1, max: 3, step: 0.05, value: 2.75 } },
+    draw({ k, range, y }, g) {
+      const a = g.axes({ x: { from: 0, to: 7.2, ticks: Book.ticks(0, 1, 2, 3, 4, 5, 6, 7), label: "strain over the yield strain of the bulk" }, y: { from: -3.1, to: 3.1, ticks: Book.ticks(-3, -2, -1, 0, 1, 2, 3), label: "stress over the yield stress of the bulk" } }); a.across(0, { colour: "soft", dash: false });
+      for (const [yield_, law, c] of [[1, bulkLaw, "blue"], [y, steel, "red"]]) {
+        const s = starts(yield_, range, law, k + 1), from = s[k - 1], end = after(from, law), turn = range - (end + yield_) / law.mu, low = Math.max(-yield_, end - law.mu * range), back = (yield_ - low) / law.mu;
+        if (k === 1) a.line([[0, 0], [Math.min(range, yield_ / law.mu), Math.min(yield_, law.mu * range)], [range, from]], { colour: c, width: 1.5, dash: true });
+        a.line([[range, end], ...(turn > 0 ? [[turn, -yield_]] : []), [0, low], ...(back < range ? [[back, yield_]] : []), [range, s[k]]], { colour: c, width: 2 }); a.line([[range, from], [range, end]], { colour: c, width: 5 }); a.point(range, from, { colour: c });
+      }
+    },
+    legend: ({ k }) => [["line", "blue", "bulk"], ["line", "red", "slice of the layer"], ...(k === 1 ? [["dash", "ink", "first loading, in the same colours"]] : []), ["dot", "ink", "start of the dwell. The thick line below it is the relaxation"]],
+    values: ({ k, range, y }) => { const s = starts(y, range, steel, k)[k - 1], b = starts(1, range, bulkLaw, k)[k - 1], c = (s - after(s, steel)) / steel.mu, d = b - after(b, bulkLaw); return [[num(s), "stress of the slice at the start of this dwell, over the yield stress of the bulk"], [num(settled(y, range, steel.mu)), "its limit after many cycles, Theorem 4"], [d > 1e-9 ? num(c / d) : "–", "creep strain of the slice over that of the bulk in this dwell"]]; },
+    caption: () => `Calculation with elastic, perfectly plastic behaviour and Norton creep in the dwell: [[$modulusratio]] = ${steel.mu}, [[$strengthratio]] = ${steel.rho}, [[$n]] = ${steel.n}. The first loading starts without stress. The dwell has the length in which the bulk relaxes from its yield stress to 0.7 of it.`
+  });
+
+  const hard = [[1, "blue"], [1.5, "violet"], [2, "gold"], [2.73, "red"]];
+  Book.figure("start-stress", {
+    alt: "Stress at the start of the dwell against the number of the cycle for slices of four yield stresses", height: 430,
+    controls: { range: { label: "Strain range over the yield strain of the bulk", min: 1, max: 7, step: 0.1, value: 3 } },
+    draw({ range }, g) {
+      const N = 10000, a = g.axes({ x: { from: 1, to: N, log: true, ticks: Book.decades(0, 4), label: "number of the cycle" }, y: { from: 0, to: 3, ticks: Book.ticks(0, 1, 2, 3), label: "start of dwell over yield stress of the bulk" } }), at = [...new Set(grid(0, 4, 120).map(v => Math.round(10 ** v)))];
+      for (const [y, c] of hard) { const law = y === 1 ? bulkLaw : steel, s = starts(y, range, law, N); a.across(settled(y, range, law.mu), { colour: c }); a.line(at.map(k => [k, s[k - 1]]), { colour: c, width: 3 }); }
+    },
+    legend: () => [...hard.map(([y, c]) => ["line", c, y === 1 ? "bulk" : `slice with ${y} times the yield stress of the bulk`]), ["dash", "ink", "limits of Theorem 4, in the same colours"]],
+    values: ({ range }) => hard.slice(1).map(([y]) => [num(settled(y, range, steel.mu)), `limit for the yield stress ${y}`]),
+    caption: () => `Calculation as in the graph above, for 10 000 cycles. Stresses are divided by the yield stress of the bulk. All slices of the layer have [[$modulusratio]] = ${steel.mu} and [[$strengthratio]] = ${steel.rho}. The axis of the cycles is logarithmic.`
+  });
+
+  const limits = (y, { mu, rho }) => [(y + Math.min(mu, rho)) / mu, (y + Math.max(mu, rho)) / mu];
+  const region = ({ range, y, mu, rho }) => { const [lo, hi] = limits(y, { mu, rho }), c = Math.min(mu, rho), C = Math.max(mu, rho); return y >= 2 * mu - c - 1e-9 && range <= lo + 1e-9 ? "at most" : y >= C - 1e-9 && range >= hi - 1e-9 ? "at least" : y > C && range > lo && range < hi ? "depends" : "open"; };
+  Book.figure("range-map", {
+    alt: "Regions of strain range and yield stress in which a slice creeps less or more per cycle than the bulk", height: 430,
+    controls: { range: { label: "Strain range over the yield strain of the bulk", min: 1, max: 7, step: 0.05, value: 3 }, y: { label: "Yield stress of the slice over that of the bulk", min: 1, max: 3.5, step: 0.05, value: 2.75 }, mu: { label: "Ratio of the moduli [[$modulusratio]]", min: 1, max: 1.6, step: 0.05, value: 1.3 }, rho: { label: "Strength ratio [[$strengthratio]]", min: 1, max: 2, step: 0.05, value: 1.35 } },
+    draw({ range, y, mu, rho }, g) {
+      const a = g.axes({ x: { from: 1, to: 7, ticks: Book.ticks(1, 2, 3, 4, 5, 6, 7), label: "strain range over the yield strain of the bulk" }, y: { from: 1, to: 3.5, ticks: Book.ticks(1, 1.5, 2, 2.5, 3, 3.5), label: "yield stress of the slice over that of the bulk" } }), c = Math.min(mu, rho), C = Math.max(mu, rho), bottom = Math.max(1, 2 * mu - c), base = Math.max(1, C);
+      const edge = (i, from) => grid(from, 3.5, 40).map(v => [fit(limits(v, { mu, rho })[i], 1, 7), v]);
+      if (bottom < 3.5) { a.area([[1, bottom], ...edge(0, bottom), [1, 3.5]], { colour: "blue" }); a.line(edge(0, bottom), { colour: "blue", width: 3 }); } if (base < 3.5) { a.area([[7, base], ...edge(1, base), [7, 3.5]], { colour: "red" }); a.line(edge(1, base), { colour: "red", width: 3 }); }
+      a.point(range, y, { colour: "ink" });
+    },
+    legend: () => [["area", "blue", "at most the creep strain of the bulk per cycle, for every length of the dwell"], ["area", "red", "at least that of the bulk, for every length of the dwell"], ["line", "blue", "first strain range"], ["line", "red", "second strain range"], ["dot", "ink", "chosen slice"]],
+    values: v => { const [lo, hi] = limits(v.y, v), r = region(v); return [[down(lo), "first strain range of the chosen slice"], [up(hi), "second strain range"], [{ open: "no statement", depends: "depends" }[r] ?? r, { open: "of Theorem 5 for this slice and range", depends: "on the length of the dwell" }[r] ?? "the creep strain of the bulk per steady cycle"]]; },
+    caption: () => "Calculation with [[:ranges]] for steady cycles at constant strain range. Between the two lines, above the lower end of the red one, the length of the dwell decides. In the rest of the region without colour the theorem makes no statement."
+  });
+
+  if (typeof module !== "undefined") module.exports = { bars, pair, run, three, early, profile, meanOf, slices, ahead, sequence, front, areas, steel, dwell, crept, equalRates, verdict, held, after, settled, starts, limits, region };
 }

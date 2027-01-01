@@ -13660,6 +13660,849 @@
   ],
   "example": "Part3.Example.rates"
  },
+ "Part5.Example.between_ranges_apply": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 486,
+  "doc": "`K6a`: the same slice in the elastic stress range 19/6 of the bulk yield stress, between the two\nranges of `K6`. It starts at 7/4 and the bulk at 1. It has less creep strain than the bulk in some\ndwells and more in others.",
+  "statement": "Part5.Example.between_ranges_apply :\n  (∃ T,\n      0 ≤ T ∧\n        ∃ sL sB,\n          Part1.IsDwell (3 / 2 * 1) (fun x => 1) (Part1.norton (1 / 8) 3) (7 / 4) T sL ∧\n            Part1.IsDwell 1 (fun x => 1) (Part1.norton 1 3) 1 T sB ∧\n              (sL 0 - sL T) / (3 / 2 * 1) < (sB 0 - sB T) / 1) ∧\n    ∃ T,\n      0 ≤ T ∧\n        ∃ sL sB,\n          Part1.IsDwell (3 / 2 * 1) (fun x => 1) (Part1.norton (1 / 8) 3) (7 / 4) T sL ∧\n            Part1.IsDwell 1 (fun x => 1) (Part1.norton 1 3) 1 T sB ∧\n              (sB 0 - sB T) / 1 < (sL 0 - sL T) / (3 / 2 * 1)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.complete_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 295,
+  "doc": "`H5a` and `H5b`: the layer with 3/2 times the modulus and twice the creep strength of the bulk\nhas at least the creep strain of the bulk in every dwell from twice its stress, and at most that\nfrom 3/2 times its stress.",
+  "statement": "Part5.Example.complete_applies {T : ℝ} (hT : 0 ≤ T) :\n  (1 - Part1.nortonRelax 1 1 3 1 1 T) / 1 ≤\n      (2 - Part1.nortonRelax (3 / 2 * 1) (1 / 8) 3 1 2 T) / (3 / 2 * 1) ∧\n    (3 / 2 - Part1.nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (3 / 2) T) / (3 / 2 * 1) ≤\n      (1 - Part1.nortonRelax 1 1 3 1 1 T) / 1",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.creepStrain_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 105,
+  "doc": "`F1`, `F2` and `F3` for the harder slice: what each says of its creep strain.",
+  "statement": "Part5.Example.creepStrain_applies {T t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  Part5.Example.lost 1 3 (5 / 3) t = 2 * (1 - Real.exp (-t)) + 3 * (1 - Real.exp (-t)) ∧\n    1 / 2 * Part5.Example.lost 1 1 3 t + 1 / 2 * Part5.Example.lost 1 3 (5 / 3) t =\n        2 * (2 * (1 - Real.exp (-t))) ∧\n      Part5.Example.lost 1 3 (5 / 3) t -\n          (1 / 2 * Part5.Example.lost 1 1 3 t + 1 / 2 * Part5.Example.lost 1 3 (5 / 3) t) =\n        3 * (1 - Real.exp (-t)) - 2 * (1 - Real.exp (-t))",
+  "rests": [
+   "Part5.Example.lost"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.crossover_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 262,
+  "doc": "`H4d`: the layer has 3/2 times the modulus of the bulk and starts at 8/5 of its stress. Its\ncreep rate is at least that of the bulk exactly from the time 9/8 on, and up to then its creep\nstrain is below the bulk's.",
+  "statement": "Part5.Example.crossover_applies {T t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  (Part1.norton 1 3 (Part1.nortonRelax 1 1 3 1 1 t) ≤\n        Part1.norton (1 / 8) 3 (Part1.nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (8 / 5) t) ↔\n      9 / 8 ≤ t) ∧\n    (0 < t →\n      t ≤ 9 / 8 →\n        (8 / 5 - Part1.nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (8 / 5) t) / (3 / 2 * 1) <\n          (1 - Part1.nortonRelax 1 1 3 1 1 t) / 1)",
+  "rests": [
+   "Part1.norton",
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T",
+   "0 < t",
+   "t ≤ 9 / 8"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.cycle_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 384,
+  "doc": "`K0b` and `K5a`: this slice is in its steady cycle. It starts the dwell at 1, and the unloading\ntakes the plastic strain 1/2 in compression.",
+  "statement": "Part5.Example.cycle_applies :\n  -2 + 3 * 1 = Part5.nextStart 2 (1 * 3) 1 (1 / 2) ∧\n    min 0 (5 / 2 - 3 * 1) - min 0 (5 / 2 - 3 * 0) = -(1 / 2 / 1)",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.excess_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 117,
+  "doc": "`F4`, `F5` and `F5a` for the harder slice.",
+  "statement": "Part5.Example.excess_applies {T t : ℝ} (ht : t ∈ Set.Icc 0 T) (h0 : 0 < t) :\n  Part5.Example.lost 1 3 (5 / 3) t ≤ 2 + 3 ∧\n    Part5.Example.lost 1 3 (5 / 3) t -\n          (1 / 2 * Part5.Example.lost 1 1 3 t + 1 / 2 * Part5.Example.lost 1 3 (5 / 3) t) ≤\n        3 ∧\n      Part5.Example.lost 1 3 (5 / 3) t /\n            (1 / 2 * Part5.Example.lost 1 1 3 t + 1 / 2 * Part5.Example.lost 1 3 (5 / 3) t) -\n          1 ≤\n        3 / (2 * (2 * (1 - Real.exp (-t))))",
+  "rests": [
+   "Part5.Example.lost"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T",
+   "0 < t"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.followUpCycle_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 396,
+  "doc": "`K0a` and `K0c`: the same slice with follow-up. Its dwell takes off the stress 1/4 while the\nstrain grows by 1/4. The next dwell starts at 1 again, for every way of unloading that the laws of\nplasticity allow.",
+  "statement": "Part5.Example.followUpCycle_applies :\n  ∃ σ p,\n    σ 0 = 3 / 4 ∧\n      Part5.IsPlasticStep 1 2 (fun u => 13 / 4 - 13 / 4 * u) σ p ∧\n        σ 1 = -2 ∧ -2 + 3 * 1 = Part5.nextStart 2 (1 * 3) 1 (1 / 4 + 1 * (1 / 4))",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart",
+   "Part5.IsPlasticStep"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.followUp_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 97,
+  "doc": "`F0`: the strain of this section is what a structure in series with it feeds back.",
+  "statement": "Part5.Example.followUp_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    5 - 2 * Real.exp (-t) - (5 - 2 * Real.exp (-0)) =\n      (1 + 1 * 1 * 1 / 1 - 1) * (2 * Real.exp (-0) - 2 * Real.exp (-t)) / 1",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.longDwell_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 287,
+  "doc": "`H4e`: every dwell from there that is long enough ends with more creep strain in the layer.",
+  "statement": "Part5.Example.longDwell_applies :\n  ∃ T₀,\n    ∀ T ≥ T₀,\n      (1 - Part1.nortonRelax 1 1 3 1 1 T) / 1 <\n        (8 / 5 - Part1.nortonRelax (3 / 2) (1 / 8) 3 1 (8 / 5) T) / (3 / 2)",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "T ≥ T₀"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.once_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 454,
+  "doc": "`K4`: a slice that loses half of its stress in every dwell and never yields in compression.",
+  "statement": "Part5.Example.once_applies (N : ℕ) : ∑ k ∈ Finset.range N, (1 / 2) ^ k / 2 ≤ (1 / 2) ^ 0",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.regions_apply": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 459,
+  "doc": "`K6`: a slice of the layer with 3/2 times the modulus, twice the creep strength and three times\nthe yield stress of the bulk, in the elastic stress ranges 4 and 3 of the bulk yield stress. It has\nat least the creep strain of the bulk in the first and at most that of the bulk in the second.",
+  "statement": "Part5.Example.regions_apply {T : ℝ} (hT : 0 ≤ T) :\n  (1 - Part1.nortonRelax 1 1 3 1 1 T) / 1 ≤\n      (3 - Part1.nortonRelax (3 / 2 * 1) (1 / 8) 3 1 3 T) / (3 / 2 * 1) ∧\n    (3 / 2 - Part1.nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (3 / 2) T) / (3 / 2 * 1) ≤\n      (1 - Part1.nortonRelax 1 1 3 1 1 T) / 1",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.repeat_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 411,
+  "doc": "`K3e`: a start that repeats when the dwell takes off 1/2 is the range less the yield stress.",
+  "statement": "Part5.Example.repeat_applies : 1 = min 2 (3 - 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part5.Example.scaled_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 251,
+  "doc": "`H3`, `H3a` and `H3b`: the layer from twice the start of the bulk follows the curve of the bulk\nwith stress and time doubled.",
+  "statement": "Part5.Example.scaled_applies {T t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  Part1.nortonRelax 1 (1 / 8) 3 1 2 t = 2 * Part1.nortonRelax 1 1 3 1 1 (t / 2) ∧\n    (1 - Part1.nortonRelax 1 1 3 1 1 t) / 1 ≤ (2 * 1 - Part1.nortonRelax 1 (1 / 8) 3 1 2 t) / 1 ∧\n      (2 * 1 - Part1.nortonRelax 1 (1 / 8) 3 1 2 t) / 1 ≤\n        2 * ((1 - Part1.nortonRelax 1 1 3 1 1 t) / 1)",
+  "rests": [
+   "Part1.nortonRelax"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.Example.steady_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 434,
+  "doc": "`K3a` and `K3b` for this slice, with dwells of the length 1.",
+  "statement": "Part5.Example.steady_applies :\n  Filter.Tendsto Part5.Example.linearStart Filter.atTop (nhds (max 0 (min 2 (3 - 2))))",
+  "rests": [
+   "Part5.Example.linearStart"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part5.Example.step_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/Example.lean",
+  "line": 379,
+  "doc": "`K0`: the stress after the unloading.",
+  "statement": "Part5.Example.step_applies :\n  max (-2) (1 / 2 - 3 * 1) =\n    Part5.clampY 2 (max (-2) (1 / 2 - 3 * 0) + 1 * (3 - 3 * 1 - (3 - 3 * 0)))",
+  "rests": [
+   "Part5.clampY"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.IsFollowUpBars": {
+  "kind": "structure",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 57,
+  "doc": "**Slices in parallel in a dwell with structural follow-up.** As `IsBars`, but the load is\nnot fixed. The section is in series with an elastic structure, so that its total strain\ngrows as its mean stress falls:\n\n    ε(t) − ε(0) = (Zs − 1)·(S(0) − S(t)) / Ē,   S = ∑ φᵢσᵢ,   Ē = ∑ φᵢEᵢ.\n\n`Zs = 1` is a strain-controlled dwell. A large `Zs` approaches a fixed load.\n\n* `followUp` : the relation above.\n* `compat`   : every slice has the total strain `ε`; `m i` is the strain the slice carries\n  besides elastic and creep strain (plastic strain from the cycle, for example).\n* `creep`    : each slice creeps at the rate its own law gives at its own stress.",
+  "statement": "Part5.IsFollowUpBars.{u_1} {ι : Type u_1} [Fintype ι] (E φ : ι → ℝ) (f : ι → ℝ → ℝ) (Zs : ℝ)\n  (m : ι → ℝ) (T : ℝ) (ε : ℝ → ℝ) (σ c : ι → ℝ → ℝ) : Prop where\n  followUp : ∀ t ∈ Set.Icc 0 T, ε t - ε 0 = (Zs - 1) * (∑ i, φ i * σ i 0 - ∑ i, φ i * σ i t) / ∑ i, φ i * E i\n  compat : ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, σ i t / E i + c i t + m i = ε t\n  init : ∀ (i : ι), c i 0 = 0\n  cont : ∀ (i : ι), ContinuousOn (c i) (Set.Icc 0 T)\n  creep : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt (c i) (f i (σ i t)) (Set.Ici t) t",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.section_followUp"
+ },
+ "Part5.IsPlasticStep": {
+  "kind": "structure",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 35,
+  "doc": "`IsPlasticStep E σy e σ p` : a slice of modulus `E` and yield stress `σy` over the interval\n`[0, 1]` of a load step, with total strain `e`, stress `σ` and plastic strain `p`.\n\n* `elastic` : the stress changes by the modulus times the change of elastic strain.\n* `yield`   : the stress stays within the yield stress.\n* `up`      : plastic strain can grow only while the stress is at the tensile yield stress.\n* `down`    : it can fall only while the stress is at the compressive yield stress.",
+  "statement": "Part5.IsPlasticStep (E σy : ℝ) (e σ p : ℝ → ℝ) : Prop where\n  cont : ContinuousOn σ (Set.Icc 0 1)\n  elastic : ∀ u ∈ Set.Icc 0 1, σ u = σ 0 + E * (e u - e 0 - (p u - p 0))\n  yield : ∀ u ∈ Set.Icc 0 1, |σ u| ≤ σy\n  up : ∀ x ∈ Set.Icc 0 1, ∀ y ∈ Set.Icc 0 1, x ≤ y → (∀ u ∈ Set.Ioc x y, σ u < σy) → p y ≤ p x\n  down : ∀ x ∈ Set.Icc 0 1, ∀ y ∈ Set.Icc 0 1, x ≤ y → (∀ u ∈ Set.Ioc x y, -σy < σ u) → p x ≤ p y",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part5.Example.unloading"
+ },
+ "Part5.IsPlasticStep.stress_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 133,
+  "doc": "**K0 (the stress of a perfectly plastic slice after a strain step).** Let the strain rise or\nfall without turning back. Then the stress at the end is the elastic trial stress\n`σ(0) + E·Δe` held within the yield stress, and the plastic strain has changed by the excess of\nthe trial stress over it, divided by the modulus.",
+  "statement": "Part5.IsPlasticStep.stress_eq {E σy : ℝ} {e σ p : ℝ → ℝ} (hE : 0 < E)\n  (h : Part5.IsPlasticStep E σy e σ p)\n  (he : AntitoneOn e (Set.Icc 0 1) ∨ MonotoneOn e (Set.Icc 0 1)) :\n  σ 1 = Part5.clampY σy (σ 0 + E * (e 1 - e 0)) ∧\n    p 1 - p 0 = (σ 0 + E * (e 1 - e 0) - Part5.clampY σy (σ 0 + E * (e 1 - e 0))) / E",
+  "rests": [
+   "Part5.clampY",
+   "Part5.IsPlasticStep"
+  ],
+  "needs": [
+   "0 < E",
+   "Part5.IsPlasticStep E σy e σ p",
+   "AntitoneOn e (Set.Icc 0 1) ∨ MonotoneOn e (Set.Icc 0 1)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.step_applies"
+ },
+ "Part5.clampY": {
+  "kind": "def",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 699,
+  "doc": "The stress of an elastic, perfectly plastic slice after a strain step from stress `s`\nthat would change the stress by `Δ` if the slice stayed elastic: the trial stress `s + Δ`,\nheld within the yield stress `σy`.",
+  "statement": "Part5.clampY (σy s : ℝ) : ℝ :=\n  max (-σy) (min σy s)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part5.Example.step_applies"
+ },
+ "Part5.crossoverTime_pos_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 671,
+  "doc": "**H4a (the crossover time is positive exactly between the two cases).** The time `t_r` of\n`H4` is positive if and only if the slice starts its dwell below `k^(1/n)` times the bulk's\nstress. At or above that start the slice creeps at least as fast as the bulk from the\nbeginning, which is `H1a`.",
+  "statement": "Part5.crossoverTime_pos_iff {E A n m k σ0L σ0B : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)\n  (hk0 : 0 < k) (hmk : m < k ^ (1 / n)) (hσB : 0 < σ0B) (hσL : 0 < σ0L) :\n  0 <\n      (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /\n        ((n - 1) * E * A * (1 - m * k ^ (-1 / n))) ↔\n    σ0L < k ^ (1 / n) * σ0B",
+  "rests": [],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < k",
+   "m < k ^ (1 / n)",
+   "0 < σ0B",
+   "0 < σ0L"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.followUpBars_creepStrain_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 82,
+  "doc": "**F1 (the creep strain of a slice in a dwell).** The creep strain of slice `i` is the\nfollow-up strain of the section plus the slice's own elastic stress drop:\n\n    cᵢ(t) = (Zs − 1)·(S(0) − S(t))/Ē + (σᵢ(0) − σᵢ(t))/Eᵢ.\n\nExact, for any creep laws. The first term is the same for every slice.",
+  "statement": "Part5.followUpBars_creepStrain_eq.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}\n  {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} (h : Part5.IsFollowUpBars E φ f Zs m T ε σ c) (i : ι)\n  {t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  c i t =\n    (Zs - 1) * (∑ j, φ j * σ j 0 - ∑ j, φ j * σ j t) / ∑ j, φ j * E j + (σ i 0 - σ i t) / E i",
+  "rests": [
+   "Part5.IsFollowUpBars"
+  ],
+  "needs": [
+   "Part5.IsFollowUpBars E φ f Zs m T ε σ c",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.creepStrain_applies"
+ },
+ "Part5.followUpBars_excess": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 120,
+  "doc": "**F3 (a slice against the section).** The creep strain of slice `i` exceeds the mean creep\nstrain of the section by the slice's elastic stress drop less that of the mean stress:\n\n    cᵢ − c̄ = (σᵢ(0) − σᵢ(t))/Eᵢ − (S(0) − S(t))/Ē.\n\nThe follow-up factor does not appear.",
+  "statement": "Part5.followUpBars_excess.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}\n  {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)\n  (hφ : ∀ (i : ι), 0 < φ i) (h : Part5.IsFollowUpBars E φ f Zs m T ε σ c) (i : ι) {t : ℝ}\n  (ht : t ∈ Set.Icc 0 T) :\n  c i t - (∑ j, φ j * E j * c j t) / ∑ j, φ j * E j =\n    (σ i 0 - σ i t) / E i - (∑ j, φ j * σ j 0 - ∑ j, φ j * σ j t) / ∑ j, φ j * E j",
+  "rests": [
+   "Part5.IsFollowUpBars"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "Part5.IsFollowUpBars E φ f Zs m T ε σ c",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.creepStrain_applies"
+ },
+ "Part5.followUpBars_excess_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 226,
+  "doc": "**F5 (how far a slice can run ahead of the section).** With every slice in tension through\nthe dwell, and creep laws that do not creep backwards in tension, the creep strain of slice `i`\nexceeds the mean creep strain of the section, weighted by area and modulus, by at most its\nstart-of-dwell elastic strain, whatever the follow-up factor:\n\n    cᵢ(t) − c̄(t) ≤ σᵢ(0)/Eᵢ.",
+  "statement": "Part5.followUpBars_excess_le.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}\n  {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)\n  (hφ : ∀ (i : ι), 0 < φ i) (hZ : 0 < Zs) (hf : ∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s)\n  (hσ : ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t) (h : Part5.IsFollowUpBars E φ f Zs m T ε σ c)\n  (i : ι) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  c i t - (∑ j, φ j * E j * c j t) / ∑ j, φ j * E j ≤ σ i 0 / E i",
+  "rests": [
+   "Part5.IsFollowUpBars"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "0 < Zs",
+   "∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s",
+   "∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t",
+   "Part5.IsFollowUpBars E φ f Zs m T ε σ c",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.excess_applies"
+ },
+ "Part5.followUpBars_mean_creepStrain": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 100,
+  "doc": "**F2 (the mean creep strain is the follow-up strain of the mean stress).** Weighted by\narea and modulus, the creep strains of the slices add up to `Zs` times the drop of the mean\nstress: the section as a whole obeys the single-point relation `c̄ = Zs·ΔS/Ē`.",
+  "statement": "Part5.followUpBars_mean_creepStrain.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ}\n  {f : ι → ℝ → ℝ} {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)\n  (hφ : ∀ (i : ι), 0 < φ i) (h : Part5.IsFollowUpBars E φ f Zs m T ε σ c) {t : ℝ}\n  (ht : t ∈ Set.Icc 0 T) : ∑ i, φ i * E i * c i t = Zs * (∑ j, φ j * σ j 0 - ∑ j, φ j * σ j t)",
+  "rests": [
+   "Part5.IsFollowUpBars"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "Part5.IsFollowUpBars E φ f Zs m T ε σ c",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part5.Example.creepStrain_applies"
+ },
+ "Part5.followUp_of_series": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/OneDwell.lean",
+  "line": 32,
+  "doc": "**F0 (elastic follow-up from a structure in series).** A section of length `L`, cross-section\n`a` and mean modulus `Ē` is in series with an elastic structure of compliance `C` (extension per\nunit force), and the ends of the two together are held. The force is `a·S(t)` with `S` the mean\nstress, so the total extension `L·ε + C·a·S` does not change. Then\n\n    ε(t) − ε(0) = (Z − 1)·(S(0) − S(t))/Ē   with   Z = 1 + C·a·Ē/L.\n\n`Z ≥ 1`, and `Z = 1`, a strain-controlled dwell, exactly when the structure is rigid.",
+  "statement": "Part5.followUp_of_series {L a Ebar C T : ℝ} {ε S : ℝ → ℝ} (hL : 0 < L) (ha : 0 < a)\n  (hE : 0 < Ebar) (hC : 0 ≤ C)\n  (hheld : ∀ t ∈ Set.Icc 0 T, L * ε t + C * (a * S t) = L * ε 0 + C * (a * S 0)) :\n  (∀ t ∈ Set.Icc 0 T, ε t - ε 0 = (1 + C * a * Ebar / L - 1) * (S 0 - S t) / Ebar) ∧\n    1 ≤ 1 + C * a * Ebar / L ∧ (1 + C * a * Ebar / L = 1 ↔ C = 0)",
+  "rests": [],
+  "needs": [
+   "0 < L",
+   "0 < a",
+   "0 < Ebar",
+   "0 ≤ C",
+   "∀ t ∈ Set.Icc 0 T, L * ε t + C * (a * S t) = L * ε 0 + C * (a * S 0)",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.followUp_applies"
+ },
+ "Part5.nextStart": {
+  "kind": "def",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 704,
+  "doc": "The start-of-dwell stress of the next cycle. The slice starts a dwell at stress `s`, its\nstress falls by `ρ` in the dwell, the strain is taken down through the strain range and back\nup. `R` is the elastic stress range, the modulus times the strain range.",
+  "statement": "Part5.nextStart (σy R s ρ : ℝ) : ℝ :=\n  Part5.clampY σy (Part5.clampY σy (s - ρ - R) + R)",
+  "rests": [
+   "Part5.clampY"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part5.Example.cycle_applies"
+ },
+ "Part5.nextStart_of_followUp": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 224,
+  "doc": "**K0c (the same with elastic follow-up).** With follow-up the strain of the section grows by `g`\nin the dwell, and the unloading takes it back too. The next start is then that of `K0b` with\n`ρ + E·g` in place of the stress drop `ρ`. That is the modulus times the creep strain of the slice\n(`F1`), or times its inelastic strain if it yields in the dwell (`F1a`).",
+  "statement": "Part5.nextStart_of_followUp {E σy Δε g s ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)\n  (h₁ : Part5.IsPlasticStep E σy e₁ σ₁ p₁) (h₂ : Part5.IsPlasticStep E σy e₂ σ₂ p₂)\n  (hdown : AntitoneOn e₁ (Set.Icc 0 1)) (hup : MonotoneOn e₂ (Set.Icc 0 1))\n  (hΔ₁ : e₁ 1 - e₁ 0 = -(Δε + g)) (hΔ₂ : e₂ 1 - e₂ 0 = Δε) (hstart : σ₁ 0 = s - ρ)\n  (hturn : σ₂ 0 = σ₁ 1) : σ₂ 1 = Part5.nextStart σy (E * Δε) s (ρ + E * g)",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart",
+   "Part5.IsPlasticStep"
+  ],
+  "needs": [
+   "0 < E",
+   "Part5.IsPlasticStep E σy e₁ σ₁ p₁",
+   "Part5.IsPlasticStep E σy e₂ σ₂ p₂",
+   "AntitoneOn e₁ (Set.Icc 0 1)",
+   "MonotoneOn e₂ (Set.Icc 0 1)",
+   "e₁ 1 - e₁ 0 = -(Δε + g)",
+   "e₂ 1 - e₂ 0 = Δε",
+   "σ₁ 0 = s - ρ",
+   "σ₂ 0 = σ₁ 1"
+  ],
+  "traps": [],
+  "example": "Part5.Example.followUpCycle_applies"
+ },
+ "Part5.nextStart_of_plasticSteps": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 213,
+  "doc": "**K0b (unloading and reloading).** A dwell that starts at `s` takes off the stress `ρ`. The\nstrain then falls by `Δε` and rises by `Δε` again. For a slice that obeys the laws of perfect\nplasticity in both steps the next dwell starts at `nextStart σy (E·Δε) s ρ`.",
+  "statement": "Part5.nextStart_of_plasticSteps {E σy Δε s ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)\n  (h₁ : Part5.IsPlasticStep E σy e₁ σ₁ p₁) (h₂ : Part5.IsPlasticStep E σy e₂ σ₂ p₂)\n  (hdown : AntitoneOn e₁ (Set.Icc 0 1)) (hup : MonotoneOn e₂ (Set.Icc 0 1))\n  (hΔ₁ : e₁ 1 - e₁ 0 = -Δε) (hΔ₂ : e₂ 1 - e₂ 0 = Δε) (hstart : σ₁ 0 = s - ρ)\n  (hturn : σ₂ 0 = σ₁ 1) : σ₂ 1 = Part5.nextStart σy (E * Δε) s ρ",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart",
+   "Part5.IsPlasticStep"
+  ],
+  "needs": [
+   "0 < E",
+   "Part5.IsPlasticStep E σy e₁ σ₁ p₁",
+   "Part5.IsPlasticStep E σy e₂ σ₂ p₂",
+   "AntitoneOn e₁ (Set.Icc 0 1)",
+   "MonotoneOn e₂ (Set.Icc 0 1)",
+   "e₁ 1 - e₁ 0 = -Δε",
+   "e₂ 1 - e₂ 0 = Δε",
+   "σ₁ 0 = s - ρ",
+   "σ₂ 0 = σ₁ 1"
+  ],
+  "traps": [],
+  "example": "Part5.Example.cycle_applies"
+ },
+ "Part5.nextStart_reset": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 709,
+  "doc": "**K1 (a slice that yields in both directions starts every dwell at yield).** If the\nyield stress is at most half the elastic stress range, the next dwell starts at the yield\nstress whatever the dwell before it did.",
+  "statement": "Part5.nextStart_reset {σy R s ρ : ℝ} (hσy : 0 ≤ σy) (hR : 2 * σy ≤ R) (hs : s - ρ ≤ σy) :\n  Part5.nextStart σy R s ρ = σy",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart"
+  ],
+  "needs": [
+   "0 ≤ σy",
+   "2 * σy ≤ R",
+   "s - ρ ≤ σy"
+  ],
+  "traps": [],
+  "example": "Part5.Example.repeat_applies"
+ },
+ "Part5.nextStart_shift": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 719,
+  "doc": "**K2 (a harder slice keeps what the dwell took away).** If the yield stress is more than\nhalf the elastic stress range, the next dwell starts at the end-of-dwell stress of this one,\nunless that is below `R − σy`, in which case it starts at `R − σy`. That lower value is the simple\nestimate of the start-of-dwell stress for a cycle inside shakedown, here derived for the slice.",
+  "statement": "Part5.nextStart_shift {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ 2 * σy) (hs : s - ρ ≤ σy) :\n  Part5.nextStart σy R s ρ = max (s - ρ) (R - σy)",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart"
+  ],
+  "needs": [
+   "0 ≤ R",
+   "R ≤ 2 * σy",
+   "s - ρ ≤ σy"
+  ],
+  "traps": [],
+  "example": "Part5.Example.repeat_applies"
+ },
+ "Part5.nortonSlices_creep_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/OneDwell.lean",
+  "line": 294,
+  "doc": "**H5 (more creep rate and more elastic strain at the start: more creep strain in every\ndwell).** Two slices follow Norton's law with one exponent `n > 0`, each with its own modulus and\ncoefficient, and start strain-controlled dwells in tension or at zero stress. If slice `B` starts\nwith at most the creep rate and at most the elastic strain of slice `L`, its creep strain is at most\nthat of slice `L` at every instant.",
+  "statement": "Part5.nortonSlices_creep_le {EL EB AL AB n σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ} (hEL : 0 < EL)\n  (hEB : 0 < EB) (hAL : 0 < AL) (hAB : 0 < AB) (hn : 0 < n) (hσL : 0 ≤ σ0L) (hσB : 0 ≤ σ0B)\n  (hstrain : σ0B / EB ≤ σ0L / EL) (hrate : Part1.norton AB n σ0B ≤ Part1.norton AL n σ0L)\n  (hL : Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL)\n  (hB : Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB) (t : ℝ) :\n  t ∈ Set.Icc 0 T → (σ0B - σB t) / EB ≤ (σ0L - σL t) / EL",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < EL",
+   "0 < EB",
+   "0 < AL",
+   "0 < AB",
+   "0 < n",
+   "0 ≤ σ0L",
+   "0 ≤ σ0B",
+   "σ0B / EB ≤ σ0L / EL",
+   "Part1.norton AB n σ0B ≤ Part1.norton AL n σ0L",
+   "Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL",
+   "Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.complete_applies"
+ },
+ "Part5.nortonSlices_creep_le_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/OneDwell.lean",
+  "line": 368,
+  "doc": "**H5a (the criterion is complete).** Two slices follow Norton's law with one exponent `n > 1`,\neach with its own modulus and coefficient, and start strain-controlled dwells from positive\nstresses. Slice `B` has at most the creep strain of slice `L` in the dwells of every length exactly\nwhen it starts with at most the elastic strain and at most the creep rate of slice `L`. The creep\nrate decides the short dwells and the elastic strain the long ones.",
+  "statement": "Part5.nortonSlices_creep_le_iff {EL EB AL AB n σ0L σ0B : ℝ} (hEL : 0 < EL) (hEB : 0 < EB)\n  (hAL : 0 < AL) (hAB : 0 < AB) (hn : 1 < n) (hσL : 0 < σ0L) (hσB : 0 < σ0B) :\n  (∀ (T : ℝ),\n      0 ≤ T →\n        ∀ (σL σB : ℝ → ℝ),\n          Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL →\n            Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB →\n              (σ0B - σB T) / EB ≤ (σ0L - σL T) / EL) ↔\n    σ0B / EB ≤ σ0L / EL ∧ Part1.norton AB n σ0B ≤ Part1.norton AL n σ0L",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < EL",
+   "0 < EB",
+   "0 < AL",
+   "0 < AB",
+   "1 < n",
+   "0 < σ0L",
+   "0 < σ0B"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.complete_applies"
+ },
+ "Part5.scaledSlice_spec": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 559,
+  "doc": "**H3b (the same for every solution).** With a monotone creep law a dwell has one stress history\n(statement `A1` of Part I), so `H3` and `H3a` hold for the slice and the bulk themselves. Let both\nrelax for the time `T` at fixed strain, the bulk by the law `g` from `s₀` and the slice by `s ↦\ng(s/h)` from `h·s₀`, with `h ≥ 1` and one modulus. Then the stress of the slice at time `t` is `h`\ntimes that of the bulk at `t/h`, and its creep strain is between one and `h` times the bulk's.",
+  "statement": "Part5.scaledSlice_spec {E h s₀ T t : ℝ} {g σB σL : ℝ → ℝ} (hE : 0 < E) (hh : 1 ≤ h)\n  (hg : Monotone g) (hg0 : g 0 = 0) (hs₀ : 0 ≤ s₀) (hB : Part1.IsDwell E (fun x => 1) g s₀ T σB)\n  (hL : Part1.IsDwell E (fun x => 1) (fun s => g (s / h)) (h * s₀) T σL) (ht : t ∈ Set.Icc 0 T) :\n  σL t = h * σB (t / h) ∧\n    (s₀ - σB t) / E ≤ (h * s₀ - σL t) / E ∧ (h * s₀ - σL t) / E ≤ h * ((s₀ - σB t) / E)",
+  "rests": [
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "1 ≤ h",
+   "Monotone g",
+   "g 0 = 0",
+   "0 ≤ s₀",
+   "Part1.IsDwell E (fun x => 1) g s₀ T σB",
+   "Part1.IsDwell E (fun x => 1) (fun s => g (s / h)) (h * s₀) T σL",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.scaled_applies"
+ },
+ "Part5.slice_ahead_in_long_dwell": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/OneDwell.lean",
+  "line": 254,
+  "doc": "**H4e (every dwell that is long enough).** Under the conditions of `H4c`, if slice `L` starts\nwith more elastic strain than slice `B`, there is a length `T₀` such that in every dwell of a length\n`T ≥ T₀` slice `L` ends with more creep strain than slice `B`.",
+  "statement": "Part5.slice_ahead_in_long_dwell {EL EB AL AB n σ0L σ0B : ℝ} (hEL : 0 < EL) (hEB : 0 < EB)\n  (hAL : 0 < AL) (hAB : 0 < AB) (hn : 1 < n) (hσL : 0 < σ0L) (hσB : 0 < σ0B)\n  (hstart : σ0B / EB < σ0L / EL) :\n  ∃ T₀,\n    ∀ T ≥ T₀,\n      ∀ (σL σB : ℝ → ℝ),\n        Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL →\n          Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB →\n            (σ0B - σB T) / EB < (σ0L - σL T) / EL",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < EL",
+   "0 < EB",
+   "0 < AL",
+   "0 < AB",
+   "1 < n",
+   "0 < σ0L",
+   "0 < σ0B",
+   "σ0B / EB < σ0L / EL",
+   "T ≥ T₀",
+   "Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL",
+   "Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.longDwell_applies"
+ },
+ "Part5.slice_crossover": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/OneDwell.lean",
+  "line": 226,
+  "doc": "**H4d (the crossover for every solution).** With Norton's law a dwell has one stress history\n(statement `A1` of Part I), so `H4`, `H4b` and `H4c` hold for the slice and the bulk themselves.\nLet both relax for the time `T` at fixed strain from positive stresses, with `n > 1` and the slice\n`m < k^(1/n)` times as stiff as the bulk. The creep rate of the slice is at least that of the bulk\nexactly from `t_r` on, and up to `t_r` its creep strain is below the bulk's.",
+  "statement": "Part5.slice_crossover {E A n m k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)\n  (hn : 1 < n) (hm : 0 < m) (hk : 0 < k) (hmk : m < k ^ (1 / n)) (hσB : 0 < σ0B) (hσL : 0 < σ0L)\n  (hL : Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n) σ0L T σL)\n  (hB : Part1.IsDwell E (fun x => 1) (Part1.norton A n) σ0B T σB) {t : ℝ} (ht : t ∈ Set.Icc 0 T) :\n  (Part1.norton A n (σB t) ≤ Part1.norton (A / k) n (σL t) ↔\n      (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /\n          ((n - 1) * E * A * (1 - m * k ^ (-1 / n))) ≤\n        t) ∧\n    (0 < t →\n      t ≤\n          (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /\n            ((n - 1) * E * A * (1 - m * k ^ (-1 / n))) →\n        (σ0L - σL t) / (m * E) < (σ0B - σB t) / E)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < m",
+   "0 < k",
+   "m < k ^ (1 / n)",
+   "0 < σ0B",
+   "0 < σ0L",
+   "Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n) σ0L T σL",
+   "Part1.IsDwell E (fun x => 1) (Part1.norton A n) σ0B T σB",
+   "t ∈ Set.Icc 0 T",
+   "0 < t",
+   "t ≤ (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) / ((n - 1) * E * A * (1 - m * k ^ (-1 / n)))"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part5.Example.crossover_applies"
+ },
+ "Part5.startStress_tendsto_steady": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 274,
+  "doc": "**K3b (the steady start-of-dwell stress of every slice).** A slice of yield stress `σy > 0` is\ncycled through the elastic stress range `R ≥ 0` with dwells of one length under strain control.\nIts creep law and the family of dwells are those of `K3a`, and the start of each dwell follows\nfrom the one before by `nextStart`. From any first start in `[0, σy]` the start-of-dwell stress\ntends to\n\n    max(0, min(σy, R − σy)),\n\nand if `R ≤ 2σy` it does not rise from the second dwell on.",
+  "statement": "Part5.startStress_tendsto_steady {E T σy R : ℝ} {f : ℝ → ℝ} {S : ℝ → ℝ → ℝ} {s : ℕ → ℝ}\n  (hE : 0 < E) (hT : 0 < T) (hf : Monotone f) (hf0 : f 0 = 0) (hfpos : ∀ (x : ℝ), 0 < x → 0 < f x)\n  (hS : ∀ (x : ℝ), 0 ≤ x → Part1.IsDwell E (fun x => 1) f x T (S x)) (hσy : 0 < σy) (hR : 0 ≤ R)\n  (h0 : 0 ≤ s 0) (h0' : s 0 ≤ σy)\n  (hstep : ∀ (k : ℕ), s (k + 1) = Part5.nextStart σy R (s k) (s k - S (s k) T)) :\n  Filter.Tendsto s Filter.atTop (nhds (max 0 (min σy (R - σy)))) ∧\n    (R ≤ 2 * σy → Antitone fun k => s (k + 1))",
+  "rests": [
+   "Part1.IsDwell",
+   "Part5.clampY",
+   "Part5.nextStart"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < T",
+   "Monotone f",
+   "f 0 = 0",
+   "∀ (x : ℝ), 0 < x → 0 < f x",
+   "∀ (x : ℝ), 0 ≤ x → Part1.IsDwell E (fun x => 1) f x T (S x)",
+   "0 < σy",
+   "0 ≤ R",
+   "0 ≤ s 0",
+   "s 0 ≤ σy",
+   "∀ (k : ℕ), s (k + 1) = Part5.nextStart σy R (s k) (s k - S (s k) T)",
+   "R ≤ 2 * σy"
+  ],
+  "traps": [],
+  "example": "Part5.Example.steady_applies"
+ },
+ "Part5.start_criterion_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/OneDwell.lean",
+  "line": 396,
+  "doc": "**H5b (the criterion as ratios of start stresses).** Let the slice be `m` times as stiff as the\nbulk and creep `k` times more slowly at the same stress. It starts with at least the elastic strain\nand at least the creep rate of the bulk exactly when its start stress is at least `max(m, k^(1/n))`\ntimes the bulk's, and with at most both exactly when it is at most `min(m, k^(1/n))` times the\nbulk's.",
+  "statement": "Part5.start_criterion_iff {E A n m k σ0L σ0B : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 0 < n)\n  (hm : 0 < m) (hk : 0 < k) (hσL : 0 ≤ σ0L) (hσB : 0 ≤ σ0B) :\n  (σ0B / E ≤ σ0L / (m * E) ∧ Part1.norton A n σ0B ≤ Part1.norton (A / k) n σ0L ↔\n      max m (k ^ (1 / n)) * σ0B ≤ σ0L) ∧\n    (σ0L / (m * E) ≤ σ0B / E ∧ Part1.norton (A / k) n σ0L ≤ Part1.norton A n σ0B ↔\n      σ0L ≤ min m (k ^ (1 / n)) * σ0B)",
+  "rests": [
+   "Part1.norton"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "0 < n",
+   "0 < m",
+   "0 < k",
+   "0 ≤ σ0L",
+   "0 ≤ σ0B"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part5.Example.complete_applies"
+ },
+ "Part5.steadyCycle_between": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 471,
+  "doc": "**K6a (between the two strain ranges).** Slice and bulk are those of `K6`, with `n > 1`, and the\nslice is harder than `C·σB`. Then the length of the dwell decides at every strain range strictly\nbetween the two of `K6`: there are dwells in which the slice has less creep strain than the bulk,\nand dwells in which it has more.",
+  "statement": "Part5.steadyCycle_between {E A n m k σB σy R : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)\n  (hm : 0 < m) (hk : 0 < k) (hσB : 0 < σB) (hy : max m (k ^ (1 / n)) * σB < σy)\n  (hlow : σy + min m (k ^ (1 / n)) * σB < m * R) (hhigh : m * R < σy + max m (k ^ (1 / n)) * σB) :\n  (∃ T,\n      0 ≤ T ∧\n        ∃ sL sB,\n          Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n)\n              (max 0 (min σy (m * R - σy))) T sL ∧\n            Part1.IsDwell E (fun x => 1) (Part1.norton A n) (max 0 (min σB (R - σB))) T sB ∧\n              (sL 0 - sL T) / (m * E) < (sB 0 - sB T) / E) ∧\n    ∃ T,\n      0 ≤ T ∧\n        ∃ sL sB,\n          Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n)\n              (max 0 (min σy (m * R - σy))) T sL ∧\n            Part1.IsDwell E (fun x => 1) (Part1.norton A n) (max 0 (min σB (R - σB))) T sB ∧\n              (sB 0 - sB T) / E < (sL 0 - sL T) / (m * E)",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "1 < n",
+   "0 < m",
+   "0 < k",
+   "0 < σB",
+   "max m (k ^ (1 / n)) * σB < σy",
+   "σy + min m (k ^ (1 / n)) * σB < m * R",
+   "m * R < σy + max m (k ^ (1 / n)) * σB"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part5.Example.between_ranges_apply"
+ },
+ "Part5.steadyCycle_plastic": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 382,
+  "doc": "**K5a (creep strain is undone in compression).** A slice with `σy ≤ R = E·Δε ≤ 2σy` is in its\nsteady cycle: it starts the dwell at `R − σy`, loses the stress `ρ ≥ 0` in it, and the strain\nthen falls and rises by `Δε` under the laws of perfect plasticity. On unloading the plastic\nstrain falls by `ρ/E`, the creep strain of the dwell, and the stress ends at `−σy`. On reloading\nit does not change, and the stress returns to `R − σy`. The mean of the highest and the lowest\nstress is `−(σy − R/2)`: compressive for `σy > R/2`.",
+  "statement": "Part5.steadyCycle_plastic {E σy Δε ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)\n  (hR : E * Δε ≤ 2 * σy) (hR' : σy ≤ E * Δε) (hρ : 0 ≤ ρ) (h₁ : Part5.IsPlasticStep E σy e₁ σ₁ p₁)\n  (h₂ : Part5.IsPlasticStep E σy e₂ σ₂ p₂) (hdown : AntitoneOn e₁ (Set.Icc 0 1))\n  (hup : MonotoneOn e₂ (Set.Icc 0 1)) (hΔ₁ : e₁ 1 - e₁ 0 = -Δε) (hΔ₂ : e₂ 1 - e₂ 0 = Δε)\n  (hstart : σ₁ 0 = E * Δε - σy - ρ) (hturn : σ₂ 0 = σ₁ 1) :\n  σ₁ 1 = -σy ∧\n    p₁ 1 - p₁ 0 = -(ρ / E) ∧\n      σ₂ 1 = E * Δε - σy ∧ p₂ 1 - p₂ 0 = 0 ∧ (E * Δε - σy + -σy) / 2 = -(σy - E * Δε / 2)",
+  "rests": [
+   "Part5.IsPlasticStep"
+  ],
+  "needs": [
+   "0 < E",
+   "E * Δε ≤ 2 * σy",
+   "σy ≤ E * Δε",
+   "0 ≤ ρ",
+   "Part5.IsPlasticStep E σy e₁ σ₁ p₁",
+   "Part5.IsPlasticStep E σy e₂ σ₂ p₂",
+   "AntitoneOn e₁ (Set.Icc 0 1)",
+   "MonotoneOn e₂ (Set.Icc 0 1)",
+   "e₁ 1 - e₁ 0 = -Δε",
+   "e₂ 1 - e₂ 0 = Δε",
+   "σ₁ 0 = E * Δε - σy - ρ",
+   "σ₂ 0 = σ₁ 1"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.cycle_applies"
+ },
+ "Part5.steadyCycle_regions": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 418,
+  "doc": "**K6 (where a slice of the layer is ahead of the bulk and where it is behind).** The bulk has\nthe yield stress `σB > 0` and creeps as `A·σⁿ`. A slice has the yield stress `σy`, is `m > 0`\ntimes as stiff, and creeps `k > 0` times more slowly at the same stress. `R` is the elastic stress\nrange of the bulk, so that of the slice is `m·R`. Both are in their steady cycles under strain\ncontrol, so that by `K3b` they start their dwells, of any length `T`, at `max(0, min(σB, R − σB))`\nand `max(0, min(σy, m·R − σy))`. Let `c` and `C` be the lower and the higher of `m` and `k^(1/n)`.\n\n* If `σy ≥ (2m − c)·σB`, the slice has at most the creep strain of the bulk per cycle for every\n  range up to `(σy + c·σB)/m`.\n* If `σy ≥ C·σB`, it has at least that of the bulk for every range from `(σy + C·σB)/m` on.",
+  "statement": "Part5.steadyCycle_regions {E A n m k σB σy R T : ℝ} {sB sL : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)\n  (hn : 0 < n) (hm : 0 < m) (hk : 0 < k) (hσB : 0 < σB) (hT : 0 ≤ T)\n  (hB : Part1.IsDwell E (fun x => 1) (Part1.norton A n) (max 0 (min σB (R - σB))) T sB)\n  (hL :\n    Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n) (max 0 (min σy (m * R - σy))) T\n      sL) :\n  ((2 * m - min m (k ^ (1 / n))) * σB ≤ σy →\n      m * R ≤ σy + min m (k ^ (1 / n)) * σB → (sL 0 - sL T) / (m * E) ≤ (sB 0 - sB T) / E) ∧\n    (max m (k ^ (1 / n)) * σB ≤ σy →\n      σy + max m (k ^ (1 / n)) * σB ≤ m * R → (sB 0 - sB T) / E ≤ (sL 0 - sL T) / (m * E))",
+  "rests": [
+   "Part1.norton",
+   "Part1.IsDwell"
+  ],
+  "needs": [
+   "0 < E",
+   "0 < A",
+   "0 < n",
+   "0 < m",
+   "0 < k",
+   "0 < σB",
+   "0 ≤ T",
+   "Part1.IsDwell E (fun x => 1) (Part1.norton A n) (max 0 (min σB (R - σB))) T sB",
+   "Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n) (max 0 (min σy (m * R - σy))) T sL",
+   "(2 * m - min m (k ^ (1 / n))) * σB ≤ σy",
+   "m * R ≤ σy + min m (k ^ (1 / n)) * σB",
+   "max m (k ^ (1 / n)) * σB ≤ σy",
+   "σy + max m (k ^ (1 / n)) * σB ≤ m * R"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part5.Example.regions_apply"
+ },
+ "Part5.steadyStart_le_half": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/PlasticCycle.lean",
+  "line": 363,
+  "doc": "**K3d (half the range is the highest steady start).** For `R > 0` the steady start-of-dwell\nstress is at most `R/2`, and it is `R/2` only for the slice with `σy = R/2`.",
+  "statement": "Part5.steadyStart_le_half {σy R : ℝ} (hR : 0 < R) :\n  max 0 (min σy (R - σy)) ≤ R / 2 ∧ (max 0 (min σy (R - σy)) = R / 2 ↔ σy = R / 2)",
+  "rests": [],
+  "needs": [
+   "0 < R"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part5.steadyStart_of_repeat": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 736,
+  "doc": "**K3e (a steady start does not depend on the follow-up).** Let the start-of-dwell stress `s` of\na slice repeat from cycle to cycle, with a dwell that takes off `d > 0`: the stress drop, and with\nelastic follow-up also the growth of the strain in the dwell times the modulus (`K0c`). Then `s` is\nthe yield stress or the range less the yield stress, whichever is lower.",
+  "statement": "Part5.steadyStart_of_repeat {σy R s d : ℝ} (hσy : 0 ≤ σy) (hR0 : 0 ≤ R) (hs : s ≤ σy) (hd : 0 < d)\n  (hrepeat : Part5.nextStart σy R s d = s) : s = min σy (R - σy)",
+  "rests": [
+   "Part5.clampY",
+   "Part5.nextStart"
+  ],
+  "needs": [
+   "0 ≤ σy",
+   "0 ≤ R",
+   "s ≤ σy",
+   "0 < d",
+   "Part5.nextStart σy R s d = s"
+  ],
+  "traps": [],
+  "example": "Part5.Example.repeat_applies"
+ },
+ "Part5.total_drop_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-5-cyclic-dwell/lean/Part5/CyclicDwell.lean",
+  "line": 814,
+  "doc": "**K4 (a slice that never yields in compression pays its creep strain once).** If each\ndwell starts where the last one ended, `s (k+1) = s k − ρ k`, and the stress stays tensile,\nthe stress drops of any number of dwells add up to at most the first start-of-dwell stress.\nUnder strain control the creep strains are the drops divided by the modulus (`F1` with\n`Zs = 1`), so they add up to at most the first elastic strain. For a single material this is the\nknown behaviour of a cycle that stays elastic: the stress relaxes from dwell to dwell as if\nthe cycles between them were not there.",
+  "statement": "Part5.total_drop_le {E : ℝ} {s ρ : ℕ → ℝ} (hE : 0 < E) (hstep : ∀ (k : ℕ), s (k + 1) = s k - ρ k)\n  (hnn : ∀ (k : ℕ), 0 ≤ s k) (N : ℕ) :\n  ∑ k ∈ Finset.range N, ρ k ≤ s 0 ∧ ∑ k ∈ Finset.range N, ρ k / E ≤ s 0 / E",
+  "rests": [],
+  "needs": [
+   "0 < E",
+   "∀ (k : ℕ), s (k + 1) = s k - ρ k",
+   "∀ (k : ℕ), 0 ≤ s k"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part5.Example.once_applies"
+ },
  "Part8.Example.creep_le_plain_applies": {
   "kind": "theorem",
   "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",

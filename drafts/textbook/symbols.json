@@ -176,7 +176,12 @@
   "creepstrength": {"symbol": "\\kappa", "meaning": "creep strength $\\norton^{-1/n}$, so that the Norton law is $\\rate=(\\sigma/\\creepstrength)^n$", "unit": "MPa h$^{1/n}$"},
   "strengthratio": {"symbol": "\\rho", "meaning": "strength ratio: creep strength of the layer divided by that of the bulk, at one stress exponent. It is the ratio of the two stresses at equal creep rate", "unit": "none"},
   "modulusratio": {"symbol": "\\mu", "meaning": "Young's modulus of the layer divided by that of the bulk", "unit": "none"},
-  "creepdamage": {"symbol": "D", "meaning": "creep damage: integral over the time of the creep rate divided by the ductility", "unit": "none"},
+  "damage": {"symbol": "D", "meaning": "creep damage by ductility exhaustion: integral of the creep rate divided by the creep ductility", "unit": "none"},
   "triaxiality": {"symbol": "h", "meaning": "triaxiality: mean normal stress divided by the equivalent stress", "unit": "none"},
-  "finaltime": {"symbol": "\\T_{\\mathrm{h}}", "meaning": "end of the time considered, for instance of a hold", "unit": "h"}
+  "finaltime": {"symbol": "\\T_{\\mathrm{h}}", "meaning": "end of the time considered, for instance of a hold", "unit": "h"},
+  "dwelltime": {"symbol": "\\t_{\\mathrm{h}}", "meaning": "length of the dwell: time for which the component is held at high temperature", "unit": "h"},
+  "ductilityfactor": {"symbol": "B", "meaning": "factor of the power law of the ductility", "unit": "h$^{\\ductilityrate}$ MPa$^{\\ductilitystress}$"},
+  "ductilityrate": {"symbol": "n_1", "meaning": "rate exponent of the ductility: power of the creep rate in the ductility", "unit": "none"},
+  "ductilitystress": {"symbol": "m_1", "meaning": "stress exponent of the ductility: at a constant creep rate the ductility is proportional to the power $-\\ductilitystress$ of the stress", "unit": "none"},
+  "minductility": {"symbol": "\\varepsilon_{\\mathrm{f,min}}", "meaning": "lower limit of the creep ductility", "unit": "none"}
 }

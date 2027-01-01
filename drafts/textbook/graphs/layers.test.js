@@ -82,3 +82,55 @@ test("layer that grows inwards: the surface carries the most and creeps the leas
     assert.ok(gained - (s[0] - 1) <= gained + 1e-6 && gained <= v.t + 1e-5, JSON.stringify(v));
   }
 });
+
+test("dwell with follow-up: the layer leads the mean by at most its elastic strain at the start", () => {
+  for (const v of settings(models.figures["follow-up-slices"])) {
+    const first = v.tau / models.steel.mu;
+    for (const r of models.dwell(v, models.early(10))) {
+      const phi = v.phi, stiff = 1 - phi + phi * models.steel.mu;
+      near(((1 - phi) * r.bulk + phi * models.steel.mu * r.layer) / stiff, r.mean, 1e-6, "mean creep strain");
+      assert.ok(r.layer - r.mean <= first + 1e-6 && r.bulk - r.mean <= 1 + 1e-6, JSON.stringify(v));
+    }
+  }
+});
+
+test("slice in a dwell: the stored ratios of the creep strains, and the closed form against the solver", () => {
+  const five = results(5), law = { mu: five.stiffness_ratio, rho: five.strength_ratio, n: five.exponent };
+  for (const row of five.one_dwell.rows) {
+    const v = { ...law, tau: row.start_over_bulk };
+    for (const { bulk_relaxed_to: b, creep_over_bulk } of row.ratios) {
+      const c = models.crept((b ** (1 - v.n) - 1) / (v.n - 1), v);
+      near(c.slice / c.bulk / creep_over_bulk, 1, 1e-6, `start ${row.start_over_bulk}, bulk ${b}`);
+    }
+    if (row.bulk_stress_at_rate_crossover) near((1 + (v.n - 1) * models.equalRates(v)) ** (1 / (1 - v.n)), row.bulk_stress_at_rate_crossover, 1e-6, "crossover");
+  }
+  const v = { Z: 1, tau: 2, rho: 1.35, phi: 0.1, mu: 1.3, n: 8 }, [, end] = models.dwell(v, [0, 3]);
+  near(models.crept(3, v).slice, end.layer, 1e-6, "closed form");
+});
+
+test("slice in a dwell: the criterion at all ends of the controls", () => {
+  for (const v of all("slice-dwell", { view: "ratio" })) {
+    const found = Array.from({ length: 101 }, (_, i) => models.crept(10 ** (-4 + i / 10), v)).map((c) => c.slice - c.bulk), e = 1e-9;
+    const what = models.verdict(v);
+    if (what === "more") assert.ok(Math.min(...found) >= -e, JSON.stringify(v));
+    if (what === "less") assert.ok(Math.max(...found) <= e, JSON.stringify(v));
+  }
+});
+
+test("cycles: the start of the dwell falls to its limit, and the two strain ranges separate the creep strains", () => {
+  const five = results(5);
+  for (const range of [1, 2, 2.5, 3, 4, 6]) for (const y of [1, 1.5, 2, 2.73]) {
+    const s = models.starts(y, range, models.steel, 20000), limit = models.settled(y, range, models.steel.mu);
+    for (let k = 2; k < s.length; k++) assert.ok(s[k] <= s[k - 1] + 1e-12 || models.steel.mu * range > 2 * y);
+    assert.ok(s[19999] >= limit - 1e-9 && s[19999] - limit < 0.6, `${range} ${y} ${s[19999]} ${limit}`); // near zero the fall is slow
+    if (limit > 0.9) near(s[19999], limit, 1e-9, "limit");
+  }
+  const row = five.stiffness.rows.find((r) => r.ratio > 1.3 && r.ratio < 1.4), [lo, hi] = models.limits(five.surface_yield, { mu: row.ratio, rho: five.strength_ratio });
+  near(lo, row.surface_behind_up_to, 1e-9, "first range");
+  near(hi, row.surface_ahead_from, 1e-9, "second range");
+  for (const v of settings(models.figures["range-map"])) for (const range of [1, 1.5, 2, 2.5, 3, 4, 5, 7]) {
+    const what = models.region({ ...v, range }), tau = models.settled(v.y, range, v.mu), bulk = models.settled(1, range, 1);
+    if (what === "at most") assert.ok(tau <= Math.min(v.mu, v.rho) * bulk + 1e-9, JSON.stringify({ ...v, range }));
+    if (what === "at least") assert.ok(tau >= Math.max(v.mu, v.rho) * bulk - 1e-9, JSON.stringify({ ...v, range }));
+  }
+});
