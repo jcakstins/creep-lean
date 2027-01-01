@@ -207,16 +207,18 @@ The errors in the table contain the scatter of the points only. If the local val
 | 550 | 0.1 and 0.2 | 0.3 | 5 of 5 widths | 71 | 15.7 to 17.2 | 4.8 to 6.8 | 7.3 to 35.6 |
 | 550 | 0.1 and 0.2 | 1 | 5 of 5 widths | 71 | 15.7 to 17.2 | 4.8 to 6.8 | 7.3 to 35.6 |
 | 550 | 0.1 and 0.2 | 10 | 5 of 5 widths | 71 | 16.0 to 17.2 | 4.8 to 6.8 | 7.3 to 32.5 |
-| 550 | 0.2 and 0.4535 | 0.3 | 1 of 5 widths, twice in one evaluation | 113 | 9.5 | 12.9 | −1.8 |
-| 550 | 0.2 and 0.4535 | 1 | 1 of 5 widths, twice in one evaluation | 113 | 9.5 | 12.9 | −1.8 |
-| 550 | 0.2 and 0.4535 | 10 | 4 of 5 widths | 110 to 112 | 5.3 to 6.4 | 12.1 | −8.4 to −3.2 |
-| 550 | 0.3 and 0.4535 | 0.3 | 5 of 5 widths | 164 to 166 | 15.5 to 21.0 | 10.1 to 10.4 | 4.0 to 11.6 |
+| 550 | 0.2 and 0.4535 | 0.3 | 2 of 5 widths | 113 and 118 to 119 | not determined | not determined | not determined |
+| 550 | 0.2 and 0.4535 | 1 | 2 of 5 widths | 113 and 118 to 119 | not determined | not determined | not determined |
+| 550 | 0.2 and 0.4535 | 10 | 5 of 5 widths | 110 to 112 | 5.3 to 6.4 | 12.1 to 12.9 | −8.4 to −3.2 |
+| 550 | 0.3 and 0.4535 | 0.3 | 5 of 5 widths | 164 to 167 | 15.5 to 21.0 | 10.1 to 10.4 | 4.0 to 11.6 |
 | 550 | 0.3 and 0.4535 | 1 | 0 of 5 widths | - | - | - | - |
 | 550 | 0.3 and 0.4535 | 10 | 0 of 5 widths | - | - | - | - |
 
-Where a common point is found with every width, the ratio of the rates differs from 1 on both sides of it. Below and above the common point, the logarithm of the ratio reaches at least these numbers of standard errors: 3.0 and 55.1 (0.1 and 0.2 %, points after 0.3 h); 3.0 and 55.1 (0.1 and 0.2 %, points after 1 h); 3.0 and 51.5 (0.1 and 0.2 %, points after 10 h); 15.2 and 3.6 (0.3 and 0.4535 %, points after 0.3 h).
+A rate is used if the standard error of its logarithm is below 0.3. Common points that differ by less than 2 % in stress are counted as one. If the evaluations give several common points, the slopes are not given.
 
-No common point was found for the other pairs. In brackets, the ratio of the rates, second to first test: 0.15 and 0.2 % at 500 °C (0.13 to 0.66); 0.15 and 0.3 % at 500 °C (0.05 to 0.10); 0.2 and 0.3 % at 500 °C (0.04 to 0.18); 0.1 and 0.3 % at 550 °C (no common range of stress); 0.1 and 0.4535 % at 550 °C (0.01); 0.2 and 0.3 % at 550 °C (0.09 to 0.51).
+The change of the order of the rates is significant if their ratio differs from 1 on both sides of the common point. Where a common point is found with every width, the logarithm of the ratio reaches at least these numbers of standard errors below and above it: 3.1 and 56.0 (0.1 and 0.2 %, points after 0.3 h); 3.1 and 56.0 (0.1 and 0.2 %, points after 1 h); 3.1 and 54.3 (0.1 and 0.2 %, points after 10 h); 1.1 and 0.6 (0.2 and 0.4535 %, points after 10 h); 11.4 and 3.7 (0.3 and 0.4535 %, points after 0.3 h).
+
+No common point was found for the other pairs. In brackets, the ratio of the rates, second to first test: 0.15 and 0.2 % at 500 °C (0.12 to 0.87); 0.15 and 0.3 % at 500 °C (0.05 to 0.11); 0.2 and 0.3 % at 500 °C (0.04 to 0.22); 0.1 and 0.3 % at 550 °C (no common range of stress); 0.1 and 0.4535 % at 550 °C (0.01); 0.2 and 0.3 % at 550 °C (0.09 to 0.51). This result depends on the limit of 0.3. Without it, the order of the rates changes for the pair 0.15 and 0.2 % at 500 °C at 165 and 208 to 213 MPa, where the larger of the two standard errors is 0.40 to 0.51. The rates are not known well enough there for a conclusion.
 <!-- end of meetings -->
 
 <!-- steady -->
@@ -226,9 +228,9 @@ Both exponents would be 10 if the recorded stress had drifted by +3.4 MPa per 1,
 **Result.**
 
 - **0.1 and 0.2 %, 71 MPa.** The common point is found in every evaluation, and the slopes differ by 7 to 36 standard errors. It lies near the end of the test at 0.2 %, whose last point is at 68.7 MPa. At least one condition of Theorem 9 is not met. One state variable with different creep rates for different states is excluded if both specimens had the same material functions, temperature and stiffness, and if the recorded stresses did not drift. [2] states neither the heat of these specimens nor the scatter between specimens. A drift of the stress as calculated above would remove the contradiction.
-- **0.3 and 0.4535 %, 164 to 166 MPa.** The tests reach this point after 1.3 to 2.7 h. It is found only if the points of the first hour are used, where anelastic strain is largest. The result is not independent of the evaluation and is not established.
-- **0.2 and 0.4535 %.** A common point appears in some evaluations only. No conclusion is drawn.
-- **Other pairs.** Six pairs have no common point, among them all pairs at 500 °C. Theorem 9 makes no statement on them.
+- **0.3 and 0.4535 %, 164 to 167 MPa.** The tests reach this point after 1.3 to 2.7 h. It is found only if the points of the first hour are used, where anelastic strain is largest. The result is not independent of the evaluation and is not established.
+- **0.2 and 0.4535 %.** With points after 0.3 or 1 h, two widths give two common points each, and the other widths none. With points after 10 h, one common point is found with every width, but the ratio of the rates does not differ significantly from 1 on both sides of it. No conclusion is drawn.
+- **Other pairs.** Six pairs have no common point, among them all pairs at 500 °C, if only rates with a standard error of ln R below 0.3 are used. Theorem 9 makes no statement on them.
 
 **Table 7. Apparent activation energy Q_r of the creep rate** from relaxation tests at the same total strain and stress. The range contains widths of the fit from 1.2 to 1.5.
 
@@ -329,7 +331,7 @@ P12 to P14 were committed before relaxation tests were searched for. P15 was com
 | **P12a** | Where the exponent of the minimum creep rate is below 8: n_r ≥ 10, unless the creep rate at constant stress increases with strain | Satisfied at 8 of 11 points in P92. Below 10: EFU-1 at 60 MPa (7.0), EFU-2 at 40 MPa (6.5), EFU-4 at 40 MPa (6.3). An increasing creep rate is not shown there | not satisfied |
 | **P12b** | No trend of n_r with stress | n_r decreases with the stress in P92 | not satisfied |
 | **P13** | Description (v) of the draft on the exponent is excluded by an activation energy at constant state more than two standard errors below 669 kJ/mol | Q_r of 764 to 793, 576 to 576, 563 to 580, 379 to 389, 447 to 508, 1237 to 1369 kJ/mol, but the specimens of a pair are not in the same state (see Table 7) | not evaluable. The second part, ΔQ_i/Δn_i = θ_μ, is not evaluable either |
-| **P14** | One factor D(T) is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | [2]: 4 of 6 heats (plate F6, forging F4, forging F8, plate F2). [3]: not exceeded | excluded for 4 of 6 heats |
+| **P14** | One factor D(T) is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | [2]: 4 of 6 heats (plate F6, forging F4, forging F8, plate F2). [3]: not exceeded | excluded for 4 of 6 heats, if the strength is proportional to the modulus. With a strength of free temperature dependence, one factor describes forging F8 as well (Table 9) |
 | **P15a** | n_i from 8 to 16 at every intersection | 10.2, 9.7, 10.2 at three intersections. At the fourth, EFU-4 at 40 MPa, n_i is not determined. If the evaluation is varied, 7.6 to 13.7 | satisfied at three of four intersections by the central values |
 | **P15b** | Same n_i at the same stress from different relaxation tests | 9.7 and 10.2 at 60 MPa | satisfied, but the two states differ, so that the theory does not require equal values, and the error is about 2 |
 | **P17** | Independent data: the difference of P14 is positive by more than two standard errors | 62 to 112 kJ/mol in all six fits of NIMS [8]. Standard errors are not available | sign as predicted; not fully evaluable |

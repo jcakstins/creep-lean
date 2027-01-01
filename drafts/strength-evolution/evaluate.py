@@ -23,6 +23,7 @@ HERE = Path(__file__).parent
 GAS, KELVIN = 8.314, 273.15
 WIDTH = 1.3  # a local value uses the points within this factor of the stress
 ENOUGH = 5  # points of a relaxation test in this range, and of a creep curve on either side
+KNOWN = 0.3  # largest standard error of the logarithm of a rate that is compared with another rate
 LATER = 0.95  # part of the initial stress from which on a relaxation test is used (criterion P12)
 TESTS = {"T2": 120, "T3": 100, "T4": 80, "T5": 60, "T6": 40}
 DRIFT = 3.0  # deviation of the temperature of a test in K, given in [3]
@@ -81,6 +82,8 @@ def local(curve: np.ndarray, stress: float, width: float = WIDTH) -> dict | None
         "hours": when,
         "count": len(t),
         "scatter": math.sqrt(spread),
+        "stress": stress,
+        "shared": np.linalg.inv(best.jac.T @ best.jac)[:2, :2] * spread,  # of ln rate and n
     }
 
 
@@ -375,50 +378,87 @@ def span(values, digits: int = 1) -> str:
     return low if low == high else f"{low} to {high}"
 
 
-def scan(first: str, second: str, start: float, width: float, whole: dict, fits: dict):
-    """Rates of two relaxation tests over their common range of stress, and the stress at which they are equal.
-    `whole` holds the curves, and `fits` keeps the local values, which several pairs need."""
-    data = [whole[k][whole[k][:, 0] > start] for k in (first, second)]
-    if min(map(len, data)) < ENOUGH:
-        return None
+def moved(here: dict, stress: float) -> tuple[float, float]:
+    """ln rate and its standard error at another stress, from the same points."""
+    x, table = math.log(stress / here["stress"]), here["shared"]
+    error = math.sqrt(table[0, 0] + 2 * x * table[0, 1] + x * x * table[1, 1])
+    return math.log(here["rate"]) + here["n"] * x, error
 
-    def both(s):
+
+def scan(
+    first: str,
+    second: str,
+    start: float,
+    width: float,
+    whole: dict,
+    fits: dict,
+    limit: float = KNOWN,
+):
+    """Stresses at which two relaxation tests have the same rate. `whole` holds the curves, `fits` keeps the
+    local fits. Between two stresses at which a point enters or leaves a fit, both fits are fixed power laws,
+    so that the equal rates follow without a grid. The sign can also change where a point enters or leaves.
+    Rates are used if the standard error of ln rate is below `limit`."""
+    names = first, second
+    data = [whole[k][whole[k][:, 0] > start] for k in names]
+
+    def fixed(s):
         found = []
-        for name, curve in zip((first, second), data, strict=True):
-            key = name, start, width, s
+        for name, curve in zip(names, data, strict=True):
+            inside = (curve[:, 1] > s / width) & (curve[:, 1] < s * width)
+            key = name, tuple(curve[inside, 0])
             if key not in fits:
-                here = local(curve, s, width)
-                fits[key] = here if here and here["rate error"] < 0.3 else None
+                fits[key] = local(curve, s, width)
+            if fits[key] is None or not curve[inside][-1, 1] < s < curve[inside][0, 1]:
+                return None
             found.append(fits[key])
-        return found if all(found) else None
+        return found
 
-    def ratio(pair):
-        return math.log(pair[1]["rate"] / pair[0]["rate"])
+    def state(
+        pair, s
+    ):  # logarithm of the ratio of the rates, its standard error, and whether it is used
+        (a, da), (b, db) = (moved(t, s) for t in pair)
+        return b - a, math.hypot(da, db), max(da, db) < limit
 
-    pairs = [(s, both(s)) for s in np.geomspace(66, 250, 68)]  # steps of 2 %
-    pairs = [(s, pair) for s, pair in pairs if pair]
-    steps = [(s, ratio(pair)) for s, pair in pairs]
-    if not steps:
+    ends = np.unique(np.concatenate([c[:, 1] * f for c in data for f in (1, width, 1 / width)]))
+    found, before, seen = [], None, []
+    for low, high in pairwise(ends):
+        pair = fixed((low * high) ** 0.5) if high / low > 1 + 1e-9 else None
+        if pair is None:
+            continue
+        one, other = state(pair, low), state(pair, high)
+        if before and before[0] == low and before[1][0] * one[0] < 0 and before[1][2] and one[2]:
+            found.append((low, [local(c, low * (1 - 1e-9), width) for c in data]))
+        if one[0] * other[0] < 0:
+            s = low * (high / low) ** (one[0] / (one[0] - other[0]))
+            if state(pair, s)[2]:
+                found.append((s, [local(c, s, width) for c in data]))
+        before = high, other
+        seen += [(s, *v[:2]) for s, v in ((low, one), (high, other)) if v[2]]
+    if not seen:
         return None
-    change = [(a[0], b[0]) for a, b in pairwise(steps) if a[1] * b[1] <= 0]
-    found = {"ratio": [math.exp(f(v for _, v in steps)) for f in (min, max)], "count": len(change)}
-    for a, b in change[:1]:
-        sign = ratio(both(a))
-        for _ in range(20):
-            m = (a * b) ** 0.5
-            a, b = (m, b) if ratio(both(m)) * sign > 0 else (a, m)
-        found["stress"], found["tests"] = a, both(a)
-        near = [a * 1.005**i for i in range(-8, 9)]  # the ranges can end within one step of 2 %
-        pairs += [(s, pair) for s, pair in ((s, both(s)) for s in near) if pair]
-        clear = [(s, abs(ratio(p)) / math.hypot(*(t["rate error"] for t in p))) for s, p in pairs]
-        found["sides"] = [max(v for s, v in clear if (s < a) == below) for below in (True, False)]
-    return found
+    out = {"ratio": [math.exp(f(v for _, v, _ in seen)) for f in (min, max)], "points": found}
+    if found:
+        below = [abs(v / e) for s, v, e in seen if s < found[0][0]]
+        above = [abs(v / e) for s, v, e in seen if s > found[-1][0]]
+        out["sides"] = [max(below, default=0), max(above, default=0)]
+    return out
 
 
-def apart(found: dict) -> float:
+def apart(tests: list) -> float:
     """Difference of the two exponents at the common point in standard errors."""
-    one, other = found["tests"]
+    one, other = tests
     return (one["n"] - other["n"]) / math.hypot(one["error"], other["error"])
+
+
+def groups(stresses: list[float]) -> list[list[float]]:
+    """Stresses in groups. Neighbours that differ by less than 2 % belong to one group."""
+    found = []
+    for v in sorted(stresses):
+        if found and v < found[-1][-1] * 1.02:
+            found[-1].append(v)
+        else:
+            found.append([v])
+    return found
 
 
 def meetings() -> tuple[str, dict]:
@@ -428,44 +468,60 @@ def meetings() -> tuple[str, dict]:
         "| T, °C | Total strain, % | Points after, h | Common point found | Stress, MPa | n_r, first test | n_r, second test | Difference in standard errors |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    names, found, never, sides, whole, fits = list(about), {}, [], [], others(), {}
+    names, found, never, vague, sides, whole, fits = list(about), {}, [], [], [], others(), {}
     for i, first in enumerate(names):
         for second in names[i + 1 :]:
             if about[first]["celsius"] != about[second]["celsius"]:
                 continue
-            for start in STARTS:
-                found[first, second, start] = [
-                    scan(first, second, start, w, whole, fits) for w in WIDTHS[1:]
-                ]
-            sets = [[r for r in found[first, second, t] if r] for t in STARTS]
+
+            def every(start, limit=KNOWN, pair=(first, second)):
+                rows = [scan(*pair, start, w, whole, fits, limit) for w in WIDTHS[1:]]
+                return [r for r in rows if r]
+
+            sets = [every(t) for t in STARTS]
             strain = " and ".join(about[k]["strain_percent"] for k in (first, second))
             celsius = about[first]["celsius"]
-            if not any(r["count"] for rows in sets for r in rows):
+            for start, rows in zip(STARTS, sets, strict=True):
+                found[first, second, start] = rows
+            if not any(r["points"] for rows in sets for r in rows):
                 values = [v for rows in sets for r in rows for v in r["ratio"]]
                 never.append((celsius, strain, values))
+                free = [p for t in STARTS for r in every(t, math.inf) for p in r["points"]]
+                if free:
+                    where = " and ".join(span(g, 0) for g in groups([p[0] for p in free]))
+                    errors = [max(t["rate error"] for t in p[1]) for p in free]
+                    vague.append(
+                        f"{strain} % at {celsius} °C at {where} MPa, where the larger of the two standard errors is {span(errors, 2)}"
+                    )
                 continue
             for start, rows in zip(STARTS, sets, strict=True):
-                met = [r for r in rows if r["count"]]
-                one, other = ([r["tests"][j]["n"] for r in met] for j in (0, 1))
-                cells = (
-                    f"{span([r['stress'] for r in met], 0)} | {span(one)} | {span(other)} | {span([apart(r) for r in met])}"
-                    if met
-                    else "- | - | - | -"
-                )
-                if len(met) == len(rows):
+                met = [r for r in rows if r["points"]]
+                points = [p for r in met for p in r["points"]]
+                places = groups([p[0] for p in points])
+                cells = " and ".join(span(g, 0) for g in places) or "-"
+                if len(places) == 1:
+                    one, other = ([p[1][j]["n"] for p in points] for j in (0, 1))
+                    cells += (
+                        f" | {span(one)} | {span(other)} | {span([apart(p[1]) for p in points])}"
+                    )
+                else:
+                    cells += " | not determined" * 3 if places else " | - | - | -"
+                if len(met) == len(WIDTHS[1:]):
                     low, high = (min(r["sides"][j] for r in met) for j in (0, 1))
                     sides.append(f"{low:.1f} and {high:.1f} ({strain} %, points after {start} h)")
-                twice = ", twice in one evaluation" if any(r["count"] > 1 for r in met) else ""
                 lines.append(
-                    f"| {celsius} | {strain} | {start} | {len(met)} of {len(rows)} widths{twice} | {cells} |"
+                    f"| {celsius} | {strain} | {start} | {len(met)} of {len(WIDTHS[1:])} widths | {cells} |"
                 )
     words = "; ".join(
         f"{strain} % at {celsius} °C ({span(values, 2) if values else 'no common range of stress'})"
         for celsius, strain, values in never
     )
-    reach = f"Where a common point is found with every width, the ratio of the rates differs from 1 on both sides of it. Below and above the common point, the logarithm of the ratio reaches at least these numbers of standard errors: {'; '.join(sides)}."
+    rule = f"A rate is used if the standard error of its logarithm is below {KNOWN}. Common points that differ by less than 2 % in stress are counted as one. If the evaluations give several common points, the slopes are not given."
+    reach = f"The change of the order of the rates is significant if their ratio differs from 1 on both sides of the common point. Where a common point is found with every width, the logarithm of the ratio reaches at least these numbers of standard errors below and above it: {'; '.join(sides)}."
     text = f"No common point was found for the other pairs. In brackets, the ratio of the rates, second to first test: {words}."
-    return "\n".join(lines) + "\n\n" + reach + "\n\n" + text, found
+    if vague:
+        text += f" This result depends on the limit of {KNOWN}. Without it, the order of the rates changes for the pair {'; '.join(vague)}. The rates are not known well enough there for a conclusion."
+    return "\n\n".join(["\n".join(lines), rule, reach, text]), found
 
 
 def drift() -> tuple[float, float]:
@@ -582,7 +638,7 @@ def criteria(pipe: Pipe, found: list, pairs: list, spread: dict) -> str:
             f"| **P12a** | Where the exponent of the minimum creep rate is below 8: n_r ≥ 10, unless the creep rate at constant stress increases with strain | Satisfied at {len([f for f in found if f[0] < 120]) - len(short)} of {len([f for f in found if f[0] < 120])} points in P92. Below 10: {under}. An increasing creep rate is not shown there | not satisfied |",
             "| **P12b** | No trend of n_r with stress | n_r decreases with the stress in P92 | not satisfied |",
             f"| **P13** | Description (v) of the draft on the exponent is excluded by an activation energy at constant state more than two standard errors below 669 kJ/mol | Q_r of {values} kJ/mol, but the specimens of a pair are not in the same state (see Table 7) | not evaluable. The second part, ΔQ_i/Δn_i = θ_μ, is not evaluable either |",
-            f"| **P14** | One factor D(T) is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | [2]: {len(out)} of {len(each)} heats ({', '.join(out)}). [3]: not exceeded | excluded for {len(out)} of {len(each)} heats |",
+            f"| **P14** | One factor D(T) is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | [2]: {len(out)} of {len(each)} heats ({', '.join(out)}). [3]: not exceeded | excluded for {len(out)} of {len(each)} heats, if the strength is proportional to the modulus. With a strength of free temperature dependence, one factor describes forging F8 as well (Table 9) |",
             f"| **P15a** | n_i from 8 to 16 at every intersection | {', '.join(f'{f[5]:.1f}' for f in used)} at three intersections. At the fourth, EFU-4 at 40 MPa, n_i is not determined. If the evaluation is varied, {min(everything):.1f} to {max(everything):.1f} | satisfied at three of four intersections by the central values |",
             f"| **P15b** | Same n_i at the same stress from different relaxation tests | {sixty[0][5]:.1f} and {sixty[1][5]:.1f} at 60 MPa | satisfied, but the two states differ, so that the theory does not require equal values, and the error is about 2 |",
             f"| **P17** | Independent data: the difference of P14 is positive by more than two standard errors | {min(fits):.0f} to {max(fits):.0f} kJ/mol in all six fits of NIMS [8]. Standard errors are not available | sign as predicted; not fully evaluable |",
@@ -634,7 +690,7 @@ def rates(curve: np.ndarray, stiffness: float, width: float = WIDTH) -> list:
     found = []
     for s in np.geomspace(top, low, max(int(math.log(top / low) / 0.02), 2)):
         here = local(curve, s, width)
-        if here and here["rate error"] < 0.3:
+        if here and here["rate error"] < KNOWN:
             found.append([s, here["rate"] / stiffness])
     return found
 

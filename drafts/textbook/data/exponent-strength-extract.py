@@ -258,7 +258,7 @@ def crossings(curves, about):
     """Stress at which two relaxation tests at 550 °C have the same rate, and n_r of both there.
 
     Every value is the lowest and the highest one of the evaluations with points within a factor of
-    1.15 to 1.5 of the stress. The third pair has a common point in some evaluations only, and its
+    1.15 to 1.5 of the stress. The common points of the third pair depend on the evaluation, and its
     values are those at 120 MPa."""
     found, fits = [], {}
     for first, second, start, apart in (
@@ -267,14 +267,15 @@ def crossings(curves, about):
         ("JAEA 550 0.2", "JAEA 550 0.4535", 0.3, 120),
     ):
         data = [curves[k][curves[k][:, 0] > start] for k in (first, second)]
-        rows = []
+        by_width = []
         for width in evaluate.WIDTHS[1:]:
             if apart:
-                rows.append([apart, *(evaluate.local(v, apart, width) for v in data)])
+                by_width.append([(apart, [evaluate.local(v, apart, width) for v in data])])
             else:
-                met = evaluate.scan(first, second, start, width, curves, fits)
-                rows.append([met["stress"], *met["tests"]])
-        middle = rows[len(rows) // 2]
+                by_width.append(evaluate.scan(first, second, start, width, curves, fits)["points"])
+        rows = [[s, *tests] for points in by_width for s, tests in points]
+        stress, tests = by_width[len(by_width) // 2][0]
+        middle = [stress, *tests]
 
         def ends(digits, values):
             return [round(min(values), digits), round(max(values), digits)]
@@ -285,7 +286,7 @@ def crossings(curves, about):
                 "crossing": not apart,
                 "ratio": ends(2, [r[2]["rate"] / r[1]["rate"] for r in rows]),
                 "n": [ends(1, [r[i]["n"] for r in rows]) for i in (1, 2)],
-                "apart": ends(1, [evaluate.apart({"tests": r[1:]}) for r in rows]),
+                "apart": ends(1, [evaluate.apart(r[1:]) for r in rows]),
                 "hours": [ends(1, [r[i]["hours"] for r in rows]) for i in (1, 2)],
                 "start": start,
                 "middle": middle[0],

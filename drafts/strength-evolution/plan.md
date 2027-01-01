@@ -86,7 +86,7 @@ No criterion is changed. The list contains what differs from the text above or w
 
 - P12a and P12b are evaluated as written for P92. Both are not satisfied.
 - P13 is not evaluated. It requires an activation energy at constant state, and no pair of relaxation tests at two temperatures is known to be in the same state.
-- P14 is evaluated for each heat of [2] with at least ten tests at two temperatures or more. It is excluded for four of six.
+- P14 is evaluated for each heat of [2] with at least ten tests at two temperatures or more. One factor is excluded for four of six, if the strength is proportional to the modulus.
 - P15b does not follow from the theory if the two relaxation tests are in different states. Its outcome is reported without a conclusion on the number of variables.
-- The crossing of relaxation curves is evaluated for all nine pairs of tests of [2] at one temperature. Equal rates are determined by interpolation, with points after 0.3, 1 and 10 h and with five widths of the fit. These choices were made after the curves had been read. The criterion for a result is that it holds for every choice.
+- The crossing of relaxation curves is evaluated for all nine pairs of tests of [2] at one temperature. Equal rates are determined from the local fits, for rates with a standard error of ln R below 0.3, with points after 0.3, 1 and 10 h and with five widths of the fit. These choices were made after the curves had been read. The criterion for a result is that it holds for every choice.
 - The condition of P12 on the first 5 % of the decrease of stress is not applied to the crossings. The first time replaces it.
