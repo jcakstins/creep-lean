@@ -1,5 +1,6 @@
 <!-- known: d -->
 <symbols page>
+density | Here of the moving dislocations
 $\sigma_0$ | reference stress, to which the graphs relate the stress | MPa
 </symbols>
 <p class="lead">Creep of a steel results from the motion of dislocations, which are line defects of the crystal, from sliding of the grain boundaries and from diffusion ([[@webster-1994]], p. 10). The simplest model of the motion of dislocations gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
@@ -16,7 +17,6 @@ $\density_0,\ \glide_0,\ \rate_0$ | values at the reference stress | 1/m², m/s,
 <p>A dislocation that sweeps an area of the crystal displaces the two sides by the Burgers vector $\burgers$. In a volume with the density $\density$, all dislocations moving with the mean velocity $\glide$ give the creep rate</p>
 <eq id="e1">\rate = \density\, \burgers\, \glide</eq>
 <symbols>
-density | Here of the moving dislocations
 </symbols>
 <p><status kind="assumed">Assumption: relation of Orowan, [[@frost-1982]], eq. 2.2, and [[@webster-1994]], eq. 2.4, p. 17</status></p>
 <p>The factor for the orientation of the slip planes is left out here. With $\burgers$ in metres and $\glide$ in metres per second the rate results in 1/s. Multiplied by 3,600 it is in 1/h.</p>
@@ -61,7 +61,6 @@ velocitypower | Here the power of the stress in the velocity
 <eq>\begin{aligned} &\ln\rate = \ln\frac{\mobility}{\taylor^2G^2} + 3\ln\sigma \\ &\Rightarrow\quad n = \frac{\dd\ln\rate}{\dd\ln\sigma} = 3 \end{aligned}</eq></li>
 </ol>
 <symbols>
-density | Here of the moving dislocations
 </symbols>
 <lean name="Foundations.cubic"></lean>
 <h3>More general statement</h3>

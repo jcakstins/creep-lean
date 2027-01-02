@@ -42,7 +42,8 @@ the source. `record.md` of the draft explains it in words. Where the order diffe
      what it is: `sigma \| $\sigma_0$ is that at the start`, and `$\sigma_i$ belongs to the bar $i$` for all values of $i$. An index that means the same
      on every symbol has one line: `$\mathrm B$ \| as an index: the bulk \| none`. The words for a value at a place belong to the quantity:
      `flux \| $\flux(r_1)$ is that at the radius $r_1$`.
-   - `check.js` reports a symbol without a definition in its section, a line that nothing uses, and a list with two lines for one symbol.
+   - `check.js` reports a symbol without a definition in its section, a line that nothing uses, and a list with two lines for one symbol. It does not
+     see whether the words are right. Before words leave a line ("here the largest on the path"), look for a statement that is false without them.
 4. **The symbol, the meaning and the unit of a quantity stand once, in `symbols.json`, under a name.** The pages use the name, so that a change
    there reaches all of them. A quantity gets an entry as soon as a second page uses it. Its meaning is true on every page. What holds on one page
    only ("constant in time", "in Lean `b`") stands on that page. Variables of one proof stay on the page, and so do single values of a quantity,

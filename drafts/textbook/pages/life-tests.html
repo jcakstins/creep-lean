@@ -78,6 +78,7 @@ $i$ | number of the file, 0 for the first | none
 <eq id="e2">\begin{aligned}\creeppower&\ge \load\,\extensionrate(\motion)-\int_{\volume}\psi(\ratetensor(\motion))\,\dd\volume\\\creeppower&\le\int_{\volume}\powerdensity(\stresstensor)\,\dd\volume\end{aligned}</eq>
 <eq id="e3">\begin{aligned}\powerdensity(\stresstensor)&=\frac{\norton\,\mises^{\,n+1}}{n+1},\\\psi(\ratetensor)&=\frac{n}{n+1}\,\norton^{-1/n}\,\dot\varepsilon_{\mathrm{eq}}^{\,(n+1)/n}\end{aligned}</eq></div>
 <symbols>
+$\dd\volume$ | element of volume | m³
 load | Constant in time
 extensionrate | $\extensionrate(\motion)$ is that in the motion $\motion$
 ratetensor | $\ratetensor(\motion)$ is that of the motion $\motion$
@@ -154,7 +155,6 @@ radius | $\radius_{jc}$ is that at the corner $c$ of triangle $j$
 $a,\ b$ | numbers of corners, 1 to 3 | none
 $\boldsymbol c_{jab}$ | control values of the strain rates times $\radius^2$ in triangle $j$ | m²/h
 $J_{abc}$ | integral of $\lambda_a\lambda_b\lambda_c$ over the triangle with the corners (0, 0), (1, 0) and (0, 1) | none
-$\dd\volume$ | element of volume, $2\pi \radius\,\dd F$ | m³
 </symbols>
 <ol class="proof">
 <li><h4>Upper sum</h4>

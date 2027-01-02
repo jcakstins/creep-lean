@@ -155,3 +155,10 @@ test("one value of many has the line for all of them, also if the letter alone i
   assert.deepEqual(lists(`<!-- known: i --><eq>n_1</eq>${line}`), ["Symbols in the equation: n_i"]);
   assert.deepEqual(lists(`<!-- known: i --><eq>n_{\\mathrm{a}}+n_2</eq>${line}`), ["Symbols in the equation: n n_i; Used in these definitions: \\rate \\sigma"], "an upright index names one quantity");
 });
+
+test("the line of a symbol with a label above is not that of the letter with the same index", () => {
+  const label = "$S_i^{\\mathrm{el}}$ | strength without creep | MPa", actual = "$S_i$ | strength at the point | MPa";
+  assert.deepEqual(missing(`<eq>S_i</eq><symbols>\n${label}\n</symbols>`), ["S"]);
+  assert.deepEqual(meanings(`<eq>S_i</eq><symbols>\n${actual}\n${label}\n</symbols>`), [["strength at the point | MPa"]]);
+  assert.deepEqual(meanings(`<eq>S_i^{\\mathrm{el}}</eq><symbols>\n${actual}\n${label}\n</symbols>`), [["strength without creep | MPa"]]);
+});

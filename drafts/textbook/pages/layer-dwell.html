@@ -1,5 +1,7 @@
 <!-- known: d i j k -->
 <symbols page>
+norton | Here that of the bulk. The slice has $\norton/\strengthratio^{\,n}$
+n | Equal for bulk and slice
 followup | That of the section in its structure, constant during the dwell
 sigma | $\sigma_i$ is the stress of slice $i$ along the axis
 E | $E_i$ is that of slice $i$
@@ -69,8 +71,6 @@ $\bar\varepsilon^{\mathrm c}$ | mean creep strain of the section, weighted by ar
 <p>For $\followup=1$ each slice relaxes on its own. Bulk and slice follow the Norton law with one exponent:</p>
 <eq id="relax">\begin{aligned}\frac{\dd\sigma_{\mathrm B}}{\dd t}&=-E_{\mathrm B}\,\norton\,\sigma_{\mathrm B}^{\,n}\\ \frac{\dd\sigma_{\mathrm L}}{\dd t}&=-\modulusratio\,E_{\mathrm B}\,\frac{\norton}{\strengthratio^{\,n}}\,\sigma_{\mathrm L}^{\,n}\end{aligned}</eq>
 <symbols>
-norton | Here that of the bulk. The slice has $\norton/\strengthratio^{\,n}$
-n | Equal for bulk and slice
 modulusratio | Here of the slice considered
 strengthratio | Here of the slice considered. At equal stress the slice creeps $\strengthratio^{\,n}$ times more slowly than the bulk. In Lean <code>k</code> is $\strengthratio^{\,n}$
 </symbols>

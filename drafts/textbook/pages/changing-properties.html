@@ -1,5 +1,7 @@
 <!-- known: d i -->
 <symbols page>
+pointrate | Here the rate of all inelastic strain, in Theorem 3 that of creep
+trialrate | Here the rate of all inelastic strain of the second history, in Theorem 3 the creep rate of the trial solution. $\trialrate_i$ belongs to the point $i$
 $E'$ | Young's modulus after the change | MPa
 $z,\ \dot z$ | displacement of the second history less that of the first, and its rate | m, m/h
 storedenergy | $\storedenergy_t$ is calculated with the compliance at the time $t$
@@ -41,7 +43,6 @@ share | $\share_i$ belongs to the point $i$
 compliance | $\compliance_i(t)$ is that of the point $i$ at the time $t$
 varepsilon | $\varepsilon_i(\displacement)$ is the total strain at the point $i$ that follows from the displacement $\displacement$
 $\dot\sigma_i,\ \dot\displacement,\ \dot{\prescribed}_i$ | rates of stress, displacement and prescribed strain | MPa/h, m/h, 1/h
-pointrate | Here the rate of all inelastic strain, in Theorem 3 that of creep
 </symbols>
 <p>The stiffness <em>increases</em> in the following sense: at every point, the elastic energy $\tfrac12\,\tau:\compliance_i(t)\,\tau$ of every fixed stress $\tau$ does not increase with time. The course may differ from point to point, and it may have jumps. Loads and prescribed strains may jump as well. The inelastic strains are continuous in time and have a rate from the right. A load that causes plastic flow is therefore applied over a finite time, however short, and the yield stress does not fall below the present stress in a jump.</p>
 <symbols>
@@ -62,7 +63,6 @@ $\operatorname{tr}\tau$ | trace of $\tau$: sum of its three normal stresses | MP
 <eq id="energy">\begin{aligned}&\storedenergy_t(\trialstress-\sigma)\\&\quad=\frac12\sum_i\share_i\,(\trialstress_i-\sigma_i):\compliance_i(t)\,(\trialstress_i-\sigma_i)\end{aligned}</eq>
 <symbols>
 trialstress | Here the stress of the second history, in Theorem 3 that of the trial solution. $\trialstress_i$ belongs to the point $i$
-trialrate | Here the rate of all inelastic strain of the second history, in Theorem 3 the creep rate of the trial solution. $\trialrate_i$ belongs to the point $i$
 sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
 </symbols>
 <div class="statement">
@@ -111,7 +111,7 @@ tred | At the mean stress
 <p>The same applies to the hardening modulus $\backmodulus$. In the rate form, the back stress $X$ of the kinematic hardening changes only with plastic flow, and its energy per unit of volume is $\|X\|^2/(2\backmodulus)$:</p>
 <eq id="back">\dot X=\backmodulus(t)\,\dot{\plasticstrain}</eq>
 <symbols>
-$X$ | back stress: centre of the yield surface. $\hat X$ is that of the trial solution, and $\dot X$ is its rate | MPa
+$X$ | back stress: centre of the yield surface. $\dot X$ is its rate, in MPa/h. $\hat X$ is the back stress of the trial solution | MPa
 backmodulus | $\backmodulus_i(t)$ is that of the point $i$ at the time $t$
 plasticstrain | $\dot{\plasticstrain}$ is its rate
 </symbols>
@@ -166,6 +166,9 @@ balancedstress | $\balancedstress_i$ belongs to the point $i$
 <h3>Example: change at an unknown time</h3><status kind="computed"></status>
 <p>At a time that is not known, the creep rate of one of two equal bars changes and its stiffness increases. The elastic law is in rate form. One bound covers all times of the change.</p>
 <figure data-figure="band-course"></figure>
+<symbols>
+$z$ | number that selects the trial stress field: the stresses of the two bars are $1+z$ and $1-z$ times the mean stress | none
+</symbols>
 
 <h2>Limits</h2>
 <ul>
