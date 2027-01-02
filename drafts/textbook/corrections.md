@@ -247,3 +247,18 @@ Minor were 17 faults. The gap between the stresses, the limits of the ratio for 
 The figure of the likelihood ratios showed 47 for both factors in Type 304. With one degree more the ratio is 3.9 and its limit 13.5, and this stands in the figure now.
 
 The theorem on a strength that depends on temperature excluded a description with *m* and *q*, and the page excluded one with *k* as well. The theorem covers *k* now. Minor were 20 faults: terms of the curve and a criterion that were not named, numbers of heats and parameters that did not say which of them were evaluated, an exact test with other curves and other scatter that was not shown, statements without a label, and a graph whose largest values lay outside the axis.
+
+**Lists of symbols.** A referee compared the lists of the built pages with the equations and graphs above them and found 53 faults. No statement, proof or formula was concerned, but a list gave the meaning of another quantity or none. The page and the check made the lists separately, and the page had lost the letters that need no line. Examples:
+
+| Page | The list said | True is |
+|---|---|---|
+| `state-equation`, Theorem 7 | The exponent is that at the stress *σ*₁, and *σ*₁ is the stress before the increase | It is the exponent at the ratio of stress and strength considered. *σ*₁ belongs to a graph further down |
+| `path-theorems`, Theorem C for a larger excess at the start | The limit is not below the excess at the start | It can be. This is the purpose of the statement |
+| `crack-tip-fields`, C* and the load | *λ* is a factor on both coordinates | It is the factor on the load |
+| `sum-rule`, role of the total derivative | *a* is the sensitivity to a fixed frequency | It is 1 for a length and −1 for a strength |
+| `unknown-dependence`, Theorem 2 | *c* is a share of the casts | It is the number of the component |
+| `rapid-changes`, exposure before the test | *T* is the absolute temperature in K | The axis shows the temperature of the exposure in °C |
+
+Symbols with an index, a prime or an accent had the meaning of their base letter, and no check reported it. It is reported now, and the check, the page and the words for a review have the same lists. Words typed in the first section of a page held on the whole page without a mark. They need one now.
+
+One sentence was wrong too. `open-states`: curves that separate after equal creep rates were said to show more than one variable. Equal creep rates in different states of one variable are the other explanation.
