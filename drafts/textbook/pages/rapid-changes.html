@@ -110,11 +110,14 @@ $\rate_0,\ \sigma_0$ | creep rate and stress before the change | 1/h, MPa
 <p>For a small change of the stress during which the strength keeps its value and the term $\baseexponent\,\logstress$ responds without delay,</p>
 <eq id="e7">\rapidexponent = \baseexponent+\ratioeffect</eq></div>
 <symbols>
+QD | Here of the rate factor $\euler^{d(T)}$
 $g(\logratio)$ | logarithm of the ratio of the strength to its reference value $\euler^{\zeta(T)}$ | none
 logratio | Here of stress and reference strength
 strengthdrop | Here of the reference strength $\euler^{\zeta(T)}$, and not of the strength itself
 logstress
-$d,\ F,\ \zeta$ | as above | none
+$d(T)$ | logarithm of the rate factor | none
+$F$ | logarithm of the dependence on the ratio of stress and strength | none
+$\zeta(T)$ | logarithm of the reference strength | none
 </symbols>
 <ol class="proof">
 <li><h4>Exponent of the minimum creep rate</h4>
@@ -131,7 +134,6 @@ $d,\ F,\ \zeta$ | as above | none
 </ol>
 <symbols>
 $\logratio_0$ | value of $\logratio$ before the change | none
-QD | Here of the rate factor
 </symbols>
 <p>In Lean, steps 3 and 4 are an application of Theorem 3, with $F(\logratio-g(\logratio))$ as the function of the ratio. The sentence on the rapid change concerns the stress only. No statement on $\rapidenergy$ is proved for this law.</p>
 <lean name="StressExponent.substructure"></lean>

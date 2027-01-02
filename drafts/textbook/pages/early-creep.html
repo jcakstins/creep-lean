@@ -110,8 +110,11 @@ $\Delta$ | difference $\tred-\tredp$ | h
 <lean name="CrackLifeNotes.shorter_time"></lean>
 <lean name="CrackLifeNotes.least_anti"></lean>
 <h4>Failure of the first bound with the shorter time</h4>
-<p>The bound with $\tredp$ can be false. Let one front at a constant $\Cstar$ grow by the formula with $\growthexponent=\tfrac34$, a constant $\primary=2$ and $\leasttime=\tred$. Then $\tredp=\tred/2$. The growth ends at $\primarytime(\growthtime)=(3^{1/4}-1)\,\tred=0.32\,\tred$ by [[:e10]] below. The first bound with $\tredp$ would be $0.52\,\tred$ (<code>shorter_fails</code>, with $\tred=1$). In Lean <code>least</code> is the first bound of [[:e7]]. <status kind="proved" by="CrackLifeNotes.shorter_fails"></status></p>
+<p>The bound with $\tredp$ can be false. Let one front at a constant $\Cstar$ grow by the formula with $\growthexponent=\tfrac34$, a constant $\primary=2$ and $\leasttime=\tred$. Here $\leasttime$ is the time that the same growth takes in steady creep. Then $\tredp=\tred/2$. The growth ends at $\primarytime(\growthtime)=(3^{1/4}-1)\,\tred=0.32\,\tred$ by [[:e10]] below. The first bound with $\tredp$ would be $0.52\,\tred$ (<code>shorter_fails</code>, with $\tred=1$). In Lean <code>least</code> is the first bound of [[:e7]]. <status kind="proved" by="CrackLifeNotes.shorter_fails"></status></p>
 <lean name="CrackLifeNotes.shorter_fails"></lean>
+<symbols>
+leasttime | Here the time that the same growth takes in steady creep
+</symbols>
 
 <h2 id="theorem-6">Statement with the formula</h2>
 <figure data-figure="redistribution-loss"></figure>
@@ -214,6 +217,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <p>The draft examined the formula with finite elements for a crack that does not grow, in a disc under anti-plane shear, with $\earlyexponent=n+1$, $\xi=t/\tred$ and $\tred=\releaserate/\Cstar$. Here $\releaserate$ is the elastic energy release rate.</p>
 <datatable file="tables" name="formula-at-tip"></datatable>
 <symbols>
+leasttime | Here the time that the same growth takes in steady creep
 releaserate | Here at loading
 $\vartheta$ | angle around the crack tip in the disc | rad
 </symbols>

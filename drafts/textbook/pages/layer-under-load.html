@@ -1,5 +1,6 @@
 <!-- known: d i j -->
 <symbols page>
+areafraction | On this page that of the layer, between 0 and 1. The bulk has $1-\areafraction$
 E | $E(t)$ is that at the time $t$
 t | Counted from the instant after loading
 sigma | Here the stress along the axis
@@ -49,10 +50,9 @@ $E'$ | modulus after the growth. On this page a prime marks the second of two mo
 <p>Bulk and layer carry the load together and stretch equally. With [[:form]] for each of them,</p>
 <eq id="section">\begin{aligned}(1-\areafraction)\,\sigma_{\mathrm B}+\areafraction\,\sigma_{\mathrm L}&=\meanstress\\ \frac{1}{E_{\mathrm B}}\frac{\dd\sigma_{\mathrm B}}{\dd t}+\rate_{\mathrm B}&=\frac{\dd\varepsilon}{\dd t}\\ \frac{1}{E_{\mathrm L}}\frac{\dd\sigma_{\mathrm L}}{\dd t}+\rate_{\mathrm L}&=\frac{\dd\varepsilon}{\dd t}\end{aligned}</eq>
 <p>The first line gives $(1-\areafraction)\,\dd\sigma_{\mathrm B}/\dd t=-\areafraction\,\dd\sigma_{\mathrm L}/\dd t$. The difference of the other two is then</p>
-<eq id="rate">\frac{\dd\sigma_{\mathrm L}}{\dd t}=\frac{\rate_{\mathrm B}-\rate_{\mathrm L}}{k},\qquad k=\frac{1}{E_{\mathrm L}}+\frac{\areafraction}{(1-\areafraction)\,E_{\mathrm B}}</eq>
+<eq id="rate">\begin{aligned}\frac{\dd\sigma_{\mathrm L}}{\dd t}&=\frac{\rate_{\mathrm B}-\rate_{\mathrm L}}{k},\\ k&=\frac{1}{E_{\mathrm L}}+\frac{\areafraction}{(1-\areafraction)\,E_{\mathrm B}}\end{aligned}</eq>
 <p>The stress of the layer rises when the layer at its present stress creeps more slowly than the bulk at its own, and only then. The speed at which the modulus grows does not appear.</p>
 <symbols>
-areafraction | On this page that of the layer, between 0 and 1. The bulk has $1-\areafraction$
 varepsilon | Equal in bulk and layer, continuous in time
 meanstress | Constant in time
 </symbols>
@@ -138,6 +138,7 @@ minductility | Here the least ductility of the layer during its formation and af
 <p>Then at every time $\sigma_{\mathrm L}(t)\le\sigma_{\mathrm L}'(t)$ and</p>
 <eq id="excess">\begin{aligned}&\strain_{\mathrm L}{}'-\strain_{\mathrm L}\\&\;\le k'\,[\sigma_{\mathrm L}'(0)-\meanstress]\\&\quad+\Bigl(\frac{1}{E_{\mathrm L}(0)}-\frac{1}{E_{\mathrm L}'}\Bigr)(\sigma_{\lim}-\meanstress)\end{aligned}</eq></div>
 <symbols>
+strain | $\strain_{\mathrm L}$ is that of the layer in the first section since loading, continuous in time. It includes plastic strain after loading
 $\sigma_{\mathrm L}',\,\sigma_{\mathrm B}'$ | stresses of layer and bulk in the second section, continuous in time | MPa
 $\strain_{\mathrm L}{}'$ | creep strain of the layer in the second section since loading, continuous in time | none
 $x$ | in [[:slow]] any stress of the layer | MPa

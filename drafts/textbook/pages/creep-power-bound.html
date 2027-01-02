@@ -144,7 +144,7 @@ $u_z$ | velocity along the bar | m/h
 <p>Let the bar be as in part 3, with $\norton\gt0$ and $n\gt0$, and let <b>nothing hinder its lateral contraction</b>. Then the creep power, with or without cracks, is at least that of the bar without cracks under uniform stress:</p>
 <eq id="e7">\creeppower\;\ge\;\estimate(\section)=\frac{\norton\,\barlength\,\section}{n+1}\left(\frac{\load}{\section}\right)^{n+1}</eq>
 <p>The condition means that the uniform extension of step 1 is a motion that the supports allow. It excludes plane strain and clamped ends.</p></div>
-<p>The idea is an average over the volume. The mean equivalent stress of every field in equilibrium is at least $\load/\section$. Because $x^{n+1}$ is convex, the mean of the power is at least the power of the mean. This is the inequality of Jensen.</p>
+<p>The idea is an average over the volume. The mean equivalent stress of every field in equilibrium is at least $\load/\section$. The power with the exponent $n+1$ is a convex function of a number that is not negative. Hence the mean of the power is at least the power of the mean. This is the inequality of Jensen.</p>
 <ol class="proof">
 <li><h4>Uniform extension</h4>
 <p>Let $\sigma_0=\load/\section$. Consider the motion with the rates $\strainrate_{zz}=\strainrate_0$ and $\strainrate_{xx}=\strainrate_{yy}=-\strainrate_0/2$, where $\strainrate_0=\norton\sigma_0^{\,n}$. It keeps the volume. The ends part at the rate $\barlength\,\strainrate_0$. <b>Here the free lateral contraction is needed:</b> without it this is no motion of the bar, and [[:e2]] says nothing about it.</p></li>
@@ -158,16 +158,17 @@ $u_z$ | velocity along the bar | m/h
 <eq id="e8">\int_{\volume}\mises\,\dd\volume\ge\sigma_0\,\section\,\barlength</eq>
 <p>If $\load=0$, the right side of [[:e7]] is 0, and nothing has to be shown.</p></li>
 <li><h4>Convexity</h4>
-<p>The function $x^{n+1}$ with $x\ge0$ lies above its tangent at $x=\sigma_0$:</p>
-<eq id="e9">x^{\,n+1}\ge(n+1)\,\sigma_0^{\,n}\,x-n\,\sigma_0^{\,n+1}</eq></li>
+<p>The function $\xi^{n+1}$ with $\xi\ge0$ lies above its tangent at $\xi=\sigma_0$:</p>
+<eq id="e9">\xi^{\,n+1}\ge(n+1)\,\sigma_0^{\,n}\,\xi-n\,\sigma_0^{\,n+1}</eq></li>
 <li><h4>Integration</h4>
-<p>Put $x=\mises$ in [[:e9]], integrate over the volume $\section\,\barlength$ and use [[:e8]]:</p>
+<p>Put $\xi=\mises$ in [[:e9]], integrate over the volume $\section\,\barlength$ and use [[:e8]]:</p>
 <eq>\begin{aligned}\int_{\volume}\mises^{\,n+1}\,\dd\volume&\ge(n+1)\,\sigma_0^{\,n}\cdot\sigma_0 \section \barlength\\&\quad-n\,\sigma_0^{\,n+1}\section \barlength\\&=\sigma_0^{\,n+1}\section \barlength\end{aligned}</eq>
 <p>Multiplication by $\norton/(n+1)$ gives the right side of [[:e7]] as a lower bound for every field in equilibrium, and so for the least value $\creeppower$.</p></li>
 </ol>
 <symbols>
 $\sigma_0$ | mean stress $\load/\section$ of the bar without cracks | MPa
 $\strainrate_0$ | rate of the uniform extension | 1/h
+$\xi$ | any stress that is not negative | MPa
 strainrate | $\strainrate_{xx},\strainrate_{yy},\strainrate_{zz}$ are those in the three directions
 $\sigma'_{xx},\sigma'_{yy},\sigma'_{zz}$ | normal components of the deviator | MPa
 </symbols>
@@ -303,7 +304,7 @@ $Z$ | factor that does not depend on the grown area | h/m$^{2m}$
 <status kind="assumed"></status>
 <p>The exponent $n$ is that of Type 316H steel at 550 °C. The constant $\norton$ is twice that of the steel, which is ${8.876\cdot10^{-35}}$ per second or ${3.195\cdot10^{-31}}$ per hour ([[@cakstins-2020]], eq. 5.1). The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed. The growth law is $\growthfactor=3/\ductility$ with $\growthexponent=0.85$ for plane stress, in mm/h and MJ/(m² h) ([[@webster-1994]], eq. 5.19, p. 147). The ductility $\ductility=0.026$ is the least one of the steel ([[@cakstins-2020]], <work>section 3.5</work>). Division by $1000^{0.85}$ gives the value of $\growthfactor$ above, in N, mm and h.</p>
 <symbols>
-$\estimate_i$ | value of $\estimate$ after the step $i$ | MJ/h
+estimate | $\estimate_i$ is the value before the step $i$, and $\estimate_{i+1}$ that after it
 </symbols>
 <details class="more"><summary>Solution</summary><p>In N, mm and h: $\section=4000$, $\initialarea=400$, $\grownarea_1=400$, $\grownarea_2=800$. Equation [[:e6]] gives $\estimate_0=\estimate(4000)=2.581\cdot10^{-4}$, $\estimate_1=\estimate(3200)=2.502\cdot10^{-3}$ and $\estimate_2=\estimate(2800)=9.742\cdot10^{-3}$ N mm/h. The slopes are $\slope_0=5.610\cdot10^{-6}$ and $\slope_1=1.810\cdot10^{-5}$ N/(mm h), and they rise. With $\growthfactor\,\frontlength=26.02$ the two steps take $446\,900$ h and $165\,100$ h. Together the time is at least $612\,000$ h. The ends must allow the lateral contraction, and early creep is not included. Lean proves the value $612\,000$ h for these numbers (<code>flat_bar</code>).</p>
 <p>The doubling of $\norton$ is on the safe side. By [[:e6]] a factor on $\norton$ is a factor on every $\estimate_i$ and so on every slope. The least time changes by this factor to the power $-\growthexponent$ (<code>margin</code>). With the constant of the steel itself it would be $2^{0.85}=1.80$ times as long.</p>

@@ -163,7 +163,7 @@ $z$ | magnitude of the stress divided by $\sigma_{\mathrm m}$ | none
 <status kind="proved" by="Part7.Body.creepWork_le_of_lockedIn Part7.Body.creepStrain_le_of_lockedIn"></status>
 <p>Let no load act on the body, and let its prescribed strains be constant in time. Let it yield by [[:flow]], with a modulus $\backmodulus$ that is not negative and bounded, or not yield at all. The creep law may be any, may differ from point to point and may change with time. The integrals exist.</p>
 <p>(a) The work of the stress on the creep strain in any time $\finaltime\gt0$ is at most the energy $U_0$ that is stored at the start:</p>
-<eq id="e4">\begin{aligned}\int_0^{\finaltime}&\sum_i\share_i\,\sigma_i:\pointrate_i\,\dd t\le U_0,\\ U_0&=\storedenergy(\sigma(0))+\frac12\sum_i\share_i\,\backmodulus_i\,\|\plasticstrain_i(0)\|^2\end{aligned}</eq>
+<eq id="e4">\begin{aligned}\int_0^{\finaltime}&\sum_i\share_i\,\sigma_i:\pointrate_i\,\dd t\le U_0,\\ U_0&=\storedenergy(\sigma(0))\\ &\quad+\frac12\sum_i\share_i\,\backmodulus_i\,\|\plasticstrain_i(0)\|^2\end{aligned}</eq>
 <p>(b) Let the creep rate have the direction of the stress deviator, and let its equivalent value be at most $\uppercurve(\mises)$, where $\uppercurve$ does not decrease. Then for every stress $\sigma_*\gt0$ with $\uppercurve(\sigma_*)\ge0$ the mean equivalent creep strain of a region with the share $\share_{\mathrm r}\gt0$ of the volume is at most</p>
 <eq id="e5">\frac{U_0}{\sigma_*\,\share_{\mathrm r}}+\finaltime\,\uppercurve(\sigma_*)</eq>
 </div>

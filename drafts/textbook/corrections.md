@@ -262,3 +262,17 @@ The theorem on a strength that depends on temperature excluded a description wit
 Symbols with an index, a prime or an accent had the meaning of their base letter, and no check reported it. It is reported now, and the check, the page and the words for a review have the same lists. Words typed in the first section of a page held on the whole page without a mark. They need one now.
 
 One sentence was wrong too. `open-states`: curves that separate after equal creep rates were said to show more than one variable. Equal creep rates in different states of one variable are the other explanation.
+
+**Lists of symbols, second reading.** Two referees read the 165 labels whose lists had changed, and found 19 faults. 13 of them came from the change: a shorter line had lost words that a statement needs, a new line was wrong, or the program chose the wrong line. Six were older. No statement or proof was concerned. Examples:
+
+| Page | The list said | True is |
+|---|---|---|
+| `changing-properties`, Theorem 2 | *r* is a creep rate | It is the rate of all inelastic strain. With the creep rate alone the condition of the theorem can seem to hold where it does not |
+| `early-creep`, one front with primary creep | The time in steady creep is the least time of Theorem 2 | It is the time that the same growth takes. With a shorter least time the second line of the result is false |
+| `dislocation-creep`, exercise | The density of the dislocations | The density of the moving dislocations |
+| `creep-power-bound`, lower bound | *x* is a coordinate | It was also the number in an inequality. The inequality has a letter of its own now |
+| `two-solutions`, Theorems 1 and 4, range of the stress | *σ*ᵢ is the stress without creep | It is the stress. The program took the line of a symbol with a label above for that of the letter. A test shows the case now |
+
+A third referee read the corrected lists and found three older lines. In `path-theorems`, *h* is the smallest adaptation on the path, and in `changing-properties` the ductility of the bound for an unknown course is the lowest at any time.
+
+No program can see whether the words of a line suffice. Words that hold on a whole page stand in the list of the page, so that no later list can lose them.

@@ -12,7 +12,7 @@ const FIGURE = /<figure\b[^>]*data-figure="([^"]+)"[^>]*><\/figure>/g;
 const BESIDE = /(?:<eq\b[^>]*>(?:(?!<\/eq>)[\s\S])*<\/eq>|<figure\b[^>]*><\/figure>|\s)+$/; // equations and graphs at the end of a text
 const SCRIPT = /^ ?(?:\^\{ ?\\mathrm ?\{[^{}]*\} ?\})?(?:_\{(?:[^{}]|\{[^{}]*\})*\}|'+)|^ ?\^\{ ?\\mathrm ?\{[^{}]*\} ?\}/; // what makes another quantity of a letter: an index, a label above, a prime
 const ACCENT = /\\(?:hat|bar|tilde|dot|ddot|boldsymbol)\s*\{?\s*$/; // as an index does
-const isLetter = (key) => /^\\?[A-Za-z]+$/.test(key), isGeneric = (key) => /_\{(?:[a-z]|(?!kk)[i-l]{2})\}$/.test(key), isOneOfMany = (key) => /_\{[a-z\d+-]+\}$/.test(key), base = (key) => key.replace(/[_^]\{.*$|'+$/, "").trim();
+const isLetter = (key) => /^\\?[A-Za-z]+$/.test(key), isGeneric = (key) => /_\{(?:[a-z]|(?!kk)[i-l]{2})\}$/.test(key), isOneOfMany = (key) => /_\{[a-z\d+-]+\}$/.test(key), withoutIndex = (key) => key.replace(/_\{[^{}]*\}$|'+$/, "").trim();
 
 /** The symbols that a line defines, without their arguments: `$n_A(y), n_B(y)$` are n_A and n_B. */
 function keysOf(symbol) {
@@ -62,9 +62,10 @@ function reader(source, known, symbols, graph) {
     return here.findLast((l) => isAbove(l, at)) ?? own.findLast((l) => l.isOfPage && isAbove(l, at)) ?? (name ? { ...symbols[name], name, symbol: key } : here[0]);
   }
   /** The line for a letter: its own, or that of S_i, which is also that of S_1 and of S. `isOne`: the letter has such an index. R_{11} is then that
-   * of a line for R_{ij}, also if the letter R alone is another quantity. `accented` is the letter with its accent: \hat R_i is no R_i. */
+   * of a line for R_{ij}, also if the letter R alone is another quantity. `accented` is the letter with its accent: \hat R_i is no R_i. Nor is
+   * a symbol with a label above, whose line is for that label only. */
   function find(letter, at, isOne = false, accented = letter) {
-    const generic = typed.filter((l) => (isHere(l, at) || (l.isOfPage && isAbove(l, at))) && l.keys.some((key) => isGeneric(key) && base(key) === accented)), ofMany = generic.findLast((l) => isAbove(l, at)) ?? generic[0];
+    const generic = typed.filter((l) => (isHere(l, at) || (l.isOfPage && isAbove(l, at))) && l.keys.some((key) => isGeneric(key) && withoutIndex(key) === accented)), ofMany = generic.findLast((l) => isAbove(l, at)) ?? generic[0];
     return isOne ? (ofMany ?? line(letter, at)) : (line(letter, at) ?? ofMany);
   }
   const miss = (key, at) => missing.set(`${sectionOf(at)} ${key}`, { symbol: key, at: sectionOf(at) });

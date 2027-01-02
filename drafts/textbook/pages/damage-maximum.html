@@ -40,7 +40,7 @@ meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
 
 <h2>Master curve</h2>
 <p>From here on the creep law is Norton creep and the ductility is a power law without shelves:</p>
-<eq id="e3">\creeplaw(\sigma)=\norton\sigma^n,\qquad \ductility(\rate,\sigma)=\ductilityfactor\;(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
+<eq id="e3">\begin{aligned}\creeplaw(\sigma)&=\norton\sigma^n,\\ \ductility(\rate,\sigma)&=\ductilityfactor\;(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}\end{aligned}</eq>
 <p>A reference damage is formed without the creep coefficient $\norton$. A complete relaxation gives the creep strain $\followup\startstress/E$. Divided by the length of the dwell it is a reference rate:</p>
 <eq id="e4">\refrate=\frac{\followup\startstress}{E\,\dwelltime},\qquad \refdamage=\frac{\followup\startstress/E}{\ductility(\refrate,\startstress)}</eq>
 <symbols></symbols>
