@@ -13,9 +13,6 @@ larger than their proof are listed in [`corrections.md`](corrections.md).
 at the least, to grow by a given area? The usual answer needs C\* at every crack tip, at every moment.
 Here it follows from how much the creep power of the whole component rises.
 
-[`theory.html`](theory.html) explains the main results with drawings that can be changed. Open it in a browser. `theory.py`
-puts the numbers into it.
-
 ## The idea
 
 Take a bar that carries a load. Its *creep power* Ω is a measure of how fast the whole bar creeps. In
@@ -570,7 +567,7 @@ A third reviewer found these.
 18. Correct files were refused: a fine mesh at the crack in a long pipe, and a body under high pressure from all sides.
 19. A pressure on an element that does not exist ended in an error of the program without an explanation.
 
-Two more reviewers looked at early creep and at the tool with the corrections above. A third read `theory.html`. They found these.
+Two more reviewers looked at early creep and at the tool with the corrections above. A third read `theory.html`, a page that the [textbook](../textbook/README.md) has replaced. They found these.
 
 20. "Early creep costs at most one redistribution time" was said without its condition, no primary creep. With h = 2 the example of 90 000 h is
     about 50 000 h.

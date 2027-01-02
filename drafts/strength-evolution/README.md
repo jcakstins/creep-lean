@@ -20,7 +20,6 @@ their conditions, proofs and data, and with what is not known.
 | [`results/`](results) | the computed tables that the textbook shows, with units and all digits. Each names the program and the command that write it |
 | [`evaluate.py`](evaluate.py) | evaluation of the relaxation and creep tests |
 | [`timescales.py`](timescales.py) | evaluation of minimum creep rate and time to rupture, for [`rupture-time-scale`](../rupture-time-scale/README.md) |
-| [`theory.html`](theory.html) | a page with graphs and the text before the corrections, not to be relied on |
 
 ## Commands
 

@@ -23,7 +23,6 @@ their conditions, proofs and data, and with what is not known.
 | [`example.py`](example.py) | writes such files for a pipe with a ring crack |
 | [`tool_tables.py`](tool_tables.py) | `calculix_life.py` applied to a plate and to this pipe |
 | [`test_calculix_life.py`](test_calculix_life.py) | tests of `creep_power.py` and `calculix_life.py` |
-| [`theory.html`](theory.html), [`theory.py`](theory.py) | a page with graphs, and the program that puts the numbers into it |
 
 ## Commands
 

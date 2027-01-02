@@ -2,7 +2,7 @@
 
 This is the record of the work, with its methods and evaluations as they were made. The [textbook](../textbook/README.md) presents the results as they stand, and a later change of the textbook is not repeated here.
 
-**Draft.** Not a paper of the series. The theorems are proved in Lean 4. Three independent reviewers examined successive versions. Their findings are listed in [`corrections.md`](corrections.md). The page [`theory.html`](theory.html) still contains the text before these corrections and is not to be relied on.
+**Draft.** Not a paper of the series. The theorems are proved in Lean 4. Three independent reviewers examined successive versions. Their findings are listed in [`corrections.md`](corrections.md).
 
 ## Abstract
 

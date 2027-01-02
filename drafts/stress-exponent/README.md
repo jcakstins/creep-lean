@@ -21,7 +21,6 @@ their conditions, proofs and data, and with what is not known.
 | [`compare.py`](compare.py) | minimum creep rates against the theorems |
 | [`changes.py`](changes.py) | tests with rapid changes of stress and with previous exposure |
 | [`two_speeds.py`](two_speeds.py), [`two_speeds.c`](two_speeds.c) | simulated dislocations with an obstacle strength |
-| [`theory.html`](theory.html), [`theory.py`](theory.py) | a page with graphs, and the program that puts the numbers into it |
 
 ## Commands
 
