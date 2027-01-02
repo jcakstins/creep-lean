@@ -102,6 +102,11 @@ FORBIDDEN = {
     ),
 }
 WORD = re.compile(rf"\b({'|'.join(FORBIDDEN)})\b")
+# A number that a text gives to a result. The text names the Lean theorem, and never the reverse, so
+# that it can be reworded and numbered anew without a change of a Lean file.
+CITED = re.compile(
+    r"\b(?:Theorem|Proposition|Lemma|Corollary|Statement)s?\s+(?:[A-Z]?\d+|[A-Z]\b)|\bREADME\b"
+)
 # What Lean reads as one piece, from left to right: a `/-` in a line comment opens nothing.
 LEAN_PIECE = re.compile(
     r"""--[^\n]*|/-|«[^»\n]*»|(?<!\w)r(#*)".*?"\1|"(?:\\.|[^"\\])*"|(?<![\w'])'(?:\\.|[^\\])'""",
@@ -154,6 +159,14 @@ def forbidden(path: Path, text: str) -> Iterator[str]:
             yield f"{path}:{number}: `{word}` is not allowed: {FORBIDDEN[word]}"
 
 
+def cited(path: Path, text: str) -> Iterator[str]:
+    """Every place where a Lean file names a result by its number in a text, or names a page."""
+    for found in CITED.finditer(text):
+        number = text.count("\n", 0, found.start()) + 1
+        words = " ".join(found[0].split())
+        yield f"{path}:{number}: `{words}` belongs to a text: name the Lean theorem instead"
+
+
 def lean_problems() -> list[str]:
     places = (
         (PAPERS, "*/lean/**/*.lean"),
@@ -164,7 +177,8 @@ def lean_problems() -> list[str]:
     return [
         problem
         for path in files
-        for problem in forbidden(path.relative_to(ROOT.parent), path.read_text(encoding="utf-8"))
+        for check in (forbidden, cited)
+        for problem in check(path.relative_to(ROOT.parent), path.read_text(encoding="utf-8"))
     ]
 
 
