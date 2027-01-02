@@ -179,13 +179,12 @@ lean = "4c3bf4874c922a65"
 
 [[review]]
 result = "changing-properties: Theorem 2. Energy of the difference"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "25 random structures of three points with three-dimensional stress, one creep law, two starts, and jumps of load and modulus: the energy did not rise in any step. The case with a plastic strain that jumps is excluded by the text, and with the load applied over a finite time it violates the condition on the rates. With the weights 1, 1 and -0.5 and creep at point 3 only, the energy rises from -0.5 to 0.05, which the positive shares of the text now exclude."
-compared = "Text of commit ea819db. Equal load, prescribed strains and compliance are the one A, Q and m. Symmetry, positive energy, the increase of the stiffness, T >= 0 and the continuity of the inelastic strains (cont of IsRun) are printed. hlaw is the condition on the rates, on the open interval. Positive shares (phi_pos) are printed in the section Model. energy_growth_le has the additional load k P, constant in time, as the text says. The list of symbols changed afterwards and was read again on 2027-01-02: The rate r is now that of all inelastic strain. Lean IsRun.rate takes r as the rate of the strain that is not elastic, and the proof of Theorem 3 inserts creep plus plastic flow, so the wider meaning is the right one."
-unchecked = "The Lean proof."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "c5c0697dd5f28a8e"
+tried = "60 structures of 2 to 4 bars in parallel with moduli that grow by ramps and jumps, a varying load, varying prescribed strains, Norton creep with n = 1, 3 and 7 that changes with time, and two random starts: the energy of the difference rose in no step by more than the rounding (1e-30)."
+compared = "In 732da29 only the line of the equation was broken. Both sides, the sign and the indices of W are unchanged and agree with IsRun.energy_le (hT, h, h', hlaw, energies at T and at 0). The list still has every symbol of the statement, with the right units."
+words = "0d101b2d9d4e31b5"
 lean = "82e8fb25e658d2d7"
 
 [[review]]
@@ -201,13 +200,12 @@ lean = "a091e796a0399a9b"
 
 [[review]]
 result = "changing-properties: Unknown course of the change"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "11 of the random cases of Theorem 3 with a steady load, in which the elastic stress field stays within the least yield size: no violation, largest ratio of damage to bound 0.50. No case was found in which a jump of the plastic strain makes this statement false, because the trial solution does not flow."
-compared = "Text of commit ea819db. Load and prescribed strains are constants in Lean, M and the least ductility do not depend on time, and the stress field balances the load and keeps its deviator within R at all times, as printed. The rate of the trial solution is the strain rate of v, here zero. The continuity is taken from Theorem 3 by name. Positive shares are printed in the section Model. The numbers k and w are positive and not negative by their entries in the list of symbols. The list of symbols changed afterwards and was read again on 2027-01-02: W_0(s - sigma(0)) is covered by the new words on W_t. The trial rates are zero in this statement, so that the line of a-hat could go. X_i(0)^2/H_i(0) has the unit MPa, as W_0. The remark on the rate of X is the same as for Theorem 3."
-unchecked = "The Lean proof."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "b5e69c2f57941f18"
+tried = "The same bars without plastic flow, under a steady load, with a change of stiffness and creep law at random times, a random balanced stress and the gap calculated by hand for the widest band: the mean damage was at most 0.85 of the printed bound in 60 cases. Hardening was not in the calculation."
+compared = "The two new lines are true here: in Lean δmin i does not depend on time (hmin: δmin i ≤ δ i t at all times), and M i has no time and contains all states (hM). They replace the lines of Theorem 3, where both may depend on time. No symbol was lost."
+words = "c968662f09dc8b3f"
 lean = "c78a30a03959e5ab"
 
 [[review]]
@@ -411,9 +409,9 @@ lean = "eaf00a2865aa29db"
 [[review]]
 result = "crack-tip-energy: Energy balance between two circles"
 verdict = "holds"
-tried = "The divergence of the flux vector was derived again by computer algebra for plane stress, for constant ε_zz and for anti-plane shear: it is the dissipation divided by v. A uniform shear stress with its creep strain satisfies the balance to 2e-13 in 200 random cases, and parallel tension gives the area of the ring. Both sides have the unit MPa m = MJ/m². The factor 3^((n+1)/2) between the constants in shear and in tension follows from the von Mises law."
-compared = "The statement agrees with Lean: v > 0, A >= 0, n >= 1, 0 < r1 <= r2 < R, G > 0 or E > 0 are the hypotheses, and the printed conditions are the fields of IsAntiplaneCrack and IsBalancedCrack one by one. Harmless: Poisson's ratio is free in Lean and not mentioned. In the plane A is the constant of the law in uniaxial tension, in anti-plane shear that of the law in shear, as the list says. The list of symbols changed afterwards and was read again on 2027-01-02: The balance needs the disc only through r_2 < R, and the half width of the body was for the graphs. The displacement components and delta_xj (1 if j is the direction of growth) agree with V_j = U delta_xj - sigma_ij du_i/dx. V_j times r dtheta gives MPa m = MJ/m^2, the unit of the flux."
-unchecked = "The proof in Lean, and the finite element calculation behind the graph."
+tried = "The divergence of the flux vector was derived symbolically for arbitrary displacements and stress functions in anti-plane shear and in the plane, with sigma_zz = 0 and with constant strain along the front. The stored finite element values for n = 4 were compared with the balance, and the shares of tip-balance were recalculated from the stored values at three radii each for n = 2, 4 and 9.82, both ends of the range included."
+compared = "Every printed condition is a field of IsAntiplaneCrack or IsBalancedCrack or one of the ranges v > 0, A >= 0, n >= 1, 0 < r1 <= r2 < R, G > 0 or E > 0. Poisson's ratio is free in Lean and not mentioned in the statement, which is harmless. The derivation does not say that the flux vector points against the flow of energy. The list of symbols changed afterwards and was read again on 2027-01-02: The balance needs the disc only through r_2 < R, and the half width of the body was for the graphs. The displacement components and delta_xj (1 if j is the direction of growth) agree with V_j = U delta_xj - sigma_ij du_i/dx. V_j times r dtheta gives MPa m = MJ/m^2, the unit of the flux."
+unchecked = "The limit of the cut in the divergence theorem was followed in the text and not tried with numbers. The finite element solutions were not repeated."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "b772f677140ac411"
@@ -1368,6 +1366,61 @@ words = "794e47d780915334"
 lean = "a9c245c03bf230cc"
 
 [[review]]
+result = "equal-life: Slope of the rupture stress"
+verdict = "holds"
+tried = "Derivation repeated by hand. The second part with 3,000 random laws, n from 0.3 to 20: the life is ten times as long each time. The numbers of the example (37 % and 21 %) were calculated again."
+compared = "Continuity of the stress as a function of ln t, existence of n and n not zero are the hypotheses of ruptureStressSlope. C, stress and n positive are those of decade. No difference."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "59d9998bb7d13fa0"
+lean = "283e15d549ed05bb"
+
+[[review]]
+result = "equal-life: Theorem 5"
+verdict = "holds"
+tried = "3,000 pairs of random increasing curves with a numerical derivative of the logarithm of the ratio. No deviation beyond the error of the difference quotient. Sign for lives instead of creep rates checked by hand."
+compared = "Lean has the theorem for the logarithm of the creep rate y. The page has it for the life, which is y = -ln t and changes the sign of both sides. Continuity, both exponents not zero and a life inside the interval are hypotheses."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "260b3ff09161f4b7"
+lean = "a6f343a652c7f1f5"
+
+[[review]]
+result = "equal-life: Heat that gains in relative strength"
+verdict = "holds"
+tried = "3,000 pairs of positive exponents: the slope of the ratio is positive exactly if the exponent of heat B is the larger one. Equal exponents give zero."
+compared = "Positive exponents are hypotheses in both. The strict inequality stands on both sides. No difference."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "198283df2d757540"
+lean = "87d263fedb4fe679"
+
+[[review]]
+result = "equal-life: Ratio of the stresses for equal creep rate"
+verdict = "holds"
+tried = "3,000 random cases, strengths 10 to 1,000 MPa, ratio of strengths 1.001 to 33, with the ratio of stresses solved numerically: between 1 and the ratio of strengths, and both limits with their bounds. Two settings of the graph calculated separately."
+compared = "Lean has any positive factor of the second mechanism, the page has the value 0.001. The two limits are bounds in Lean and words on the page, with the same content. Positive stresses and strengths are implied on the page."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "fd8bcda017371eae"
+lean = "cbf92b3921502377"
+
+[[review]]
+result = "equal-life: Exercise"
+verdict = "holds"
+tried = "Mean exponent compared with a numerical derivative in 3,000 cases. The exercise was solved by hand."
+compared = "meanExponent and powerSlope have positive stress and strengths as hypotheses, which the quantities meet. No difference."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a7d9b5625bc7ae9b"
+lean = "87dc395b033421ce"
+
+[[review]]
 result = "equal-state: Theorem 8. Equal state"
 verdict = "holds"
 tried = "20,000 random laws with one state variable that is monotonic in the creep rate, with both signs of the influence of the state: the exponent at constant state followed from the two slopes. With a slope of zero in the creep test the two exponents are equal."
@@ -1966,8 +2019,8 @@ lean = "bc5efad2ca3e8f78"
 [[review]]
 result = "layer-dwell: Theorem 1"
 verdict = "holds"
-tried = "130 random dwells of 1 to 6 slices with follow-up from 0.3 to 16: both identities to 3e-14, lead always below the elastic strain at the start. Steps repeated by hand. Graph follow-up-slices at three settings with an own integration."
-compared = "The identities need only IsFollowUpBars with positive moduli and fractions. The limit also needs Z > 0, rates of at least 0 for stresses of at least 0, and no compression. Lean includes the rate at zero stress, the page says in tension, which is harmless. The sentence below it now has the condition that the slice is not in compression. The largest lead of the graph is read from 400 points. The list of symbols changed afterwards and was read again on 2027-01-02: m_i is in (compat) but not in the printed theorem, and the page still explains it directly above, with the condition that it is constant. (slice), (mean) and (lead) have strains on both sides, MPa over MPa. The mean stress 'changes here during the dwell', as Z > 1 or relaxation need."
+tried = "300 random sections of 1 to 5 slices with follow-up factors from 0.3 to 10 and exponents from 1 to 9 were integrated: both identities hold to 1e-13. In the 278 sections without compression no slice exceeds the mean by more than its elastic strain at the start, and three settings of follow-up-slices agree, two of them at the ends of the ranges."
+compared = "Equations (1) and (2), zero creep strain at the start and continuity are the fields of IsFollowUpBars. Z > 0, a rate that is not negative in tension and no compression are the hypotheses of followUpBars_excess_le. Lean asks the rate condition at zero stress too, which the page calls tension. Harmless, and the conditions are those of Proposition 3 and Corollary 4 of Part 5. The list of symbols changed afterwards and was read again on 2027-01-02: m_i is in (compat) but not in the printed theorem, and the page still explains it directly above, with the condition that it is constant. (slice), (mean) and (lead) have strains on both sides, MPa over MPa. The mean stress 'changes here during the dwell', as Z > 1 or relaxation need."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "1210842b44c7c363"
@@ -1987,7 +2040,7 @@ lean = "ce4c7d8097da307d"
 result = "layer-dwell: Theorem 3"
 verdict = "holds"
 tried = "20 000 random cases with n from 1.1 to 13.6, strength ratios from 0.25 to 4 and stress ratios from 0.16 to 6.3: the order of the rates before and after t_r, its sign, the lower creep strain up to t_r and the higher one in a long dwell agree. Three settings of rates-in-dwell were repeated by integration, two of them at ends of the ranges."
-compared = "With k = rho^n and m = mu the conditions are those of slice_crossover, crossoverTime_pos_iff and slice_ahead_in_long_dwell. The condition of the last one on the elastic strains is the printed sigma_0L > mu sigma_0B. The meanings of A, mu and rho do not repeat that A is that of the bulk, which equation (6) shows. Same content as Proposition 9 of Part 5. The list of symbols changed afterwards and was read again on 2027-01-02: The constant A belongs to the bulk and the slice has A/μ^n, as in eq. (relax) and Lean (A/k with k = μ^n). With n = 5, μ = 1.5, m = 1.2 the two creep rates are equal at the printed time to 1e-15, and the order changes there."
+compared = "With k = rho^n and m = mu the conditions are those of slice_crossover, crossoverTime_pos_iff and slice_ahead_in_long_dwell. The condition of the last one on the elastic strains is the printed sigma_0L > mu sigma_0B. The meanings of A, mu and rho do not repeat that A is that of the bulk, which equation (6) shows. Same content as Proposition 9 of Part 5. The list of symbols changed afterwards and was read again on 2027-01-02: E_B keeps its meaning in the joint line. t_r was tried with 4000 random pairs with A of the bulk: equal creep rates at t_r, less creep strain before it, sign as stated. Unit of t_r: MPa^(1-n) over MPa 1/(h MPa^n) is h. That A is that of the bulk stands in (relax), but not in this list, see the remark in the report. The list of symbols changed afterwards and was read again on 2027-01-02: The constant A belongs to the bulk and the slice has A/μ^n, as in eq. (relax) and Lean (A/k with k = μ^n). With n = 5, μ = 1.5, m = 1.2 the two creep rates are equal at the printed time to 1e-15, and the order changes there."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "2685e0f448485ebe"
@@ -2154,12 +2207,12 @@ lean = "0610a7a3608106f9"
 
 [[review]]
 result = "layer-under-load: Theorem 2"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "3000 random sections (area fraction 0.01 to 0.9, both moduli with five jumps, laws with flat and steep parts, rates of the layer that oscillate within the two conditions only): the stress never leaves the limits. Equality and a rate of the layer that is negative are included. Graph stress-drift at three settings."
-compared = "Start at the mean stress, monotone law of the bulk, r_L <= f_B(P) below P, and the rate above s are the four hypotheses of IsLayered.stress. 0 < phi < 1, positive moduli and the right derivatives are fields of IsLayered and are printed. The example (1.355, 158 MPa), the solution of Exercise 2 and the caption are corrected: for a faster layer the fourth condition holds with the mean stress as the limit."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "ab64f3adc16963a7"
+tried = "80 sections with area fractions from 0.02 to 0.95, n = 1, 4 and 8, strength ratios from 1 to 2.5, a jump of the modulus and fast or slow formation: the stress of the layer left the interval from the mean stress to the limit in none."
+compared = "The line of the area fraction moved from the list of the section to that of the page. Its range 0 to 1 is `share` in IsLayered and is also printed in the statement, and 'that of the layer' is φ in Lean. The broken equation [rate] has the same two parts. Nothing was lost."
+words = "681adc6807a68fe4"
 lean = "73d7b38e495a56e7"
 
 [[review]]
@@ -2174,13 +2227,12 @@ lean = "bbe19b9ddd31d748"
 
 [[review]]
 result = "layer-under-load: Theorem 4"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "3344 random pairs of sections, 1797 of them with a second layer that starts above sigma_lim: order of the stresses and limit of the excess never violated. All steps and the form for elastic loading repeated by hand. Then the repeats: a bulk with tertiary creep reverses the order of the stresses (1.477 P against 1.439 P). The layer formed under load creeps 2.5 times as much as the other for formation time 3, strength ratio 2.5. Graph layer-sequence at seven settings."
-compared = "The printed theorem has all hypotheses of whole_life: constant modulus of the bulk, one law of the bulk in both sections, kL <= kappa_L, antitone kappa_L, monotone f_L, rate at least f_L at its own stress, start at P or above, and the condition up to s. Lean allows f_L to depend on time, the text does not use this. The row in layers.html now has every hypothesis. The advice is limited to the stress and says that creep strain and damage are not proved. The list of symbols changed afterwards and was read again on 2027-01-02: ε_L as the strain of the layer in the first section since loading, with plastic strain, is C with the rate rL in Lean, which does not separate creep and plastic flow. The primed strain has its own line, and both sides of the inequality are in MPa/MPa."
-unchecked = "Table of the walls compared with results.json, not calculated again."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "88dcae869ba15698"
+tried = "The same 80 sections beside one with the finished layer and a start between the mean stress and 1.4 times the limit: the first stress was never the higher one, and the difference of the creep strains stayed below the printed limit by at least 0.028 (in units of stress over modulus)."
+compared = "The list now gives 0 to 1 for the area fraction, which Lean requires (`share`) and which the statement itself does not print. This is an improvement. k' in the list points to equation [rate], whose second part kept its form after the line break. All other lines are unchanged."
+words = "6d79e21f6b1f37c9"
 lean = "b7e11e09c44a2840"
 
 [[review]]
@@ -2414,6 +2466,16 @@ words = "def5d973347f4c78"
 lean = "2074905b6a7ca14e"
 
 [[review]]
+result = "open-heats: Investigation and decision"
+verdict = "holds"
+tried = "sinh^3 and q^5 at 873 K with strengths of 100 and 140 MPa and θ of 20 and 5 kJ/mol. With equal D both parts of equation (1) hold (67.887 and 75.000 kJ/mol on both sides). With a D that differs in value and temperature dependence, sinh^3 gives n of 4.53 and 3.99, and q^5 gives equal n but 70 in place of 75 kJ/mol, as the second and third point say."
+compared = "The new line no longer contradicts the two points that treat different D. That D is common is the single D and QD of equalRate. The same form is its F and N, and 'increasing' gives its injectivity. Remark without effect on the verdict: D does not occur in equation (1) but in the law above it, so that 'For equation (1)' is more exact than 'In equation (1)' (stat5-d.md). The other twelve lines are unchanged and right, with kJ/mol for Q and θ and 8.314e-3 kJ/(mol K) for R."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "fcfe0a8199f51440"
+lean = "19225ee240e55acf"
+
+[[review]]
 result = "open-life: Contraction hindered in one direction"
 verdict = "holds"
 tried = "The equivalent stress of (0, σ/2, σ) was calculated from the tensor for 0, 1 and 250 MPa: √3/2 σ, and the deviator along y is zero."
@@ -2551,9 +2613,8 @@ lean = "617a117338386e95"
 [[review]]
 result = "opening-mode-conditions: Mean and limit of a function of the distance"
 verdict = "holds"
-tried = "300 random admissible weights with ℓ/r from 1e-2 to 1e3: the mean of sin(ℓ/ρ) is at most 0.33 H r/ℓ, where 5 H r/ℓ is printed. The weight of the page has the total 1 and the mean 5/8 by quadrature. The second part was repeated by hand."
-compared = "ℓ > 0, the admissible weight with its bound H, and the factor between 0 and 1 are the hypotheses. Lean asks the repetition for all real arguments and the page for distances; negative arguments do not enter the mean. Integrability is not asked: a mean that does not exist is 0 in Lean and remains 0 after the change of scale. The list of symbols changed afterwards and was read again on 2027-01-02: φ(ρ) is now the function of the second point (Φ with Φ(cρ) = Φ(ρ) in ringMean_periodic); the function of the graph has its own line below the graph. r is the radius of the mean; r_1 and r_2 stand only in its line. 5Hr/ℓ has no unit."
-unchecked = "The proof in Lean."
+tried = "300 random weights, also with changing sign, at 6 radii each between 0.01 and 100 l: the mean of sin(l/rho) reaches at most 0.065 of the printed bound. The mean of cos(6 ln rho) repeats itself with the factor of the function and is 0.097 and -0.57 at two radii, so that it does not vanish."
+compared = "The first point is ringMean_swing_length with l > 0 and any admissible weight, the second ringMean_periodic with a factor between 0 and 1. Lean asks no property of the weight in the second, and none is printed. The list of symbols changed afterwards and was read again on 2027-01-02: φ(ρ) is now the function of the second point (Φ with Φ(cρ) = Φ(ρ) in ringMean_periodic); the function of the graph has its own line below the graph. r is the radius of the mean; r_1 and r_2 stand only in its line. 5Hr/ℓ has no unit."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "6e82b16fc2ca5541"
@@ -2584,9 +2645,8 @@ lean = "d4e444e3835fd968"
 [[review]]
 result = "opening-mode-conditions: Worked example"
 verdict = "holds"
-tried = "Strains, creep rates, equilibrium, the faces and the line ahead of the tip were worked out again by hand from [[:e23]]. The flux was integrated numerically at three radii: πr². The weight has the total 1 and the mean 5/8. The balance gives the area of the ring."
-compared = "parallel_crack, parallel_envelope and parallel_flux have the printed constants with R = 1 and the envelope 1. parallel_balanced has R = 2, which contains the printed disc. cubic_mean is the printed mean with the weight of the graph. The comparison with the flux at r/2 and r is arithmetic. All values are numbers without units. The list of symbols changed afterwards and was read again on 2027-01-02: Every new line fits e23 and the check of condition 1: s_xx = 2/3, s_yy = -1/3, ε^c_zz = x/2 along the front, ε^c_xy = 0, V_x = x - 1/2. Recomputed: u_x, u_y give the elastic plus the creep strains, flux πr², mean 5/8 πr². s (integration) and s_ij have separate lines; r_1 and r_2 are the two circles of the ring."
-unchecked = "The proof in Lean, and the conditions of the second field without creep, which has the label computed."
+tried = "Strains, creep rates and compatibility were derived again symbolically, and the flux was integrated from its definition at three radii and is pi r^2. For the second field without creep the traction on the faces, the four fluxes of the table and the limit 17/3 were calculated with an own program."
+compared = "parallel_crack, parallel_envelope, parallel_flux, parallel_balanced and cubic_mean are about the field (5) with the printed constants. Lean takes a disc of radius 2, which contains the printed one of radius 1. The sentence on the second field is marked as computed. The list of symbols changed afterwards and was read again on 2027-01-02: Every new line fits e23 and the check of condition 1: s_xx = 2/3, s_yy = -1/3, ε^c_zz = x/2 along the front, ε^c_xy = 0, V_x = x - 1/2. Recomputed: u_x, u_y give the elastic plus the creep strains, flux πr², mean 5/8 πr². s (integration) and s_ij have separate lines; r_1 and r_2 are the two circles of the ring."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "76d5c339ee9e4da1"
@@ -2627,9 +2687,9 @@ lean = "ae4b2259d9eba7cd"
 [[review]]
 result = "opening-mode-proof: T3. Mean flux, limit and monotone flux"
 verdict = "holds"
-tried = "Steps 1 to 7 were derived again, with the constants 3^n A/v, 4aT(a), 26, 113 and 452, all by hand. The mean 5/8 πr² of the worked example was recomputed."
-compared = "Each of the conditions 1 to 6 is a field of IsPlaneCrack or IsPlaneEnvelope: elastic and creep strain, entry, envelope of all four stresses, vertical equilibrium, the line y = 0, regular fields. Measurability is asked in the whole plane, values outside the disc may be set to zero. That the flux exists on almost every small circle is printed and is planeDensity_integrable. The list of symbols changed afterwards and was read again on 2027-01-02: u_x and u_y occur in conditions 5 and 6, ε^c_xx, ε^c_yy, ε^c_xy in condition 2 (cxx, cyy, cxy in entry with the bound c_0), and both new lines name them rightly. r_1 and r_2 of (c) have their line."
-unchecked = "The proof in Lean."
+tried = "The same fields as for the chapter page: elastic stress as r^-0.5 and as r^-0.3, and the worked example with creep. The field without horizontal equilibrium on the page of the conditions was integrated at four radii and has the flux -pi r^2, so that the condition of (c) does not follow from conditions 1 to 6."
+compared = "Conditions 1 to 6 agree one by one with the fields of IsPlaneCrack and IsPlaneEnvelope, including the sizes at the entry, the two limits at the faces and the integrable derivative. The existence of the mean in (a) is part of meanFlux_tendsto_zero. Lean asks that stresses and creep strains are measurable in the whole plane and the envelope up to the edge, both harmless. The list of symbols changed afterwards and was read again on 2027-01-02: u_x and u_y occur in conditions 5 and 6, ε^c_xx, ε^c_yy, ε^c_xy in condition 2 (cxx, cyy, cxy in entry with the bound c_0), and both new lines name them rightly. r_1 and r_2 of (c) have their line."
+unchecked = "The steps of the proof of (a) were read and not derived again in full. No field with creep other than the worked example was tried. A meaning of h below the figure of the cut, outside this label, is wrong and is reported."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "943a0aa616ed3b47"
@@ -2750,43 +2810,42 @@ lean = "c3ba35eae1e9cbcd"
 
 [[review]]
 result = "path-theorems: Theorem C"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "The limit held on the same 150 random paths, the largest excess at the end was 0.65 of it. The example with d = 5, κ = 1, h = 5 reaches the limit 1."
-compared = "All six conditions on the path, h > 0, d >= 0, B >= dκ/h, B >= 0 and the start are printed. Lean uses only the rate of the creep strain and not that it is the derivative of a strain, which is harmless. The list of symbols changed afterwards and was read again on 2027-01-02: Of the changed line the theorem uses x' (0 ≤ x' ≤ κ(ε^c)'), a derivative in t with the unit 1/h; the list also says that κ is the largest on the path, as slow in largeStrain has it for every u. L' does not occur but shares the line."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "dad559fe6980392b"
+tried = "300 random paths with an adaptation that varies between its smallest value and up to 7 times that, gaps d up to 8 and starts from -2 to 20: the excess was never above the larger of the limit, its start and 0. At constant stress the strain 1/h of the smallest adaptation left 0.29 of the excess, below 1/e = 0.37."
+compared = "The new line is true: in Lean `adapt` is an upper bound of c with h, so that any h up to the smallest value on the path is permitted, and the factor at constant stress is e or more. The old line said exactly e. Nothing was lost."
+words = "9465e655009024f7"
 lean = "996b1494403bf2f6"
 
 [[review]]
 result = "path-theorems: Theorem C, larger excess at the start"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "The limit with the factor exp(-h Δε) held on the same 150 random paths. The case of constant stress, L = e^(-t), reaches it."
-compared = "The conditions of Theorem C are repeated by reference and are the hypotheses of decay, with B + a at the start and a >= 0. The strain that leaves the excess δ is the separate theorem removed, in the text after the statement. The list of symbols changed afterwards and was read again on 2027-01-02: The new words on B are right: B is the limit for a large strain and need not reach L(0), which may be B + a (decay). In the sheet κ lost \"the largest on the path\", which the theorem needs (x' ≤ κe' at every u), but the text takes all conditions of Theorem C, and the built page points for κ to the line of Theorem C in this section, which has the words."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "5f05350404a3870b"
+tried = "The same 300 paths with the part a of the start above the limit, up to 20: the excess was never above limit + a exp(-h (strain)) at any time of the path."
+compared = "'Here the smallest on the path' agrees with `adapt` in CrackTipExponent.decay, which is the same condition as in Theorem C. The sentence on the factor e is rightly absent, since the statement does not use it. The other symbols of the statement keep their lines."
+words = "4ba29e29afbe7105"
 lean = "15c0ab0fb7ee5eb5"
 
 [[review]]
 result = "path-theorems: Strain that removes the excess"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "1,500 random paths under the conditions of Theorem C with a start up to 30 above B: the excess stayed below the limit, and its second part was at most the permitted value at the printed strain. 20 exp(-3) is 0.996."
-compared = "removed has positive h, a and permitted excess, and the printed strain. It bounds the second term of the limit. The limit itself is the statement above it on the page, to which the text refers. The permitted excess need not be small."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "60f2f1b804482811"
+tried = "a = 20 and a permitted excess of 1: ln 20 = 2.9957 is below 3, and 20 exp(-3) = 0.996. With a smaller than the permitted excess the required strain is negative and the conclusion holds from the start."
+compared = "h > 0, a > 0 and δ > 0 are printed as in CrackTipExponent.removed. The list takes the line 'Here the smallest on the path' from the statement before it, and this is the same h in equation [e7]."
+words = "5d2565895ebef545"
 lean = "7941a7fecca684af"
 
 [[review]]
 result = "path-theorems: Limits of the creep rate"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "60,000 random paths with the conditions of Theorems A and C and a start between 0 and B: the excess stayed between 0 and B and reached both limits. 60,000 paths with a larger start or a start below the adapted rate: none exceeded the limit of equation e7, and none was above B + δ after the strain ln(a/δ)/h."
-compared = "decay with B = dκ/h and removed give the first paragraph. bounds gives the lower limit and largeStrain the upper one, and rates turns both into limits of the creep rate. The start between 0 and B, which Theorems A and C need, is printed. That B is not negative follows from the conditions on the path whenever the creep strain increases."
-unchecked = "\"Close to the adapted rate\" has no number. The factor is at most exp(B + δ)."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "3743696e97824ab8"
+tried = "With excess 0.05 and limit 0.1 the rate is between 1 and e^0.1 times the adapted rate. In the 300 paths of Theorem C the part of the excess above the limit never exceeded its start value times exp(-h (strain)), which tends to zero with the creep strain, as the first paragraph says."
+compared = "The list has the new meaning of the adaptation ('the smallest on the path') beside the largest κ, and d κ / h with these two is the value that `hb` needs. Both rates are in the list. No other line changed."
+words = "dd2a6a653978841a"
 lean = "c82a807bb5330180"
 
 [[review]]
@@ -2873,32 +2932,32 @@ lean = "c70fe8775fa6970a"
 
 [[review]]
 result = "rapid-changes: Theorem 14. Strength that follows the stress"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "391 laws with curved F and g, also gamma below 0: the exponent, the activation energy and the exponent at a frozen strength held to 1e-3 and 0.05 kJ/mol. gamma = 0 and gamma = 1 by hand. The example gives 6.5 and 385."
-compared = "The statement agrees with substructure, condition by condition, and the page says that the rapid change concerns the stress only. The later sentence on two stresses is a product, the difference of Q is theta times that of n, and also holds if both differences are zero. The list of symbols changed afterwards and was read again on 2027-01-02: Q_D belongs to the rate factor e^d(T): Lean hd has d' = Q_D/(R T²), and eq. (6) follows with Q_D in kJ/mol. The line for d, F and ζ says only \"as above\". The meanings above, under eq. (3), are true here, but the sheet of this label does not show them."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "159061c27b4d17d0"
+tried = "F = ln sinh(exp), g(u) = 0.4 u + 0.1 sin u, k = 3, θ = 30 and QD = 280 kJ/mol at 873 K and 180 MPa: 3.68794 on both sides for the exponent, 20.6382 for Q - QD, and 4.37134 on both sides for the exponent after the rapid change."
+compared = "'as above' was replaced by three lines. They are true here: d is the logarithm of the rate factor whose energy is QD (hd), F has the logarithm of stress over the present strength as its argument (hF), and ζ is the logarithm of the reference strength with the energy θ (hs). In Theorem 13 ζ was a part of the strength, so 'as above' was the weaker wording."
+words = "de880f9e020054c7"
 lean = "f18a34af0a9f6e43"
 
 [[review]]
 result = "rapid-changes: Order of the exponents for a strength that follows the stress"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "About 1,500 cases with beta gamma > 0, both signs of beta. The difference beta gamma follows from the two exponents of Theorem 14."
-compared = "The label claims the order of the exponents only. It is the second part of largerAfterChange, with the exponents of Theorem 14 as hypotheses. The relation between the differences of Q and n in the same paragraph refers to another page. The list of symbols changed afterwards and was read again on 2027-01-02: βγ is the product of the two sensitivities of (e5); γ no longer names g', so the line of g(u) could go, and the sentence has no g. n_i - n_m = k + β - k - β(1-γ) = βγ checks with largerAfterChange. ΔQ and θΔn are in kJ/mol."
-by = "a referee agent that had reviewed the other labels of these pages"
-date = 2027-01-01
-words = "7d94b268f82bb6f1"
+tried = "The law of Theorem 14 with numbers at two stresses of one temperature (180 and 243 MPa): ΔQ = 2.23749 and θ Δn = 2.23749 kJ/mol, and the difference of the two exponents 0.68339 equals β γ = 0.68339, which is positive."
+compared = "The only new line is that of ζ(T), the logarithm of the reference strength. It agrees with the line of θ, which names the reference strength e^ζ. Lean (second part of largerAfterChange) has the condition β γ > 0, which is printed."
+words = "f3ca149dd45a09cd"
 lean = "c70fe8775fa6970a"
 
 [[review]]
 result = "rapid-changes: Constant density and strength"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "3,000 random laws with a curved function of ln(σ/s), differentiated numerically: the exponent was 1 plus the derivative of the function to 2e-8. The numbers in the text that use the relation agree."
-compared = "velocityOnly needs only that the function has the derivative β at the point and gives the derivative 1 + β with the density and the strength held constant, as printed. No difference."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "484550c0a3fc4924"
+tried = "F = ln sinh(exp), a strength of 150 MPa and the stress 180 MPa: the derivative with respect to the stress after the change is 2.43945, and 1 + β is 2.43945."
+compared = "The new line of F (logarithm of the dependence on the ratio of stress and strength) fits F(y - ζ0), and its derivative at x - ζ0 is printed as in velocityOnly (hF). The constants c0, ζ0 and y keep their lines."
+words = "a6250a859c3c091f"
 lean = "935c6a3e31fb8136"
 
 [[review]]
@@ -2931,6 +2990,188 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "ba60691ecb92e0fe"
 lean = "77a9ed32435d19a0"
+
+[[review]]
+result = "regression: Exponent at a reduced stress"
+verdict = "holds"
+tried = "2,000 random heats with a curve that depends on temperature: ln t minus the curve at the same reduced stress is k at z = 0 and k + q z at z = 0.4. A constant c does not change the derivative, and the exponent is (1+d) n_P(u) as in the first review."
+compared = "Only the line for k changed, which occurs here in the meaning of c, and it is right. Statement, condition 'differentiable' and Lean exponentOfHeat are as before."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "e4de9c7949687634"
+lean = "9cd66694262d8c81"
+
+[[review]]
+result = "regression: Exponents at equal life"
+verdict = "holds"
+tried = "The calculations of the first review apply, because statement and proof are unchanged (1,500 cases with d from -2 to 2 and five curves). New: two heats with equal k and different q have the same c only at z = 0, which agrees with k as the factor at the reference temperature."
+compared = "Only the line for k changed, and it is right for the c of the statement, k + q z. The conditions agree with Lean equalLife. That the curve is differentiable stands in the statement before and not here, which I still do not count as a fault."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "23130aa9a926533e"
+lean = "3b3f7890030e782f"
+
+[[review]]
+result = "regression: Strength at a given life"
+verdict = "holds"
+tried = "With c = 0 the formula was solved for 2,000 cases in the first review. New: with k = 0 and z = 0 the strength at y = 0 is exp(m), and with k = 1 at the reference temperature it is not, so that the condition k = 0 in the changed remark is needed."
+compared = "The line for k and the remark after the proof changed. The remark now gives c = 0 as the condition and k = 0 at the reference temperature as the case that meets it, which agrees with strengthAtLife, where c is 0. All other lines are as before."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "696b605b19c6c255"
+lean = "0c9fa9916b23b48e"
+
+[[review]]
+result = "regression: Heats with different activation energies"
+verdict = "holds"
+tried = "k = 1, q z = 0.5, y = 0 gives the strength 2.5 and the formula with the list of now gives 2.5. Also k = -0.2, q z = 0.1, y = 1 and c = -0.999, y = 0 agree to 1e-16. With k = -q z the strength is 1 at every life, which 'not in general' in the sentence after the proof leaves open."
+compared = "c is explained by the line of the page, k + q z, which is the c of Lean differentEnergies without a further condition. The built list refers to it under 'Explained above'. Line 65 has c = 0 for k = 0 at the reference temperature, which is right because z = 0 there."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "c483917bcc25f62b"
+lean = "f89f389133b744b5"
+
+[[review]]
+result = "regression: Relative difference at equal stress"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "Central differences in d at x = -2, -0.3, 0.4, 1.5 for the exponents exp u, 9 + 5u, 7 and u (for exp u at x = -2 the factor is -1): all agree with 1 + x n'/n. At the reference stress the ratio is 1 + d also for d = -0.5."
+compared = "Lean equalStressSlope gives the derivative n + x n' for any c and m = 0, the page divides by n and prints that n is not zero and has a derivative. exponentOfHeat at x = 0 gives the first sentence. n' is explained as the derivative with respect to u, all lines and units are right."
+words = "7d7d12cf426411c4"
+lean = "8839544fc1bffaad"
+
+[[review]]
+result = "regression: Opposite sign at a low stress"
+verdict = "holds"
+tried = "d from 1e-8 to 500 at x = -2 as in the first review: lower at this stress and higher at the reference stress in every case. Only the list was changed."
+compared = "The separate line for n_P is gone. The built list names n_P only as explained above, which is right because the remark between the two lists uses it. e, d, m, P, u and x are explained, and Lean equalStressSign is unchanged."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "b372728c1ea7cca6"
+lean = "31a631ad8898d959"
+
+[[review]]
+result = "regression: Lower at equal stress, higher at equal life"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "The example gives 1.15 exp(-0.575) = 0.647 at the reference stress against 1, and at equal life the ratio 1.15 for y from -30 to 10. The strength of this heat is above 1 only for y below 3.83, so that 'stronger' means m > 0, as the brackets say."
+compared = "Lean signDependsOnBasis: strictly decreasing curve, exponent Monotone (not decreasing), m > 0, d > 0, lower at x = 0, higher for all pairs with equal life. The page says 'increases' without 'strictly', and its example increases strictly. Numbers and m = 1/2, d = 3/20 agree with the proof in Lean. The two lines of the list are right."
+words = "1f107d6274fc5542"
+lean = "91695f43f8b8e1cd"
+
+[[review]]
+result = "regression: Constant exponent"
+verdict = "holds"
+tried = "Smallest singular value of the change of ln t with k, m and q: 0 at one temperature with a constant exponent, 0.79 with a curved one, 0 at four temperatures with the exponent 5 + z, 0.44 with 5 + z + 2z^2. This is what the two new sentences say. In 2,000 random heats k is the factor at equal reduced stress and z = 0 to 2e-14."
+compared = "The equivalence and the proof agree with Lean constantExponent as before. The new line for k no longer contradicts the statement, since a factor at equal reduced stress cannot be measured without m. a, n_0 and c are right."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "30247833ff4e87ea"
+lean = "336b7e5fde310025"
+
+[[review]]
+result = "regression: Strength that depends on temperature"
+verdict = "holds"
+tried = "At one temperature e1 with m equal to the strength describes the heat of the proof exactly, and over several temperatures the best k, m and q leave an error of 0.22 in ln t. So the exception that line 21 names now is the right one and the only one among the statements on the constants."
+compared = "Lean strengthWithTemperature has a real number z, and the proof now says that z stands for its number in mol/kJ, so that no logarithm has a unit. The line for k is right. All k, m and q are excluded at once in both."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "8c18364584efd311"
+lean = "523c7f1cbd587f5a"
+
+[[review]]
+result = "regression: Change of the reference stress"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "1,000 random sets of m, d, b and x: the reduced stress plus b is reproduced to 2e-15. With m = 0 the new values differ for different d, also for d below -1. m' is the ln strength that equation e4 gives at y = b, as the list says."
+compared = "Lean otherReference and otherReferenceDiffers have the printed conditions d not -1 for both heats and b not 0, and the page states one direction of the equivalence of the second. b and m' are explained rightly. Line 21 calls this statement the only one that is not at one temperature, which is reported at the statement before it."
+words = "f5e314c3e3babc11"
+lean = "74c8c8655b1b2f79"
+
+[[review]]
+result = "regression: Rank among exchangeable numbers"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "Exact count with fractions over all orders of all multisets of three values for B = 0 to 5, with ties, and alpha = 0, 0.01, 0.05, k/(B+1), 1 and 3: never above alpha, equal to it in 251 cases. With B = 0 the p value is 1."
+compared = "Lean rankTest: every permutation leaves the joint law unchanged, alpha >= 0, every B, and pValue is the printed fraction. Steps 1 to 3 agree with fewLargest and sumOfProbabilities, and the case without a high index is trivial. The lines for N, Y_i, p, c and w are right."
+words = "4f0f48018f617f3f"
+lean = "e33e0397c10e73e0"
+
+[[review]]
+result = "regression: Limit from simulations"
+verdict = "holds"
+tried = "With all conditions met, 0.98 % of 50,000 observed uniform values lie above the second largest of 199, as the new sentence says (at most 1 %). A fixed limit of 0.5 has j = 0 with the new meaning of j, so the bound is 1 and holds, where the old meaning gave 1/4 against a probability of 1/2."
+compared = "The new line for j is the condition below of Lean, a least number over all outcomes, and the new sentence repeats the theorem and no longer excludes anything. k at equal reduced stress and the reference temperature is the k of livesEqual at z = 0. Statement and Lean are unchanged."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "3fe0124f8e495fc5"
+lean = "606650d1a1f237e0"
+
+[[review]]
+result = "regression: Test with a bound on the sum of squares"
+verdict = "holds"
+tried = "Three heats with quadratic curves and 3,000 sets: with the same weights in both sums P(p <= 0.05) is 0.049. With SS_b weighted by 0.45 or by 0.5, 0.5, 0.3 against 0.5 in SS_p it is 0.10 and 0.13, so that the condition in the new line is needed."
+compared = "'The same pairs, with the same weights' is the one set of pairs and the one w in both sums of Lean oneStrengthExact, and the terms that every permitted fit contains are C. The statement and the other lines are unchanged and agree with Lean as in the first review."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "9c56cf11d577c484"
+lean = "befbd9f7b2ecd8c9"
+
+[[review]]
+result = "regression: Random permutations"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "Exact sums over all draws (B = 0 to 3) for the group of all six and the group of three cyclic permutations of three values, with and without ties: the probability is never above alpha. With data whose distribution a permutation changes it is above by 23/54, so that the condition is needed."
+compared = "Lean permutationTest: finite group, action, invariant distribution, and DrawnAtRandom, which is uniform, independent draws that do not depend on the data, as printed. The three steps of the proof are right, g_i g_0 in the order of the program. B = 5,000 is that of evaluate.py. X, g_i, B and alpha are explained rightly."
+words = "e8e2d52a900d1486"
+lean = "784bcfcd32eb00a3"
+
+[[review]]
+result = "regression: Parameters without a relation within the grades"
+verdict = "holds"
+tried = "Simulation with three grades, 19 draws and the level 0.05 (standard error 0.004): 0.054 for any of three parameters of N and 0.016 to 0.021 for each one, 0.031 for any of two if a third examined one has an effect. With one parameter both probabilities are the same, which 'not larger' covers. The case with 30 parameters that are not examined is excluded now."
+compared = "'Examined parameters' in the statement and in the list is N as a part of K in Lean, and step 3 of the proof uses it. The new sentence that the bound is one for all parameters of N together, and that the probability for a single one is not larger, follows from the theorem because the event for one is a part of that for all."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "01e082e4816739ca"
+lean = "36731f9c97dde280"
+
+[[review]]
+result = "regression: Probability of a false declaration in the study"
+verdict = "holds"
+tried = "Both parts checked by hand with events that exclude each other, where part (b) is an equality. 15 times 0.05 = 0.75 and 0.05/15 = 0.0033 calculated."
+compared = "(a) is everyVariant, a subset of events. (b) is severalFamilies, the sum of probabilities, without independence. No difference."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "b40927b24f761b40"
+lean = "25adc1088e3f14d4"
+
+[[review]]
+result = "regression: Slope of one parameter alone"
+verdict = "holds"
+tried = "3,000 random sets with 2 to 8 compositions and weights over four decades: constant and slope of a weighted least squares fit agree with the two results of step 1 to 1e-15 and with e8 to 2e-13, with the covariances calculated by the formula of the list."
+compared = "The formula of the list is cov of Lean, with weighted means and the division by the sum of the weights, and 'a straight line with a constant' is the slope of Lean with an intercept. a is now the constant of the law as in the condition model, and the constant of the regression has its own symbol and line. Units of the means and covariances are right."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "d1263a18adbd13ea"
+lean = "0fee6684dea290fa"
+
+[[review]]
+result = "regression: Meaning of the predicted fraction"
+verdict = "holds"
+tried = "Sign and factor (N/(N-1))^2 in 4,000 random data sets each. The third part with all 120 orders of five compositions and a regression as prediction: both mean errors 1.158."
+compared = "Positive denominator, equal weights and N >= 2 for the second part, exchangeability, independence of the numbering and finite errors for the third. All are hypotheses in Lean."
+unchecked = "The proof in Lean was read, not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "2cf5faadc20005a4"
+lean = "97a238eb7982dadf"
 
 [[review]]
 result = "rupture-data: Criterion"
@@ -3477,8 +3718,9 @@ lean = "b54b139088734dbb"
 [[review]]
 result = "temperature-test: Statement 1. General form"
 verdict = "holds"
-tried = "3,000 random laws that meet (a) and (b), with m from -3 to 4, one length and one strength: both steps of the printed proof agree to 1e-14. Without lengths and strengths, (a) and (b) alone carry the value at stress and modulus one to the printed formula in 2,000 cases."
-compared = "Each printed condition is a hypothesis of formPositive, and positive c, sigma, G, l and s are printed. StressExponentNotes.formConstant has (a) and (b) without lengths and strengths and gives the last sentence. The list of symbols changed afterwards and was read again on 2027-01-02: In (a) c multiplies σ and s_j and divides the lengths, in (b) it multiplies G too, so \"common factor of all stresses\" was true of (b) only, and the general line with c > 0 is right for both. Unit of F: (1/h)·MPa²/MPa^(m+2) = MPa^(-m)/h."
+tried = "3000 random functions with up to two lengths and two strengths, also none, and m from -2 to 4: the printed form satisfies (a) and (b), and the two reductions of the proof return the creep rate. The two factors 8 and 2 of form-conditions follow from m = 1."
+compared = "(a), (b), b > 0 and the positive arguments are the hypotheses of formPositive, and formConstant gives the last sentence. In Lean F depends on both lists of ratios as printed. The unit MPa^-m/h of F is right. The list of symbols changed afterwards and was read again on 2027-01-02: In (a) c multiplies σ and s_j and divides the lengths, in (b) it multiplies G too, so \"common factor of all stresses\" was true of (b) only, and the general line with c > 0 is right for both. Unit of F: (1/h)·MPa²/MPa^(m+2) = MPa^(-m)/h."
+unchecked = "That the model of the scaling law fulfils (a) belongs to another page."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "7c37606fd95c0ae5"
@@ -3498,8 +3740,8 @@ lean = "6868d501e33e0cc6"
 [[review]]
 result = "temperature-test: Statement 2. Sensitivities"
 verdict = "holds"
-tried = "3,000 random laws with 1 to 3 strengths, also with negative sensitivities and a negative theta: n and Q agree to 1e-7."
-compared = "Conditions and formulas agree with StressExponent.exponent for n and with StressExponent.energy for Q. The list of symbols changed afterwards and was read again on 2027-01-02: θ_j = -RT² d ln s_j/dT agrees with hs in energy ((s_j)' = -θ_j/(RT²)) and with the sum β_j θ_j in e5, in kJ/mol as Q and Q_D. The general meaning replaces the reference to e2 without loss."
+tried = "2000 random laws with 0 to 3 strengths, coupled by a common term, and strengths that change with temperature in two ways: numerical derivatives agree with both parts of (5). Two settings of energy-steps were recalculated, one at the ends of both ranges."
+compared = "Shares is the total derivative of ln F in the logarithms of the ratios, and the derivatives of ln D and ln s_j are the definitions of Q_D and theta_j. That D, F and s_j are positive is needed to take logarithms and is printed. Lean works with the logarithms from the start, which is harmless. The list of symbols changed afterwards and was read again on 2027-01-02: θ_j = -RT² d ln s_j/dT agrees with hs in energy ((s_j)' = -θ_j/(RT²)) and with the sum β_j θ_j in e5, in kJ/mol as Q and Q_D. The general meaning replaces the reference to e2 without loss."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "494102b738e8f4ea"
@@ -3681,6 +3923,86 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "7290b1186a7cf7f2"
 lean = "18461c253bcd92d4"
+
+[[review]]
+result = "two-heats: Theorem 1"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "f = 3 sin x - x, with exponents of both signs, and factors on time from 1e-8 to 1e6: the difference of the derivatives was below 1e-9. For the other direction I looked for a case on one interval and found none. A jump of g - f needs a gap, which is the next label."
+compared = "Lean has an open interval and a constant k, the page any interval and ln K, so that K > 0. The printed proof by the mean value theorem covers every interval. The list explains x, K, f, f', g and g' with the right units, and t_r is used in the line of f only."
+words = "5fb1bd90b751c950"
+lean = "71821f55b89bfb65"
+
+[[review]]
+result = "two-heats: Gap in the stresses"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "f = 5x and g = 5x below 1.5 and 5x + 1 above, on (0,1) and (2,3): the exponents are 5 in both heats and both intervals, and g - f is 0 at 0.5 and 1 at 2.5, so that no single constant exists."
+compared = "The statement is one of existence, as in Lean. The case of Lean (exponent 5) is a case of the printed proof, in which f is not fixed. The list has x, f, f', g, g' and t_r for the line of f. The derivatives occur in the proof in words only, which is allowed."
+words = "9401266e34ab4f55"
+lean = "1c9649dd238f54ac"
+
+[[review]]
+result = "two-heats: Theorem 2"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "f = e^x + 2x and a falling curve with factors on strength from 1e-3 to 50, and the converse with the exponent -(4 + 3 sin y) from two starts: both directions held to 2e-9. Without one of the conditions it fails, as it should: f = x^3 and g with a plateau of the length 1 at the rate where the exponent is 0 have equal exponents and differ by 0 below and 1 above."
+compared = "Continuity (hX, hY), existence (hf, hg) and exponents that are not zero (hn, hp) are all printed, and fX and gY are in the list. Lean has an open interval. The list has X', Y', n_A and n_B rightly. A fault of the page lies outside this label: the table under 'Use as a test' repeats the result without its conditions (stat5-b.md, no. 2)."
+words = "3a5de40336099eb0"
+lean = "1fdc9e4828e2f196"
+
+[[review]]
+result = "two-heats: Norton law"
+verdict = "holds"
+tried = "The corrected sentence on a grid: curves with a rising or constant exponent for which both factors hold wherever x and x - m lie in the interval. With a length of 1.025, 1.1, 1.5 and 14 times |ln S| and both signs of ln S the largest possible change of the exponent is 0. With a length equal to |ln S| it is not 0, and the corrected words exclude this case. The equation was calculated again with n = -7.3, 12.5 and 0."
+compared = "'Longer than' is stricter than |m| ≤ b - a of bothOnlyIfConstant, and rightly so: with a longer interval both descriptions give equal exponents, one-sided at the ends, at every x for which x - m lies in the interval, which is the condition `same`. Statement and proof agree with nortonBoth: σ0 > 0 and S > 0 stand in the list, σ > 0 in the proof. All nine lines of the list are right, also m, x and n of the last paragraph."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "973e7adf7cf78261"
+lean = "8d1c1e52012937d9"
+
+[[review]]
+result = "two-heats: Theorem 3"
+verdict = "holds"
+tried = "Largest possible n(b) - n(a) of an exponent that does not decrease, on a grid with |m| of 0.03, 0.43 and 1.00 times b - a and both signs of m: 0 in all. With 1.03 times b - a it is not 0, and for |m| = b - a it is not 0 either if the ends are left out. The printed closed interval is therefore needed and sufficient."
+compared = "a ≤ x ≤ b is now the Set.Icc a b of Lean in all three places (monotony, condition, conclusion). m ≠ 0, |m| ≤ b - a and the condition for x and x - m in the interval are those of hm, hab and `same`. Nothing is printed that Lean lacks. The proof uses a + m ≤ b and both ends, as the new words allow. The seven lines of the list are right, and a, b are 'ends of the interval'."
+by = "a referee agent that had reviewed the other labels of these pages"
+date = 2027-01-02
+words = "79bf868cdd1019f0"
+lean = "e54975ec4ab22d35"
+
+[[review]]
+result = "two-heats: Exponent that decreases in part"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "n = 2 + cos x on the interval from 0 to 2π with m = 2π: all conditions of Theorem 3 except the monotony hold, n is between 1 and 3, and n(0) = 3 differs from n(π) = 1. The sentence after the proof is therefore right."
+compared = "The printed displacement is not said to be different from zero in the statement, but the proof gives 2π, and Lean has 2π in the statement. Positive, unchanged and not constant are the three parts of periodicExponent. The list has x and n, and the symbols of the line of n."
+words = "cba62cff25c1f5f9"
+lean = "eea1e4ab45c7ea56"
+
+[[review]]
+result = "two-heats: Theorem 4"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "2000 random curves f = p e^(kx) + qx with q from -10 to 5, thus also with negative exponents, and ln S = 0 or up to 5: the exponent of B was never the larger one. With S = 1 and with a linear f both are equal, which 'not larger' covers."
+compared = "m ≥ 0, the shift on a < x < b and the monotony between a - m and b are printed as in strongerNotLarger. Lean takes 0 for a derivative that does not exist. The page speaks of the exponent of A and so assumes that it exists, which is the stronger condition. a, b, m, S, f, g and x are in the list, n_A and n_B belong to the proof."
+words = "edce4a347d9dee18"
+lean = "60bdc22622d7d99e"
+
+[[review]]
+result = "two-heats: Exercise"
+by = "agent"
+date = "2027-01-02"
+verdict = "holds"
+tried = "C = 3.3e-7 1/h, s_A = 40 MPa, s_B = 50 MPa and 200 MPa: exponents 5.000 and 4.000, equal rates at 200 MPa of A and 250 MPa of B, and the exponent 5.000 of B at 250 MPa. A factor on time does not describe the two heats, because the difference of the logarithms changes with the stress."
+compared = "C > 0 and its equality in both heats are in the list (hB needs only C ≠ 0). s > 0 is not printed, but follows from σ = 5 s_A for a stress σ > 0. S = 1.25 is positive. The list has C, s, s_A, s_B, S and σ with the right units."
+words = "d96602f4d202ed77"
+lean = "e9b01e5a6b984347"
 
 [[review]]
 result = "two-solutions: Theorem 1. Creep strain between two solutions"
@@ -3887,13 +4209,12 @@ lean = "2283a994c49dec3b"
 
 [[review]]
 result = "yielding-and-residual-stress: Theorem 4. Creep without a load"
+by = "agent"
+date = "2027-01-02"
 verdict = "holds"
-tried = "92 random structures of bars for part (a) and 69 for part (b), with yielding, hardening, a plastic strain at the start and creep rates that change in time: no excess except 1e-33 in a case without stress. The steps of the proof were repeated, also for stresses on both sides of the chosen stress."
-compared = "No load and constant prescribed strains (0 and e in IsMetalRun), modulus not negative and bounded (IsModulus), T positive, integrals (hg, hg', hw): as printed. 'Not yield at all' is the case of a large yield size. In (b) direction and size of the creep rate (hq), a curve that does not decrease (hf) and is not negative at the chosen stress (hf0), one curve for the whole body. The mean is that of the accumulated equivalent creep strain in Lean; the page says 'mean equivalent creep strain', which is at most as large. Lean is for a continuous body, and the page says so. The list of symbols changed afterwards and was read again on 2027-01-02: e4 and e5 have σ, r, p, H, U_0, h, σ_* and φ_r, all with lines; the trial solution is not in the theorem. U_0/(σ_* φ_r) and T h(σ_*) have no unit, and creepWork_le_of_lockedIn has the same two energies."
-unchecked = "Tried with points and single stresses, not with tensors or a continuous body. The Lean proof was not read and Lean was not built."
-by = "a referee agent with a fresh context"
-date = 2027-01-01
-words = "cf1822a71c581922"
+tried = "40 groups of 2 to 4 bars without a load, with Prager hardening or none, plastic flow and creep laws that vary in time: the work was at most 1.0007 times U0 with 4000 steps and 1.0003 with 8000, the error of the steps. The mean creep strain in (b) was at most 0.32 of the bound."
+compared = "In 732da29 only the line of U0 was broken before the energy of the hardening. Both terms, the factor 1/2 and the sum over the shares are unchanged and agree with A.energy (σ 0) + (∫ H ‖p 0‖²)/2. No line of the list changed."
+words = "c729ce7527637802"
 lean = "0e9c337ad0971236"
 
 [[review]]

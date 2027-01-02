@@ -1112,6 +1112,17 @@
   "doi": "10.1007/978-3-031-49507-6"
  },
  {
+  "key": "santella-undated",
+  "authors": [
+   "M. L. Santella",
+   "J. P. Shingledecker"
+  ],
+  "year": "undated",
+  "title": "Advanced Pressure Boundary Materials",
+  "publisher": "Oak Ridge National Laboratory",
+  "url": "https://info.ornl.gov/sites/publications/files/Pub3173.pdf"
+ },
+ {
   "key": "sawada-2020",
   "authors": [
    "K. Sawada",

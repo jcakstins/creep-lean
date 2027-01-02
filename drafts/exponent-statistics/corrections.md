@@ -86,3 +86,40 @@ again. The old numbers are those of that version.
 | "The planned test rejects" both factors together. The test planned has independent constants and does not reject them for the 9Cr steels | "The likelihood ratio rejects", with the correlation named as a later change |
 | "Equal exponents at equal life" without the temperature in result 6 and in the method | At the reference temperature, and at other temperatures for heats with q = 0 |
 | T7 excluded a description with m and q only | The theorem excludes k, m and q |
+
+## Errors found by a second review of the textbook chapter
+
+A reader who had not taken part computed the results again with programs of their own. All findings were
+reproduced before they were corrected. The old numbers are those of commit afb7a84.
+
+| Error | Correction |
+|---|---|
+| "For Type 304 … with the planned degree the description is rejected", ratio 46.5 (limit 5.6), and with one degree more "3.9 (13.5), p = 0.232, not rejected". The search for the largest likelihood had missed a maximum. For the planned degree the ratio of the same function of the data was too large, and with one degree more too small | New search with further first values. The values, their limits and the dependence on the degree of the curve are given for a test without a distribution of the constants, and for P20 |
+| "For the 9Cr steels … with independent constants, as planned, the likelihood ratio is 0.0 and the description is not rejected". The search had missed a maximum | The ratio is larger than its limit with independent constants too. The text said that the result depends on the correlation between the constants. It does not |
+| "Exact test, factor on time: … not for the 9Cr steels (p = 0.116)", "Type 304: neither factor is rejected (p = 0.131 on time)". The limit was simulated with a free ratio of the strengths, which this description does not have, and was therefore too high | Limit with the ratio 1. A factor on time is rejected in the four larger groups. |
+| The level of 1 % was given for lives although their source contains ruptured tests only. The limitation named the selection and said that its influence is not known | The influence is simulated for two assumptions. The level does not hold for the exact test. The tests with free constants reject the same descriptions with the limits of these simulations |
+| The reason for correlated constants in P19 and P20 was given as a better description. That the result with independent constants depends on the arbitrary reference stress was mentioned among the changes only | Stated in the result, and proved (`otherReference`, `otherReferenceDiffers`) |
+| "No association of a single parameter is established" for the 9Cr and 12Cr steels, without the parameters that the test cannot examine. The result named three of eight and of nine | All are named |
+| T24 was printed with "the curve also has the terms of all lower powers". The lower powers are needed with the same power of 1/T. For a curve with the terms 1, u and u²z the printed words are met and the level of the test is not | The condition is stated for each term |
+| "The predicted fraction is at most the largest possible": for the exponent of Type 304 the table has 0.69 and 0.67 | Both are estimates. A remark was added |
+
+## Errors found by a comparison of every sentence with the results
+
+A reader who had not taken part compared the sentences of the record and of the textbook chapter with
+`results.json`. No number was wrong. The sentences below were.
+
+| Error | Correction |
+|---|---|
+| "Composition and heat treatment predict most of the differences in strength" for Type 304, with a fraction of 0.69. The parameters of this group are composition, grain size and the tensile strength at 593 °C, and no heat treatment. This sentence stood in the results, in the interpretation, in the assumptions and in the textbook since the first version | The fraction from composition alone is computed for every group and given beside the other. For Type 304 it is about half |
+| "The same holds for the sums and ratios that contain these contents": parameters that cannot be examined within the grades. C + N and Ni + Co + Cu + Mn/2 are examined in the 9Cr steels | The parameters are named for each group |
+| "The number of tests is small for the number of constants" as the reason for no conclusion from the two smaller groups of creep rates | For 2.25Cr-1Mo the power for both factors together is low. For modified 9Cr-1Mo the rejection of both is at the limit of the level and is not found with a t distribution of the scatter. |
+| The 9Cr and 12Cr groups were described without the number of their grades, and the open question asked for the property that differs "between heats of one grade". The descriptions had been tested for whole groups only | The number of grades and the spread within the grades are given. Each grade with at least 8 heats is tested by itself, and so are the heats within the specification of Grade 91 |
+| "Composition and heat treatment predict most of the differences in strength" for the 9Cr and 12Cr steels, in a chapter on heats of one grade. The fraction is that of groups with several grades | The fractions within single grades are given. The strength is predicted well in one of four cases |
+| "The exact test rejects each factor" for the 9Cr steels, without "one value for all temperatures", and without the outcome for both factors together | Both stated, with the power |
+| "A factor on strength with a value for each temperature is not rejected" for the 12Cr steels, without the largest permitted ratio of two strengths | Ratio of up to 10. It is rejected with a ratio of up to 5 |
+| "The mean of the grade predicts as much as the composition" for the 9Cr steels | As planned and with one degree more. In the two other variants it predicts less |
+| "High power" of the exact test for the 2.25Cr steels if each temperature has a value of its own | For the scatter about separate curves. With the larger scatter about the common curve it is below 50 % |
+| An association was called "not established" also if the parameter cannot be examined in every variant | Said in the text, with the parameters |
+| A dash or an empty cell in the table of variants was explained with "the variant does not apply" | Not evaluated |
+| Missing long tests "do not account for the results" | The simulation covers one value of each factor for all temperatures |
+| For the 2.25Cr steels the assumptions did not say that a factor on strength is not rejected with a t distribution of the scatter | Added |

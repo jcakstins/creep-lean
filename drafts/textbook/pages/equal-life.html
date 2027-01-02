@@ -1,14 +1,20 @@
 <!-- known: d A B -->
+<symbols page>
+$\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
+$\sigma_{\mathrm r,A}, \sigma_{\mathrm r,B}$ | rupture stresses of heats A and B for the same life | MPa
+</symbols>
 <p class="lead">Two heats can have the same life and still have different stress exponents. This page shows what such a difference means: the ratio of their rupture stresses changes with the life. It also shows what it does not mean.</p>
 
 <figure data-figure="ratio-and-exponent"></figure>
+<symbols>
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
+</symbols>
 
 <h2>Rupture stress and exponent</h2>
 <p>At constant temperature, the rupture stress $\sigma_{\mathrm{r}}$ is the stress that leads to rupture after the time $\tr$. The stress exponent of the life is</p>
 <eq id="e1">n = -\frac{\dd\ln\tr}{\dd\ln\sigma}</eq>
 <symbols>
 n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
-$\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
 </symbols>
 <div class="statement"><h3>Slope of the rupture stress</h3><status kind="proved" by="HeatsNotes.ruptureStressSlope HeatsNotes.decade"></status>
 <p>Let the rupture stress be a continuous function of the life on an interval, and let $n$ exist and differ from zero at a life of this interval. Read as a function of life, the curve has there the reciprocal slope:</p>
@@ -29,7 +35,6 @@ $\sigma'$ | stress for ten times the life | MPa
 <p>Let the rupture stresses $\sigma_{\mathrm r,A}$ and $\sigma_{\mathrm r,B}$ of two heats be continuous functions of life on an interval that both heats reach. Let their exponents $n_A$ and $n_B$ at a life $\tr$ of this interval exist and differ from zero. Then, at this life,</p>
 <eq id="e3">\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \frac1{n_A} - \frac1{n_B}</eq></div>
 <symbols>
-$\sigma_{\mathrm r,A}, \sigma_{\mathrm r,B}$ | rupture stresses of heats A and B for the same life | MPa
 n | Here that of the life, equation [[:e1]]. $n_A$ and $n_B$ are those of heats A and B at the same life
 </symbols>
 <ol class="proof">

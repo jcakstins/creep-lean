@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from common.constants import KELVIN
 from model import Group
 
 HERE = Path(__file__).parent
@@ -19,6 +20,19 @@ OTHER = {  # tests with a value that could not be decided (creep-data/README.md)
     "ornl-5285-047": ("stress_MPa", "207"),
     "ornl-5285-040": ("heat_id", "304-283"),
     "sikka-1975-110": ("duplicate_of", "ornl-5285-153"),
+}
+NOT_CONTENTS = ("normalising temperature", "tempering parameter", "grain size", "tensile strength")
+# ranges of ASTM A387 Grade 91 for product analysis, mass %, from Table 1 of [14] in record.md
+GRADE_91 = {
+    "C": (0.06, 0.15),
+    "Mn": (0.25, 0.66),
+    "Si": (0.18, 0.56),
+    "Cr": (7.90, 9.60),
+    "Mo": (0.80, 1.10),
+    "Ni": (0.0, 0.43),
+    "V": (0.16, 0.27),
+    "Nb": (0.05, 0.11),
+    "N": (0.025, 0.080),
 }
 ELEMENTS = ("C", "Si", "Mn", "P", "S", "Cr", "Mo", "W", "Ni", "Cu", "V", "Nb", "N", "Al", "B", "Co")
 
@@ -32,7 +46,7 @@ def table(path):
 def parameters(row):
     """Measured and derived parameters of a ferritic heat."""
     out = {e: row[e] for e in ELEMENTS}
-    out["normalising temperature"] = row["normalising_K"] - 273.15
+    out["normalising temperature"] = row["normalising_K"] - KELVIN
     kelvin, hours = row["tempering_K"], row["tempering_h"]
     out["tempering parameter"] = kelvin * (20 + np.log10(hours)) / 1e3 if hours > 0 else np.nan
     out["Mo + W/2"] = row["Mo"] + row["W"] / 2
@@ -108,6 +122,27 @@ def ferritic(shortest=0.0, fewest=8):
     return out
 
 
+def single_grade(kept, kind):
+    """The heats of one grade of a group, with their parameters and compositions.
+
+    kind: a class of composition by its name, or a specification with a range for each element.
+    """
+    group, params, cluster = kept
+    if isinstance(kind, str):
+        belongs = group.grade == kind
+    else:
+        inside = [(params[e] >= low) & (params[e] <= high) for e, (low, high) in kind.items()]
+        belongs = np.all(inside, axis=0)
+    heats = np.flatnonzero(belongs)
+    tests = np.isin(group.heat, heats)
+    part = Group(*(v[tests] for v in (group.heat, group.stress, group.kelvin, group.y)))
+    return (
+        part,
+        usable({i: {k: v[i] for k, v in params.items()} for i in heats}, heats),
+        cluster[heats],
+    )
+
+
 def rates(fewest=4, other=False):
     """Creep rate of 304 at 593 °C, 2.25Cr-1Mo and modified 9Cr-1Mo. other: see OTHER."""
     known = {h["heat_id"]: h for h in table(DATA / "heats.csv")}
@@ -140,7 +175,7 @@ def rates(fewest=4, other=False):
         group = Group(
             [h for h, _ in tests],
             [float(r["stress_MPa"]) for _, r in tests],
-            [float(r["celsius"]) + 273.15 for _, r in tests],
+            [float(r["celsius"]) + KELVIN for _, r in tests],
             -np.log([float(r["rate_percent_per_h"]) for _, r in tests]),
         )
         out[name] = (group, usable(params, group.names), np.arange(len(group.names)))

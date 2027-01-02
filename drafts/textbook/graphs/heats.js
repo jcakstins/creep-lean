@@ -68,12 +68,12 @@
     choices: { group: { label: "Group of steels", options: names, value: "9Cr, life" }, what: { label: "Quantity", options: [["strength", "Strength, ln [[$heatstrength]]_{h}"], ["stress", "Exponent at equal stress, [[$heatexponent]]_{h}"], ["life", "Exponent at equal life, [[$heatexponent]]_{h}"]], value: "strength" } },
     draw({ group, what }, g) {
       const v = G[group].values[sub[what]], all = v.flatMap(r => [r[0], r[2]]), lo = Math.min(...all) - 0.05, hi = Math.max(...all) + 0.05, k = hi - lo > 1.2 ? 0.4 : hi - lo > 0.5 ? 0.2 : 0.1, t = Book.range(Math.ceil(lo / k) * k, hi, k).map(x => [x, num(x, 1)]), q = what === "strength" ? "ln [[$heatstrength]]_{h}" : "[[$heatexponent]]_{h}";
-      const a = g.axes({ x: { from: lo, to: hi, ticks: t, label: `${q}, predicted from composition` }, y: { from: lo, to: hi, ticks: t, label: `${q}, estimated from the tests of the heat` } });
+      const a = g.axes({ x: { from: lo, to: hi, ticks: t, label: `${q}, predicted from all parameters` }, y: { from: lo, to: hi, ticks: t, label: `${q}, estimated from the tests of the heat` } });
       a.line([[lo, lo], [hi, hi]], { dash: true, width: 1.5 }); v.forEach(r => a.error(r[2], r[0], r[1]).point(r[2], r[0], { size: 5 }));
     },
     legend: () => [["dot", "blue", "one composition, left out of the regression on composition"], ["error", "blue", "± one standard error, where larger than the point"], ["dash", "ink", "predicted value = estimated value"]],
-    values: ({ group, what }) => { const p = G[group].predicted[sub[what]], u = G[group].grades[sub[what]]; return [[num(p), "predicted fraction of the mean squared departure, from composition"], ...(u ? [[num(u[0]), "from the mean of the other heats of the grade"], [num(u[1]), "from composition, whole grade left out"]] : [])]; },
-    caption: ({ group }) => `${names.find(n => n[0] === group)[1]}, ${G[group].values.strength.length} compositions. The departure is that from the mean of the other compositions. A fraction of 1 is an exact prediction. 0 or less: no better than this mean. The tests of the composition remain in the fit of the creep curves.`
+    values: ({ group, what }) => { const p = G[group].predicted[sub[what]], u = G[group].grades[sub[what]]; return [[num(p), "predicted fraction of the mean squared departure, from all parameters"], ...(u ? [[num(u[0]), "from the mean of the other heats of the grade"], [num(u[1]), "from all parameters, whole grade left out. The departure is that from the mean of the other grades"]] : [])]; },
+    caption: ({ group }) => `${names.find(n => n[0] === group)[1]}, ${G[group].values.strength.length} compositions. The parameters are composition${isRate(group) ? ", grain size and tensile strength at 593 °C" : " and heat treatment"}. The departure is that from the mean of the other compositions. A fraction of 1 is an exact prediction. 0 or less: no better than this mean. The tests of the composition remain in the fit of the creep curves.`
   });
 
   const LEVELS = [ // forms of the bars: number of the mark, form, words
@@ -89,7 +89,7 @@
         q.forEach((n, i) => { const [v, , l] = s[k][n], p = pc(v, n), x = left + part * (i + 0.5), d = Math.abs(p) * scale, c = `var(--${p < 0 ? "red" : "blue"})`; g.raw(`<rect x="${p < 0 ? x - d : x}" y="${y - 8}" width="${Math.max(d, 0.5)}" height="16" fill="${l ? c : "none"}" fill-opacity="${l === 2 ? 1 : 0.35}" stroke="${c}" stroke-width="1.5"/>`); g.text(p < 0 ? x - d - 4 : x + d + 4, y + 5, `${Math.round(p) > 0 ? "+" : ""}${Math.round(p) ? num(p, 0) : "0"} %`, { at: p < 0 ? "end" : "start", soft: true }); }); });
     },
     legend: ({ group, set }) => (set === "all" && G[group].all ? [["area", "blue", "increase, t value above the limit of the permutation between all compositions in every variant"], ["box", "blue", "increase, t value not above it in every variant"]] : LEVELS.map(([, form, text]) => [form, "blue", text])).concat([["full", "red", "decrease, with the same forms"]]),
-    caption: ({ group, set }) => `Change for an increase of the parameter by one standard deviation${set === "all" && G[group].all ? " of the group. This comparison describes the data and is not a test of a single parameter, because the compositions of one grade resemble each other." : `${G[group].all ? " within the grades" : set === "all" ? ". This group is one grade, so that the two comparisons are the same" : ""}. Shown are the parameters that meet the criteria for at least one quantity in at least one variant of the evaluation.`}`
+    caption: ({ group, set }) => `Change for an increase of the parameter by one standard deviation${set === "all" && G[group].all ? " of the group. This comparison describes the data and is not a test of a single parameter, because the compositions of one grade resemble each other." : `${G[group].all ? " within the grades" : set === "all" ? ". This group is one grade, so that the two comparisons are the same" : ""}. Shown are the parameters that meet the criteria for at least one quantity in at least one variant of the evaluation. The criteria are [[$pvalue]] ≤ 0.05 and an error of prediction that is smaller by at least 5 %. An association is established if [[$pvalue]] ≤ 0.05/15 in every variant.`}`
   });
 
   Book.figure("heats-argument", {
@@ -128,20 +128,21 @@
   });
 
   const groups = [["2.25Cr, life", "2.25Cr"], ["9Cr, life", "9Cr"], ["12Cr, life", "12Cr"], ["304 at 593 °C, rate", "Type 304"]];
-  const NULLS = [["equal exponents at equal life", "one factor on strength", "[[$strengthconstant]] and [[$energyconstant]]"], ["equal exponents at equal stress", "one factor on time", "[[$timeconstant]] and [[$energyconstant]]"], ["P20", "both factors", "[[$timeconstant]], [[$strengthconstant]] and [[$energyconstant]]"]];
-  Book.figure("likelihood-ratios", {
-    alt: "Observed likelihood ratio of four groups of steels and the limit from simulations", height: 340,
-    choices: { null: { label: "Description without [[$heatexponent]]", options: NULLS.map(([k, t]) => [k, t]), value: "P20" } },
-    draw(v, g) {
-      const a = g.axes({ x: { from: 1, to: 400, log: true, ticks: ticks(1, 3, 10, 30, 100, 300), label: "likelihood ratio for [[$heatexponent]] (no dimension)" }, y: { from: 4.6, to: 0.6, ticks: groups.map((q, i) => [i + 1, q[1]]), label: "group of steels" }, box: [74, 34, g.width - 14, 290] });
-      const row = ([r, l], y, colour) => { // ratio with its value, and its limit
-        if (l) { a.line([[l, y], [r, y]], { colour: "soft", width: 1.5 }); a.point(l, y, { colour: colour === "blue" ? "gold" : colour, open: true }); }
-        a.point(r, y, { colour }); a.label(r, y, num(r, r < 10 ? 1 : 0), { dx: r < l ? -10 : 10, dy: 5, at: r < l ? "end" : "start" }); if (r < l) a.label(l, y, num(l, 1), { dx: 10, dy: 5 });
+  const DESCRIPTIONS = [["factor on strength", "one factor on strength", "[[$strengthconstant]] and [[$energyconstant]]"], ["factor on time", "one factor on time", "[[$timeconstant]] and [[$energyconstant]]"], ["both factors", "both factors", "[[$timeconstant]], [[$strengthconstant]] and [[$energyconstant]]"]];
+  Book.figure("exponent-tests", {
+    alt: "Observed test quantity of four groups of steels and the limit from simulations", height: 340,
+    choices: { description: { label: "Description without [[$heatexponent]]", options: DESCRIPTIONS.map(([k, t]) => [k, t]), value: "both factors" } },
+    draw({ description }, g) {
+      const all = groups.flatMap(([k]) => Object.values(G[k].tests).flat(2)).filter(v => v > 0), from = 0.8 * Math.min(...all), to = 1.5 * Math.max(...all); // the same axis for all descriptions
+      const a = g.axes({ x: { from, to, log: true, ticks: ticks(...[1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].filter(v => v > from && v < to)), label: "test quantity [[$exponenttest]] (no dimension)" }, y: { from: 4.6, to: 0.6, ticks: groups.map((q, i) => [i + 1, q[1]]), label: "group of steels" }, box: [74, 34, g.width - 14, 290] });
+      const row = ([r, l], y, colour) => { // value of the data with its number, and its limit
+        a.line([[l, y], [r, y]], { colour: "soft", width: 1.5 }); a.point(l, y, { colour: colour === "blue" ? "gold" : colour, open: true });
+        a.point(r, y, { colour }); a.label(r, y, num(r, 0), { dx: r < l ? -10 : 10, dy: 5, at: r < l ? "end" : "start" }); if (r < l) a.label(l, y, num(l, 0), { dx: 10, dy: 5 });
       };
-      groups.forEach(([k], i) => { row(G[k].free[v.null], i + 1, "blue"); if (v.null === "P20") row(G[k].more, i + 1.35, "red"); });
+      groups.forEach(([k], i) => G[k].tests[description].forEach((x, j) => row(x, i + 1 + 0.35 * j, j ? "red" : "blue")));
     },
-    legend: v => [["dot", "blue", "observed ratio, with its value"], ["open", "gold", "limit at 1 % from data simulated with [[$heatexponent]] = 0 for all heats"], ...(v.null === "P20" ? [["dot", "red", "observed ratio with a common curve of one degree more"], ["open", "red", "its limit, which was simulated for Type 304 only"]] : [])],
-    caption: v => `Model with ${NULLS.find(([k]) => k === v.null)[2]} against the same model with [[$heatexponent]], both with a general covariance of the constants of a heat and with heats that are independent of each other.${v.null === "P20" ? " For Type 304 the ratio is below its limit if the curve has one degree more." : ""} [[$energyconstant]] is left out for Type 304, which was tested at one temperature. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C.`
+    legend: () => [["dot", "blue", "value of the data, with its number"], ["open", "gold", "limit at 1 % from data simulated with [[$heatexponent]] = 0 for all heats"], ["dot", "red", "value of the data with a common curve of one degree more"], ["open", "red", "its limit"]],
+    caption: ({ description }) => `Least squares with free constants for each heat: ${DESCRIPTIONS.find(([k]) => k === description)[2]}, without and with [[$heatexponent]]. [[$energyconstant]] is left out for Type 304, which was tested at one temperature. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C.`
   });
 
   Book.figure("power", {

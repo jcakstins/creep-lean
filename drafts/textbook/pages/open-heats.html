@@ -1,36 +1,38 @@
 <!-- known: d i j -->
 <status kind="open"></status>
-<p class="lead">Which property, besides one factor on strength and one factor on time, differs between heats of one grade?</p>
+<p class="lead">Which property, besides one factor on strength and one factor on time, differs between heats of similar composition?</p>
 
 <h2>Known</h2>
 <ul>
 <li><b>Proved.</b> Two heats have the same exponent at every equal creep rate of an interval if and only if the stresses for equal creep rate differ by one factor, under the conditions of Theorem 2 of [[two-heats]].</li>
-<li><b>Measured.</b> Under the assumptions of the likelihood ratio in <a href="regression.html#assumptions">the table of [[regression]]</a>, exponents at equal life differ between heats of 2.25Cr, 9Cr and 12Cr steels at the reference temperature of each group, and exponents at equal creep rate between heats of Type 304. [[^composition-results]] gives the standard deviations. Under the same assumptions, one factor on strength and one factor on time for each heat, both constant in time and temperature, and an activation energy of its own do not describe the tests of the 2.25Cr, 9Cr and 12Cr steels. For the 9Cr steels this depends on the correlation between the constants of a heat. For Type 304 it depends on the form of the common curve. For 2.25Cr steels the exact test rejects one factor on strength, also if it depends on temperature. This test has no assumption on the distribution of the constants of the heats, and the same assumptions on the curve and the scatter.</li></ul>
+<li><b>Measured.</b> Under the assumptions of the test with free constants in <a href="regression.html#assumptions">the table of [[regression]]</a>, exponents at equal life differ between heats of 2.25Cr, 9Cr and 12Cr steels at the reference temperature of each group, and exponents at equal creep rate between heats of Type 304. [[^composition-results]] gives the standard deviations. Under the same assumptions, one factor on strength and one factor on time for each heat, both constant in time and temperature, and an activation energy of its own do not describe the tests of the 2.25Cr, 9Cr and 12Cr steels. This was found also within three classes of similar composition, the 2.25Cr steels, the 9Cr-1Mo-V steel and the 12Cr steel without Mo, W and V. For the heats within the specification of Grade 91 it is not established, because the result depends on the degree of the common curve. For the 9Cr-1Mo steel with less than 0.1 % V one factor on time and an activation energy for each heat are not rejected (<a href="composition-results.html#single-grades">[[composition-results]]</a>). For Type 304 a further quantity is not established, because the result depends on the degree of the common curve and on the distribution of the scatter. For the 2.25Cr steels the exact test also rejects one factor on strength that has another value at each temperature. This test holds for all values of the constants of the heats with a ratio of two strengths of at most 10, under the same assumptions on the curve and the scatter. The lives are those of ruptured tests only ([[regression]]).</li></ul>
 <h2>Not known</h2>
 <p>The further quantity. Candidates for a different exponent at one temperature are a different change of the strength during the test, a different law at constant microstructure, for example a second mechanism or a threshold stress, and damage. A strength with a different dependence on temperature does not change the exponent at equal creep rate and temperature. It is a further explanation of the rejection of one value of each factor for all temperatures.</p>
+<p>It is not known either why the result for the 9Cr-1Mo steel differs from that for the 9Cr-1Mo-V steel. The two grades differ in the contents of V, Nb and N, in the heat treatment and in the range of stress. Tests of both grades in one range of stress and temperature would show whether the range of stress is the reason. They would not separate the vanadium content from the other differences.</p>
 <h2>Significance</h2>
 <p>A lower-bound curve that is the mean curve with a constant factor on stress assumes that the heats differ by one factor on strength. If the exponent of a weak heat is lower at equal life, the ratio of its rupture stress to that of the mean curve decreases with the life, and an extrapolation from short tests can be on the unsafe side.</p>
 <h2>Investigation and decision</h2>
-<p><b>Proposal.</b> Measure $n_{\mathrm i}$ and $\minexponent$ of two heats with very different exponents at the same creep rate and temperature. If the creep rate at constant microstructure is $\ratefactor(T)\,\form(\sigma/s_{\mathrm h})$ with the same increasing $\form$ for both heats, then</p>
+<p><b>Proposal.</b> Measure $\rapidexponent$, $\rapidenergy$ and $\minexponent$ of two heats with very different values of $\minexponent$ at one temperature and several creep rates, each the same for both heats. If the creep rate at constant microstructure is $\ratefactor(T)\,\form(\sigma/s_{\mathrm h})$ with the same $\ratefactor(T)$ and the same increasing $\form$ for both heats, then</p>
 <eq id="e1">\begin{aligned} n_{\mathrm i,1} &= n_{\mathrm i,2}\\ Q_{\mathrm i,1}-Q_{\mathrm i,2} &= (\theta_1-\theta_2)\,n_{\mathrm i,1}\end{aligned}</eq>
 <symbols>
-ratefactor | The same for both heats | 1/h
+ratefactor | The same for both heats, as a condition of equation [[:e1]] | 1/h
 form | It increases with this ratio
 $s_{\mathrm h}$ | strength of the heat in its state at this moment | MPa
-$n_{\mathrm i,1},\ n_{\mathrm i,2}$ | exponents at constant microstructure of heats 1 and 2 at the same creep rate | none
-$Q_{\mathrm i,1},\ Q_{\mathrm i,2}$ | activation energies at constant microstructure, from rapid changes of the temperature | kJ/mol
+$n_{\mathrm i,1},\ n_{\mathrm i,2}$ | exponents at constant microstructure of heats 1 and 2 at the same creep rate and temperature | none
+$Q_{\mathrm i,1},\ Q_{\mathrm i,2}$ | activation energies at constant microstructure at the same creep rate and temperature, from rapid changes of the temperature | kJ/mol
 $\theta_1,\ \theta_2$ | decrease of the strength $s_{\mathrm h}$ of heats 1 and 2 with temperature at constant microstructure, expressed as an energy: $-R\,T^2\,\dd\ln s_{\mathrm h}/\dd T$ | kJ/mol
 R | Here $8.314\cdot10^{-3}$ | kJ/(mol K)
 </symbols>
 <status kind="proved" by="StressExponent.line OpenNotes.equalRate">Proved: equation [[:e1]], for the law named</status>
 <lean name="StressExponent.line"></lean>
 <lean name="OpenNotes.equalRate"></lean>
+<p>An agreement of $\rapidexponent$ at one creep rate does not show that $\form$ is the same for both heats. The first and the third conclusion need the agreement at all creep rates that are measured.</p>
 <ul>
-<li><b>Different change of the strength during the test, a loss or a gain,</b> if $n_{\mathrm i}$ agrees and $\minexponent$ differs.</li>
-<li><b>Different law or different factor $\ratefactor(T)$</b> if $n_{\mathrm i}$ differs at equal creep rate. The condition of [[:e1]] is then not met, but it does not follow which part of it. If only $\ratefactor(T)$ differs, the curves of $n_{\mathrm i}$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
-<li><b>Different temperature dependence of the strength or of the factor $\ratefactor(T)$</b> if $n_{\mathrm i}$ agrees and $Q_{\mathrm i}$ differs. If $\form$ is a power law, $n_{\mathrm i}$ is the same for every $\ratefactor(T)$, and a different temperature dependence of $\ratefactor(T)$ alone changes $Q_{\mathrm i}$. The strength is the reason only if $\ratefactor(T)$ is the same in both heats.</li></ul>
+<li><b>Different change of the strength during the test, a loss, for example by damage, or a gain,</b> if $\rapidexponent$ agrees and $\minexponent$ differs.</li>
+<li><b>Different law or different factor $\ratefactor(T)$</b> if $\rapidexponent$ differs at equal creep rate. The condition of [[:e1]] is then not met, but it does not follow which part of it. If only $\ratefactor(T)$ differs, the curves of $\rapidexponent$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
+<li><b>Different temperature dependence of the strength or of the factor $\ratefactor(T)$</b> if $\rapidexponent$ agrees and $\rapidenergy$ differs. An agreement of $\rapidexponent$ at one temperature does not show that $\ratefactor(T)$ depends on temperature in the same way in both heats. A difference in the temperature dependence of $\ratefactor(T)$ alone changes $\rapidenergy$ by the same amount at every creep rate, and a difference in that of the strength alone by an amount proportional to $\rapidexponent$. Measurements at several creep rates distinguish the two if $\rapidexponent$ changes with the creep rate.</li></ul>
 <h2>Literature</h2>
-<p>Differences between heats of Grade 91 have been related to hardness, chromium content and grain size ([[@maruyama-2017 maruyama-2020]]), and those of austenitic steels to minor elements ([[@abe-2016]]). These studies explain differences in life. A measurement of $n_{\mathrm i}$ on heats with different $\minexponent$ was not found.</p>
+<p>Differences between heats of Grade 91 have been related to hardness, chromium content and grain size ([[@maruyama-2017 maruyama-2020]]), and those of austenitic steels to minor elements ([[@abe-2016]]). These studies explain differences in life. A measurement of $\rapidexponent$ on heats with different $\minexponent$ was not found.</p>
 
 <h2>References</h2>
 <references></references>

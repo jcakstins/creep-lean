@@ -165,3 +165,53 @@ results were known.
 13. **P20, Type 304 with one degree more.** The ratio of P20 depends on the degree of the common curve. Among
     the four larger groups this is the only one in which the outcome can change. The limit and the power were
     therefore simulated for this variant too.
+
+## Changes after an independent review of the textbook chapter
+
+These changes were made after a reader who had not taken part in the study had computed the results again. The
+results were known.
+
+14. **Free constants for each heat.** Least squares with free constants for each heat is the principal test of an
+    exponent for each heat. It is not part of this plan. It needs neither a distribution of the constants nor
+    the independence between heats, which is doubtful for the 9Cr and 12Cr groups. It is evaluated for all three
+    descriptions as planned and with one degree more, and for both factors together in every variant. The comparisons of item 10 with normally distributed constants are no
+    longer reported.
+15. **P20, search and likelihood.** The likelihood is integrated by quadrature. Before, its linear form was used.
+    The search begins at the results of item 14 and at a covariance with a strong correlation between k and m.
+    The former search had missed a maximum for Type 304 with the planned degree and for the 9Cr steels with
+    independent constants. The most probable values of each heat are searched on a grid, and the two fits begin
+    at each other until neither improves. For the data the search is repeated from 24 random first places until
+    these give no gain.
+16. **Number of simulations.** The limits of items 14 and 15 are the second largest of 199 simulated values, 2/200
+    = 1 %, because every simulated set takes much longer than before.
+17. **Exact test, factor on time.** The limit is simulated with the ratio 1 of the strengths. Before, it was
+    simulated with a free ratio, which the description does not have. The test then rejects a factor on time for
+    the 9Cr steels and for Type 304 too.
+18. **Missing long tests.** Added. Both tests are applied to lives that are simulated under the condition that each
+    is below the longest life of its heat, or of its heat at its temperature. These two assumptions were chosen
+    without knowledge of the true times at which tests were stopped.
+
+## Changes after a comparison of the sentences with the results
+
+A reader who had not taken part compared every sentence of the chapter with `results.json`. The results of all
+groups were known.
+
+19. **Single grades.** The 9Cr and 12Cr groups contain 11 and 6 grades, and the descriptions had been tested for
+    the groups only. Every grade of these groups with at least 8 heats is therefore tested as a group of its
+    own, with the same tests and level, in two of the variants: free constants as planned and with one degree
+    more, the exact test, and both for missing long tests. The smallest group that was evaluated before has 8 heats. The rule was
+    written down before any result for a single grade was known. It gives three grades.
+20. **Composition alone.** The parameters of Type 304 contain the grain size and the tensile strength at 593 °C. The
+    fraction predicted from the contents of the elements alone is given beside that from all parameters, for
+    every group.
+21. **Grade 91 by its specification.** The grades of item 19 are classes of composition and wider than a
+    specification. The class 9Cr-1Mo-V contains one heat of a rotor steel and heats with little nitrogen. The heats
+    whose contents of C, Mn, Si, Cr, Mo, Ni, V, Nb and N lie in the ranges of ASTM A387 Grade 91 for product analysis
+    are therefore tested as one more group, with the tests of item 19. The ranges are those printed in [14] of
+    `record.md`. They leave 9 heats with at least 8 tests. When this rule was set, the results of item 19 were known, and
+    so was a calculation of a reviewer with 11 heats of this class, which rejected both factors together with p =
+    0.010. The results for the 9 heats were not known.
+22. **Power for small differences.** For single grades the power of the tests with free constants that do not reject is
+    also given for standard deviations of 5 and 10 %. The exponents of the 12Cr class at equal stress have an
+    estimated standard deviation of 5 %.
+23. **Prediction within one grade.** The predicted fractions of item 20 are given for the single grades too.

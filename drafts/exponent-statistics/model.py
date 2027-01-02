@@ -8,10 +8,9 @@ the constants of the polynomial and is made linear in the heat constants at thei
 """
 
 import numpy as np
+from common.constants import GAS
 from scipy.optimize import minimize
-from scipy.special import gammaln
 
-GAS = 8.314462618e-3  # kJ/(mol K)
 EFFECTS = "kmqd"
 POWERS = {  # exponents of (u, z) by degree
     1: [(0, 0), (1, 0), (0, 1)],
@@ -175,72 +174,6 @@ def embed(origin, effects, theta):
         low[np.ix_(place, place)] = origin.low / np.diag(origin.low)[:, None]
         theta[1 + len(effects) :] = np.clip(low[np.tril_indices(len(effects), -1)], -19, 19)
     return theta
-
-
-def exact(result, rng, draws=4000):
-    """Minus twice the logarithm of the likelihood without linearisation, by importance sampling.
-
-    The heat constants are b = L c. Samples of c are drawn from a t distribution with 6 degrees of
-    freedom about the most probable value. Returns the value and its standard error.
-    """
-    g, index = result.group, [EFFECTS.index(e) for e in result.effects]
-    count, total, error = len(index), 0.0, 0.0
-
-    def residual(c, r, derivative=False):
-        b = np.zeros((len(c), 4))
-        b[:, index] = c @ result.low.T
-        u = (1 + b[:, 3:4]) * (g.x[r] - b[:, 1:2])
-        value, slope = np.zeros_like(u), np.zeros_like(u)
-        for (i, j), k in zip(g.powers, result.beta, strict=True):
-            value += k * u**i * g.z[r] ** j
-            slope += k * i * u ** max(i - 1, 0) * g.z[r] ** j
-        rest = (g.y[r] - value - b[:, 0:1] - b[:, 2:3] * g.z[r]) / result.sigma
-        if not derivative:
-            return rest
-        jac = np.array(
-            [np.ones(len(r)), -(1 + b[0, 3]) * slope[0], g.z[r], (g.x[r] - b[0, 1]) * slope[0]]
-        ).T
-        return rest[0], jac[:, index] @ result.low / result.sigma
-
-    for h, r in enumerate(g.rows):
-        c = np.linalg.lstsq(result.low + 1e-9 * np.eye(count), result.b[h, index], rcond=None)[0]
-        c = np.clip(c, -4, 4)
-        best = np.inf
-        for _ in range(40):
-            rest, jac = residual(c[None], r, derivative=True)
-            hess = jac.T @ jac + np.eye(count)
-            step, size = np.linalg.solve(hess, jac.T @ rest - c), 1.0
-            now = rest @ rest + c @ c
-            while size > 1e-3:
-                new = c + size * step
-                if (residual(new[None], r)[0] ** 2).sum() + new @ new < now:
-                    break
-                size /= 2
-            c, done = c + size * step if size > 1e-3 else c, abs(best - now) < 1e-9
-            best = now
-            if done:
-                break
-        _, jac = residual(c[None], r, derivative=True)
-        chol = np.linalg.cholesky(np.linalg.inv(jac.T @ jac + np.eye(count))) * 1.2
-        normal = rng.standard_normal((draws, count))
-        heavy = np.sqrt(6 / rng.chisquare(6, draws))
-        x = c + (normal * heavy[:, None]) @ chol.T
-        square = (normal**2).sum(1) * heavy**2
-        logq = (
-            gammaln((6 + count) / 2)
-            - gammaln(3)
-            - count / 2 * np.log(6 * np.pi)
-            - np.log(np.diag(chol)).sum()
-            - (6 + count) / 2 * np.log1p(square / 6)
-        )
-        logp = -0.5 * ((residual(x, r) ** 2).sum(1) + (x**2).sum(1))
-        logp -= 0.5 * (len(r) + count) * np.log(2 * np.pi) + len(r) * np.log(result.sigma)
-        w = logp - logq
-        top = w.max()
-        ratio = np.exp(w - top)
-        total += -2 * (top + np.log(ratio.mean()))
-        error += 4 * ratio.var() / ratio.mean() ** 2 / draws
-    return float(total), float(np.sqrt(error))
 
 
 def fit(group, effects, extra=None, joint=False, rounds=60, origin=None):

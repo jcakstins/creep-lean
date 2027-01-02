@@ -1,9 +1,7 @@
 """Tests and predictions on the level of the heats: permutation, left-out data, sums of squares."""
 
-from copy import copy
-
 import numpy as np
-from model import EFFECTS, fit
+from model import EFFECTS
 from scipy.optimize import minimize
 from scipy.stats import norm
 
@@ -70,7 +68,7 @@ def permutation(value, error, cols, rng, draws=5000, grade=None):
     """t values, slopes, limit at 95 %, adjusted p values, and the detectable effect.
 
     The parameters are permuted within the grades, or between all compositions without grades. The
-    p value compares with the largest t value of all parameters (Theorems 10 and 22).
+    p value compares with the largest t value of all parameters (familyError and withinGrades).
     """
     grade = np.zeros(len(value), int) if grade is None else grade
     weight = 1 / (error**2 + spread_of(value, error, grade) ** 2)
@@ -224,49 +222,6 @@ def draw(result, rng, spread=None, scatter=None):
     return y + (scatter or result.sigma) * rng.standard_normal(len(y)), b
 
 
-def ratio(null, full, y, b):
-    """Twice the gain of the logarithm of the likelihood by the exponents d, for the values y.
-
-    null and full give the two models and first values, b those of the heat constants. The
-    likelihood has several maxima. The larger model begins at the fit of the smaller one and at the
-    constants of full. If it gains much, the smaller one is fitted again from two other points.
-    """
-    group = copy(null.group)
-    group.y = y
-
-    def at(model, constants):
-        start = copy(model)
-        start.b = constants
-        return start
-
-    def best(model, origins):
-        fits = [fit(group, model.effects, joint=model.joint, origin=o) for o in origins]
-        found = min(fits, key=lambda f: f.minus2ll)
-        return (
-            found if np.isfinite(found.minus2ll) else fit(group, model.effects, joint=model.joint)
-        )
-
-    small = best(null, [at(null, b * (np.arange(4) < 3))])
-    large = best(full, [small, at(full, small.b)])
-    if small.minus2ll - large.minus2ll > 3:
-        again = best(null, [None, at(null, large.b)])
-        if again.minus2ll < small.minus2ll - 0.01:
-            small, other = again, best(full, [again, at(full, again.b)])
-            large = min(large, other, key=lambda f: f.minus2ll)
-    return max(small.minus2ll - large.minus2ll, 0.0)
-
-
-def bootstrap(null, full, rng, draws):
-    """Likelihood ratio of a further heat constant, its limit at 1 %, and the p value.
-
-    Data are simulated from the fit without the constant, and both models are fitted to them like to
-    the observed data. With 499 draws the limit is the fifth largest ratio, and the level is 5/500
-    (Theorems 12 and 25).
-    """
-    now = ratio(null, full, null.group.y, null.b)
-    return now, *tail(now, np.array([ratio(null, full, *draw(null, rng)) for _ in range(draws)]))
-
-
 def tail(observed, drawn):
     """Limit that is exceeded with a probability of at most 1 %, and the p value."""
     count = max((len(drawn) + 1) // 100, 1)
@@ -321,7 +276,7 @@ def lowest(value):
 
 
 def pairs(data, unit, family, form, strength, scatter, bound, step=STEP, other=None):
-    """Exact test (Theorem 24) of few constants for each unit beside a curve common to two units.
+    """Exact test (oneStrengthExact) of few constants for each unit beside a curve common to two.
 
     data: y, x = ln stress, z. unit: heat, or heat and temperature. Only units of one family are
     compared. form: terms of the curve, and terms with a constant of each unit. strength: whether
@@ -361,7 +316,9 @@ def pairs(data, unit, family, form, strength, scatter, bound, step=STEP, other=N
 
             found = least(line, bound, step) if strength else float(line(np.zeros(1))[0])
             above += found / (len(same) - 1)
-            low = np.hstack([columns(x[i], z[i], [p for p in curve if p[0] == 0]), own])
+            # a space that every permitted fit contains. Without a strength there is one fit only
+            least_ = [p for p in curve if p[0] == 0] if strength else curve
+            low = np.hstack([columns(x[i], z[i], least_), own])
             for n, e in scatter.items():
                 upper[n] += rest(low, e[:, i]) / (len(same) - 1)
             for n, e in other.items():
@@ -377,7 +334,9 @@ def pairs(data, unit, family, form, strength, scatter, bound, step=STEP, other=N
     out |= {n: tail(out["ratio"], e) for n, e in drawn.items()}
     if other:
         limit = tail(0.0, drawn["normal"])[0]
-        out["power"] = {n: float((reached[n] / alone(e) > limit).mean()) for n, e in other.items()}
+        reached = {n: reached[n] / alone(e) for n, e in other.items()}
+        out["power"] = {n: float((r > limit).mean()) for n, r in reached.items()}
+        out["largest"] = {n: float(r.max()) for n, r in reached.items()}
     return out
 
 
