@@ -5,7 +5,7 @@
 //                   quantities above it by itself (lib/nomenclature.js), so that a line says only what symbols.json does not say
 //   in a graph      [[$name]]
 // A symbol can contain other quantities by their names, as in \rate_{\min}, and with the backslash also if the name is one letter: \Q_D.
-const LIST = /<symbols>([\s\S]*?)<\/symbols>/g;
+const LIST = /<symbols( page)?>([\s\S]*?)<\/symbols>/g; // the mark, and the lines
 const GREEK = {
   alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ϵ", varepsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ",
   rho: "ρ", varrho: "ϱ", sigma: "σ", tau: "τ", phi: "ϕ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω", ell: "ℓ",
@@ -95,6 +95,6 @@ function rows(list, symbols) {
 }
 
 /** All lines of the lists of a page. */
-const listed = (source, symbols) => [...source.matchAll(LIST)].flatMap((m) => rows(m[1], symbols));
+const listed = (source, symbols) => [...source.matchAll(LIST)].flatMap((m) => rows(m[2], symbols));
 
 module.exports = { LIST, GREEK, PIECE, written, quantities, printed, markup, markupOf, inGraph, rows, listed };
