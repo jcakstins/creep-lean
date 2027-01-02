@@ -236,7 +236,7 @@
     },
     legend: () => [...TERMS.map((t, i) => ["thick", i ? "soft" : "gold", `${t[2]}: ${t[3]}`]), ["thick", "blue", "positive term"], ["thick", "red", "negative term"], ["thick", "ink", "sum, with ± one standard error in red"], ["dash", "ink", "[[$velocitypower]] + 2 = 3, value of the sum rule"]],
     values: ({ k }) => { const [t, e] = Book.data("stress-exponent-theory-sums").rows["stress + friction - lengths"][k]; return [[`${num(t, 2)} ± ${num(e, 2)}`, "[[$n]] + [[$strengtheffect]] − [[$lengtheffect]]_{1} − [[$lengtheffect]]_{2} − [[$lengtheffect]]_{3} − [[$lengtheffect]]_{4}"]]; },
-    caption: ({ k }) => `Calculation with the dislocation simulation of the draft creep-exponent (sum_rule.py), 64 runs for each value. Each quantity is made ${k === "2" ? "1.5" : "1.25"} times larger and smaller, with all others constant. The sums lie below 3 by 1.0 to 1.6 standard errors. The sensitivities are differences over these finite steps and not derivatives. The program was written to meet the scaling condition, so that the graph is no test of the condition for steel.`
+    caption: ({ k }) => `Calculation with the dislocation simulation of the draft creep-exponent (sum_rule.py), 64 runs for each value. Each quantity is made ${k === "2" ? "1.5" : "1.25"} times larger and smaller, with all others constant. The sensitivities are differences over these finite steps and not derivatives. The program was written to meet the scaling condition, so that the graph is no test of the condition for steel.`
   });
 
   // ---------------------------------------------------------------- temperature test

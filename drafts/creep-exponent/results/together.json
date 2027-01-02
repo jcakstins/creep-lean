@@ -1,0 +1,10 @@
+{
+  "title": "Creep rate at 1.5 times the stress, over that at 1.5 times the lengths and 1/1.5 of the friction. Theorem 1 gives 3.375",
+  "program": "drafts/creep-exponent/sum_rule.py",
+  "command": "uv run creep-exponent/sum_rule.py --write",
+  "columns": {"material": "", "ratio of the rates": "none", "standard error": "none"},
+  "rows": [
+    ["weak friction", 3.3866796337831553, 0.02615290789136373],
+    ["strong friction", 3.3424289064557335, 0.03142415443111254]
+  ]
+}

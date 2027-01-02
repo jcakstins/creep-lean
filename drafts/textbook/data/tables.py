@@ -11,6 +11,7 @@ rows and columns, rounds the numbers, and writes words and signs as the pages do
 import json
 from fractions import Fraction
 from itertools import accumulate, groupby, pairwise
+from math import log
 from pathlib import Path
 
 from calculix_life import down, up
@@ -365,6 +366,28 @@ def pipe_steps():
     ]
 
 
+def sum_rule():
+    """Sum of the exponents of the simulation: from single quantities, and from all together."""
+    change = 1.5  # factor of the stress and of the lengths in the second test
+    _, *cases = list(load("creep-exponent/sum-rule").columns)
+    _, *total = load("creep-exponent/sum-rule").rows[-1]
+    rows = [
+        (name.capitalize(), *v)
+        for name, *v in zip(cases[::2], total[::2], total[1::2], strict=True)
+    ]
+    rows += [
+        (
+            f"{name.capitalize()}, all quantities together",
+            log(ratio) / log(change),
+            e / ratio / log(change),
+        )
+        for name, ratio, e in load("creep-exponent/together").rows
+    ]
+    return ["Case", "Sum ± one standard error", "(Sum − 3)/(standard error)"], [
+        [name, with_error(v, e, 2), decimals((v - 3) / e, 1)] for name, v, e in rows
+    ]
+
+
 def main():
     numbers = {
         "random-fields": random_fields(),
@@ -387,6 +410,7 @@ def main():
         "energy-balance": energy_balance(),
         "plate-files": plate_files(),
         "pipe-steps": pipe_steps(),
+        "sum-rule": sum_rule(),
     }
     tables = {name: {"head": head, "rows": rows} for name, (head, rows) in numbers.items()}
     head, rows = pipe_input()
