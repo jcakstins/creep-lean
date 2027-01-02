@@ -1,12 +1,19 @@
 <!-- known: d i j h -->
+<symbols page>
+logstress | Here $\ln(\sigma/\sigma_0)$, with the reference stress $\sigma_0$, the geometric mean of the stresses of the group
+R | Here $8.314\cdot10^{-3}$ | kJ/(mol K)
+$\sigma_0$ | reference stress of the group | MPa
+T | $T_0$ is the reference temperature of the group
+commoncurve | $\commoncurve'$ is its derivative
+$c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of a heat at the temperature considered | none
+$\alpha$ | level of the test, for example 0.05 | none
+$w_h$ | weight of composition $h$ | none
+</symbols>
 <p class="lead">Tests of many heats are described by one equation with a common curve and up to four constants for each heat. This page explains the equation, proves what its constants mean, and states for each test of a hypothesis which assumption leads to which conclusion. Lean proves the step from the assumption to the conclusion. Whether a steel meets the assumption is a question for the data. The assumptions stand together in the <a href="#assumptions">table at the end of the page</a>.</p>
 
 <h2>Regression equation</h2>
 <eq id="e1">\begin{aligned}\ln\tr &= \commoncurve(\reducedstress) + \timeconstant + \energyconstant\,\temperaturevariable + \scatter\\ \reducedstress &= (1+\heatexponent)\,(\logstress-\strengthconstant)\end{aligned}</eq>
-<symbols>
-logstress | Here $\ln(\sigma/\sigma_0)$, with the reference stress $\sigma_0$, the geometric mean of the stresses of the group
-R | Here $8.314\cdot10^{-3}$ | kJ/(mol K)
-</symbols>
+<symbols></symbols>
 <p>For creep rates, $-\ln\minrate$ replaces $\ln\tr$, with the minimum creep rate $\minrate$ in 1/h. The average heat has $\timeconstant=\strengthconstant=\energyconstant=\heatexponent=0$. The model with $\strengthconstant$, $\energyconstant$ and $\heatexponent$ compares heats at equal reduced stress, which is equal life at the reference temperature. The model with $\timeconstant$, $\energyconstant$ and $\heatexponent$ compares them at equal stress. The model with all four constants serves for the test of both factors together.</p>
 <p>The constants of a heat are taken as jointly normally distributed, with one covariance for all heats of a group. It is estimated, and it can be of any kind, so that the constants of one heat can be correlated with each other. The heats are taken as independent of each other.</p>
 <p>The common curve of the lives is a polynomial with the terms 1, $\reducedstress$, $\temperaturevariable$, $\reducedstress^2$, $\reducedstress\temperaturevariable$, $\reducedstress^3$, $\reducedstress^2\temperaturevariable$, $\temperaturevariable^2$, $\reducedstress^4$ and $\reducedstress\temperaturevariable^2$. That of Type 304 at one temperature has the powers of $\reducedstress$ up to the third. These degrees have the lowest AICc among the degrees 1 to 4, with $\strengthconstant$ as the only constant of a heat. For the lives this is the highest degree that was tried. One degree more adds the term $\reducedstress^3\temperaturevariable$ for the lives and $\reducedstress^4$ for Type 304. AICc is twice the negative logarithm of the largest likelihood with a correction for the number of constants. The lower value is the better one. For the 2.25Cr and 12Cr steels it is lower still with the added term, and the figure of the likelihood ratios gives the results with it as well.</p>
@@ -14,7 +21,6 @@ R | Here $8.314\cdot10^{-3}$ | kJ/(mol K)
 <figure data-figure="heat-constants"></figure>
 <symbols>
 n | Here from the times to rupture: $-\dd\ln\tr/\dd\ln\sigma$ at constant temperature
-$\sigma_0$ | reference stress | MPa
 </symbols>
 
 <h2>Exponent of a heat</h2>
@@ -24,7 +30,6 @@ $\sigma_0$ | reference stress | MPa
 <symbols>
 n | Here that of the heat at the stress with the logarithm $\logstress$
 $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
-logstress
 </symbols>
 <lean name="StatisticalInference.exponentOfHeat"></lean>
 
@@ -58,7 +63,6 @@ $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of a heat
 <symbols>
 $y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stands for the life | none
 $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
-$\sigma_0$ | reference stress of the group | MPa
 </symbols>
 <p>The constant $\strengthconstant$ is therefore the logarithm of the strength at one life, that of the average heat at the reference stress ($y = 0$), and with $c = \energyconstant\,\temperaturevariable = 0$ at the reference temperature. With $c=0$, a test of $\heatexponent = 0$ is a test of one strength for all lives.</p>
 <lean name="StatisticalInference.strengthAtLife"></lean>
@@ -85,7 +89,6 @@ $c$ | constant $\energyconstant\,\temperaturevariable$ of the heat at the temper
 <symbols>
 n | Here that of the heat at the stress with the logarithm $\logstress$
 commonexponent | $\commonexponent'$ is its derivative with respect to $\reducedstress$
-logstress | Here $\ln(\sigma/\sigma_0)$
 </symbols>
 <p>In general the value $\heatexponent$ is therefore the relative difference at the reference stress only. If $\commonexponent$ is constant, it is the relative difference at every stress.</p>
 <lean name="StatisticalInference.equalStressSlope"></lean>
@@ -93,7 +96,6 @@ logstress | Here $\ln(\sigma/\sigma_0)$
 <p>There are a common curve and a stress at which every heat with $\strengthconstant=0$ and $\heatexponent \gt 0$ has a lower exponent than the average heat, although it has the higher one at the reference stress.</p></div>
 <p><b>Proof.</b> Let $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$ and $\logstress=-2$. At the reference stress the exponents are $1+\heatexponent$ and 1. At $\logstress=-2$ they are $(1+\heatexponent)\,\euler^{-2-2\heatexponent}$ and $\euler^{-2}$, and $1+\heatexponent\lt\euler^{2\heatexponent}$.</p>
 <symbols>
-logstress
 commonexponent
 </symbols>
 <lean name="StatisticalInference.equalStressSign"></lean>
@@ -139,12 +141,11 @@ $n_0$ | constant exponent of the common curve | none
 <li><h4>Equal probabilities</h4><p>An exchange of $Y_0$ and $Y_i$ does not change the joint distribution. Each index is therefore high with the same probability $w$. The expected number of high indices is $(B+1)\,w$, and by step 2 it is at most $c$:</p><eq>(B+1)\,w \le \alpha\,(B+1)\quad\Rightarrow\quad w \le \alpha</eq></li>
 </ol>
 <symbols>
-$Y_0$ | observed value of the test quantity | none
+$Y_i$ | value $i$ of the test quantity. $Y_0$ is the observed one | none
 $Y_1, \dots, Y_B$ | drawn or simulated values | none
 $B$ | number of draws | none
 pvalue | It is computed with equation [[:e6]]
 $N_\ge$ | number of drawn values that are not smaller than the observed one | none
-$\alpha$ | level of the test, for example 0.05 | none
 $c$ | $\alpha\,(B+1)$ in this proof | none
 $w$ | probability that a given index is high | none
 </symbols>
@@ -368,6 +369,5 @@ scatter
 <details class="more"><summary>Solution</summary><p>For $\sigma_0$, $y = 0$ and $\heatstrength = \euler^{0.1} = 1.11$. For $\sigma_0/2$, $y = -\ln 2 = -0.693$ and by [[:e4]] $\ln \heatstrength = 0.1 + (0.2/1.2)\cdot 0.693 = 0.216$, so that $\heatstrength = 1.24$. The heat with the higher exponent at equal life is relatively stronger at the longer life, in agreement with <a href="equal-life.html#eq-e3">equation [[equal-life:e3]] of [[equal-life]]</a>.</p></details></div>
 <symbols>
 heatstrength | Here at the given life
-$\sigma_0$ | reference stress | MPa
 $y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stands for the life | none
 </symbols>

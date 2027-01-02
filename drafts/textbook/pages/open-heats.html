@@ -11,7 +11,7 @@
 <h2>Significance</h2>
 <p>A lower-bound curve that is the mean curve with a constant factor on stress assumes that the heats differ by one factor on strength. If the exponent of a weak heat is lower at equal life, the ratio of its rupture stress to that of the mean curve decreases with the life, and an extrapolation from short tests can be on the unsafe side.</p>
 <h2>Investigation and decision</h2>
-<p><b>Proposal.</b> Measure $n_{\mathrm i}$ and $\minexponent$ of two heats with very different exponents at the same creep rate and temperature. If the creep rate at constant microstructure is $\ratefactor(T)\,\form(\sigma/s_{\mathrm h})$ with the same increasing $\form$ for both heats, then</p>
+<p><b>Proposal.</b> Measure $\rapidexponent$ and $\minexponent$ of two heats with very different exponents at the same creep rate and temperature. If the creep rate at constant microstructure is $\ratefactor(T)\,\form(\sigma/s_{\mathrm h})$ with the same increasing $\form$ for both heats, then</p>
 <eq id="e1">\begin{aligned} n_{\mathrm i,1} &= n_{\mathrm i,2}\\ Q_{\mathrm i,1}-Q_{\mathrm i,2} &= (\theta_1-\theta_2)\,n_{\mathrm i,1}\end{aligned}</eq>
 <symbols>
 ratefactor | The same for both heats | 1/h
@@ -26,11 +26,11 @@ R | Here $8.314\cdot10^{-3}$ | kJ/(mol K)
 <lean name="StressExponent.line"></lean>
 <lean name="OpenNotes.equalRate"></lean>
 <ul>
-<li><b>Different change of the strength during the test, a loss or a gain,</b> if $n_{\mathrm i}$ agrees and $\minexponent$ differs.</li>
-<li><b>Different law or different factor $\ratefactor(T)$</b> if $n_{\mathrm i}$ differs at equal creep rate. The condition of [[:e1]] is then not met, but it does not follow which part of it. If only $\ratefactor(T)$ differs, the curves of $n_{\mathrm i}$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
-<li><b>Different temperature dependence of the strength or of the factor $\ratefactor(T)$</b> if $n_{\mathrm i}$ agrees and $Q_{\mathrm i}$ differs. If $\form$ is a power law, $n_{\mathrm i}$ is the same for every $\ratefactor(T)$, and a different temperature dependence of $\ratefactor(T)$ alone changes $Q_{\mathrm i}$. The strength is the reason only if $\ratefactor(T)$ is the same in both heats.</li></ul>
+<li><b>Different change of the strength during the test, a loss or a gain,</b> if $\rapidexponent$ agrees and $\minexponent$ differs.</li>
+<li><b>Different law or different factor $\ratefactor(T)$</b> if $\rapidexponent$ differs at equal creep rate. The condition of [[:e1]] is then not met, but it does not follow which part of it. If only $\ratefactor(T)$ differs, the curves of $\rapidexponent$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
+<li><b>Different temperature dependence of the strength or of the factor $\ratefactor(T)$</b> if $\rapidexponent$ agrees and $\rapidenergy$ differs. If $\form$ is a power law, $\rapidexponent$ is the same for every $\ratefactor(T)$, and a different temperature dependence of $\ratefactor(T)$ alone changes $\rapidenergy$. The strength is the reason only if $\ratefactor(T)$ is the same in both heats.</li></ul>
 <h2>Literature</h2>
-<p>Differences between heats of Grade 91 have been related to hardness, chromium content and grain size ([[@maruyama-2017 maruyama-2020]]), and those of austenitic steels to minor elements ([[@abe-2016]]). These studies explain differences in life. A measurement of $n_{\mathrm i}$ on heats with different $\minexponent$ was not found.</p>
+<p>Differences between heats of Grade 91 have been related to hardness, chromium content and grain size ([[@maruyama-2017 maruyama-2020]]), and those of austenitic steels to minor elements ([[@abe-2016]]). These studies explain differences in life. A measurement of $\rapidexponent$ on heats with different $\minexponent$ was not found.</p>
 
 <h2>References</h2>
 <references></references>
