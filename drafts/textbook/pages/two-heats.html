@@ -4,7 +4,7 @@ logstress | Here the unit is 1 MPa
 $f,\ f'$ | logarithm of the minimum creep rate of heat A as a function of $\logstress$, and its derivative. For tests with a measured life, $f = -\ln\tr$ | none
 $g,\ g'$ | logarithm of the minimum creep rate of heat B as a function of $\logstress$, and its derivative | none
 </symbols>
-<p class="lead">Two heats of one steel, tested at the same stress and temperature, do not creep at the same rate. The simplest descriptions are a factor on time and a factor on strength. This page proves what each of them means for the stress exponents: a factor on time means equal exponents at equal stress, a factor on strength equal exponents at equal creep rate. If both heats have the same constant exponent, both descriptions hold.</p>
+<p class="lead">Two heats of one steel, tested at the same stress and temperature, do not creep at the same rate. The simplest descriptions are a factor on time and a factor on strength. This page proves what each of them means for the stress exponents: a factor on time means equal exponents at equal stress, a factor on strength equal exponents at equal creep rate. If both heats have the same constant exponent and it is not zero, both descriptions hold.</p>
 
 <figure data-figure="two-factors"></figure>
 <symbols></symbols>
@@ -68,9 +68,9 @@ $\rate_0$ | creep rate at the reference stress | 1/h
 strengthfactor | $\strengthfactor > 0$
 </symbols>
 <lean name="HeatsNotes.nortonBoth"></lean>
-<p>Let $m=\ln\strengthfactor$. With a factor on strength, heat B has at $\logstress$ the exponent $n(\logstress-m)$ of heat A. With a factor on time it has $n(\logstress)$. If both descriptions hold, the two are equal. The next theorem shows that for $\strengthfactor\ne1$ a constant exponent is then the only case, as long as the exponent does not decrease with stress.</p>
+<p>Let $m=\ln\strengthfactor$. With a factor on strength, heat B has at $\logstress$ the exponent $n(\logstress-m)$ of heat A. With a factor on time it has $n(\logstress)$. If both descriptions hold, the two are equal. The next theorem shows that for $\strengthfactor\ne1$ a constant exponent is then the only case, as long as the exponent does not decrease with stress and the interval is longer than $|\ln\strengthfactor|$.</p>
 <div class="statement"><h3>Theorem 3</h3><status kind="proved" by="HeatFactors.bothOnlyIfConstant"></status>
-<p>Let $n(\logstress)$ not decrease on the interval from $a$ to $b$, and let $m = \ln \strengthfactor \ne 0$ with $|m| \le b - a$. If $n(\logstress - m) = n(\logstress)$ whenever $\logstress$ and $\logstress - m$ both lie in the interval, then $n(\logstress) = n(a)$ on the whole interval.</p></div>
+<p>Let $n(\logstress)$ not decrease on the interval $a\le\logstress\le b$, and let $m = \ln \strengthfactor \ne 0$ with $|m| \le b - a$. If $n(\logstress - m) = n(\logstress)$ whenever $\logstress$ and $\logstress - m$ both lie in the interval, then $n(\logstress) = n(a)$ on the whole interval.</p></div>
 <symbols>
 $a, b$ | ends of the interval of the logarithm of stress | none
 $m$ | logarithm of the factor on strength $\strengthfactor$, positive for a stronger and negative for a weaker heat B | none
@@ -107,7 +107,7 @@ $a, b$ | ends of the interval | none
 <tr><td>Equal exponents at equal stress on an interval</td><td>One factor on time describes the difference</td></tr>
 <tr><td>Equal exponents at equal creep rate on an interval</td><td>One factor on strength describes the difference</td></tr>
 <tr><td>Different exponents in both comparisons</td><td>Neither factor alone is sufficient. The heats differ by both factors, or by another quantity</td></tr></tbody></table></div>
-<p>The theorems speak of exact curves. Measured exponents have errors, so that "equal" and "different" become statistical statements. <a href="regression.html">[[^regression]]</a> treats this step.</p>
+<p>The first two rows hold under the conditions of Theorems 1 and 2. In the second row one of them is that the exponents are not zero. The theorems speak of exact curves. Measured exponents have errors, so that "equal" and "different" become statistical statements. <a href="regression.html">[[^regression]]</a> treats this step.</p>
 
 <div class="box"><h3>Exercise</h3><p>Heat A follows $\minrate = C\exp(\sigma/s_A)$ and heat B follows the same law with $s_B = 1.25\,s_A$. Which factor describes the difference? Compare the exponents at $\sigma = 5 s_A$.</p>
 <details class="more"><summary>Solution</summary><status kind="proved" by="HeatsNotes.exponentialExponent HeatsNotes.exponentialStrength"></status><p>The stress enters only through $\sigma/s$. Heat B has the rate of heat A at the stress $\sigma/1.25$, which is a factor on strength $\strengthfactor = 1.25$. The exponent is $\dd\ln\minrate/\dd\ln\sigma = \sigma/s$: 5 for heat A and $5/1.25 = 4$ for heat B at equal stress. At equal creep rate, $\sigma/s$ is equal, and so are the exponents.</p>

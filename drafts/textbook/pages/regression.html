@@ -1,4 +1,4 @@
-<!-- known: d i j h -->
+<!-- known: d i j h A B -->
 <symbols page>
 logstress | Here $\ln(\sigma/\sigma_0)$, with the reference stress $\sigma_0$, the geometric mean of the stresses of the group
 R | Here $8.314\cdot10^{-3}$ | kJ/(mol K)
@@ -16,8 +16,9 @@ $w_h$ | weight of composition $h$ | none
 <symbols></symbols>
 <p>For creep rates, $-\ln\minrate$ replaces $\ln\tr$, with the minimum creep rate $\minrate$ in 1/h. The average heat has $\timeconstant=\strengthconstant=\energyconstant=\heatexponent=0$. The model with $\strengthconstant$, $\energyconstant$ and $\heatexponent$ compares heats at equal reduced stress, which is equal life at the reference temperature. The model with $\timeconstant$, $\energyconstant$ and $\heatexponent$ compares them at equal stress. The model with all four constants serves for the test of both factors together.</p>
 <p>The constants of a heat are taken as jointly normally distributed, with one covariance for all heats of a group. It is estimated, and it can be of any kind, so that the constants of one heat can be correlated with each other. The heats are taken as independent of each other.</p>
-<p>The common curve of the lives is a polynomial with the terms 1, $\reducedstress$, $\temperaturevariable$, $\reducedstress^2$, $\reducedstress\temperaturevariable$, $\reducedstress^3$, $\reducedstress^2\temperaturevariable$, $\temperaturevariable^2$, $\reducedstress^4$ and $\reducedstress\temperaturevariable^2$. That of Type 304 at one temperature has the powers of $\reducedstress$ up to the third. These degrees have the lowest AICc among the degrees 1 to 4, with $\strengthconstant$ as the only constant of a heat. For the lives this is the highest degree that was tried. One degree more adds the term $\reducedstress^3\temperaturevariable$ for the lives and $\reducedstress^4$ for Type 304. AICc is twice the negative logarithm of the largest likelihood with a correction for the number of constants. The lower value is the better one. For the 2.25Cr and 12Cr steels it is lower still with the added term, and the figure of the likelihood ratios gives the results with it as well.</p>
-<p>The statements on the constants in the following sections hold for the curve without scatter and, except for the last one, at one temperature. There $\timeconstant + \energyconstant\,\temperaturevariable$ is one constant $c$.</p>
+<status kind="data"></status>
+<p>The common curve of the lives is a polynomial with the terms 1, $\reducedstress$, $\temperaturevariable$, $\reducedstress^2$, $\reducedstress\temperaturevariable$, $\reducedstress^3$, $\reducedstress^2\temperaturevariable$, $\temperaturevariable^2$, $\reducedstress^4$ and $\reducedstress\temperaturevariable^2$. That of Type 304 at one temperature has the powers of $\reducedstress$ up to the third. These degrees have the lowest AICc among the degrees 1 to 4, with $\strengthconstant$ as the only constant of a heat. For the lives this is the highest degree that was tried. One degree more adds the term $\reducedstress^3\temperaturevariable$ for the lives and $\reducedstress^4$ for Type 304. AICc is twice the negative logarithm of the largest likelihood with a correction for the number of constants. The lower value is the better one. For the 2.25Cr and 12Cr steels it is lower still with the added term, and the tests of a free exponent are given with it as well.</p>
+<p>The statements on the constants in the following sections hold for the curve without scatter and for one temperature. Only the statement on a strength that depends on temperature compares several temperatures. At one temperature $\timeconstant + \energyconstant\,\temperaturevariable$ is one constant $c$.</p>
 <figure data-figure="heat-constants"></figure>
 <symbols>
 n | Here from the times to rupture: $-\dd\ln\tr/\dd\ln\sigma$ at constant temperature
@@ -28,8 +29,7 @@ n | Here from the times to rupture: $-\dd\ln\tr/\dd\ln\sigma$ at constant temper
 <p>Let $\commoncurve$ be differentiable. The exponent of the average heat is $\commonexponent(\reducedstress) = -\commoncurve'(\reducedstress)$. For a heat with the constants $\strengthconstant$ and $\heatexponent$, the chain rule gives</p>
 <eq id="e2">\begin{aligned}n(\logstress) &= -\frac{\dd}{\dd \logstress}\Bigl[\commoncurve\bigl((1+\heatexponent)(\logstress-\strengthconstant)\bigr) + c\Bigr]\\ &= (1+\heatexponent)\;\commonexponent(\reducedstress)\end{aligned}</eq></div>
 <symbols>
-n | Here that of the heat at the stress with the logarithm $\logstress$
-$c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$, of the heat at the stress with the logarithm $\logstress$
 </symbols>
 <lean name="StatisticalInference.exponentOfHeat"></lean>
 
@@ -44,10 +44,9 @@ $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the he
 <symbols>
 $\reducedstress_A, \reducedstress_B$ | reduced stresses of the tests of heats A and B | none
 $\heatexponent_A, \heatexponent_B$ | constants $\heatexponent$ of heats A and B | none
-n | $n_A$ and $n_B$ are those of the two heats at equal life
-$c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of a heat at the temperature considered | none
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$. $n_A$ and $n_B$ are those of the two heats at equal life
 </symbols>
-<p>The condition on $c$ matters. With different $\energyconstant$ it is met at the reference temperature only, where $\temperaturevariable = 0$. The last statement of the next section is an example.</p>
+<p>The condition on $c$ matters. With equal $\timeconstant$ and different $\energyconstant$ it is met at the reference temperature only, where $\temperaturevariable = 0$. The last statement of the next section is an example.</p>
 <lean name="StatisticalInference.equalLife"></lean>
 
 <h2>Strength of a heat and its dependence on life</h2>
@@ -62,32 +61,30 @@ $c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of a heat
 </ol>
 <symbols>
 $y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stands for the life | none
-$c$ | constant $\timeconstant + \energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
 </symbols>
-<p>The constant $\strengthconstant$ is therefore the logarithm of the strength at one life, that of the average heat at the reference stress ($y = 0$), and with $c = \energyconstant\,\temperaturevariable = 0$ at the reference temperature. With $c=0$, a test of $\heatexponent = 0$ is a test of one strength for all lives.</p>
+<p>The constant $\strengthconstant$ is therefore the logarithm of the strength at one life, that of the average heat at the reference stress ($y = 0$), and with $c = 0$, which a heat with $\timeconstant = 0$ has at the reference temperature. With $c=0$, a test of $\heatexponent = 0$ is a test of one strength for all lives.</p>
 <lean name="StatisticalInference.strengthAtLife"></lean>
 <lean name="StatisticalInference.oneStrengthIff"></lean>
 <div class="statement"><h3>Heats with different activation energies</h3><status kind="proved" by="StatisticalInference.differentEnergies"></status>
-<p>Let $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$, and let a heat with $\strengthconstant=\heatexponent=0$ have the constant $c$. At the life that the average heat has at the stress with the logarithm $y$, the exponent of the heat is larger than that of the average heat by $c$, and its strength is</p>
+<p>Let $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$, and let a heat with $\strengthconstant=\heatexponent=0$ have the constant $c$. Let $c \gt -\euler^{y}$, so that the heat reaches the life that the average heat has at the stress with the logarithm $y$. At this life the exponent of the heat is larger than that of the average heat by $c$, and its strength is</p>
 <eq>\heatstrength = 1 + c\,\euler^{-y}</eq></div>
 <p><b>Proof.</b> Equal life means $-\euler^{\logstress}+c=-\euler^{y}$, hence $\euler^{\logstress}=\euler^{y}+c$. By [[:e2]] the exponents are $\euler^{\logstress}$ and $\euler^{y}$. Division by $\euler^{y}$ gives the strength.</p>
 <p>At a temperature at which $\energyconstant\,\temperaturevariable$ is not zero, $\heatexponent=0$ therefore does not in general mean equal exponents at equal life or one strength for all lives.</p>
 <symbols>
 $y$ | logarithm of the stress of the average heat divided by $\sigma_0$ | none
-$c$ | constant $\energyconstant\,\temperaturevariable$ of the heat at the temperature considered | none
 </symbols>
 <lean name="StatisticalInference.differentEnergies"></lean>
 
 <h2>Exponent at equal stress</h2>
 <div class="statement"><h3>Relative difference at equal stress</h3><status kind="proved" by="StatisticalInference.equalStressSlope StatisticalInference.exponentOfHeat"></status>
-<p>Let $\strengthconstant = 0$. At the reference stress the exponent of the heat is $(1+\heatexponent)$ times that of the average heat. At another stress, where $\commonexponent$ is not zero and has the derivative $\commonexponent'$, a small $\heatexponent$ changes the exponent by the relative amount</p>
+<p>Let $\strengthconstant = 0$. At the reference stress the exponent of the heat is $(1+\heatexponent)$ times that of the average heat. At another stress, where $\commonexponent$ is not zero and has the derivative $\commonexponent'$, the relative change of the exponent for a small $\heatexponent$ is $\heatexponent$ times</p>
 <eq id="e5">\frac{1}{\commonexponent(\logstress)}\,\frac{\pd n}{\pd \heatexponent}\bigg|_{\heatexponent=0} = 1 + \frac{\logstress\,\commonexponent'(\logstress)}{\commonexponent(\logstress)}</eq></div>
 <ol class="proof">
 <li><h4>Exponent without $\strengthconstant$</h4><p>Equation [[:e2]] with $\strengthconstant=0$ is $n(\logstress) = (1+\heatexponent)\,\commonexponent((1+\heatexponent)\,\logstress)$. At $\logstress = 0$ this is $(1+\heatexponent)\,\commonexponent(0)$.</p></li>
 <li><h4>Derivative with respect to $\heatexponent$</h4><p>By the product rule and the chain rule, at $\heatexponent = 0$,</p><eq>\frac{\pd n}{\pd \heatexponent}\bigg|_{\heatexponent=0} = \commonexponent(\logstress) + \logstress\,\commonexponent'(\logstress)</eq><p>Division by $\commonexponent(\logstress)$ gives [[:e5]].</p></li>
 </ol>
 <symbols>
-n | Here that of the heat at the stress with the logarithm $\logstress$
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$, of the heat at the stress with the logarithm $\logstress$
 commonexponent | $\commonexponent'$ is its derivative with respect to $\reducedstress$
 </symbols>
 <p>In general the value $\heatexponent$ is therefore the relative difference at the reference stress only. If $\commonexponent$ is constant, it is the relative difference at every stress.</p>
@@ -95,9 +92,7 @@ commonexponent | $\commonexponent'$ is its derivative with respect to $\reduceds
 <div class="statement"><h3>Opposite sign at a low stress</h3><status kind="proved" by="StatisticalInference.equalStressSign"></status>
 <p>There are a common curve and a stress at which every heat with $\strengthconstant=0$ and $\heatexponent \gt 0$ has a lower exponent than the average heat, although it has the higher one at the reference stress.</p></div>
 <p><b>Proof.</b> Let $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$ and $\logstress=-2$. At the reference stress the exponents are $1+\heatexponent$ and 1. At $\logstress=-2$ they are $(1+\heatexponent)\,\euler^{-2-2\heatexponent}$ and $\euler^{-2}$, and $1+\heatexponent\lt\euler^{2\heatexponent}$.</p>
-<symbols>
-commonexponent
-</symbols>
+<symbols></symbols>
 <lean name="StatisticalInference.equalStressSign"></lean>
 
 <h2>Dependence of the sign on the basis of comparison</h2>
@@ -107,19 +102,19 @@ commonexponent
 <eq>n = 1.15\;\euler^{-0.575} = 0.65 \;\lt\; 1 = \commonexponent(0)</eq>
 <p>At equal life, equation [[:e3]] gives $n = 1.15\,\commonexponent$, which is higher by 15 %.</p></div>
 <symbols>
-n | Here that of the heat
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$, of the heat
 </symbols>
 <p>A statement such as "vanadium lowers the exponent" has no meaning without the quantity that is held equal.</p>
 <lean name="StatisticalInference.signDependsOnBasis"></lean>
 
 <h2>Limits of the description</h2>
 <div class="statement"><h3>Constant exponent</h3><status kind="proved" by="StatisticalInference.constantExponent"></status>
-<p>Let the common exponent be constant, $\commoncurve(\reducedstress) = a - n_0 \reducedstress$. Two sets of constants give the same life at every stress if and only if they agree in $n_0(1+\heatexponent)$ and in $\timeconstant + n_0(1+\heatexponent)\,\strengthconstant$.</p></div>
-<p><b>Proof.</b> The logarithm of the life is $a-n_0(1+\heatexponent)(\logstress-\strengthconstant)+\timeconstant$. This is a straight line in $\logstress$ with the slope $-n_0(1+\heatexponent)$ and the value $a+\timeconstant + n_0(1+\heatexponent)\,\strengthconstant$ at $\logstress=0$. Two straight lines are the same if and only if they agree in both.</p>
-<p>A change of $\strengthconstant$ is then compensated by a change of $\timeconstant$, and a factor on time and a factor on strength cannot be separated. The separation in the data rests on the curvature of the common curve.</p>
+<p>Let the common exponent be constant, $\commoncurve(\reducedstress) = a - n_0 \reducedstress$. At one temperature, two sets of constants give the same life at every stress if and only if they agree in $n_0(1+\heatexponent)$ and in $c + n_0(1+\heatexponent)\,\strengthconstant$, with $c=\timeconstant+\energyconstant\,\temperaturevariable$.</p></div>
+<p><b>Proof.</b> The logarithm of the life is $a-n_0(1+\heatexponent)(\logstress-\strengthconstant)+c$. This is a straight line in $\logstress$ with the slope $-n_0(1+\heatexponent)$ and the value $a+c + n_0(1+\heatexponent)\,\strengthconstant$ at $\logstress=0$. Two straight lines are the same if and only if they agree in both.</p>
+<p>A change of $\strengthconstant$ is then compensated by a change of $\timeconstant$, and a factor on time and a factor on strength cannot be separated. At one temperature, the separation in the data rests on the curvature of the common curve. With several temperatures the term $\reducedstress\temperaturevariable^2$ contributes to it.</p>
 <div class="statement"><h3>Strength that depends on temperature</h3><status kind="proved" by="StatisticalInference.strengthWithTemperature"></status>
 <p>There are a common curve and a heat with one strength at each temperature, constant in time, whose lives equation [[:e1]] with $\heatexponent=0$ does not describe for any $\timeconstant$, $\strengthconstant$ and $\energyconstant$.</p></div>
-<p><b>Proof.</b> Let $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$, and let the logarithm of the strength be $\temperaturevariable$. The logarithm of the life then increases by $\euler^{-\temperaturevariable}(\euler-1)$ if $\logstress$ decreases from 1 to 0. In [[:e1]] with $\heatexponent=0$ the increase is $\euler^{-\strengthconstant}(\euler-1)$, which is the same at every temperature.</p>
+<p><b>Proof.</b> Let $\commoncurve(\reducedstress) = -\euler^{\reducedstress}$, and let the logarithm of the strength be the number of $\temperaturevariable$ in mol/kJ, which is written $\temperaturevariable$ in this proof as well. The logarithm of the life then increases by $\euler^{-\temperaturevariable}(\euler-1)$ if $\logstress$ decreases from 1 to 0. In [[:e1]] with $\heatexponent=0$ the increase is $\euler^{-\strengthconstant}(\euler-1)$, which is the same at every temperature.</p>
 <p>If $\heatexponent = 0$ is rejected with tests at several temperatures, a change of the strength with time does not follow.</p>
 <symbols>
 $a$ | value of the common curve at $\reducedstress = 0$ | none
@@ -127,6 +122,19 @@ $n_0$ | constant exponent of the common curve | none
 </symbols>
 <lean name="StatisticalInference.constantExponent"></lean>
 <lean name="StatisticalInference.strengthWithTemperature"></lean>
+
+<div class="statement"><h3>Change of the reference stress</h3><status kind="proved" by="StatisticalInference.otherReference StatisticalInference.otherReferenceDiffers"></status>
+<p>Let the reference stress be multiplied by $\euler^{b}$, so that $\logstress$ becomes $\logstress-b$, and let $\heatexponent\ne-1$. The reduced stress is then, except for the constant $b$, that of a heat with the same $\heatexponent$ and with</p>
+<eq id="e12">\strengthconstant' = \strengthconstant - \frac{\heatexponent}{1+\heatexponent}\,b</eq>
+<p>in the place of $\strengthconstant$. If $\strengthconstant=0$ for two heats with different $\heatexponent$, and $b\ne0$, their values of $\strengthconstant'$ are different.</p></div>
+<p><b>Proof.</b> $(1+\heatexponent)(\logstress-b-\strengthconstant')+b = (1+\heatexponent)(\logstress-\strengthconstant)-(1+\heatexponent)\,b+\heatexponent\,b+b$, and the terms with $b$ cancel. The constant $b$ is the same for all heats and belongs to the common curve. For $\strengthconstant=0$, $\strengthconstant'$ is $-b\,\heatexponent/(1+\heatexponent)$, and $\heatexponent/(1+\heatexponent)=1-1/(1+\heatexponent)$ takes each value once.</p>
+<p>If $\strengthconstant$ and $\heatexponent$ are independent of each other at one reference stress, they are in general not independent at another one. If, for example, $\strengthconstant=0$ for all heats, $\strengthconstant'$ is determined by $\heatexponent$ and varies with it. An evaluation that assumes independent constants therefore depends on a choice without a physical meaning.</p>
+<symbols>
+$b$ | logarithm of the new reference stress divided by the old one | none
+$\strengthconstant'$ | factor on strength of the heat, as a logarithm, with the new reference stress | none
+</symbols>
+<lean name="StatisticalInference.otherReference"></lean>
+<lean name="StatisticalInference.otherReferenceDiffers"></lean>
 
 <h2>Probability of a rank</h2>
 <p>All tests of a hypothesis on this page use the same argument: if an observed number is one of several equivalent numbers, the probability that it is larger than all others is small.</p>
@@ -158,71 +166,86 @@ pvalue | Equation [[:e6]]
 $B$ | number of simulated sets or of permutations | none
 </symbols>
 
-<h2>Likelihood ratio of an exponent for each heat</h2>
-<p>A description without an exponent of the heats is tested against the same description with $\heatexponent$. The likelihood is the probability density of the measured values, calculated with equation [[:e1]], as a function of its constants. Its largest value is computed without and with $\heatexponent$. Twice the logarithm of the quotient is the likelihood ratio. Then data are simulated from the model without $\heatexponent$, and the ratio is computed for each simulated set. Three descriptions are tested:</p>
+<h2>Test of an exponent for each heat</h2>
+<p>A description without an exponent of the heats is tested against the same description with $\heatexponent$. Three descriptions are tested:</p>
 <ul>
 <li><strong>One factor on strength</strong>, with $\strengthconstant$ and $\energyconstant$. The test is one of equal exponents at equal reduced stress. At the reference temperature, and at every temperature for heats with $\energyconstant=0$, this is equal life.</li>
 <li><strong>One factor on time</strong>, with $\timeconstant$ and $\energyconstant$. It is the test of equal exponents at equal stress.</li>
 <li><strong>Both factors</strong>, with $\timeconstant$, $\strengthconstant$ and $\energyconstant$.</li>
 </ul>
-<p>The test of both factors was planned before the evaluation, with independent constants of a heat. The correlation between them was introduced when the results were known, and the two tests of a single factor were added later.</p>
+<p>Each heat has constants of its own, and nothing is assumed on their distribution. The common curve and all constants are fitted by least squares, first with $\heatexponent=0$ for all heats and then with a free $\heatexponent$ for each heat. The test quantity is</p>
+<eq id="e11">\exponenttest = N\,\ln\frac{\mathrm{SS}_0}{\mathrm{SS}_d}</eq>
+<symbols>
+$N$ | number of tests of the group | none
+$\mathrm{SS}_0$ | smallest sum of the squared residuals with $\heatexponent=0$ for all heats | none
+$\mathrm{SS}_d$ | smallest sum of the squared residuals with a free $\heatexponent$ for each heat | none
+</symbols>
+<p>The second fit has more constants, so that $\exponenttest$ is not zero if the exponents do not differ. Its size in this case is found by simulation. Sets of data are calculated from the first fit with new random scatter, and $\exponenttest$ is computed for each of them in the same way.</p>
 <div class="statement"><h3>Limit from simulations</h3><status kind="proved" by="StatisticalInference.simulatedLimit StatisticalInference.equalExponents"></status>
-<p>Assume that $\heatexponent = 0$ for all heats, that the common curve is correct, that the constants $\timeconstant$, $\strengthconstant$ and $\energyconstant$ of the heats and the scatter of the tests have the joint distribution from which the simulated sets are drawn, and that all sets are independent of each other. This joint distribution can be of any kind, and $\timeconstant$ or $\strengthconstant$ can be zero in all heats. Let the ratio be one and the same function of the data for all sets. Let the limit be chosen from the simulated ratios so that in every case at least $j$ of the $B$ ratios do not exceed it, for example as number $j$ of the ratios in ascending order. Then the observed ratio exceeds the limit with a probability of at most</p>
+<p>Assume that $\heatexponent = 0$ for all heats, that the common curve is correct, that the constants $\timeconstant$, $\strengthconstant$ and $\energyconstant$ of the heats and the scatter of the tests have the joint distribution from which the simulated sets are drawn, and that all sets are independent of each other. This joint distribution can be of any kind. The constants can have fixed values, and $\timeconstant$ or $\strengthconstant$ can be zero in all heats. Let the test quantity be one and the same function of the data for all sets. Let the limit be chosen from the simulated values of the test quantity so that in every case at least $j$ of the $B$ values do not exceed it, for example as number $j$ of the values in ascending order. Then the observed value exceeds the limit with a probability of at most</p>
 <eq id="e7">\frac{B-j+1}{B+1}</eq></div>
 <ol class="proof">
-<li><h4>Exchangeable ratios</h4><p>The observed set and the simulated sets are independent and have the same distribution. Their order can be changed without a change of the joint distribution. The same holds for the ratios, which are one function of the sets.</p></li>
-<li><h4>Rank of the observed ratio</h4><p>Let it exceed the limit. Then it exceeds at least $j$ simulated ratios. At most $B - j$ simulated ratios are not smaller, and with itself at most $B-j+1$ numbers.</p></li>
+<li><h4>Exchangeable values</h4><p>The observed set and the simulated sets are independent and have the same distribution. Their order can be changed without a change of the joint distribution. The same holds for the values of the test quantity, which are one function of the sets.</p></li>
+<li><h4>Rank of the observed value</h4><p>Let it exceed the limit. Then it exceeds at least $j$ simulated values. At most $B - j$ simulated values are not smaller, and with itself at most $B-j+1$ numbers.</p></li>
 <li><h4>Probability</h4><p>Steps 2 and 3 of the previous proof with $c = B-j+1$ give $(B+1)\,w \le B-j+1$.</p></li>
 </ol>
 <symbols>
 $B$ | number of simulated sets of data | none
-$j$ | number of simulated ratios that do not exceed the limit | none
+$j$ | number of simulated values of the test quantity that in every case at least do not exceed the limit | none
 $c$ | $B-j+1$ in this proof | none
-$w$ | probability that the observed ratio exceeds the limit | none
+$w$ | probability that the observed value exceeds the limit | none
 </symbols>
-<p>The program draws normally distributed scatter with one standard deviation, and normally distributed constants for heats that are independent of each other. The limit is the fifth largest ratio. With the number of sets $B$ of the last table, $j=B-4$ and the bound [[:e7]] is $5/(B+1)=1\ \%$.</p>
+<p>The statement holds for every test quantity. The program draws normally distributed scatter with one standard deviation. The common curve and the constants of the heats are those of the fit with $\heatexponent=0$. The limit is the second largest of the simulated values. With the number of sets $B$ in the table after [[:e6]], $j=B-1$ and the bound [[:e7]] is $2/(B+1)=1\ \%$.</p>
 <lean name="StatisticalInference.simulatedLimit"></lean>
 <lean name="StatisticalInference.equalExponents"></lean>
-<figure data-figure="likelihood-ratios"></figure>
+<figure data-figure="exponent-tests"></figure>
 <symbols></symbols>
 <status kind="data"></status>
-<p>With the planned degree of the polynomial all three descriptions are rejected in each of the four groups. The conclusion that the exponents of the heats differ, and that both factors together are not sufficient, holds under the conditions of the statement. A ratio above the limit does not show which of them is not met. One of them is the form of the common curve. For Type 304 both factors together are not rejected with a polynomial of one degree more, so that this rejection is not used as a result. In the other groups the ratio with one degree more is of the same size as that with the planned degree, but its limit was not simulated. The level of 1 % is an approximation, for the reasons in the <a href="#assumptions">table of assumptions</a>.</p>
-<p>The correlation between the constants of a heat matters. The next table compares the results with independent and with correlated constants.</p>
+<p>In the groups of 2.25Cr, 9Cr and 12Cr steels $\exponenttest$ exceeds its limit with each of the three descriptions, for the planned polynomial and for one degree more. For Type 304 it exceeds the limit with one factor on strength and with one factor on time. With both factors it lies above the limit for the planned polynomial, with 38 against 26, and below it for one degree more, with 29 against 38. [[^composition-results]] gives the p values, also with a t distribution of the scatter and for selected tests.</p>
+<p>If all conditions of the statement are met, a value above the limit has a probability of at most 1 %. Such a value is therefore evidence against the conditions taken together. It does not show which of them is not met. One of them is the form of the common curve. The level of 1 % is an approximation, for the reasons in the <a href="#assumptions">table of assumptions</a>.</p>
+
+<h3>Likelihood ratio with normally distributed constants</h3>
+<p>The test of both factors that was planned before the evaluation treats the constants of a heat as normally distributed and independent of each other. The likelihood is the probability density of the measured values, calculated with equation [[:e1]], as a function of the common curve, the scatter and the covariance of the constants. The test quantity is twice the logarithm of the quotient of its largest values with and without $\heatexponent$. The limit follows from the same statement, with constants that are drawn from the normal distribution.</p>
+<p>The correlation between the constants of a heat was introduced when the results were known. By [[:e12]] the independence can hold for one reference stress only by chance. The test with free constants and the exact test were added later. They need no assumption on the distribution of the constants.</p>
 <status kind="data"></status>
 <datatable file="heats-tables" name="constants"></datatable>
-<p class="note">The first three columns of numbers give AICc with one factor on strength minus AICc with one factor on time. A difference above 10 is taken as clear. The last two columns give the likelihood ratio of $\heatexponent$ beside both factors. Type 304 was tested at one temperature and has no $\energyconstant$.</p>
+<p class="note">The first three columns of numbers give AICc with one factor on strength minus AICc with one factor on time. A difference above 10 is taken as clear. The last two columns give the likelihood ratio of $\heatexponent$ beside both factors, in brackets its limit at 1 %. Type 304 was tested at one temperature and has no $\energyconstant$.</p>
 <symbols></symbols>
-<p>For the 9Cr steels both results depend on this choice. With independent constants a factor on strength appears to be the better single factor, or the two are close, and both factors together are not rejected. With correlated constants a factor on time is the better single factor, and both factors together are rejected.</p>
+<p>With an activation energy of each heat and correlated constants, one factor on strength describes the 2.25Cr and 12Cr steels better than one factor on time, and one factor on time describes the 9Cr steels better. In the comparison as planned a factor on strength is the better one for the 9Cr steels too, so that the order depends on the model in this group. For Type 304 the two are not distinguished.</p>
+<p>The likelihood ratio exceeds its limit in all four groups, with independent and with correlated constants. For Type 304 it does so also with a polynomial of one degree more, in contrast to the test with free constants. The likelihood ratio needs the normal distribution of the constants in addition. A further quantity is therefore not taken as established for Type 304.</p>
 
 <h2>Exact test in pairs of heats</h2>
-<p>A second test needs no distribution and no estimate of the constants of the heats. It compares two sums of squares. $Q_0$ is the sum of the squared residuals of $\ln\tr$ about a separate polynomial for each heat. $Q_1$ is the sum for pairs of heats that share one polynomial of the reduced stress. For each pair all ratios of the two strengths up to a factor of 10 are tried, and the smallest sum is taken. $Q_1$ is larger than $Q_0$ also if one strength is sufficient, because a pair has fewer constants than two separate heats. The simulation shows how much larger it can be. A heat with no more tests than its polynomial has independent terms shows no scatter and is left out. The <a href="#assumptions">last table of this page</a> gives the number of heats that are used.</p>
+<p>A further test needs no estimate of the constants of the heats and no simulation with estimated constants. It was added when the results of the likelihood ratio were known. It compares two sums of squares. $\mathrm{SS}_{\mathrm s}$ is the sum of the squared residuals of $\ln\tr$ about a separate polynomial for each heat. $\mathrm{SS}_{\mathrm p}$ is the sum for pairs of heats that share one polynomial of the reduced stress. For a description with a factor on strength, all ratios of the two strengths up to a factor of 10 are tried for each pair, and the smallest sum is taken. $\mathrm{SS}_{\mathrm p}$ is larger than $\mathrm{SS}_{\mathrm s}$ also if the description is correct, because a pair has fewer constants than two separate heats. The simulation shows how much larger it can be. A heat with no more tests than its polynomial has independent terms shows no scatter and is left out. The table of the extent at the end of this page gives the number of heats that are used.</p>
 <div class="statement"><h3>Test with a bound on the sum of squares</h3><status kind="proved" by="StatisticalInference.oneStrengthExact"></status>
 <p>Assume for the tests of all heats that are compared:</p>
 <ul>
 <li>$\ln\tr$ is a polynomial of the reduced stress $\logstress-\strengthconstant$ and of $\temperaturevariable$ with constants common to the heats that are compared, plus terms with constants of the heat, plus scatter.</li>
-<li>If the polynomial has a term with a power of the reduced stress, it has the terms with all lower powers as well. The terms with constants of the heat are terms of the polynomial.</li>
+<li>If the polynomial has a term $\reducedstress^{a}\,\temperaturevariable^{b}$, it also has the terms $\reducedstress^{i}\,\temperaturevariable^{b}$ for all $i\lt a$, with the same power of $\temperaturevariable$. The terms with constants of the heat are terms of the polynomial.</li>
 <li>The scatter is independent of the simulated scatter and has the same distribution, except for one unknown factor that is not zero, the same for all tests. A selection of the tests by their lives violates this condition.</li>
-<li>The ratio of the strengths of two heats is at most 10.</li>
+<li>For a description with a factor on strength, the ratio of the strengths of two heats is at most 10. For one without, it is 1.</li>
 </ul>
-<p>Let $\pvalue$ be the p value [[:e6]] of $Q_1/Q_0$ among $B$ values $Q_2/Q_0$ of scatter that is simulated independently for each of them, where $Q_2$ is the sum of squares about the terms that do not contain the reduced stress and the terms with constants of each heat. Then the probability of $\pvalue \le \alpha$ is at most $\alpha$.</p></div>
+<p>Let $\mathrm{SS}_{\mathrm b}$ be the sum of squares of the pairs about terms that every permitted fit contains. Let $\pvalue$ be the p value [[:e6]] of $\mathrm{SS}_{\mathrm p}/\mathrm{SS}_{\mathrm s}$ among $B$ values $\mathrm{SS}_{\mathrm b}/\mathrm{SS}_{\mathrm s}$ of scatter that is simulated independently for each of them. Then the probability of $\pvalue \le \alpha$ is at most $\alpha$.</p></div>
+<p>The terms of $\mathrm{SS}_{\mathrm b}$ differ between the descriptions. Without a factor on strength there is one permitted fit for each pair, and $\mathrm{SS}_{\mathrm b}$ is the sum of squares about all terms of this fit. With a factor on strength the ratio of the strengths is unknown. The terms without the reduced stress and the terms with constants of each heat belong to the fit for every ratio, and $\mathrm{SS}_{\mathrm b}$ is the sum about these.</p>
 <p>The distribution of the scatter can be of any kind, but it has to be known except for the factor. The program simulates normally distributed scatter with one standard deviation. The results with two other distributions stand in [[composition-results]].</p>
 <p><b>Idea.</b> The unknown strengths can only be replaced by something that is at least as unfavourable. A fit with fewer terms leaves a larger sum of squares, and the terms that remain do not depend on the strengths.</p>
 <ol class="proof">
-<li><h4>Residuals of the scatter only</h4><p>By the first condition the observed values are a function of the polynomial space plus the scatter $s\,\varepsilon_0$. A fit with a space that contains the function removes it completely. With separate polynomials, $Q_0(\ln\tr) = s^2\,Q_0(\varepsilon_0)$. The second condition is used here: a polynomial of $\logstress - \strengthconstant$ is a polynomial of $\logstress$ with constants of the heat only if all lower powers are available.</p></li>
-<li><h4>Upper bound of $Q_1$</h4><p>$Q_1$ is the smallest sum over all permitted strength ratios. It is not larger than the sum for the true ratio, which is one of them by the fourth condition. For the true ratio the function is removed, and the sum is that of $s\,\varepsilon_0$.</p></li>
-<li><h4>Omission of the unknown ratio</h4><p>The space of the fit for the true ratio contains the terms of $Q_2$. A larger space leaves a smaller sum of squares. Hence</p><eq id="e10">\frac{Q_1(\ln\tr)}{Q_0(\ln\tr)} \le \frac{s^2\,Q_2(\varepsilon_0)}{s^2\,Q_0(\varepsilon_0)} = \frac{Q_2(\varepsilon_0)}{Q_0(\varepsilon_0)}</eq></li>
+<li><h4>Residuals of the scatter only</h4><p>The space of a fit is the set of all functions that its terms give with any values of their constants. By the first condition the observed values are a function of the space of the polynomials plus the scatter $s\,\varepsilon_0$. A fit with a space that contains the function removes it completely. With separate polynomials, $\mathrm{SS}_{\mathrm s}(\ln\tr) = s^2\,\mathrm{SS}_{\mathrm s}(\varepsilon_0)$. The second condition is used here: a polynomial of $\logstress - \strengthconstant$ is a polynomial of $\logstress$ with constants of the heat only if all lower powers are available.</p></li>
+<li><h4>Upper bound of $\mathrm{SS}_{\mathrm p}$</h4><p>$\mathrm{SS}_{\mathrm p}$ is the smallest sum over all permitted strength ratios. It is not larger than the sum for the true ratio, which is one of them by the fourth condition. For the true ratio the function is removed, and the sum is that of $s\,\varepsilon_0$.</p></li>
+<li><h4>Omission of the unknown ratio</h4><p>The space of the fit for the true ratio contains the terms of $\mathrm{SS}_{\mathrm b}$. A larger space leaves a smaller sum of squares. Hence</p><eq id="e10">\begin{aligned}\frac{\mathrm{SS}_{\mathrm p}(\ln\tr)}{\mathrm{SS}_{\mathrm s}(\ln\tr)} &\le \frac{s^2\,\mathrm{SS}_{\mathrm b}(\varepsilon_0)}{s^2\,\mathrm{SS}_{\mathrm s}(\varepsilon_0)}\\ &= \frac{\mathrm{SS}_{\mathrm b}(\varepsilon_0)}{\mathrm{SS}_{\mathrm s}(\varepsilon_0)}\end{aligned}</eq></li>
 <li><h4>Rank</h4><p>The value on the right and its $B$ simulated counterparts are independent and equally distributed. By the statement on the rank its p value is at most $\alpha$ with a probability of at most $\alpha$. The observed ratio is not larger than this value, so that its p value is not smaller.</p></li>
 </ol>
 <symbols>
-$Q_0$ | sum of squares about a separate polynomial for each heat | none
-$Q_1$ | smallest sum of squares for pairs of heats with one polynomial, over the permitted strength ratios. Each pair has a weight, so that each heat counts once | none
-$Q_2$ | the same sum without the terms that contain the reduced stress | none
+$\mathrm{SS}_{\mathrm s}$ | sum of squares about a separate polynomial for each heat | none
+$\mathrm{SS}_{\mathrm p}$ | smallest sum of squares for pairs of heats with one polynomial, over the permitted strength ratios. Each pair has a weight, so that each heat counts once | none
+$\mathrm{SS}_{\mathrm b}$ | sum of squares of the same pairs, with the same weights as in $\mathrm{SS}_{\mathrm p}$, about the terms that every permitted fit contains | none
+$a,\ b$ | powers of the reduced stress and of the temperature variable in a term of the polynomial | none
 $\varepsilon_0$ | scatter of the observed tests divided by $s$ | none
 $s$ | unknown factor of the scatter, the same for all tests | none
+$\alpha$ | level of the test | none
 pvalue
 $B$ | number of simulated sets of scatter | none
 </symbols>
-<p>The same theorem covers a factor on time, where the strength ratio is 1 and each heat has a constant of its own, and both factors. It also covers a value of each factor for each temperature, if only tests at one temperature share a polynomial.</p>
+<p>The theorem covers a factor on strength, a factor on time and both. It also covers a value of each factor for each temperature, if only tests at one temperature share a polynomial.</p>
 <lean name="StatisticalInference.oneStrengthExact"></lean>
 
 <h3>Power</h3>
@@ -232,10 +255,26 @@ $B$ | number of simulated sets of scatter | none
 pvalue | Here that of the exact test
 </symbols>
 <status kind="computed"></status>
-<p>With a value of both factors for each temperature the test rejects fewer than one in ten simulated groups, also if the exponents differ with a standard deviation of 50 %. It gives no information on this description. For one factor on strength with a value for each temperature the power is high in the 2.25Cr group. It is low in the 9Cr and 12Cr groups.</p>
+<p>With a value of both factors for each temperature the test rejects fewer than one in ten simulated groups, also if the exponents differ with a standard deviation of 50 %. It gives no information on this description. For one factor on strength with a value for each temperature the power is high in the 2.25Cr group with the scatter about separate curves. With the larger scatter about the common curve it is below 50 % for all deviations of the figure. In the 9Cr and 12Cr groups it is low with both.</p>
 
-<h3>Comparison of the two tests</h3>
-<p>Both tests assume a common curve of the stated form and independent, normally distributed scatter. They differ in the other assumptions. The likelihood ratio uses one curve for all heats, the normal distribution of the constants and the independence of the heats. The exact test uses a curve for each pair and no distribution of the constants. A rejection by the likelihood ratio alone rests on these additional assumptions. The outcomes of both tests for the groups of steels are given in [[composition-results]].</p>
+<h3>Comparison of the tests</h3>
+<p>All tests assume a common curve of the stated form and independent scatter with a known distribution except for its size. They differ in the other assumptions. The likelihood ratio uses one curve for all heats, the normal distribution of the constants and the independence of the heats. The test with free constants uses one curve for all heats and no distribution of the constants, but the constants of its simulation are estimated, so that its level is an approximation. The exact test uses a curve for each pair and no estimated constant. Its level is proved. In the cases in which both powers were calculated its power is lower or equal. The outcomes of the tests for the groups of steels are given in [[composition-results]].</p>
+
+<h2 id="missing-tests">Lives of which the long ones are missing</h2>
+<p>The source of the lives contains ruptured tests only. A test that was stopped before rupture is missing. The scatter of the observed lives then depends on the time at which tests were stopped, which is not known, and the condition on the scatter is not met. The influence was simulated with two assumptions on this time:</p>
+<ul>
+<li><strong>Longest life of the heat.</strong> A life was observed only because it is below the longest life of its heat.</li>
+<li><strong>Longest life of the heat at the temperature.</strong> The same for each temperature. The longest test of every series then lies at its limit. This is an extreme case.</li>
+</ul>
+<p>The constants of the heats are those of largest likelihood under this condition, with $\heatexponent=0$ for all heats. New lives are drawn under the same condition, and the two tests are applied to them.</p>
+<status kind="computed"></status>
+<datatable file="heats-tables" name="missing"></datatable>
+<symbols></symbols>
+<p class="note">Test with free constants. The limit is that of the simulation in which no life is missing. The last two columns give the largest of the values that were simulated with the long lives missing and with $\heatexponent=0$ for all heats.</p>
+<datatable file="heats-tables" name="missing-pairs"></datatable>
+<p class="note">Exact test, one value of each factor for all temperatures. The ratio is $\mathrm{SS}_{\mathrm p}/\mathrm{SS}_{\mathrm s}$. Rejected: fraction of the simulated groups in which the ratio exceeds the limit, although the exponents do not differ. It is at most 1 % if no life is missing.</p>
+<p><strong>Free constants.</strong> Under both assumptions all descriptions are rejected at the level of 1 %. $\exponenttest$ of the data is larger than all simulated values, with one exception. For one factor on strength in the 2.25Cr steels one simulated value is larger, if the lives are below the longest one of the heat at the temperature.</p>
+<p><strong>Exact test.</strong> Its level does not hold under these assumptions for one factor on time. This description is rejected in up to all simulated groups, although the exponents do not differ. One factor on strength is rejected in none of them, and both factors in none except in one case of the 2.25Cr steels. The ratio of the data is nevertheless larger than all simulated ratios for each description in the 2.25Cr and 12Cr steels, and for one factor on strength in the 9Cr steels. For one factor on time in the 9Cr steels this holds only if the lives are below the longest one of the heat.</p>
 
 <h2>Permutation test of a parameter</h2>
 <p>A parameter of composition or heat treatment can be associated with the strength or the exponent of the compositions. To test this, the values are exchanged at random between compositions, and the test quantity is computed again after each exchange.</p>
@@ -243,12 +282,12 @@ pvalue | Here that of the exact test
 <p>Let a group of permutations act on the data, and let none of them change the distribution of the data. Let $B$ permutations be drawn from the group at random, independently of each other and of the data, and with equal probability. Then the p value [[:e6]] of any test quantity is at most $\alpha$ with a probability of at most $\alpha$.</p></div>
 <ol class="proof">
 <li><h4>A further random permutation</h4><p>Let $X$ be the data and $g_1,\dots,g_B$ the drawn permutations. Let $g_0$ be one more, drawn in the same way. By the condition, $g_0X$ has the same distribution as $X$. The p value computed from $g_0X$ thus has the same distribution as that from $X$.</p></li>
-<li><h4>Permutations of the changed data</h4><p>From $g_0X$ the program computes the test quantity of $g_0X$, $g_1g_0X$, …, $g_Bg_0X$. In a group, $g_0,\ g_1g_0,\dots,g_Bg_0$ are again independent and equally probable.</p></li>
+<li><h4>Permutations of the changed data</h4><p>From $g_0X$ the program computes the test quantity of $g_0X$, $g_1g_0X$, …, $g_Bg_0X$. For a given $g_0$, the product $g_i g_0$ takes each permutation of the group for exactly one $g_i$. It is therefore equally probable, whatever $g_0$ is. Hence $g_0,\ g_1g_0,\dots,g_Bg_0$ are again independent and equally probable.</p></li>
 <li><h4>Rank</h4><p>For given data $X$ these $B+1$ values can therefore be exchanged without a change of their joint distribution. The statement on the rank gives the bound for each $X$, and its mean over $X$ is the result.</p></li>
 </ol>
 <symbols>
 $X$ | data: values of the compositions, their errors and their parameters | none
-$g_0, g_1, \dots, g_B$ | random permutations | none
+$g_i$ | random permutation $i$ of the $B+1$ permutations $g_0, \dots, g_B$ | none
 $B$ | number of drawn permutations, 5,000 in the program | none
 </symbols>
 <lean name="StatisticalInference.permutationTest"></lean>
@@ -260,7 +299,7 @@ pvalue | Equation [[:e6]]
 <h2>Permutations within the grades</h2>
 <p>The condition of the permutation test is not met if the compositions of one grade resemble each other. A parameter that differs between two grades then seems to be related to everything else that differs between them. The values and the parameters are therefore compared with the mean of their grade, and exchanged only between compositions of the same grade.</p>
 <div class="statement"><h3>Parameters without a relation within the grades</h3><status kind="proved" by="StatisticalInference.withinGrades"></status>
-<p>Let $N$ be a set of parameters, and let an exchange of the tests between compositions of one grade not change the joint distribution of the tests and of the parameters in $N$. Let the estimates not depend on the order in which the compositions are numbered. Let the permutations be drawn at random, independently of each other and of the data, and with equal probability, from all those that leave every composition in its grade.</p>
+<p>Let $N$ be a set of examined parameters, and let an exchange of the tests between compositions of one grade not change the joint distribution of the tests and of the parameters in $N$. Let the estimates not depend on the order in which the compositions are numbered. Let the permutations be drawn at random, independently of each other and of the data, and with equal probability, from all those that leave every composition in its grade.</p>
 <p>Compare the size $|\tvalue|$ of the t value of each parameter within the grades with the largest $|\tvalue|$ of all examined parameters after each permutation. Then the probability that any parameter of $N$ has $\pvalue \le \alpha$ is at most $\alpha$. The grades can differ from each other in any way.</p></div>
 <ol class="proof">
 <li><h4>A group of permutations</h4><p>Two permutations that leave every composition in its grade do so one after the other, and so does the inverse of each. They form a group. By the condition none of them changes the distribution of the data.</p></li>
@@ -268,11 +307,11 @@ pvalue | Equation [[:e6]]
 <li><h4>Each parameter</h4><p>The $|\tvalue|$ of a parameter is not larger than the largest of $N$, and the largest of all parameters is not smaller than the largest of $N$. Both make the p value of the parameter larger or leave it unchanged. Hence no parameter of $N$ has $\pvalue \le \alpha$ unless the largest value has.</p></li>
 </ol>
 <symbols>
-$N$ | set of parameters that are not related to the tests within the grades | none
+$N$ | set of examined parameters that are not related to the tests within the grades | none
 tvalue | Here within the grades
 pvalue | Equation [[:e6]]
 </symbols>
-<p>The bound holds for the whole set of parameters that are examined in one group for one quantity, and not for each parameter by itself. A parameter that is correlated within a grade with another one that determines the strength does not belong to $N$. It can be declared, although it has no effect of its own. The result of the test is an association.</p>
+<p>The bound is one for all parameters of $N$ together, in one group and for one quantity. The probability for a single one of them is then not larger. A parameter that is correlated within a grade with another one that determines the strength does not belong to $N$. It can be declared, although it has no effect of its own. The result of the test is an association.</p>
 <p>A parameter is examined if at least half of its standard deviation in the group lies within the grades. This rule was set when the results of the planned test were known. It uses the parameters and the grades only, and the statement holds for the parameters that remain.</p>
 <lean name="StatisticalInference.withinGrades"></lean>
 <p>The table shows how often each permutation test declares a parameter if the values depend on the grade and on no parameter. The level is 5 %.</p>
@@ -294,22 +333,23 @@ $\alpha$ | level of each test | none
 
 <h2>Effect of an omitted parameter</h2>
 <div class="statement"><h3>Slope of one parameter alone</h3><status kind="proved" by="StatisticalInference.singleParameter"></status>
-<p>Let the values depend on two parameters, $v_h = a + b_1 x_h + b_2 y_h + \scatter_h$, and let $x_h$ not be the same for all compositions. The regression on $x$ alone with the positive weights $w_h$ has the slope</p>
+<p>Let the values depend on two parameters, $v_h = a + b_1 x_h + b_2 y_h + \scatter_h$, and let $x_h$ not be the same for all compositions. The regression on $x$ alone, a straight line with a constant and the positive weights $w_h$, has the slope</p>
 <eq id="e8">\hat b = b_1 + b_2\,\frac{C_{xy}}{C_{xx}} + \frac{C_{x\scatter}}{C_{xx}}</eq></div>
 <ol class="proof">
-<li><h4>Slope of a regression</h4><p>The weighted least squares slope of $v$ on $x$ is $\hat b = C_{xv}/C_{xx}$.</p></li>
+<li><h4>Slope of a regression</h4><p>The sum $\sum_h w_h\,(v_h-\hat a-\hat b\,x_h)^2$ is smallest if its derivatives with respect to $\hat a$ and $\hat b$ are zero. The first gives $\hat a=\bar v-\hat b\,\bar x$. With it the second gives $\hat b = C_{xv}/C_{xx}$.</p></li>
 <li><h4>Covariance with the values</h4><p>The covariance is linear in each argument, and the covariance with a constant is zero:</p><eq>C_{xv} = b_1 C_{xx} + b_2 C_{xy} + C_{x\scatter}</eq></li>
 <li><h4>Division</h4><p>Division by $C_{xx} \neq 0$ gives [[:e8]].</p></li>
 </ol>
 <symbols>
 $v_h$ | value of composition $h$: logarithm of the strength, or relative difference of the exponent | none
 $x_h,\ y_h$ | two parameters of composition $h$, for example the contents of W and Si | % by mass
-$a$ | constant of the regression | none
+$a$ | constant of the law with both parameters | none
+$\hat a$ | constant of the regression on $x$ alone | none
 $b_1, b_2$ | effects of the two parameters | 1/(% by mass)
 scatter | $\scatter_h$ is the remainder of composition $h$
 $\hat b$ | slope of the regression on $x$ alone | 1/(% by mass)
-$C_{xx}, C_{xy}, C_{x\scatter}, C_{xv}$ | weighted covariances between the compositions | product of the units
-$w_h$ | weight of composition $h$ | none
+$C_{xx}, C_{xy}, C_{x\scatter}, C_{xv}$ | weighted covariances between the compositions: $C_{xy}=\sum_h w_h\,(x_h-\bar x)(y_h-\bar y)/\sum_h w_h$, and the others in the same way | product of the units
+$\bar x,\ \bar y,\ \bar v$ | weighted means: $\bar x=\sum_h w_h\,x_h/\sum_h w_h$, and the others in the same way | that of the quantity
 </symbols>
 <p>A parameter without any effect of its own ($b_1 = 0$) has in general a slope if it is correlated with one that has an effect. A slope is an association and no proof of a cause. In the data evaluated here parameters are correlated ([[composition-results]]). In groups of several grades the slope is taken within the grades.</p>
 <lean name="StatisticalInference.singleParameter"></lean>
@@ -346,17 +386,18 @@ $\bar v_h$ | weighted mean of the other compositions | none
 
 <h2 id="assumptions">Assumptions and conclusions</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Assumption</th><th>Conclusion that needs it</th><th>Evidence</th></tr></thead><tbody>
-<tr><td>The common curve is a polynomial of $\ln\sigma$ and $1/T$ with the stated terms, and heats differ only by $\timeconstant$, $\strengthconstant$, $\energyconstant$ and $\heatexponent$</td><td>All values of strength and exponent, and both tests</td><td>Curves with fewer and with more terms were evaluated as well. Other forms were not tried</td></tr>
-<tr><td>The terms of the curve were not chosen from the same data</td><td>Level of both tests</td><td>Not met. The degree is that with the lowest AICc for these data</td></tr>
-<tr><td>The scatter of $\ln\tr$ is independent between tests and normally distributed, with one standard deviation in a group</td><td>Both tests</td><td>Assumed. The exact test was also evaluated for a t distribution with 4 degrees of freedom and for a standard deviation that increases towards low stress. Two rejections do not hold for the t distribution ([[composition-results]])</td></tr>
-<tr><td>The tests were not selected by their lives</td><td>Both tests</td><td>Not met for the lives. Their source contains ruptured tests only. The size of this influence is not known</td></tr>
-<tr><td>The constants of a heat are jointly normally distributed, with any correlation between them</td><td>Likelihood ratio, comparison of the factors by AICc. Not needed for the exact test</td><td>Assumed, not tested. With independent constants both factors together are not rejected for the 9Cr steels</td></tr>
+<tr><td>The common curve is a polynomial of $\ln\sigma$ and $1/T$ with the stated terms</td><td>All values of strength and exponent, and all tests of the descriptions</td><td>The exact test was also evaluated with fewer and with more terms, the test with free constants and the values with one degree more, and the likelihood ratio with one degree more for Type 304. Other forms were not tried</td></tr>
+<tr><td>Heats differ only by $\timeconstant$, $\strengthconstant$, $\energyconstant$ and $\heatexponent$</td><td>All values of strength and exponent. The tests of the descriptions do not need it. They examine whether fewer constants are sufficient</td><td>Assumed. A strength ratio that depends on temperature violates it</td></tr>
+<tr><td>The terms of the curve were not chosen from the same data</td><td>Level of the tests</td><td>Not met. The planned degree is that with the lowest AICc among the degrees 1 to 4 for these data</td></tr>
+<tr><td>The scatter of $\ln\tr$ is independent between tests and normally distributed, with one standard deviation in a group</td><td>All tests of the descriptions</td><td>Assumed. The test with free constants and the exact test were also evaluated for a t distribution with 4 degrees of freedom, and the exact test for a standard deviation that increases towards low stress ([[composition-results]])</td></tr>
+<tr><td>The tests were not selected by their lives</td><td>All tests of the descriptions</td><td>Not met for the lives. Their source contains ruptured tests only. The influence was simulated with two assumptions, as described above. Met for the creep rates of Type 304, which include tests without rupture</td></tr>
+<tr><td>The constants of a heat are jointly normally distributed, with any correlation between them</td><td>Likelihood ratio, comparison of the factors by AICc, standard deviations between heats. Not needed for the test with free constants and the exact test</td><td>Assumed</td></tr>
 <tr><td>The heats are independent of each other, with one distribution in a group</td><td>As above</td><td>Assumed. Heats of one grade resemble each other, so that the condition is doubtful for the 9Cr and 12Cr groups, which consist of several grades</td></tr>
-<tr><td>The ratio of the strengths of two heats is at most 10</td><td>Exact test</td><td>Assumed. The estimated strengths of two heats differ by a smaller factor</td></tr>
+<tr><td>The ratio of the strengths of two heats is at most 10</td><td>Exact test of a factor on strength and of both factors</td><td>Assumed. The limit was raised from 5 to 10 when the results were known, because two estimated strengths of the 12Cr group differ by a factor of 5.3 with one degree more, and of 4.8 as planned. [[^composition-results]] gives the results with both limits</td></tr>
 <tr><td>The life decreases with the reduced stress</td><td>Meaning of $\strengthconstant$ and $\heatexponent$</td><td>Met by the fitted curves except at the few tests counted in the next table</td></tr>
 <tr><td>The constants of the simulation are exact</td><td>Probability [[:e7]]</td><td>Approximation. They are estimated from the same data</td></tr>
-<tr><td>The ratio is the same function of the observed and of the simulated data</td><td>Probability [[:e7]]</td><td>Approximation. The search for the largest likelihood begins at the drawn constants in the simulated data and at estimates in the observed data. The two ratios are the same function if both searches find the largest likelihood</td></tr>
-<tr><td>The programs find the largest likelihood and the smallest sum of squares</td><td>Both tests</td><td>Not proved. Several first values and a grid with a local search are used. The likelihood is that of an equation that is linear in the constants of the heats near their estimates</td></tr>
+<tr><td>The test quantity is the same function of the observed and of the simulated data</td><td>Probability [[:e7]]</td><td>By construction. The search begins at the same first values in all sets. Some of these were found with the observed data, so that the condition is not met exactly</td></tr>
+<tr><td>The programs find the largest likelihood and the smallest sum of squares</td><td>All tests of the descriptions</td><td>Not proved. Several first values and grids with a local search are used.</td></tr>
 <tr><td>Within a grade, the compositions are exchangeable with respect to a parameter without a relation</td><td>Declared associations of single parameters</td><td>Assumed. Compositions of one grade can still fall into groups, for example by producer</td></tr></tbody></table></div>
 <datatable file="heats-tables" name="extent"></datatable>
 <p class="note">Tests, heats and parameters of each evaluation as planned. The exact test is that with one value of each factor for all temperatures.</p>

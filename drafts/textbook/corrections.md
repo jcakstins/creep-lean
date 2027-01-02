@@ -248,6 +248,26 @@ The figure of the likelihood ratios showed 47 for both factors in Type 304. With
 
 The theorem on a strength that depends on temperature excluded a description with *m* and *q*, and the page excluded one with *k* as well. The theorem covers *k* now. Minor were 20 faults: terms of the curve and a criterion that were not named, numbers of heats and parameters that did not say which of them were evaluated, an exact test with other curves and other scatter that was not shown, statements without a label, and a graph whose largest values lay outside the axis.
 
+**Second review of the regression** (one referee, 16 statements). No theorem of Lean is wrong, and no calculated case contradicts a statement of which every condition of Lean is met. Eight statements had a fault in a condition, in a list of symbols or in a sentence beside them:
+
+| Place in `regression` | It said | True is |
+|---|---|---|
+| Parameters within the grades | The bound holds for a set N of parameters, and "not for each parameter by itself" | N is a set of examined parameters. With one examined parameter and 30 others one of them reaches p ≤ 0.05 in 65 % of the cases. For a single parameter of N the probability is not larger than for the set |
+| Limit from simulations | A value above the limit shows that a condition is not met | With all conditions met such a value has a probability of up to 1 %. It is evidence against the conditions |
+| Limit from simulations, list | *j* is the number of values that do not exceed the limit | It is the least such number over all cases |
+| Every list with *k* | Factor on the life at equal stress | At equal reduced stress and the reference temperature. The two are the same for *m* = *d* = 0 only |
+| Heats with different activation energies, list | *c* = *qz* | *c* = *k* + *qz* |
+| Statements that hold at one temperature | All except the last one | All except the one on a strength that depends on temperature, which was no longer the last one |
+| Constant exponent | Factors on time and on strength are separated by the curvature of the common curve | With several temperatures the term *uz*² contributes |
+| Table of assumptions | All tests of the descriptions assume that heats differ only by *k*, *m*, *q* and *d* | The values of strength and exponent do. The tests examine whether *k*, *m* and *q* are sufficient, and a strength ratio that depends on temperature is one of the possible reasons for a rejection |
+| Slope of one parameter alone | "Weighted covariances", without a formula, and *a* as the constant of the regression on *x* alone | The means are weighted too and the line has a constant, which decides the slope. *a* is the constant of the law with both parameters |
+
+In `two-heats`, 8 statements were reviewed again. The sentence that leads to Theorem 3 said that a constant exponent is the only case if the interval is at least as long as |ln *S*|. It has to be longer: for *f* = 3*x* + *x*² and *g* = *f* − 4 on 0 ≤ *x* ≤ 1 with ln *S* = 1 both descriptions hold, because the two curves have one stress in common only. The table for the use as a test and the introduction repeated Theorem 2 without the condition that the exponents are not zero.
+
+The same reader computed the tests again and found that values of the likelihood ratio, the limit for a factor on time and the level for the lives were wrong. These errors and the corrected results are listed in [`../exponent-statistics/corrections.md`](../exponent-statistics/corrections.md).
+
+A further reader compared every sentence of the chapter on heats with the final results and found sentences that left a condition out or gave a wrong reason, among them that composition predicts most of the strength of Type 304. They are listed in the same file.
+
 **Lists of symbols.** A referee compared the lists of the built pages with the equations and graphs above them and found 53 faults. No statement, proof or formula was concerned, but a list gave the meaning of another quantity or none. The page and the check made the lists separately, and the page had lost the letters that need no line. Examples:
 
 | Page | The list said | True is |
