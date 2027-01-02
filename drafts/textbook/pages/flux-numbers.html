@@ -1,4 +1,11 @@
 <!-- known: z -->
+<symbols page>
+norton | In anti-plane shear the constant of the law in shear. $\norton=0$ means no creep
+rate | In uniaxial tension
+sigma | In uniaxial tension
+disc | Here the radius of the disc in Table 1, and half the width of the body in Tables 2 and 3
+$g$ | exponent of the flux, $\flux\propto r^g$, between $r=10^{-5}$ and $10^{-3}$ | none
+</symbols>
 <p class="lead">The theorems of this chapter were also tested with numbers. Random fields test the statement with its conditions and nothing else. Finite element solutions show what the flux does in a crack that satisfies equilibrium and compatibility. Exact elastic fields without creep show what remains of the flux for $n\lt3$. This page gives the results and their errors.</p>
 
 <h2>Tests and their purpose</h2>
@@ -9,15 +16,9 @@
 <tr><td>Table 3: crack in the opening mode</td><td>The same in plane strain</td><td>The same for T3</td></tr>
 <tr><td>Table 4: fields without creep</td><td>1 to 6 of T3 with $\norton=0$</td><td>Is $n\ge3$ needed in T3?</td></tr>
 </tbody></table>
-<symbols>
-norton | In anti-plane shear the constant of the law in shear. $\norton=0$ means no creep
-rate | In uniaxial tension
-sigma | In uniaxial tension
-</symbols>
+<symbols></symbols>
 <p>The numbers of the tables have no units, because the constants of the problem are set to 1. In anti-plane shear these are $G=\speed=\norton=1$, in the opening mode $E=\speed=\norton=1$. The cracks of Tables 2 and 3 are loaded through the edge of a square of half width $\disc$, on which the displacement of the elastic field with $K=1$ is prescribed.</p>
-<symbols>
-disc | Here the radius of the disc in Table 1, and half the width of the body in Tables 2 and 3
-</symbols>
+<symbols></symbols>
 
 <h2>Random fields</h2>
 <p>The stress is $\shear=r^{-\singularity}f(\azimuth)$ with a smooth random function $|f|\lt1$ that has different values on the two crack faces. The power $\singularity=0.97\cdot2/(n+1)$ is close to the largest that condition 3 allows. The creep strain is integrated along each line, with a random value at the entry. Eight fields were computed for each exponent. The flux can have either sign. The graph and Table 1 give the largest size $|\flux(r)|$ among the eight fields.</p>
@@ -48,7 +49,6 @@ $f(\azimuth)$ | angular function of the random field | none
 <symbols>
 r | In Tables 2 and 3 half width of the square through which the flux is computed
 flux | In Tables 2 and 3 it passes through a square. The unit in the tables is $K^2/G$ in anti-plane shear and $K^2/E$ in the opening mode
-$g$ | exponent of the flux, $\flux\propto r^g$, between $r=10^{-5}$ and $10^{-3}$ | none
 </symbols>
 <h3>Exponent 3</h3>
 <figure data-figure="inverse-flux"></figure>

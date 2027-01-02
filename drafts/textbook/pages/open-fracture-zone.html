@@ -1,4 +1,9 @@
 <!-- known: d i j -->
+<symbols page>
+$\varGamma$ | energy that the separation needs, per area of new crack | MJ/m²
+$r_0$ | radius of the fracture zone | m
+$\delta_0,\ \sigma_0,\ N$ | constants of the rate law of the strip, all above zero | m/h, MPa, none
+</symbols>
 <status kind="open"></status>
 <p class="lead">Which energy and which length control the separation of the material at the tip of a growing creep crack, if the energy flux into the tip vanishes for $n\ge3$?</p>
 
@@ -16,10 +21,8 @@
 <eq id="e3">\speed = \norton\,E\left(\frac{\varGamma\,E}{B_n}\right)^{\frac{n-1}{2}} r_0^{-\frac{n-3}{2}}</eq>
 <symbols>
 $B_n$ | number that depends on $n$ and Poisson's ratio, $B_n\gt0$ | none
-$\varGamma$ | energy that the separation needs, per area of new crack | MJ/m²
-$r_0$ | radius of the fracture zone | m
 $r_1$ | reference radius inside the field | m
-$\flux(r_1)$ | energy flux at the reference radius | MJ/m²
+flux | $\flux(r_1)$ is that at the reference radius $r_1$
 </symbols>
 <status kind="proved" by="OpenNotes.fluxScaling OpenNotes.smallestZone OpenNotes.oneSpeed">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
 <lean name="OpenNotes.fluxScaling"></lean>
@@ -45,7 +48,6 @@ For $N\le n+1$ a strip of unlimited length would open without limit ahead of the
 <symbols>
 $\delta,\ \dot\delta$ | opening of the strip and its rate | m, m/h
 $\sigma_y$ | traction across the strip | MPa
-$\delta_0,\ \sigma_0,\ N$ | constants of the rate law of the strip, all above zero | m/h, MPa, none
 $\delta_{\mathrm c}$ | opening at rupture | m
 $X$ | distance from which the opening is collected, $X\gt0$ | m
 </symbols>
@@ -54,6 +56,9 @@ $X$ | distance from which the opening is collected, $X\gt0$ | m
 
 <h3>Opening of the strip</h3>
 <figure data-figure="strip-ahead"></figure>
+<symbols>
+$L$ | length of the strip | m
+</symbols>
 
 <h2>Investigation and decision</h2>
 <h3>Theory</h3>
@@ -77,6 +82,9 @@ $s$ | distance from the tip, variable of integration | m
 <li><b>Decision.</b> For $n=10$ the two powers of the rate are $-1.11$ and $-0.91$ and are difficult to distinguish. The size differs more: by [[:e6]] the rate at a given distance depends on the speed alone, and in the field of a stationary crack on $\Cstar$. If [[:e6]] is found at distances above one grain, separation is controlled inside the field of the growing crack, and a law of the zone with a rate is necessary. If the field of $\Cstar$ extends to the grain at the tip, the field of the growing crack lies inside the fracture zone and does not control the growth in this steel.</li></ul>
 <h3>Comparison of the two fields</h3>
 <figure data-figure="two-creep-rates"></figure>
+<symbols>
+$r_{\mathrm e}$ | distance at which both rates of the graph are equal at the reference speed | m
+</symbols>
 
 <h2>Literature</h2>
 <p>The speed of a crack with a fracture zone was calculated by [[@elmukashfi-2017 elmukashfi-2021()]] for power-law creep and by [[@landis-2000()]] for a rate-dependent plastic material with a yield stress. [[@hart-1980()]] treated the speed of slow crack growth, and [[@mccartney-1982()]] its energy. None of the sources read states a proof that the flux vanishes, or the consequence [[:e3]].</p>

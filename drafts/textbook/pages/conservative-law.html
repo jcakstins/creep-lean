@@ -1,14 +1,19 @@
 <!-- known: d -->
+<symbols page>
+ductility | Here at the present creep rate and stress
+E | For a multiaxial stress state the equivalent modulus
+$u$ | time multiplied by the creep coefficient | 1/MPa$^n$
+$S(u)$ | stress of the dwell as a function of $u$. It does not depend on $\norton$ | MPa
+$\ductilityfactor'$ | factor of the second ductility | h$^{\ductilityrate'}$ MPa$^{\ductilitystress'}$
+$\ductilityrate',\ \ductilitystress'$ | exponents of the second ductility | none
+</symbols>
 <p class="lead">The creep rate of a steel scatters from cast to cast. An assessment of a dwell takes one end of the scatter band and needs to know which one gives the greater damage. For Norton creep without a primary stress this page proves that the answer depends on how the ductility depends on the creep rate and the stress, that tests on one cast cannot decide it, and that a constant part of the mean stress can change it.</p>
 
 <h2>Gain and loss</h2>
 <p>A dwell with the length $\dwelltime$ starts at the stress $\startstress$ and ends at $\finalstress$. The creep law is Norton creep $\rate=\norton\sigma^n$, the follow-up factor $\followup$ is constant, there is no primary stress, and the ductility is the power law</p>
 <eq id="e1">\ductility=\ductilityfactor\;(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
 <p>The scatter of the creep rate is expressed by the creep coefficient $\norton$ alone. All other quantities are the same for the whole band. The damage rate is $\damagerate=\rate/\ductility$, and the damage $\dwelldamage$ of the dwell is its integral over the time ([[^damage-maximum]]).</p>
-<symbols>
-ductility | Here at the present creep rate and stress
-E | For a multiaxial stress state the equivalent modulus
-</symbols>
+<symbols></symbols>
 <div class="statement" id="sensitivity"><h3>Theorem: derivative with respect to the creep coefficient</h3><status kind="proved" by="Part1.nortonSmdeDamage_hasDerivAt_A"></status>
 <p>Let $n\gt1$, let $E$, $\norton$, $\startstress$, $\ductilityfactor$ and the constant $\followup$ be positive, $\dwelltime\ge0$, and let [[:e1]] hold without shelves and without a primary stress. Then</p>
 <eq id="e2">\norton\,\frac{\pd\dwelldamage}{\pd\norton}=\dwelltime\,\damagerate(\finalstress)-\ductilityrate\,\dwelldamage</eq>
@@ -19,10 +24,7 @@ E | For a multiaxial stress state the equivalent modulus
 <li><h4>Damage in the new variable</h4><p>The damage rate is $\norton^{1-\ductilityrate}\sigma^{\,\damagerateexponent}/\ductilityfactor$ with $\damagerateexponent=n(1-\ductilityrate)+\ductilitystress$. With $\dd t=\dd u/\norton$</p><eq id="e3">\dwelldamage=\frac{\norton^{-\ductilityrate}}{\ductilityfactor}\int_0^{\norton\dwelltime}S(u)^{\,\damagerateexponent}\,\dd u</eq></li>
 <li><h4>Product rule</h4><p>The derivative of the factor in front gives $-\ductilityrate\dwelldamage/\norton$. The derivative of the upper limit gives</p><eq>\frac{\norton^{-\ductilityrate}}{\ductilityfactor}\,\dwelltime\,S(\norton\dwelltime)^{\,\damagerateexponent}=\frac{\dwelltime\,\damagerate(\finalstress)}{\norton}</eq><p>because $S$ is continuous and $S(\norton\dwelltime)=\finalstress$. The sum times $\norton$ is [[:e2]].</p></li>
 </ol>
-<symbols>
-$u$ | time multiplied by the creep coefficient | 1/MPa$^n$
-$S(u)$ | stress of the dwell as a function of $u$. It does not depend on $\norton$ | MPa
-</symbols>
+<symbols></symbols>
 <lean name="Part1.nortonSmdeDamage_hasDerivAt_A"></lean>
 <details class="more"><summary>Definitions in Lean: ductility and damage</summary>
 <lean name="Part1.smde"></lean>
@@ -87,10 +89,7 @@ $k$ | factor of the creep rate, the same at all stresses | none
 <p>Let the conditions of the derivative hold for two ductilities of the form [[:e1]], one with $\ductilityfactor$, $\ductilityrate$, $\ductilitystress$ and one with $\ductilityfactor'$, $\ductilityrate'$, $\ductilitystress'$. If</p>
 <eq id="e4">\begin{aligned}\ductilitystress-n\,\ductilityrate&=\ductilitystress'-n\,\ductilityrate',\\ \ductilityfactor\,\norton^{\ductilityrate}&=\ductilityfactor'\,\norton^{\ductilityrate'}\end{aligned}</eq>
 <p>both give the same damage for every $\startstress$, $\followup$ and $\dwelltime$.</p></div>
-<symbols>
-$\ductilityfactor'$ | factor of the second ductility | h$^{\ductilityrate'}$ MPa$^{\ductilitystress'}$
-$\ductilityrate',\ \ductilitystress'$ | exponents of the second ductility | none
-</symbols>
+<symbols></symbols>
 <ol class="proof">
 <li><h4>Ductility along the dwell</h4><p>Under Norton creep with one $\norton$ the ductility is a function of the stress alone:</p><eq>\ductility=\ductilityfactor\,\norton^{\ductilityrate}\,\sigma^{\,n\ductilityrate-\ductilitystress}</eq></li>
 <li><h4>Equal functions</h4><p>By [[:e4]] this function is the same for both models at every stress. The stress history does not depend on the ductility. The damage is therefore the same.</p></li>
@@ -139,6 +138,7 @@ $z$ | stress divided by the stress at the start, as the variable of integration 
 $C$ | factor of the damage without $\norton$: $\followup\startstress^{\,\damagepower}/(E\,\ductilityfactor)$ | (1/(h MPa$^n$))$^{\ductilityrate}$
 $J(\relaxationratio)$ | integral over the relative stress | none
 $g$ | function with the sign of the derivative of the damage with respect to $\norton$ | none
+$g'$ | derivative of $g$ | none
 $M$ | any positive number | MPa$^{\damagerateexponent}$
 </symbols>
 <lean name="Part1.nortonConstrainedDamage_strictMono_A"></lean>

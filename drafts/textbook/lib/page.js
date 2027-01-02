@@ -1,6 +1,6 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references"), { LIST: SYMBOLS, GREEK, printed } = require("./symbols"), { nomenclature } = require("./nomenclature");
+const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references"), { LIST: SYMBOLS, GREEK, printed } = require("./symbols");
 
 const SIGNS = { "\\dd": "\\mathrm{d}", "\\pd": "\\partial" }; // operators. The quantities stand in symbols.json
 const UNITS = "%|MPa|GPa|h\\b|K\\b|°C|kJ|mm\\b|m\\b|nm\\b|years?\\b";
@@ -42,8 +42,10 @@ function leanBlock(model, name, shown) {
   return `<details class="more" id="lean-${escape(name)}"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${escape(name)}</code></summary><pre>${escape(`${doc && `/-- ${doc} -/\n`}${statement}`)}</pre><p class="note">${notes.filter(Boolean).join(" ")}</p></details>`;
 }
 
-/** One list of lib/nomenclature.js. What the section has explained above is named in one line. */
+/** One list of lib/nomenclature.js. What the section has explained above is named in one line. A list with nothing to show, such as one that
+ * only defines the quantities of the page, prints nothing. */
 function symbolList({ groups, again }) {
+  if (!groups.length && !again.length) return "";
   const unit = (u) => (!u ? "" : u === "none" ? " (no dimension)" : ` [${u}]`);
   const item = ({ symbol, meaning, unit: u }) => `<dt>$${symbol}$</dt><dd>${meaning}${unit(u)}</dd>`;
   const items = (lines) => `<dl${lines.length > 5 ? ' class="wide"' : ""}>${lines.map(item).join("")}</dl>`;
@@ -51,21 +53,6 @@ function symbolList({ groups, again }) {
   const before = again.length ? `<p class="again">Explained above in this section: ${signs}</p>` : "";
   return `<div class="symbols">${groups.map(({ title, lines }) => `<p>${title}</p>${items(lines)}`).join("")}${before}</div>`;
 }
-
-const NUMBER = /^[\s(±−+<>≤≥-]*\$?[\d.]/;
-
-/** A table of data/<file>.json: {"tables": {name: {head: […], rows: [[…]], text: true}}}. A program writes it, so that no number is typed.
- * A column with numbers is set to the right. With `text` the rows are set below each other on a phone. */
-function dataTable(model, file, name) {
-  const table = JSON.parse(model.read(`data/${file}.json`)).tables?.[name];
-  if (!table) throw new Error(`no table ${name} in data/${file}.json`);
-  const numbers = table.head.map((_, i) => !table.text && table.rows.some((r) => NUMBER.test(r[i])));
-  const row = (cells, tag) => `<tr>${cells.map((c, i) => `<${tag}${numbers[i] ? ' class="n"' : ""}>${c}</${tag}>`).join("")}</tr>`;
-  return `<div class="scroll"><table${table.text ? ' class="stack"' : ""}><thead>${row(table.head, "th")}</thead><tbody>\n${table.rows.map((r) => row(r, "td")).join("\n")}\n</tbody></table></div>`;
-}
-
-/** The source of a page with the tables of data/ in their places. */
-const withTables = (model, source) => source.replace(/<datatable file="([^"]+)" name="([^"]+)"\s*>\s*<\/datatable>/g, (_, file, name) => dataTable(model, file, name));
 
 /** The list of the sections of a chapter, with one line on each. */
 const sectionList = (chapter) =>
@@ -137,11 +124,8 @@ function labelsAreUnderstood(s, labels) {
 function render(model, slug, repository) {
   const kept = [], keep = (html) => `\u0001${kept.push(html) - 1}\u0002`;
   const { book, symbols } = model, page = model.bySlug[slug], formula = formulaPrinter(symbols);
-  let s = visible(model.source(slug));
-  const labels = proofLabels(s).length;
-
-  const { text, lists } = nomenclature(withTables(model, s), symbols, model.graphWords);
-  s = text.replace(SYMBOLS, () => symbolList(lists.shift())).replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
+  const labels = proofLabels(visible(model.source(slug))).length, { text, lists } = model.symbolsOf(slug), left = [...lists];
+  let s = text.replace(SYMBOLS, () => symbolList(left.shift())).replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
   s = s.replace(LIST, () => referenceList(model, slug)).replace(ALL, () => bibliography(model));
   s = model.linkReferences(s, slug);
   labelsAreUnderstood(s, labels);
@@ -222,4 +206,4 @@ ${scripts.length ? `${[...libraries, ...scripts.map((f) => `graphs/${f}`)].map((
 </body></html>`;
 }
 
-module.exports = { withTables, render, navigation, document };
+module.exports = { render, navigation, document };

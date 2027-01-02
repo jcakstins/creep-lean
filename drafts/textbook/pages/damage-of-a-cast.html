@@ -1,4 +1,10 @@
 <!-- known: d i -->
+<symbols page>
+ductility | That of the reference material. It may depend on the stress and on the creep strain
+$\referencedamage_{\liferatio,\ductilityratio}$ | damage at the same point of the component if it is made of a cast with the ratios $\liferatio$ and $\ductilityratio$ | none
+$e$ | creep rate of the cast over that of the reference material in the same state, $\ductilityratio/\liferatio$ | none
+$\lifeweight_*$ | weight of life with the least scatter | none
+</symbols>
 <p class="lead">This page derives the damage of a component that is made of any cast from one calculation with a reference material. For points at which the mean damage rate does not increase with time, it then bounds the ratio of the damage of two casts, and the scatter of the damage of many casts, by the scatter of their creep tests.</p>
 
 <h2>Model</h2>
@@ -21,9 +27,7 @@ $v,\ L$ | minimum creep rate and life of the cast at the same stress | 1/h, h
 <h3>Damage at a point</h3>
 <p>At a point of the component that is made of the reference material the damage at the time $\finaltime$ is the integral of the equivalent creep rate divided by the ductility:</p>
 <eq id="damage">\referencedamage(\finaltime)=\int_0^{\finaltime}\frac{\equivalentrate}{\ductility}\,\dd t</eq>
-<symbols>
-ductility | That of the reference material. It may depend on the stress and on the creep strain
-</symbols>
+<symbols></symbols>
 <p>If the creep rate is the minimum creep rate at the current stress and the ductility is $\referencerate\referencelife$ at this stress, the integrand is $1/\referencelife(\sigma)$. Equation [[:damage]] is then the life-fraction rule ([[@robinson-1952]]).</p>
 
 <h2>One calculation for all casts</h2>
@@ -34,9 +38,7 @@ ductility | That of the reference material. It may depend on the stress and on t
 <eq id="cast">\referencedamage_{\liferatio,\ductilityratio}(\finaltime)=\frac1{\ductilityratio}\,\referencedamage\!\left(\frac{\ductilityratio}{\liferatio}\,\finaltime\right)</eq>
 <p>In a test at constant stress, in which creep rate and ductility do not change with time, the life of the cast is $\liferatio$ times that of the reference material.</p>
 </div>
-<symbols>
-$\referencedamage_{\liferatio,\ductilityratio}$ | damage at the same point of the component if it is made of a cast with the ratios $\liferatio$ and $\ductilityratio$ | none
-</symbols>
+<symbols></symbols>
 <figure data-figure="casts-scaling"></figure>
 <symbols>
 tred | Here the time considered in the graph
@@ -54,7 +56,6 @@ tred | Here the time considered in the graph
 <p>The life is ductility over creep rate. For the cast it is $\ductilityratio\,\referencerate\referencelife/(e\,\referencerate)=\liferatio\,\referencelife$.</p></li>
 </ol>
 <symbols>
-$e$ | creep rate of the cast over that of the reference material in the same state, $\ductilityratio/\liferatio$ | none
 $s$ | time of the reference solution that belongs to the time $t$ of the cast | h
 </symbols>
 <lean name="Part9.damage_of_cast"></lean>
@@ -86,6 +87,7 @@ tred
 </div>
 <symbols>
 $\liferatio',\ \ductilityratio'$ | life ratio and ductility ratio of the second cast | none
+$\referencedamage_{\liferatio',\ductilityratio'}$ | damage at the same point of the component if it is made of the second cast | none
 </symbols>
 <figure data-figure="casts-two"></figure>
 <symbols></symbols>
@@ -159,7 +161,6 @@ $\operatorname{Var}$ | variance over the casts | none
 <symbols>
 $\gamma$ | factor of the power of time | $1/\mathrm h^{\lifeweight}$
 $\operatorname{Cov}$ | covariance over the casts | none
-$\lifeweight_*$ | weight of life with the least scatter | none
 </symbols>
 <p><b>Proof.</b> By [[:cast]] the logarithm of the damage is $\ln(\gamma\,\finaltime^{\lifeweight})-\lifeweight\ln\liferatio-(1-\lifeweight)\ln\ductilityratio$, and [[:power]] is the variance of this linear combination. It is quadratic in $\lifeweight$. Completion of the square gives a constant plus $\operatorname{Var}(\ln\liferatio-\ln\ductilityratio)\,(\lifeweight-\lifeweight_*)^2$.</p>
 <lean name="Part9.power_variance"></lean>

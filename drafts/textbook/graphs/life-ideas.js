@@ -299,7 +299,7 @@
     draw({ k, r }, g) {
       const { c, at, slope } = stepError(k, r), y = (x) => c(x) ** -Q, beside = 1.08, far = 1.62;
       const a = g.axes({
-        x: { from: 0, to: far, ticks: Book.ticks(0, 0.5, 1), label: "grown area [[$grownarea]]/[[$grownarea]]_{k}" },
+        x: { from: 0, to: far, ticks: Book.ticks(0, 0.5, 1), label: "grown area [[$grownarea]]/[[$grownarea]]_{[[$steps]]}" },
         y: { from: 0, to: 1.2, ticks: Book.ticks(0, 0.5, 1), label: "time per area ([[$Cstar]](0)/[[$Cstar]]([[$grownarea]]))^{[[$growthexponent]]}" },
       });
       slope.forEach((p, i) => {
@@ -670,7 +670,7 @@
       ["line", "blue", "blocks at the reference load, *λ* = 1"],
       ["line", "red", "blocks at the load factor *λ*_{2}"],
       ["dash", "soft", "constant reference load: the sum is 1 at [[$leasttime]]"],
-      ["dot", "ink", "the sum of [[:e10]] is 1. With steady creep in every block the cracks cannot have grown by [[$grownarea]]_{k} before this time"],
+      ["dot", "ink", "the sum of [[:e10]] is 1. With steady creep in every block the cracks cannot have grown by [[$grownarea]]_{[[$steps]]} before this time"],
       ["area", "soft", "pale blocks: after the least time"],
     ],
     values: ({ other, n }) => [[num(lifeRate(n)(other)), "life fraction per time at *λ*_{2}, relative to the reference load: *λ*_{2}^{([[$n]]+1)[[$growthexponent]]}"], [num(lifeSum({ long: LONG, other, rate: lifeRate(n) }).end), "least time over [[$leasttime]]"]],

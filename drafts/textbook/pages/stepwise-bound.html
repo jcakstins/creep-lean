@@ -1,17 +1,22 @@
 <!-- known: d i k -->
+<symbols page>
+grownarea | In a plate of the thickness 1 it is the new crack length
+$\creeppower_0$ | creep power at the start | MJ/h
+estimate | $\estimate_i$ belongs to the grown area $\grownarea_i$
+rate | In a uniaxial test
+sigma | In a uniaxial test
+$i$ | number of a step or of an area | none
+$\Delta\grownarea_i$ | grown area of step $i$ | m²
+$\delta_\grownarea$ | upper limit of the length of a step, in Lean <code>δ</code> | m²
+</symbols>
 <p class="lead">One step gives a weak bound if the crack tip parameter rises strongly during the growth. This page divides the growth into steps of area. It uses a lower estimate of the creep power at the start and an upper estimate at the end of each step. Under the conditions of Theorem 1, and if the slopes of the estimates are positive and do not fall, the sum over the steps is a lower bound of the time.</p>
 
 <h2>Situation</h2>
 <p>Cracks grow in a component in steady creep under a constant load. An assessor has calculated the creep power of the component for a few states with more crack area. For the later states the values are upper estimates, for the state at the start a lower one. The values are joined by straight steps.</p>
 <figure data-figure="step-calculator"></figure>
 <symbols>
-grownarea | In a plate of the thickness 1 it is the new crack length
-$\creeppower_0$ | creep power at the start | MJ/h
 $\Cstar_0$ | value of $\Cstar$ at the start | MJ/(m² h)
-estimate | $\estimate_i$ belongs to the grown area $\grownarea_i$
 $e$ | relative margin of the estimates in the graph | none
-rate | In a uniaxial test
-sigma | In a uniaxial test
 </symbols>
 <p>The second graph explains the sum. For one front of the length $\frontlength$ with the same $\Cstar$ at all points, the time per grown area is $1/(\growthfactor\,\frontlength\,(\Cstar)^\growthexponent)$, and the area below the line of $1/(\Cstar)^\growthexponent$ is in proportion to the time. The steps replace $\Cstar$ by the slopes $\slope_i$. A slope can be lower than $\Cstar$ at the end of its step. The sum is nevertheless a lower bound.</p>
 
@@ -29,7 +34,6 @@ sigma | In a uniaxial test
 <eq id="e1">\begin{aligned}\growthtime&\ge\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\grownarea_{i+1}-\grownarea_i}{\slope_i^{\,\growthexponent}},\\\slope_i&=\frac{\estimate_{i+1}-\estimate_i}{\grownarea_{i+1}-\grownarea_i}\end{aligned}</eq></div>
 <symbols>
 growthfactor | Here an upper value
-$i$ | number of a step or of an area | none
 </symbols>
 <p>With several cracks, different arrangements can have the same grown area $\grownarea_i$. $\estimate_i$ has to be an upper estimate for the arrangement that occurs. If it is not known, $\estimate_i$ has to cover all possible arrangements.</p>
 
@@ -74,7 +78,6 @@ $i$ | number of a step or of an area | none
 <symbols>
 $t_i$ | a time at which the grown area is $\grownarea_i$ | h
 $\delta$ | small interval of time | h
-$\Delta\grownarea_i$ | grown area of step $i$ | m²
 $\creeppower_i$ | true creep power at the time $t_i$ | MJ/h
 $\eta_i$ | error of the estimate: $\estimate_i-\creeppower_i$ | MJ/h
 $w_i$ | abbreviation for $\slope_i^{-(1+\growthexponent)}$ | (MJ/(m² h))$^{-(1+\growthexponent)}$
@@ -106,7 +109,7 @@ $w_i$ | abbreviation for $\slope_i^{-(1+\growthexponent)}$ | (MJ/(m² h))$^{-(1+
 <p>For $\growthexponent=0.85$ and $e=0.25$ the sum is 1.26 times the true time. All estimates are correct, but the result is no lower bound.</p>
 <symbols>
 $c$ | constant value of $\Cstar$ in this case | MJ/(m² h)
-$e$ | error of the middle estimate $\estimate_1$, relative to $c\,\grownarea_2$. In the first graph of this page $e$ is the relative margin of all estimates | none
+$e$ | error of the middle estimate $\estimate_1$, relative to $c\,\grownarea_2$ | none
 $y$ | any positive number | none
 </symbols>
 <lean name="CrackLifeNotes.falling_slopes"></lean>
@@ -119,8 +122,7 @@ $y$ | any positive number | none
 <eq id="e6">\begin{aligned}0&\le \growthtime-\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\Delta\grownarea_i}{\slope_i^{\,\growthexponent}}\\&\le\frac{\delta_\grownarea}{\growthfactor\,\frontlength}\left[\frac{1}{\Cstar(0)^{\growthexponent}}-\frac{1}{\Cstar(\grownarea_\steps)^{\growthexponent}}\right]\end{aligned}</eq>
 <p>Here $\growthtime$ is the time in which the grown area reaches $\grownarea_\steps$.</p></div>
 <symbols>
-$\delta_\grownarea$ | upper limit of the length of a step, in Lean <code>δ</code> | m²
-$\Cstar(\grownarea)$ | $\Cstar$ when the grown area is $\grownarea$ | MJ/(m² h)
+Cstar | $\Cstar(\grownarea)$ is that when the grown area is $\grownarea$
 </symbols>
 <ol class="proof">
 <li><h4>True time and slopes</h4>

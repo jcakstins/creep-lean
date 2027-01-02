@@ -1,3 +1,7 @@
+<symbols page>
+sigma | Here in the wall without the crack, at the place of the crack
+cracklength | Here the depth of a surface crack
+</symbols>
 <p class="lead">A surface crack in a component at high temperature grows slowly by creep. The stress that drives it changes: it relaxes in every hold and returns at the next start-up. The material can change as well, if the surface carries a brittle layer. This chapter shows that the two influences separate if the ductility and the driving length, which describes the geometry of the crack, depend on the depth only, and if the crack does not change the load that drives it. The load then enters through one number, the growth load. For a hold without a primary stress, with a constant follow-up factor and a stress that is at no time compressive, the chapter bounds the growth load without a creep law. It then treats the fracture of a wall with a cracked layer.</p>
 
 <h2>Surface crack in a creeping wall</h2>
@@ -9,10 +13,7 @@
 <li><b>End of life.</b> The remaining section, the <em>ligament</em>, yields, or the crack grows suddenly. This is <em>fracture</em>.</li>
 </ol>
 <figure data-figure="crack-model"></figure>
-<symbols>
-sigma | Here in the wall without the crack, at the place of the crack
-cracklength | Here the depth of a surface crack
-</symbols>
+<symbols></symbols>
 
 <h2>Growth by creep</h2>
 <h3>Crack tip parameter</h3><status kind="assumed">Assumption, with source: steady creep and a small fracture zone</status>
@@ -89,7 +90,7 @@ geometryfactor | Here of a crack with the actual depth $\cracklength$
 <symbols>
 $s$ | distance between neighbouring cracks | m
 $\zeta$ | creep rate as the variable of integration | 1/h
-$\sigma(\zeta)$ | stress at which the creep rate is $\zeta$: $(\zeta/\norton)^{1/n}$ | MPa
+sigma | Here in the wall without the crack, at the place of the crack. $\sigma(\zeta)=(\zeta/\norton)^{1/n}$ is the stress at which the creep rate is $\zeta$
 </symbols>
 
 <h2>Further results</h2>

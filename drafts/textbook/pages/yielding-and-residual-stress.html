@@ -1,25 +1,31 @@
 <!-- known: d i -->
+<symbols page>
+share | $\share_i$ belongs to the point $i$
+sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
+$v$ | any displacement that the supports admit | m
+varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
+compliance | $\compliance_i$ belongs to the point $i$
+backmodulus | Not negative and constant in time
+yieldsize | It may vary with time
+$\dot{\plasticstrain}$ | rate of the plastic strain | 1/h
+$\sigma_{\mathrm m}$ | uniform stress in equilibrium with the load: the mean stress | MPa
+$U_0$ | energy stored at the start per volume of the body: elastic energy and that of the hardening | MPa = MJ/m³
+$\sigma_*$ | stress that is chosen freely | MPa
+$\share_{\mathrm r}$ | share of the region in the volume of the body | none
+$\sigma_0$ | stress in the region at the start | MPa
+displacement | $\dot\displacement$ is its rate
+</symbols>
 <p class="lead">This page extends the bound on the damage to a material that also yields, and then treats two cases without a calculation in time. Under a steady load, any stress field that is in equilibrium and lies within the yield surface before hardening gives a bound. Under a stress that is in equilibrium without a load, such as a thermal or a residual stress, the energy stored at the start limits the creep.</p>
 
 <h2>Model</h2>
 <p>The structure is that of [[trial-solution]]. Each point $i$ has a positive share $\share_i$ of the volume. The compliance is symmetric, and the elastic energy of every stress that is not zero is positive. The inelastic strain is now the sum of the creep strain $\pointstrain$ and the plastic strain $\plasticstrain$. For every displacement $v$ that the supports admit:</p>
 <eq id="balance">\sum_i\share_i\,\sigma_i:\varepsilon_i(v)=\bandload(t)(v)</eq>
 <eq id="fit">\compliance_i\,\sigma_i+\pointstrain_i+\plasticstrain_i+\prescribed_i(t)=\varepsilon_i(\displacement)</eq>
-<symbols>
-share | $\share_i$ belongs to the point $i$
-sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
-$v$ | any displacement that the supports admit | m
-varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
-compliance | $\compliance_i$ belongs to the point $i$
-</symbols>
+<symbols></symbols>
 <p>The material yields by the criterion of von Mises with the kinematic hardening of Prager. Plastic flow moves the yield surface by the back stress $\backmodulus\plasticstrain$, and the effective stress is $\effectivestress=\sigma-\backmodulus\plasticstrain$. Let $\operatorname{dev}$ denote the deviator of a tensor and $\|\cdot\|$ its magnitude. At every point and time:</p>
 <eq id="flow">\begin{aligned}&\|\operatorname{dev}\effectivestress\|\le\yieldsize,\\&\|\dot{\plasticstrain}\|\,\operatorname{dev}\effectivestress=\|\operatorname{dev}\effectivestress\|\,\dot{\plasticstrain},\\&\dot{\plasticstrain}=0\ \text{ unless }\ \|\operatorname{dev}\effectivestress\|=\yieldsize\end{aligned}</eq>
 <p>The plastic flow does not change the volume. The second line states that it has the direction of the deviator of the effective stress.</p>
-<symbols>
-backmodulus | Not negative and constant in time
-yieldsize | It may vary with time
-$\dot{\plasticstrain}$ | rate of the plastic strain | 1/h
-</symbols>
+<symbols></symbols>
 <p>Plastic strains are continuous in time. A change of load that causes plastic flow is therefore applied over a finite time, however short. The creep rate lies in the band of [[trial-solution]].</p>
 
 <figure data-figure="band-loop"></figure>
@@ -74,6 +80,7 @@ regionweight | $\regionweight_i$ belongs to the point $i$
 damage | $\damage_i$ belongs to the point $i$ and the time $\finaltime$
 minductility | At the point $i$
 storedenergy | $\storedenergy(x)=\frac12\sum_i\share_i\,x_i:\compliance_i\,x_i$ for a stress field $x$
+$x$ | any stress field | MPa
 $\hat\rho$ | residual stress caused in the structure without load by the inelastic strain of the trial solution less that of the material at the time 0 | MPa
 </symbols>
 <ol class="proof">
@@ -117,6 +124,7 @@ n | Here the constant power of the stress in the creep law
 balancedstress | $\balancedstress_i$ belongs to the point $i$
 band | $\band_i$ is that of the point $i$
 $x,\ y$ | any stress and creep rate that the band contains as a pair, in [[:steadygap]] | MPa, 1/h
+sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor. $\dot\sigma$ is its rate, in MPa/h
 $\bar y$ | any creep rate $y$ as an equivalent value: $\sqrt{2/3}$ times its magnitude for a tensor, and $|y|$ for a single stress | 1/h
 </symbols>
 <ol class="proof">
@@ -135,7 +143,6 @@ $\bar y$ | any creep rate $y$ as an equivalent value: $\sqrt{2/3}$ times its mag
 <p>Let each point carry one stress, let the ductility be at least $\minductility$ at all points, let the shares add up to 1, and let the uniform stress $\sigma_{\mathrm m}\gt0$ be in equilibrium with the steady load. The prescribed strains are constant, and the material does not yield. Let the creep rate have the sign of the stress and the magnitude $\bandfactor\,\norton\,|\sigma|^n$ at most, with $n\ge1$. With $\trialfactor=\sigma_{\mathrm m}\minductility/n$ and $\balancedstress=\sigma_{\mathrm m}$ the gap is $\bandfactor\norton\sigma_{\mathrm m}^{\,n}\,\trialfactor/\minductility$, and the mean damage is at most</p>
 <eq id="steadyuniform">\finaltime\,\frac{\bandfactor\,\norton\,\sigma_{\mathrm m}^{\,n}}{\minductility}+\frac{n}{\sigma_{\mathrm m}\,\minductility}\,\storedenergy\bigl(\sigma(0)-\sigma_{\mathrm m}\bigr)</eq>
 <symbols>
-$\sigma_{\mathrm m}$ | uniform stress in equilibrium with the load: the mean stress | MPa
 norton | For the middle of the band
 </symbols>
 <p>Without an initial deviation this is the damage of the uniform stress at the highest creep rate, and parallel bars that start with the uniform stress and have the highest creep rate reach it. In the bound, a thermal or residual stress causes the second term only, and this term does not increase with the duration of the service. The bound is one for the whole damage. The damage that one material accumulates in addition because of a residual stress can exceed the second term.</p>
@@ -161,11 +168,8 @@ $z$ | magnitude of the stress divided by $\sigma_{\mathrm m}$ | none
 <eq id="e5">\frac{U_0}{\sigma_*\,\share_{\mathrm r}}+\finaltime\,\uppercurve(\sigma_*)</eq>
 </div>
 <symbols>
-$U_0$ | energy stored at the start per volume of the body: elastic energy and that of the hardening | MPa = MJ/m³
 mises | At a point
 uppercurve | For equivalent stress and equivalent creep rate
-$\sigma_*$ | stress that is chosen freely | MPa
-$\share_{\mathrm r}$ | share of the region in the volume of the body | none
 </symbols>
 <ol class="proof">
 <li><h4>Rate of the energy</h4>
@@ -193,7 +197,6 @@ $\share_{\mathrm r}$ | share of the region in the volume of the body | none
 <eq id="energybound">\pointstrain(t)\le\frac{\followup\,\sigma_0^2}{2\,E\,\sigma_*}+t\,\bandfactor\,\norton\,\sigma_*^n</eq>
 <symbols>
 followup | Of the region
-$\sigma_0$ | stress in the region at the start | MPa
 $l_1,\ l_2$ | length of the region and of the remainder of the bar | m
 $A_1,\ A_2$ | area of the region and of the remainder of the bar | m²
 tred | At the initial stress $\sigma_0$ of the region

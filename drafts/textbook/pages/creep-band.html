@@ -1,12 +1,14 @@
 <!-- known: d i -->
+<symbols page>
+norton | For the middle of the band
+n | Here the constant power of the stress
+</symbols>
 <p class="lead">The creep rate of a steel is known within a band and not as a single curve. This chapter asks how large the strain and the creep damage of a component can become for all materials within the band. A calculation with the highest creep rate does not answer the question in general. A single calculation with a creep rate that may be chosen freely gives a bound if its distance from the band is added.</p>
 
 <figure data-figure="band-cycle"></figure>
 <symbols>
 $f$ | factor of the creep rate in one calculation: $1/\bandfactor$, 1 or $\bandfactor$ | none
-norton | For the middle of the band
 sigma | In the graph also the stress from the load alone, in the definition of $\tred$
-n | Here the constant power of the stress
 tred | Here at the stress from the load alone, for the middle creep rate
 </symbols>
 
@@ -36,6 +38,9 @@ $x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
 </symbols>
 <p>A material in the band need not follow one curve. It may be near the upper curve at first and near the lower one later, if it hardens, and it may differ between two points of the component, for example between the weld and the pipe. The number of such materials is infinite. No finite number of calculations with single creep laws covers them, and a proof is needed.</p>
 <figure data-figure="band-path"></figure>
+<symbols>
+tred | Here at the stress at the start, for the middle creep rate
+</symbols>
 
 <h2>Usual treatment</h2>
 <table class="stack"><thead><tr><th>Method</th><th>Procedure</th><th>What it does not give</th></tr></thead><tbody>

@@ -1,16 +1,28 @@
 <!-- known: i j z -->
+<symbols page>
+r | Here the radius of a circle around the tip
+$\sigma_{xx},\ \sigma_{yy},\ \sigma_{xy},\ \sigma_{zz}$ | stresses | MPa
+$a$ | half width of the square around the tip on which the point $(\ahead,\across)$ lies, $a=\max(\lvert \ahead\rvert,\lvert \across\rvert)$ | m
+$\psi$ | force function: vertical force per thickness that crosses a cut from the crack face to the point | MPa m
+envelope | $\envelope(a)$ is that at the distance $a$, condition 3 of T3
+$\pd_x,\ \pd_y$ | partial derivatives with respect to $\ahead$ and $\across$ | 1/m
+$s$ | square of the relative radius, $s=\pointdistance^2/r^2$ | none
+$\omega$ | rotation of the material element in the plane | rad
+$\mathcal D$ | part of the weighted flux that contains the rotation. A divergence | MPa/m
+$\mathcal S$ | part of the weighted flux that contains strains only | MPa/m
+$P_x,\ P_y$ | vector field of which $\mathcal D$ is the divergence | MPa
+displacement | $\displacement_x$ and $\displacement_y$ are those in the directions $\ahead$ and $\across$
+varepsilon | $\varepsilon_{ij}$ are the components. The indices $i$, $j$ stand for $\ahead$, $\across$, and for $z$ where the component exists
+elasticstrain | $\elasticstrain_{ij}$ are the components
+strain | $\strain_{ij}$ are the components
+fluxvector | $\fluxvector_x$ and $\fluxvector_y$ are the components
+</symbols>
 <p class="lead">This page proves theorem T3 for loading in the plane, which includes the opening mode. The energy flux then contains the rotation of the material, and the strains at a point do not bound the rotation there. A force function and an average over circles remove it. What remains is an estimate as in anti-plane shear. The result is a statement on the mean of the flux, and on every limit that the flux can have, finite or infinite.</p>
 
 <h2>Situation</h2>
 <p>A crack grows at the steady speed $\speed$ on the line $\across=0$, $\ahead\lt0$ towards positive $\ahead$. The coordinates move with the tip. The displacements lie in the plane. The stresses are $\sigma_{xx}$, $\sigma_{yy}$, $\sigma_{xy}$ and the stress $\sigma_{zz}$ along the crack front. Plane strain and plane stress are both covered, because the theorem requires of $\sigma_{zz}$ no more than a bound of its size.</p>
 <figure data-figure="ring-path"></figure>
-<symbols>
-r | Here the radius of a circle around the tip
-$\sigma_{xx},\ \sigma_{yy},\ \sigma_{xy},\ \sigma_{zz}$ | stresses | MPa
-$a$ | half width of the square around the tip on which the point $(\ahead,\across)$ lies, $a=\max(\lvert \ahead\rvert,\lvert \across\rvert)$ | m
-$\psi$ | force function: vertical force per thickness that crosses a cut from the crack face to the point | MPa m
-envelope | $\envelope(a)$ is that at the distance $a$, condition 3 below
-</symbols>
+<symbols></symbols>
 
 <h2>Definitions</h2>
 <h3>Strain and creep law</h3>
@@ -20,11 +32,6 @@ envelope | $\envelope(a)$ is that at the distance $a$, condition 3 below
 <p>$\elasticstrain_{yy}$ and $\elasticstrain_{zz}$ follow from the first formula by exchange of the directions. The creep law is the Norton law with the von Mises stress. In the moving coordinates it reads</p>
 <eq id="e3">\begin{aligned}\pd_x\strain_{ij}&=-\frac{3\norton}{2\speed}\,\mises^{\,n-1}\,\devstress\\ \devstress&=\sigma_{ij}-\tfrac13(\sigma_{xx}+\sigma_{yy}+\sigma_{zz})\,\kronecker_{ij}\\ \mises^2&=\tfrac12(\sigma_{xx}-\sigma_{yy})^2+\tfrac12(\sigma_{yy}-\sigma_{zz})^2\\&\quad+\tfrac12(\sigma_{zz}-\sigma_{xx})^2+3\sigma_{xy}^2\end{aligned}</eq>
 <symbols>
-displacement | $\displacement_x$ and $\displacement_y$ are those in the directions $\ahead$ and $\across$
-$\pd_x,\ \pd_y$ | partial derivatives with respect to $\ahead$ and $\across$ | 1/m
-varepsilon | $\varepsilon_{ij}$ are the components. The indices $i$, $j$ stand for $\ahead$, $\across$, and for $z$ where the component exists
-elasticstrain | $\elasticstrain_{ij}$ are the components
-strain | $\strain_{ij}$ are the components
 sigma | In uniaxial tension
 rate | In uniaxial tension
 </symbols>
@@ -32,9 +39,7 @@ rate | In uniaxial tension
 <h3>Energy flux</h3>
 <p>The energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack, is the elastic energy that the material carries plus the work of the tractions (<a href="crack-tip-energy.html#eq-e1">chapter page</a>):</p>
 <eq id="e4">\begin{aligned}\flux(r)&=\int_{-\pi}^{\pi}\big(\fluxvector_x\cos\azimuth+\fluxvector_y\sin\azimuth\big)\,r\,\dd\azimuth\\ \fluxvector_x&=\energydensity-\sigma_{xx}\,\pd_x\displacement_x-\sigma_{xy}\,\pd_x\displacement_y\\ \fluxvector_y&=-\sigma_{xy}\,\pd_x\displacement_x-\sigma_{yy}\,\pd_x\displacement_y\end{aligned}</eq>
-<symbols>
-fluxvector | $\fluxvector_x$ and $\fluxvector_y$ are the components
-</symbols>
+<symbols></symbols>
 
 <h3>Mean flux</h3>
 <p>The mean of the flux over the circles between $r/2$ and $r$ is taken with a smooth weight $\ringweight$:</p>
@@ -48,7 +53,6 @@ pointdistance | Also the radius of a circle in the ring
 <eq>\ringweight(s)=c_\ringweight\Big[\max\Big(\big(s-\tfrac14\big)(1-s),\,0\Big)\Big]^3</eq>
 <symbols>
 $c_\ringweight$ | constant, $c_\ringweight=140\,(4/3)^7=1048.8$, which makes the total weight 1 | none
-$s$ | square of the relative radius, $s=\pointdistance^2/r^2$ | none
 </symbols>
 <p>It is admissible with $\weightbound =c_\ringweight$, nowhere negative, has the total 1, and the mean value of $s$ is $\int_0^1s\,\ringweight\,\dd s=\frac58$. <status kind="proved" by="CrackTipNotes.cubic_weight CrackTipNotes.cubic_moments">Proved: these properties of the weight</status></p>
 <lean name="CrackTipNotes.cubic_weight"></lean>
@@ -57,9 +61,7 @@ $s$ | square of the relative radius, $s=\pointdistance^2/r^2$ | none
 <h2>Obstacle</h2>
 <p>The flux [[:e4]] contains $\pd_x\displacement_y$. This derivative is strain plus rotation:</p>
 <eq id="e6">\begin{aligned}\pd_x\displacement_y&=\varepsilon_{xy}+\omega\\ \omega&=\tfrac12\big(\pd_x\displacement_y-\pd_y\displacement_x\big)\end{aligned}</eq>
-<symbols>
-$\omega$ | rotation of the material element in the plane | rad
-</symbols>
+<symbols></symbols>
 <p>The stress and the creep law give bounds for the strains. They give none for the rotation at the same point: a rigid rotation $\displacement=(-\omega \across,\,\omega \ahead)$ has no strain, whatever the number $\omega$ is. In anti-plane shear this obstacle is absent, because the flux there contains a strain only. The proof below does not estimate $\omega$. It shows that the rotation contributes nothing to the mean.</p>
 <p><status kind="proved" by="CrackTipNotes.rigid_rotation">Proved: no strain, and the rotation $\omega$, for the displacement $(-\omega \across,\,\omega \ahead)$</status></p>
 <lean name="CrackTipNotes.rigid_rotation"></lean>
@@ -134,6 +136,7 @@ r | $r_1$ and $r_2$ are the radii of two circles around the tip
 <eq>\begin{aligned}&\psi(\ahead,\across)-\psi(\ahead,-\across)\\&=\psi(h,\across)-\psi(h,-\across)\\&\quad+\int_h^\ahead\big[\sigma_{yy}(s',\across)-\sigma_{yy}(s',-\across)\big]\dd s'\end{aligned}</eq>
 <p>For $\across\to0$ the integral tends to zero by condition 5. For $|\across|\lt h$ the first difference is at most $8h\envelope(h)$ by [[:e10]]. By [[:e7]], $h\envelope(h)\le\epsilon h^{1-\limitpower}$, which is as small as desired for small $h$. So the jump is zero. This is the statement that no concentrated force acts on the tip itself. It uses the finite dissipation.</p>
 <symbols>
+$s_{xx},\ s_{xy}$ | components of the deviatoric stress $\devstress$ | MPa
 $\psi_0$ | force function before the constant is fixed | MPa m
 $\psi_{\mathrm f}$ | limit of $\psi_0$ on the crack face | MPa m
 $s'$ | position along the $\ahead$ direction, variable of integration | m
@@ -177,6 +180,10 @@ $h$ | position on the line ahead, close to the tip | m
 <eq id="e17">\begin{aligned}&\int_{|\across|\gt h}\mathcal D\,\areaelement\\&=-\int_{-r}^{r}\big[P_y(\ahead,h)-P_y(\ahead,-h)\big]\,\dd \ahead\end{aligned}</eq>
 <p>For $h\to0$ the bracket tends to zero at every $\ahead\ne0$. On the faces this holds because $\psi\to0$ and $\sigma_{yy}\to0$ while the displacements are bounded. Ahead of the tip $\psi$, $\sigma_{yy}$ and $\displacement_y$ do not jump, and the factors of $\displacement_x$ vanish on the line. The bracket is bounded, so that the integral on the right tends to zero. The left side tends to the integral over the whole ring.</p>
 <figure data-figure="cut-ring"></figure>
+<symbols>
+$h$ | half the height of the cut around the line of the crack | m
+$D$ | $\mathcal D$, the part of the integrand that contains the rotation | MPa/m
+</symbols>
 <details class="more"><summary>Bounds for the limit, and existence of the integrals</summary>
 <p>Let $b$ be the bound of $|\displacement_x|$ and $|\displacement_y|$ outside the circle of radius $r/2$ (condition 6), and $\hat \envelope=\envelope(r/4)$. By step 6 below, $|w_x|,|w_y|\le2\weightbound /r$ and $|w_{xx}|,|w_{xy}|,|w_{yy}|\le6\weightbound /r^2$.</p>
 <p><b>Faces.</b> For $\ahead\lt0$</p>
@@ -188,7 +195,7 @@ $h$ | position on the line ahead, close to the tip | m
 <p><b>Existence.</b> $\mathcal S$ is measurable and by [[:e18]] below at most a function with a finite integral. $w_x\fluxvector_x+w_y\fluxvector_y$ contains strains, which are bounded in the same way, and the term $(w_x\sigma_{xy}+w_y\sigma_{yy})\,\pd_x\displacement_y$, a bounded function times one that is integrable by condition 6. So $\mathcal D$, the difference of both, is integrable.</p>
 <symbols>
 $b$ | bound of the displacements outside the circle of radius $r/2$ | m
-$[g]$ | difference of a quantity $g$ between the points $(\ahead,\across)$ and $(\ahead,-\across)$ | unit of $g$
+$g,\ [g]$ | any quantity of the proof, and its difference between the points $(\ahead,\across)$ and $(\ahead,-\across)$ | unit of $g$
 </symbols></details>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.integral_rotPart"><code>integral_rotPart</code></a> for the claim, <a href="#lean-GrowingCrack.potential_face"><code>potential_face</code></a> and <a href="#lean-GrowingCrack.potential_ahead"><code>potential_ahead</code></a> for the two bounds of $P_y$, <a href="#lean-GrowingCrack.mean_flux_le"><code>mean_flux_le</code></a> for the existence of the integrals</p></li>
 
@@ -226,9 +233,6 @@ $\varepsilon_{\mathrm b}$ | bound of the strains in the ring, $\varepsilon_{\mat
 $\epsilon$ | positive number that can be chosen as small as desired. Not a strain | none
 $w_x,\ w_y$ | weight times the vector from the tip to the point, equation [[:e11]] | 1/m
 $w_{xx},\ w_{xy},\ w_{yy}$ | derivatives of $w_x$ and $w_y$ | 1/m²
-$\mathcal D$ | part of the weighted flux that contains the rotation. A divergence | MPa/m
-$\mathcal S$ | part of the weighted flux that contains strains only | MPa/m
-$P_x,\ P_y$ | vector field of which $\mathcal D$ is the divergence | MPa
 $\hat \envelope$ | bound of the stress in the ring, $\hat \envelope=\envelope(r/4)$ | MPa
 $C_r$ | bounded part of the strain in the ring, $C_r=c_E\hat \envelope+\boundedstrain$ | none
 $c_E$ | elastic compliance, $c_E=(1+2\lvert \nu\rvert)/E$ | 1/MPa

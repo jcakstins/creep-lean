@@ -1,4 +1,12 @@
 <!-- known: i j z -->
+<symbols page>
+$s$ | variable of integration, $\pointdistance^2/r^2$ | none
+displacement | $\displacement_x$ and $\displacement_y$ are those in the direction of growth and across the crack
+fluxvector | $\fluxvector_x$ and $\fluxvector_y$ are its components in the direction of growth and across the crack
+$\sigma_{xx},\ \sigma_{yy},\ \sigma_{zz},\ \sigma_{xy}$ | normal stresses in the direction of growth, across the crack and along the crack front, and shear stress in the plane | MPa
+strain | $\strain_{xx}$, $\strain_{yy}$ and $\strain_{zz}$ are the normal creep strains in the direction of growth, across the crack and along the crack front, and $\strain_{xy}$ is the shear strain in the plane
+r | $r_1$ and $r_2$ are the radii of two circles around the tip
+</symbols>
 <p class="lead">Theorem T3 of <a href="opening-mode-proof.html#statement">[[^opening-mode-proof]]</a> states for loading in the plane that a mean of the energy flux vanishes at the tip if the stress exponent is at least 3. This page shows what a bound of the mean says about the flux itself, when the flux does not increase towards the tip, and why the exponent is restricted. It contains an example that satisfies all conditions. The numbers of the conditions and the letters (a) to (c) are those of T3.</p>
 
 <h2>Quantities of the theorem</h2>
@@ -19,13 +27,16 @@
 </ul>
 <p class="note">Theorems: <a href="#lean-CrackTipNotes.ringMean_swing_length"><code>ringMean_swing_length</code></a> for the first statement, <a href="#lean-CrackTipNotes.ringMean_periodic"><code>ringMean_periodic</code></a> for the second.</p></div>
 <symbols>
-$\varphi(\pointdistance)$ | function in the graph, an example of analysis and not the flux of a crack | none
+$\varphi(\pointdistance)$ | function of the distance that repeats itself as stated | none
 $\ell$ | unit of length | m
 </symbols>
 <lean name="CrackTipNotes.ringMean_swing_length"></lean>
 <lean name="CrackTipNotes.ringMean_periodic"></lean>
 <lean name="CrackTipNotes.ringMean"></lean>
 <figure data-figure="mean-swing"></figure>
+<symbols>
+$\varphi(\pointdistance)$ | function in the graph, an example of analysis and not the flux of a crack | none
+</symbols>
 <p>A flux of the first kind has a mean as T3 (a) requires it, although it has no limit. A flux of the second kind agrees with T3 (a) only if all its means are zero.</p>
 
 <h3 id="monotone">Energy balance and statement (c)</h3>
@@ -54,7 +65,7 @@ $\ell$ | unit of length | m
 <p>The flux falls to zero, as (b) and (c) state. The energy balance can be read off: the dissipation per volume and time is $\norton\mises^{n+1}=1$. Its integral over the ring between two circles, divided by $\speed=1$, is the area of the ring, $\pi(r_2^2-r_1^2)$, which is $\flux(r_2)-\flux(r_1)$. For the weight of the graph the mean is $\meanflux=\pi r^2\int_{1/4}^1s\,\ringweight\,\dd s=\frac58\pi r^2$. It lies between $\flux(r/2)=\frac14\pi r^2$ and $\flux(r)$.</p>
 <p><status kind="proved" by="GrowingCrack.parallel_crack GrowingCrack.parallel_envelope GrowingCrack.parallel_flux CrackTipNotes.parallel_balanced CrackTipNotes.cubic_mean">Proved: the conditions of T3 and of the energy balance, the flux and its mean for the field [[:e23]]</status></p>
 <symbols>
-$s$ | variable of integration, $\pointdistance^2/r^2$ | none
+$s_{xx},\ s_{yy}$ | components of $\devstress$ in the direction of growth and across the crack | MPa
 </symbols>
 <lean name="GrowingCrack.parallel_crack"></lean>
 <lean name="GrowingCrack.parallel_envelope"></lean>

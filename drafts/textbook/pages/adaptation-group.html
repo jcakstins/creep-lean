@@ -1,15 +1,19 @@
 <!-- known: d u -->
+<symbols page>
+adaptation | The strain $1/\adaptation$ reduces the excess by the factor e at constant stress
+sigma | Here the equivalent stress at the material point
+$\excess_0$ | excess at the start of the path | none
+$\sigma_0,\ \rate_0$ | stress and creep rate at the start of the path | MPa, 1/h
+$\bar n$ | mean exponent between the start and the end of the path, equation [[:e4]] | none
+$\rate_{\mathrm a}$ | adapted rate: creep rate at which creep at constant stress neither hardens nor softens the material | 1/h
+</symbols>
 <p class="lead">The adaptation group compares the change of the microstructure by creep with the increase of the stress on the way to a crack tip. This page derives it, calculates the mean exponent for a simple law of adaptation, gives the group in two crack tip fields, and states the criterion for an evaluation with data, which has not been carried out.</p>
 
 <h2>Definition of the group</h2>
 <status kind="proved" by="CrackTipExponentNotes.group"></status>
-<p>Theorem C of [[path-theorems]] compares $\adaptation/\stressgain$ with the difference $\exponentgap$ of the exponents. Ahead of a crack that moves at the speed $\speed$, Theorem D gives $\ln\sigma$ the increase $\fieldpower\,\speed/(\rate\,r)$ per unit of creep strain. With this value for $\stressgain$, $\adaptation/\stressgain$ becomes</p>
+<p>Theorem C of [[path-theorems]] compares $\adaptation/\stressgain$ with the difference $\exponentgap$ of the exponents. Ahead of a crack that moves at the speed $\speed$, Theorem D gives $\ln\sigma$ the increase $\fieldpower\,\speed/(\rate\,r)$ per unit of creep strain. With this value for $\stressgain$, $\adaptation/\stressgain$ at the distance $r$ becomes</p>
 <eq id="e1">\group = \frac{\adaptation\,\rate\,r}{\fieldpower\,\speed}</eq>
-<symbols>
-group | At the rates that hold at the distance $r$
-adaptation | The strain $1/\adaptation$ reduces the excess by the factor e at constant stress
-sigma | Here the equivalent stress at the material point
-</symbols>
+<symbols></symbols>
 <lean name="CrackTipExponentNotes.group"></lean>
 <h2>Linear adaptation</h2>
 <status kind="proved" by="CrackTipExponentNotes.linearLaw CrackTipExponentNotes.adaptation CrackTipExponentNotes.solution CrackTipExponentNotes.approach CrackTipExponentNotes.meanExponent"></status>
@@ -20,12 +24,10 @@ sigma | Here the equivalent stress at the material point
 <p>The creep rate follows from $y = S + \excess$. For a start in the adapted state, $\excess_0=0$, the mean exponent between $\sigma_0$ and $\sigma_1$ is</p>
 <eq id="e4">\begin{aligned}&\frac{\ln(\rate_1/\rate_0)}{\ln(\sigma_1/\sigma_0)}\\ &\quad = \minexponent + (\rapidexponent-\minexponent)\,\frac{1-\euler^{-\group \stressrise}}{\group \stressrise}\end{aligned}</eq>
 <symbols>
-$\excess_0$ | excess at the start of the path | none
 $\logstress'$ | rate of change of $\ln\sigma$ | 1/h
 $S,\ y$ | logarithms of the adapted rate and of the creep rate | none
 logstress | Here $\ln(\sigma/\sigma_0)$
 stressrise | It is the value of $\logstress$ at the end, $\ln(\sigma_1/\sigma_0)$
-$\sigma_0,\ \rate_0$ | stress and creep rate at the start of the path | MPa, 1/h
 $\sigma_1,\ \rate_1$ | stress and creep rate at the end of the path | MPa, 1/h
 </symbols>
 <details class="more"><summary>Solution of [[:e2]] and derivation of [[:e4]]</summary>
@@ -45,9 +47,7 @@ $\sigma_1,\ \rate_1$ | stress and creep rate at the end of the path | MPa, 1/h
 <status kind="proved" by="CrackTipExponentNotes.meanLimits"></status>
 <p>For $\rapidexponent\ge \minexponent$, $\group \gt0$ and $\stressrise\gt 0$ the mean exponent [[:e4]], here called $\bar n$, satisfies</p>
 <eq id="e5">\begin{aligned} \bar n &\ge \rapidexponent - (\rapidexponent-\minexponent)\,\frac{\group \stressrise}{2}\\[6pt] \bar n &\le \rapidexponent,\qquad \bar n \le \minexponent + \frac{\rapidexponent-\minexponent}{\group \stressrise}\end{aligned}</eq>
-<symbols>
-$\bar n$ | mean exponent between the start and the end of the path, equation [[:e4]] | none
-</symbols>
+<symbols></symbols>
 <p>The first line follows from $\euler^{-w}\le 1-w+w^2/2$ for $w = \group \stressrise\ge 0$, the second from $1-w\le \euler^{-w}$ and $\euler^{-w}\gt 0$. Under these conditions a small group gives the exponent at constant state, and a large one that of the minimum creep rate. The start in the adapted state is one of them. With a large excess at the start, adaptation reduces the creep rate while the stress rises, and the mean exponent can be smaller than both.</p>
 <symbols>
 $w$ | product $\group \stressrise$ | none
@@ -58,6 +58,9 @@ $w$ | product $\group \stressrise$ | none
 <h2>Group in two crack tip fields</h2>
 <p>In both fields that are treated below the group changes on the way to the tip, because the product of the creep rate and the distance changes. The figure compares them.</p>
 <figure data-figure="group-in-fields"></figure>
+<symbols>
+$r_0$ | reference distance, at which both fields of the graph have the same value of the group | m
+</symbols>
 <h3>Field of a stationary crack</h3>
 <status kind="assumed">Assumption: HRR field, [[@riedel-1980]]</status>
 <p>In steady power-law creep the equivalent stress near the tip of a stationary crack is, by the HRR field ([[crack-tip-fields]]),</p>
@@ -112,7 +115,6 @@ $\group_{\max}$ | largest value of the group on the path | none
 <symbols>
 hardening | See Theorem B
 $\excess_{\max}$ | largest excess on the path | none
-group | Equation [[:e1]]
 </symbols>
 
 <h2>Case in which a condition fails</h2>

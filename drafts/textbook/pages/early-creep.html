@@ -1,19 +1,24 @@
 <!-- known: d i k -->
+<symbols page>
+$\grownarea_\steps$ | grown area at the end of the growth considered | m²
+growthtime | The cracks have then grown by at least $\grownarea_\steps$
+Ct | At a point of a front
+Cstar | Here that of the component with its present cracks
+primarytime | $\primarytime(t)$ is that from 0 to $t$
+earlyfactor | $\earlyfactor_\earlyexponent$ is that for the exponent $\earlyexponent$, see [[:e4]], and $\earlyfactor_\mu$ that for the exponent $\mu$
+$\xi$ | creep strain divided by elastic strain, both at the reference stress $\refstress$ for this point of the front | none
+refstress | At a point of a front
+$t'$ | time as variable of integration | h
+$\eta$ | variable of integration, equal to $\primarytime(t)$ | h
+$\mu$ | abbreviation $1/(1-\growthexponent)$, the least $\earlyexponent$ that Theorem 6 allows. It is greater than 1 | none
+</symbols>
 <p class="lead">Directly after loading, a crack grows faster than in steady creep. This page shows what remains of the guaranteed time. If the exponent of the growth law is below 1, if the crack tip parameter is at most that of the formula of the assessment procedure R5 with a redistribution time that is long enough for every front, and if there is no primary creep, at most one redistribution time is lost. With primary creep the loss can be larger.</p>
 
 <h2>Situation</h2><status kind="assumed"></status>
 <p>When a component is loaded, the stress at a crack tip is at first that of an elastic body. It is higher than in steady creep. Creep relaxes it, until the distribution of stress no longer changes. During this time the crack tip parameter $\Ct$ is higher than its steady value $\Cstar,$ and the cracks grow faster ([[@riedel-1980]], [[@ainsworth-1989]], [[@webster-1994]], pp. 112 and 113).</p>
 <figure data-figure="early-growth"></figure>
 <symbols>
-$\grownarea_\steps$ | grown area at the end of the growth considered | m²
-growthtime | The cracks have then grown by at least $\grownarea_\steps$
 leasttime | For the single front of the graph it is the true time in steady creep
-Ct | At a point of a front
-Cstar | Here that of the component with its present cracks
-primarytime | $\primarytime(t)$ is that from 0 to $t$
-earlyfactor | $\earlyfactor_\earlyexponent$ is that for the exponent $\earlyexponent$, see [[:e4]]
-$\xi$ | creep strain divided by elastic strain, both at the reference stress $\refstress$ for this point of the front | none
-refstress | At a point of a front
 </symbols>
 
 <h2>Growth with a factor that depends on time</h2>
@@ -43,7 +48,6 @@ speedfactor | $\speedfactor(t)$ is that at the time $t$
 <symbols>
 $\theta(t)$ | reading of the new clock at the time $t$ | h
 $\tilde \speed$ | speed of a front on the new clock | m/h
-$t'$ | time as variable of integration | h
 </symbols>
 <p>In Lean the structure <code>Early</code> contains the conditions on the fronts and the speed, and <code>Early.life</code> is the theorem. There $\speedfactor$ is measurable, and the inequality stands before the division by $\growthfactor\,\frontlength$ (<code>least_time</code> in <a href="one-step-bound.html">[[^one-step-bound]]</a>). The step that needs care there is the change of the measure of time on the fronts. The law is the same as [[:e1]].</p>
 <lean name="CrackLife.Early"></lean>
@@ -52,13 +56,13 @@ $t'$ | time as variable of integration | h
 
 <h2>Formula of R5</h2><status kind="assumed"></status>
 <p>As reported by [[@messner-2020(pages 80 to 82)]], the assessment procedure R5 uses the growth law with $\Ct$ in place of $\Cstar$ and the following value:</p>
-<eq id="e3">\Ct=\primary(t)\,\earlyfactor_m(\xi)\,\Cstar</eq>
-<eq id="e4">\begin{aligned}\earlyfactor_m(\xi)&=\frac{(1+\xi)^\earlyexponent}{(1+\xi)^\earlyexponent-1},\\\earlyexponent&=\frac1{1-\growthexponent}\end{aligned}</eq>
+<eq id="e3">\Ct=\primary(t)\,\earlyfactor_\earlyexponent(\xi)\,\Cstar</eq>
+<eq id="e4">\begin{aligned}\earlyfactor_\earlyexponent(\xi)&=\frac{(1+\xi)^\earlyexponent}{(1+\xi)^\earlyexponent-1},\\\earlyexponent&=\frac1{1-\growthexponent}\end{aligned}</eq>
 <symbols>
 earlyexponent | According to [[@messner-2020()]] R5 takes $1/(1-\growthexponent)$. Webster and Ainsworth take $n+1$
 n | Here of secondary creep
 </symbols>
-<p>For $\earlyexponent\gt0$ the factor exceeds every limit when $\xi$ tends to 0. For large $\xi$ it tends to 1, so that without primary creep the formula gives $\Ct\to\Cstar$. For $\earlyexponent=1$ it is $1+1/\xi$. <status kind="proved" by="CrackLifeNotes.tip_limit CrackLifeNotes.tip_one">Proved: these properties of the function [[:e4]]</status> In Lean <code>tip</code> is $\earlyfactor_m$ and <code>r</code> is $\xi$.</p>
+<p>For $\earlyexponent\gt0$ the factor exceeds every limit when $\xi$ tends to 0. For large $\xi$ it tends to 1, so that without primary creep the formula gives $\Ct\to\Cstar$. For $\earlyexponent=1$ it is $1+1/\xi$. <status kind="proved" by="CrackLifeNotes.tip_limit CrackLifeNotes.tip_one">Proved: these properties of the function [[:e4]]</status> In Lean <code>tip</code> is $\earlyfactor_\earlyexponent$ and <code>r</code> is $\xi$.</p>
 <lean name="CrackLife.tip"></lean>
 <lean name="CrackLifeNotes.tip_limit"></lean>
 <lean name="CrackLifeNotes.tip_one"></lean>
@@ -102,7 +106,6 @@ sigma | In a uniaxial test
 </ol>
 <symbols>
 $\Delta$ | difference $\tred-\tredp$ | h
-$\mu$ | abbreviation $1/(1-\growthexponent)$ | none
 </symbols>
 <lean name="CrackLifeNotes.shorter_time"></lean>
 <lean name="CrackLifeNotes.least_anti"></lean>
@@ -115,22 +118,20 @@ $\mu$ | abbreviation $1/(1-\growthexponent)$ | none
 <div class="statement"><h3>Theorem 6</h3><status kind="proved" by="CrackLife.Transient.life"></status>
 <p>Let conditions 3 and 4 hold as in Theorem 5, with a constant load, $\growthfactor\gt0$, $\frontlength\gt0$ and $0\lt \growthexponent\lt1$. Let</p>
 <ul>
-<li>every point of every front move at most at the speed $\growthfactor\,\bigl(\primary\,\earlyfactor_m(\xi)\,\Cstar\bigr)^\growthexponent$ with $\earlyexponent\ge1/(1-\growthexponent)$;</li>
+<li>every point of every front move at most at the speed $\growthfactor\,\bigl(\primary\,\earlyfactor_\earlyexponent(\xi)\,\Cstar\bigr)^\growthexponent$ with $\earlyexponent\ge1/(1-\growthexponent)$;</li>
 <li>$\primary(t)\ge1$ be one function for the whole body, with a finite integral $\primarytime(\growthtime)$;</li>
 <li>$\tred\gt0$ be so long that [[:e5]] holds at every front and time.</li>
 </ul>
 <p>Let $\leasttime$ be the least time of Theorem 2 for the growth $\grownarea_\steps$, under its conditions. If the cracks have grown by at least $\grownarea_\steps$ in the time $\growthtime$, then with $\mu=1/(1-\growthexponent)$</p>
 <eq id="e7">\begin{aligned}\primarytime(\growthtime)&\ge\left(\tred^{\,\mu}+\leasttime^{\,\mu}\right)^{1/\mu}-\tred\\&\ge \leasttime-\tred\end{aligned}</eq>
 <p>Without primary creep $\primarytime(\growthtime)=\growthtime$, and [[:e7]] is a bound of the time.</p></div>
-<symbols>
-$\mu$ | abbreviation $1/(1-\growthexponent)$, the least $\earlyexponent$ that the theorem allows. It is greater than 1 | none
-</symbols>
+<symbols></symbols>
 
 <h3>Proof</h3>
 <ol class="proof">
 <li><h4>A factor that depends only on time</h4>
-<p>$\earlyfactor_m(\xi)=1/\bigl(1-(1+\xi)^{-\earlyexponent}\bigr)$ falls if $\xi$ rises, and it falls if $\earlyexponent$ rises (<code>tip_anti</code>). By [[:e5]] and $\earlyexponent\ge\mu$</p>
-<eq>\earlyfactor_m(\xi)\le \earlyfactor_\mu\!\left(\frac{\primarytime(t)}{\tred}\right)</eq>
+<p>$\earlyfactor_\earlyexponent(\xi)=1/\bigl(1-(1+\xi)^{-\earlyexponent}\bigr)$ falls if $\xi$ rises, and it falls if $\earlyexponent$ rises (<code>tip_anti</code>). By [[:e5]] and $\earlyexponent\ge\mu$</p>
+<eq>\earlyfactor_\earlyexponent(\xi)\le \earlyfactor_\mu\!\left(\frac{\primarytime(t)}{\tred}\right)</eq>
 <p>Since $\primary\ge1$ and $\growthexponent\lt1$, also $\primary^\growthexponent\le \primary$. So the speed is at most $\speedfactor(t)\,\growthfactor(\Cstar)^\growthexponent$ with</p>
 <eq id="e8">\speedfactor(t)=\primary(t)\,\earlyfactor_\mu\!\left(\frac{\primarytime(t)}{\tred}\right)^{\growthexponent}</eq>
 <p>Theorem 5 applies: $\int_0^\growthtime \speedfactor\,\dd t\ge \leasttime$. The integral has to be calculated.</p></li>
@@ -157,11 +158,10 @@ $\mu$ | abbreviation $1/(1-\growthexponent)$, the least $\earlyexponent$ that th
 <p>Because $\tred^\mu\gt0$, the root is greater than $(\leasttime^{\,\mu})^{1/\mu}=\leasttime$. This gives $\primarytime(\growthtime)\ge \leasttime-\tred$.</p></li>
 </ol>
 <symbols>
-$\eta$ | variable of integration, equal to $\primarytime(t)$ | h
 $z$ | variable of integration $(\tred+\eta)^\mu-\tred^\mu$ | h$^\mu$
 $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 </symbols>
-<p>Lean does not substitute. It states the result [[:e9]] as a function of its upper limit, shows that its derivative is $\earlyfactor_\mu^{\,\growthexponent}$ (<code>longer_deriv</code>), and uses the change of time of Theorem 5 for $\primary$. So $\primary$ need not be continuous. In Lean <code>tip</code> is $\earlyfactor_m$, <code>longer</code> is [[:e9]], <code>least</code> is the first bound, and <code>r</code> is $\xi$. The structure <code>Transient</code> contains the conditions on the fronts and the speed, and <code>Transient.life</code> is the theorem. The other statements are steps of its proof.</p>
+<p>Lean does not substitute. It states the result [[:e9]] as a function of its upper limit, shows that its derivative is $\earlyfactor_\mu^{\,\growthexponent}$ (<code>longer_deriv</code>), and uses the change of time of Theorem 5 for $\primary$. So $\primary$ need not be continuous. In Lean <code>tip</code> is $\earlyfactor_\earlyexponent$, <code>longer</code> is [[:e9]], <code>least</code> is the first bound, and <code>r</code> is $\xi$. The structure <code>Transient</code> contains the conditions on the fronts and the speed, and <code>Transient.life</code> is the theorem. The other statements are steps of its proof.</p>
 <lean name="CrackLife.Transient"></lean>
 <lean name="CrackLife.Transient.life"></lean>
 <lean name="CrackLife.tip_anti"></lean>
@@ -209,7 +209,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <lean name="CrackLifeNotes.covered"></lean>
 
 <h3>The formula as an upper value</h3><status kind="assumed"></status>
-<p>That $\Ct$ is at most $\primary\,\earlyfactor_m(\xi)\,\Cstar$ is an assumption. The formula is that of the procedure R5 as reported by [[@messner-2020()]].</p>
+<p>That $\Ct$ is at most $\primary\,\earlyfactor_\earlyexponent(\xi)\,\Cstar$ is an assumption. The formula is that of the procedure R5 as reported by [[@messner-2020()]].</p>
 <h4>Comparison with finite elements</h4><status kind="computed"></status>
 <p>The draft examined the formula with finite elements for a crack that does not grow, in a disc under anti-plane shear, with $\earlyexponent=n+1$, $\xi=t/\tred$ and $\tred=\releaserate/\Cstar$. Here $\releaserate$ is the elastic energy release rate.</p>
 <datatable file="tables" name="formula-at-tip"></datatable>

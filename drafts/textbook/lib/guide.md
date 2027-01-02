@@ -33,7 +33,16 @@ the source. `record.md` of the draft explains it in words. Where the order diffe
 3. **Lists of symbols fill themselves.** A list `<symbols></symbols>` shows what the equations, the graphs and the text above it contain, back to
    the list before. What stands directly above it comes first, and quantities that only the definitions use stand below a heading of their own.
    Each graph has its own list, and a section ends with one for what its lists leave out. Repetition is wanted. Write into a list only what
-   `symbols.json` does not say. `check.js` reports a symbol without a definition and a line that nothing uses.
+   `symbols.json` does not say.
+   - **A line holds in its section**, from its list to the end. Words for a graph therefore stand in the list directly below the graph. In the
+     next section a quantity has the meaning of `symbols.json` again. A name alone on a line ends its words within the section.
+   - **A line of `<symbols page>` holds from there to the end of the page.** A page has one such list, at the top. It contains only
+     what is true wherever the page uses the symbol, such as the radius of its tube. A line of a section goes before one of the page.
+   - **A symbol with an index, a prime or an accent is not its base letter.** Either it has its own line, or the words of a line for the base letter say
+     what it is: `sigma \| $\sigma_0$ is that at the start`, and `$\sigma_i$ belongs to the bar $i$` for all values of $i$. An index that means the same
+     on every symbol has one line: `$\mathrm B$ \| as an index: the bulk \| none`. The words for a value at a place belong to the quantity:
+     `flux \| $\flux(r_1)$ is that at the radius $r_1$`.
+   - `check.js` reports a symbol without a definition in its section, a line that nothing uses, and a list with two lines for one symbol.
 4. **The symbol, the meaning and the unit of a quantity stand once, in `symbols.json`, under a name.** The pages use the name, so that a change
    there reaches all of them. A quantity gets an entry as soon as a second page uses it. Its meaning is true on every page. What holds on one page
    only ("constant in time", "in Lean `b`") stands on that page. Variables of one proof stay on the page, and so do single values of a quantity,
@@ -70,7 +79,8 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<references></references>` | list of the works that the page and its graphs cite. A line `evans-2014 \| Only the abstract was read.` adds a note. A line can also name a work that the text does not cite |
 | `<bibliography></bibliography>` | list of all works with the pages that cite them, only on the page of sources |
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
-| `<symbols></symbols>` | the place of a list of symbols, below an equation, a graph or a proof. Its content follows from what stands above. Lines in it add what `symbols.json` does not say. Words on a quantity hold in their section, and those in the first section of a page on the whole page: `load \| Constant in time`, with another unit `rate \| Divided by a reference rate \| none`, and for a quantity of this page only `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
+| `<symbols></symbols>` | the place of a list of symbols, below an equation, a graph or a proof. Its content follows from what stands above. Lines in it add what `symbols.json` does not say, and hold to the end of the section: `load \| Constant in time`, with another unit `rate \| Divided by a reference rate \| none`, and for a symbol without an entry there `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
+| `<symbols page></symbols>` | the same with lines that hold to the end of the page. It stands at the top, where nothing is above it, and then prints nothing itself |
 | `\name`, `[[$name]]` | a quantity of `symbols.json` in a formula and in a graph: `\minrate\propto\sigma^n`, `[[$minrate]]`. If the name is one letter, a formula has the letter alone. A letter that is a label in an index is typed: `\sigma_{xy}` |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
 | `<status kind="proved" by="first second">` | names **all** theorems that prove what stands below or beside it. It is a link to the first. Each must be a theorem, not a definition, and shown on the page with `<lean>`. In a table, where a row links to its statement, `by` is left out |
@@ -78,7 +88,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<figure data-figure="name"></figure>` | graph from `graphs/<chapter>.js` |
 | `<div class="box"><h3>…</h3>…</div>` | example, exercise, remark |
 | `<div class="scroll"><table>…</table></div>` | table. `<table class="stack">` for tables with text on a phone |
-| `<!-- known: d i j -->` | letters that need no definition (differential, indices explained in the text) |
+| `<!-- known: d i j -->` | letters that need no definition on this page: the differential, and indices that the words explain. In an index they are labels, also if the letter alone is a quantity of the page |
 | `<a href="slug.html">` | link to another page, with your own words. `slug.html#eq-name` leads to an equation |
 | `<file path="drafts/creep-data/README.md"></file>` | link to a file of the repository, with its name or your own words. The path starts at the root of the repository |
 | `<datatable file="flux" name="largest"></datatable>` | table of numbers from `data/flux.json`, which a program writes as `{"tables": {"largest": {"head": […], "rows": [[…]]}}}`. A column that holds numbers is set to the right. With `"text": true` it is a table of words. Do not copy numbers into a page |

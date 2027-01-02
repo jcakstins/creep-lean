@@ -1,20 +1,20 @@
 <!-- known: d -->
+<symbols page>
+followup | $\followup_1$ and $\followup_2$ are those of the two dwells. With a primary stress the factor refers to the creep strain in excess of that of the primary stress
+sigma | $\sigma_1$ and $\sigma_2$ are those of the two dwells
+E | For a multiaxial stress state the equivalent modulus
+ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
+strain | Here accumulated since the start of the dwell
+</symbols>
 <p class="lead">According to published guidance a larger elastic follow-up factor gives more creep damage ([[@ainsworth-2006]]), so that an overestimate of the factor is conservative. This page states conditions under which this is proved. It limits the error of an overestimate for a creep law without strain hardening and without a primary stress. Two examples with strain hardening show that the rule is not true for every creep law.</p>
 
 <h2>Stress and creep strain</h2>
 <p>Two dwells of the same material have the same length $\dwelltime$, the same stress $\startstress$ at the start and the constant follow-up factors $\followup_1\le\followup_2$. The stress of each follows</p>
 <eq id="e1">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\bigl(\creeplaw(\sigma)-\creeplaw(\primarystress)\bigr),\qquad\sigma(0)=\startstress</eq>
 <p>Here $\primarystress$ is the primary stress. Without a primary load the second term is absent ([[^elastic-follow-up]]). The damage $\dwelldamage$ is the integral of the damage rate $\damagerate=\rate/\ductility$ over the dwell.</p>
-<symbols>
-followup | $\followup_1$ and $\followup_2$ are those of the two dwells. With a primary stress the factor refers to the creep strain in excess of that of the primary stress
-sigma | $\sigma_1$ and $\sigma_2$ are those of the two dwells
-E | For a multiaxial stress state the equivalent modulus
-ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
-</symbols>
+<symbols></symbols>
 <p>The graph shows two such dwells without a primary stress. The creep strain of each is $\strain$.</p>
-<symbols>
-strain | Here accumulated since the start of the dwell
-</symbols>
+<symbols></symbols>
 <figure data-figure="two-dwells"></figure>
 <div class="statement" id="order"><h3>Theorem: order of two dwells</h3><status kind="proved" by="Part1.stress_mono_Z Part1.creepStrain_mono_Z Part1.dwellDamage_mono_Z Part1.floor_stress_mono_Zs Part1.floor_dwellDamage_mono_Zs"></status>
 <p>Let $E\gt0$ and $0\lt\followup_1\le\followup_2$, and let the creep law not decrease with the stress. Either there is no primary load, $\creeplaw(0)=0$ and $\startstress\ge0$, or there is a primary stress $\primarystress\le\startstress$.</p>
@@ -182,6 +182,9 @@ $\eta$ | ratio $E/\followup$ | none
 <li>For a primary stress, strain hardening and a ductility that depends on the creep rate, no condition is known here under which the rule holds.</li>
 <li>With strain hardening and without a primary stress the rule is proved for the creep rate and the ductility of the first case of the theorem. It does not hold for every creep law with strain hardening.</li>
 </ul>
+<symbols>
+strain | Here the total one, with the strain $\strain_0$ from earlier dwells
+</symbols>
 
 <h2>Exercises</h2>
 <p><b>1.</b> A ductility increases with the creep rate to the power $\ductilityrate=1.2$ and does not depend on the stress at a given creep rate. Norton creep has $n=5$. Is a larger $\followup$ conservative for a dwell without a primary stress and without shelves?</p>

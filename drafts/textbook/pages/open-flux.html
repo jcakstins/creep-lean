@@ -1,4 +1,11 @@
 <!-- known: d i j -->
+<symbols page>
+$\flux_0$ | limit of the flux at the tip | MJ/m²
+norton | Here of the law in shear, $\dot\creepshear=\norton\,\lvert\shear\rvert^{n-1}\,\shear$
+$\sigma_{zz},\ \varepsilon_{zz}$ | normal stress and strain along the crack front | MPa, none
+rate | In uniaxial tension
+sigma | In uniaxial tension
+</symbols>
 <status kind="open"></status>
 <p class="lead">For a creep exponent of 3 or more, the energy flux into the tip of a crack that grows steadily in anti-plane shear is proved to vanish if the stress lies below an envelope of finite dissipation and the creep strain of the material that enters is bounded. For loading in the plane a weighted mean of the flux vanishes under further conditions, and the flux itself if the conditions of the energy balance hold as well. Does every crack with equilibrium, compatible strains and a finite dissipation have such an envelope, and does its flux vanish?</p>
 
@@ -13,19 +20,16 @@
 <p>With the energy balance of [[crack-tip-energy]] the flux through two circles differs by the dissipation between them, divided by the speed of the crack:</p>
 <eq id="e1">\flux(r_2)-\flux(r_1)=\frac1\speed\int_{r_1\lt\pointdistance\lt r_2}\dissipation\,\areaelement\;\ge0</eq>
 <figure data-figure="flux-limit"></figure>
+<symbols>
+r | $r_1$ and $r_2$ are the radii of two circles around the tip
+dissipation | $\norton\lvert\shear\rvert^{n+1}$ in anti-plane shear
+</symbols>
 <div class="statement"><h3>Limit of the flux</h3><status kind="proved" by="OpenNotes.fluxLimit"></status>
 <p>Let $\flux(r)$ for $0\lt r\lt \disc$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\flux(r)$ has a limit $\flux_0$ for $r\to0$.</p></div>
 <lean name="OpenNotes.fluxLimit"></lean>
 <p>The reason is that $\flux$ falls towards the tip and stays above $\flux(\disc/2)-M$. Under the conditions of the energy balance, $M$ is the dissipation in the whole disc divided by $\speed$. A crack with finite dissipation therefore has a definite flux $\flux_0$ at its tip, with or without an envelope. Open is whether it is zero.</p>
 <symbols>
-$\flux_0$ | limit of the flux at the tip | MJ/m²
 $M$ | bound of the difference between two values of the flux | MJ/m²
-r | $r_1$ and $r_2$ are the radii of two circles around the tip
-dissipation | $\norton\lvert\shear\rvert^{n+1}$ in anti-plane shear
-norton | Here of the law in shear, $\dot\creepshear=\norton\,\lvert\shear\rvert^{n-1}\,\shear$
-$\sigma_{zz},\ \varepsilon_{zz}$ | normal stress and strain along the crack front | MPa, none
-rate | In uniaxial tension
-sigma | In uniaxial tension
 </symbols>
 
 <h2>Conjectures</h2>

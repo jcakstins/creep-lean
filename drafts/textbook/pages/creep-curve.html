@@ -1,4 +1,14 @@
 <!-- known: d e -->
+<symbols page>
+$\Delta n$ | standard error of the exponent from two single tests | none
+$x_i,\ y_i$ | logarithm of the stress and of the minimum creep rate of the test $i$ | none
+$\eta_i$ | residual: distance of the point $i$ from the line | none
+$B(\sigma)$ | factor that depends on the stress and not on the temperature | 1/h
+$\alpha$ | constant of the hyperbolic-sine law, not the constant of [[^dislocation-creep]] | 1/MPa
+$k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
+$s_{\mathrm{r}}$ | standard deviation of $\ln\minrate$ in repeated tests | none
+$i$ | number of the test | none
+</symbols>
 <p class="lead">A creep test gives a curve of strain against time. This page shows which numbers are read from it, how they depend on stress and temperature, and how an error of the stress acts on the predicted life. The Norton law, the dependence on temperature and the Monkman-Grant relation are compared with tests on one heat of Type 304 steel.</p>
 
 <h2>Creep test</h2>
@@ -6,6 +16,10 @@
 <eq id="e1">\rate = \frac{\dd\strain}{\dd t}, \qquad \minrate = \min_{0\lt t\lt \tr} \rate(t)</eq>
 <symbols></symbols>
 <figure data-figure="creep-curve"></figure>
+<symbols>
+$\sigma_0$ | reference stress of the graph | MPa
+$\rate_{\mathrm{min,0}},\ t_{\mathrm{r,0}}$ | minimum creep rate and time to rupture at the reference stress | 1/h, h
+</symbols>
 <p>The stages have the following causes ([[@webster-1994]], pp. 10 and 11).</p>
 <ul>
 <li><b>Primary creep.</b> The rate decreases, because work hardening inhibits the motion of dislocations.</li>
@@ -27,6 +41,9 @@
 <p>The stress exponent of any creep law is defined as the slope of the creep rate against the stress in logarithmic axes. For a creep rate that has a derivative and is not zero, the chain rule gives a second form:</p>
 <eq id="e3">n = \frac{\dd\ln\minrate}{\dd\ln\sigma} = \frac{\sigma}{\minrate}\,\frac{\dd\minrate}{\dd\sigma}</eq>
 <figure data-figure="exponent-slope"></figure>
+<symbols>
+$\sigma_0$ | reference stress, any stress in the range of the power law | MPa
+</symbols>
 <div class="statement"><h3>Exponent of the Norton law</h3><status kind="proved" by="Foundations.norton Foundations.exponent_eq"></status>
 <p>For $\norton>0$ the law [[:e2]] has the stress exponent $n$ at every stress $\sigma>0$.</p></div>
 <p><b>Proof.</b> The derivative of $\norton\sigma^n$ is $\norton\,n\,\sigma^{n-1}$. With equation [[:e3]] the exponent is $\sigma\cdot \norton\,n\,\sigma^{n-1}/(\norton\sigma^n) = n$.</p>
@@ -78,10 +95,7 @@ $\sigma_1,\ \sigma_2$ | stresses of the two tests | MPa
 <p>If the logarithms of the two creep rates are independent random variables with the same finite standard deviation $s_{\mathrm{r}}$, the exponent of equation [[:e4]] has the standard deviation</p>
 <eq id="e5">\Delta n = \frac{\sqrt{2}\;s_{\mathrm{r}}}{|\ln(\sigma_2/\sigma_1)|}</eq></div>
 <p><b>Proof.</b> The variance of the difference of two independent variables is the sum of their variances, $2s_{\mathrm{r}}^2$. A division by the fixed number $\ln(\sigma_2/\sigma_1)$ divides the variance by its square. The square root gives equation [[:e5]].</p>
-<symbols>
-$\Delta n$ | standard error of the exponent from two single tests | none
-$s_{\mathrm{r}}$ | standard deviation of $\ln\minrate$ in repeated tests | none
-</symbols>
+<symbols></symbols>
 <lean name="Foundations.errorOfExponent"></lean>
 <p>The 49 tests at 593 °C scatter about the line with $s_{\mathrm{r}} = 0.33$. With this value, two single tests at 172 and 207 MPa give $n$ with a standard error of 2.5. If the stresses differ by a factor of 2.5, it is 0.5. An exponent needs a wide range of stress or many tests.</p>
 
@@ -110,11 +124,9 @@ $s_{\mathrm{r}}$ | standard deviation of $\ln\minrate$ in repeated tests | none
 </ol>
 <symbols>
 $k_{\mathrm{t}}$ | number of tests | none
-$x_i,\ y_i$ | logarithm of the stress and of the minimum creep rate of the test $i$ | none
 $\bar x,\ \bar y,\ \bar \scatter$ | means of the $x_i$, $y_i$ and $\scatter_i$ | none
 $S_x$ | sum of the squares of $x_i-\bar x$ | none
 $\hat n$ | slope of the line of least squares | none
-$\eta_i$ | residual: distance of the point $i$ from the line | none
 $c_0,\ c_1$ | value at $x=0$ and slope of a straight line | none
 $c_{\mathrm{m}}$ | value of a straight line at $\bar x$ | none
 scatter | $\scatter_i$ is the random error of $y_i$
@@ -140,9 +152,7 @@ $s_{\mathrm{r}}$ | standard deviation of the errors | none
 <p>The dependence of the secondary creep rate on temperature at constant stress is often expressed as</p>
 <eq id="e6">\minrate = B(\sigma)\,\exp\!\left(-\frac{Q}{R\,T}\right)</eq>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eq. 2.1, p. 15</status></p>
-<symbols>
-$B(\sigma)$ | factor that depends on the stress and not on the temperature | 1/h
-</symbols>
+<symbols></symbols>
 <p>Values of $Q$ are stated in kJ/mol. With $R$ in J/(mol K), $Q$ has to be inserted in J/mol.</p>
 <p>With $B = \norton'\sigma^n$ this is equation (2.1) of [[@webster-1994(p. 15)]]. There $n$ and $Q$ depend on the process that controls creep.</p>
 <h3>Definition of the apparent activation energy</h3>
@@ -239,8 +249,6 @@ $z$ | any real number | none
 <eq id="e12">\minrate \propto \big(\sinh \alpha\sigma\big)^{k}</eq>
 <symbols>
 $\beta$ | constant of the exponential law | 1/MPa
-$\alpha$ | constant of the hyperbolic-sine law, not the constant of [[^dislocation-creep]] | 1/MPa
-$k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
 </symbols>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eqs 2.2 and 2.3, p. 15</status></p>
 <p>Both are written at constant temperature. The factor $\exp(-Q/(RT))$ is left out.</p>
@@ -304,6 +312,7 @@ $Y$ | number $\euler^{2\alpha\sigma}$ | none
 $\Delta T$ | increase of the temperature | K
 $F$ | factor on the creep rate | none
 $q$ | number $R\,T_1\ln F/Q$ | none
+$T_1,\ T_2$ | temperature at the start, 866.15 K, and after the increase | K
 </symbols>
 
 <h2>References</h2>

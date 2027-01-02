@@ -1,4 +1,8 @@
 <!-- known: d i k -->
+<symbols page>
+speed | Here of a crack tip
+frontlength | In a plate of the thickness 1 it is the number of tips
+</symbols>
 <p class="lead">This page describes how the draft tried to break the bounds of this chapter with numbers, what these tests can show and what they cannot. It then describes the program that applies Theorems 2 and 6 to input files of CalculiX, with its safeguards, and compares the results with the literature.</p>
 
 <h2>Purpose of the tests</h2>
@@ -9,10 +13,7 @@
 <li>how much time the bound gives away.</li>
 </ol>
 <p>In the calculation the cracks move exactly by the growth law $\speed=\growthfactor(\Cstar)^\growthexponent$, and $\frontlength$ is the number of crack tips. If the energy balance holds in the calculation, a guaranteed time above the computed time is impossible by Theorem 1. The tests are therefore no independent evidence for the theorems.</p>
-<symbols>
-speed | Here of a crack tip
-frontlength | In a plate of the thickness 1 it is the number of tips
-</symbols>
+<symbols></symbols>
 
 <h2>Moving cracks in a plate</h2><status kind="computed"></status>
 <p>The program crack_life.py computes steady Norton creep with finite elements in a plate under tension, in plane stress. After each step the tips move by the growth law. Cracks can join. $\Cstar$ is calculated as a domain integral at each tip, and the creep power $\creeppower$ from the rate at which the ends part.</p>
@@ -248,6 +249,7 @@ messner-2020 | Pages 80 to 82.
 <p>$1.03\le b^{\,0.85}$ gives $b\ge1.03^{1/0.85}\gt1.035.$ Condition 3 is violated by at least 3.5 %. Either $\Cstar$ is too high or the rise of $\creeppower$ too low. In Lean <code>R</code> is $\powerrise_{\mathrm r}$, <code>E</code> is $\powerrise$ and <code>r</code> is the quotient $\guaranteed/\growthtime$.</p>
 <symbols>
 $\powerrise_{\mathrm r}$ | part of the creep power that the front releases | MJ/h
+$b$ | ratio $\powerrise_{\mathrm r}/\powerrise$ | none
 </symbols>
 <p><status kind="proved" by="CrackLifeNotes.balance_ratio">Proved: the inequality, and $b\ge(\guaranteed/\growthtime)^{1/\growthexponent}$</status></p>
 <lean name="CrackLifeNotes.balance_ratio"></lean></details></div>

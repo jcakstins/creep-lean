@@ -1,4 +1,21 @@
 <!-- known: d i j k -->
+<symbols page>
+followup | That of the section in its structure, constant during the dwell
+sigma | $\sigma_i$ is the stress of slice $i$ along the axis
+E | $E_i$ is that of slice $i$
+$\bar E$ | mean modulus of the section, weighted by area | MPa
+strain | $\strain_i$ is that of slice $i$ since the start of the dwell, continuous in time
+t | Counted from the start of the dwell. All statements on one dwell hold for $0\le t\le\dwelltime$
+$\Delta\varepsilon$ | strain range: increase of the strain from the lowest strain of the cycle to the start of the dwell | none
+$\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of the bulk and of the slice of the layer, continuous in time | MPa
+$E_{\mathrm B},\,E_{\mathrm L}$ | Young's moduli of the bulk and of the slice of the layer | MPa
+creeplaw | $\creeplaw_{\mathrm B}$ is that of the bulk
+$\sigma_{0,\mathrm B},\,\sigma_{0,\mathrm L}$ | stresses of bulk and slice at the start of the dwell | MPa
+$t_{\mathrm r}$ | time of the dwell from which on the slice creeps at least as fast as the bulk, if it is positive | h
+$\sigma_{\mathrm y}$ | yield stress of the slice, constant | MPa
+$\sigma_\Delta$ | elastic stress range of the slice: modulus times strain range. In Lean <code>R</code> | MPa
+$w_k$ | decrease of the stress in dwell $k$ | MPa
+</symbols>
 <p class="lead">Plant is started, held at temperature and shut down many times. In each hold, the dwell, the stress relaxes by creep, and the next start raises it again. A carburised layer has a higher yield stress than the bulk, so that loading can raise its stress higher, and it creeps more slowly at equal stress. For dwells at constant strain and the Norton law with one exponent this page proves conditions under which one or the other effect prevails: in one dwell and, for perfectly plastic slices, in the steady cycle as a function of the strain range. The effects are compared by the creep strain, not by the damage.</p>
 
 <h2>Situation</h2>
@@ -13,17 +30,10 @@
 <eq id="compat">\begin{aligned}\meanstress&=\sum_i\areafraction_i\,\sigma_i,\qquad \bar E=\sum_i\areafraction_i\,E_i\\ \varepsilon&=\frac{\sigma_i}{E_i}+\strain_i+m_i\end{aligned}</eq>
 <p>For $\followup=1$ the strain is constant. A very high $\followup$ approaches a constant load.</p>
 <symbols>
-followup | That of the section in its structure, constant during the dwell
 varepsilon | Equal in all slices. Here with the mismatch strain
 meanstress | Changes here during the dwell
 areafraction | $\areafraction_i$ is that of slice $i$
-sigma | $\sigma_i$ is the stress of slice $i$ along the axis
-E | $E_i$ is that of slice $i$
-$\bar E$ | mean modulus of the section, weighted by area | MPa
-strain | $\strain_i$ is that of slice $i$ since the start of the dwell, continuous in time
 $m_i$ | mismatch strain of slice $i$, such as plastic strain. Constant during the dwell, so that no slice yields in it | none
-t | Counted from the start of the dwell. All statements on one dwell hold for $0\le t\le\dwelltime$
-$\Delta\varepsilon$ | strain range: increase of the strain from the lowest strain of the cycle to the start of the dwell | none
 </symbols>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part5.followUpBars_creepStrain_eq Part5.followUpBars_mean_creepStrain Part5.followUpBars_excess Part5.followUpBars_excess_le"></status>
 <p>Let a section of any finite number of slices with positive moduli and area fractions satisfy [[:follow]] and [[:compat]] in a dwell. Then, for any creep laws, the creep strain of slice $i$ and the mean $\bar\varepsilon^{\mathrm c}$ of the creep strains, weighted by area and modulus, are</p>
@@ -59,13 +69,10 @@ $\bar\varepsilon^{\mathrm c}$ | mean creep strain of the section, weighted by ar
 <p>For $\followup=1$ each slice relaxes on its own. Bulk and slice follow the Norton law with one exponent:</p>
 <eq id="relax">\begin{aligned}\frac{\dd\sigma_{\mathrm B}}{\dd t}&=-E_{\mathrm B}\,\norton\,\sigma_{\mathrm B}^{\,n}\\ \frac{\dd\sigma_{\mathrm L}}{\dd t}&=-\modulusratio\,E_{\mathrm B}\,\frac{\norton}{\strengthratio^{\,n}}\,\sigma_{\mathrm L}^{\,n}\end{aligned}</eq>
 <symbols>
-$\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of the bulk and of the slice of the layer, continuous in time | MPa
-$E_{\mathrm B}$ | Young's modulus of the bulk | MPa
 norton | Here that of the bulk. The slice has $\norton/\strengthratio^{\,n}$
 n | Equal for bulk and slice
 modulusratio | Here of the slice considered
 strengthratio | Here of the slice considered. At equal stress the slice creeps $\strengthratio^{\,n}$ times more slowly than the bulk. In Lean <code>k</code> is $\strengthratio^{\,n}$
-$\sigma_{0,\mathrm B},\,\sigma_{0,\mathrm L}$ | stresses of bulk and slice at the start of the dwell | MPa
 </symbols>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part5.nortonSlices_creep_le Part5.nortonSlices_creep_le_iff Part5.start_criterion_iff"></status>
 <p>Let bulk and slice relax by [[:relax]] with $n\gt0$ and positive $E_{\mathrm B}$, $\norton$, $\modulusratio$ and $\strengthratio$. Let neither start in compression.</p>
@@ -117,9 +124,7 @@ $b$ | $(a_2/a_1)^{1/n}$ | none
 <li>For $0\lt t\le t_{\mathrm r}$ the creep strain of the slice is below that of the bulk.</li>
 <li>If $\sigma_{0,\mathrm L}\gt\modulusratio\,\sigma_{0,\mathrm B}$, the slice has more creep strain than the bulk at the end of every dwell that is long enough.</li>
 </ul></div>
-<symbols>
-$t_{\mathrm r}$ | time of the dwell from which on the slice creeps at least as fast as the bulk, if it is positive | h
-</symbols>
+<symbols></symbols>
 <ol class="proof">
 <li><h4>Solution of the relaxation</h4>
 <p>From [[:relax]] the power $1-n$ of the stress grows in proportion to the time, because $\dd\sigma^{1-n}/\dd t=(1-n)\,\sigma^{-n}\,\dd\sigma/\dd t$:</p>
@@ -162,10 +167,7 @@ $t_{\mathrm r}$ | time of the dwell from which on the slice creeps at least as f
 <li>For $\Delta\varepsilon\gt0$ the limit is at most $\sigma_\Delta/2$, and equal to it only if $\sigma_{\mathrm y}=\sigma_\Delta/2$.</li>
 </ul></div>
 <symbols>
-$\sigma_{\mathrm y}$ | yield stress of the slice, constant | MPa
-$\sigma_\Delta$ | elastic stress range of the slice: modulus times strain range. In Lean <code>R</code> | MPa
 $s_k,\,s_\infty$ | stress at the start of dwell $k$, and its limit after many cycles | MPa
-$w_k$ | decrease of the stress in dwell $k$ | MPa
 </symbols>
 <ol class="proof">
 <li><h4>Stress after a change of the strain</h4>

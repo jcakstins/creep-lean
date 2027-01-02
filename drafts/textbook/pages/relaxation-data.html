@@ -1,4 +1,8 @@
 <!-- known: d i j -->
+<symbols page>
+$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at the common point | none
+followup | 1.14 to 1.83 in the tests on P92 and 1 in those on Grade 91
+</symbols>
 <p class="lead">In a relaxation test the stress decreases while the strain is held. The test passes through many stresses, so that it can be compared with creep tests and with other relaxation tests at the same stress. This page shows measured curves for a P92 pipe at 650 °C and for Grade 91 steel at 550 °C, applies Theorems 8 and 9 to them, and states which conclusions depend on conditions that were not tested.</p>
 
 <h2>Sources</h2>
@@ -21,9 +25,7 @@
 <h3>Creep rate from the stress</h3>
 <p>With constant Young's modulus and constant follow-up, the creep rate follows from the rate of decrease of the stress. This is the stress rate with follow-up of <a href="state-equation.html#eq-e5">[[state-equation]]</a>, solved for the creep rate:</p>
 <eq id="e1">\rate = -\frac{\followup}{E}\,\frac{\dd\sigma}{\dd t}</eq>
-<symbols>
-followup | 1.14 to 1.83 in the tests on P92 and 1 in those on Grade 91
-</symbols>
+<symbols></symbols>
 <p>For the specimens EFU-3 and EFU-4, $E/\followup$ is the measured slope of stress against creep strain. For EFU-1 and EFU-2 it is the mean modulus of these two tests divided by the $\followup$ of the test.</p>
 <h3>Slope of a relaxation curve</h3>
 <p>The exponent $\relaxexponent$ at a stress is defined by a fit to the points near this stress:</p>
@@ -59,7 +61,6 @@ $a$ | constant of the fit, different at every stress | MPa$^{1-\relaxexponent}$/
 <eq id="e3">\rapidexponent = \relaxexponent+\frac{\followup\,\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq>
 <symbols>
 relaxexponent | Equation [[:e2]]
-$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at the common point | none
 followup
 </symbols>
 <figure data-figure="p92-states"></figure>

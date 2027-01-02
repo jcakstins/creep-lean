@@ -1,4 +1,8 @@
 <!-- known: d e i j -->
+<symbols page>
+$n_a,\ n_b$ | exponents of two parallel mechanisms | none
+$P$ | creep rate divided by $\sigma^\baseexponent$ | 1/(h MPa$^\baseexponent$)
+</symbols>
 <p class="lead">Creep laws with a threshold stress, with thermal activation, with parallel mechanisms or with distributed strengths can all give an exponent above 3. They differ in the way in which the exponent changes with stress. This page derives the exponent of each form as a function of the stress at constant temperature. It also shows what a mean exponent between two stresses does not prove.</p>
 
 <h2>Forms and their trends</h2>
@@ -12,7 +16,6 @@
 <symbols>
 velocitypower | See condition 1 of [[^scaling-law]]
 $s$ | strength of the form: threshold stress, or stress parameter of thermal activation | MPa
-$n_a,\ n_b$ | exponents of two parallel mechanisms | none
 $a$ | ratio of the constants of the two mechanisms | MPa$^{n_a-n_b}$
 $w$ | weight between 0 and 1, different for the two forms, see below | none
 $s_{\mathrm m}$ | highest strength of the distribution | MPa
@@ -43,8 +46,7 @@ $S$ | factor by which a region creeps slower below its strength | none
 <p>A differentiable function has, at a point between the ends of an interval, the slope of the chord. Applied to $\ln\rate$ as a function of $\ln\sigma$ this gives [[:e1]].</p></li>
 </ol>
 <symbols>
-$P$ | creep rate divided by $\sigma^\baseexponent$ | 1/(h MPa$^\baseexponent$)
-$P_1,\ P_2$ | its values at the two stresses | 1/(h MPa$^\baseexponent$)
+$P_1,\ P_2$ | values of $P$ at the two stresses | 1/(h MPa$^\baseexponent$)
 $\sigma_1,\ \sigma_2$ | the two stresses | MPa
 </symbols>
 <p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="StressExponentNotes.meanExponent StressExponentNotes.growthCase"></status></p>
@@ -77,6 +79,7 @@ $\sigma_1,\ \sigma_2$ | the two stresses in the graph | MPa
 $\varphi$ | creep rate of a region divided by $\sigma^\baseexponent$, as a function of the ratio of its strength to the stress | 1/(h MPa$^\baseexponent$)
 $s$ | strength of a region | MPa
 $y$ | ratio $s/\sigma$, variable of the integral | none
+$S$ | factor by which the stronger regions creep slower | none
 </symbols>
 <h3>Exponent of a single region</h3>
 <p>The exponent $\baseexponent+\spread$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $\baseexponent=3$ and $\spread=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$. <status kind="proved" by="StressExponent.factorial StressExponentNotes.regionExponent">Proved: the example</status></p>
@@ -161,6 +164,7 @@ $n_1,\ n_2$ | exponents of the two mechanisms of the example | none
 </ol>
 <symbols>
 $B$ | constant of the creep rate | 1/(h MPa$^\baseexponent$)
+$s$ | strength of a region | MPa
 $f$ | volume fraction with a strength below the stress | none
 $s_{\mathrm m}$ | highest strength | MPa
 $S$ | factor by which a region creeps slower below its strength | none
@@ -244,6 +248,11 @@ $p$ | probability of a difference at least as large if there is none | none
 <li>The statements are elementary calculus. They show which trend belongs to which form. They do not show which form applies to a steel.</li>
 <li>More than one form can apply at once, and the trend can then differ from that of each single form. Example: for $\rate\propto(\sigma/s-1)^3+10^{-9}(\sigma/s)^{10}$ the exponent is 6.0 at $\sigma=2s$, 3.4 at $10s$ and 9.7 at $30s$.</li>
 <li>An exponent at one stress does not identify the form. For $\baseexponent=3$ every form of the table has the exponent 10 at a given stress with suitable constants. Examples are a threshold of $0.7\,\sigma$, two power laws with the exponents 3 and 17 and equal rates, a bounded distribution with $\spread=14$, $S=3$ and $f=1/2$, and an unbounded distribution with $\spread=7$.</li></ul>
+<symbols>
+$s$ | strength of the form: threshold stress, or stress parameter of the thermally activated part | MPa
+$S,\ f$ | factor by which the regions creep slower below their strength, and volume fraction with a strength below the stress | none
+$w$ | in Exercise 2: share of mechanism b in the creep rate | none
+</symbols>
 <p><status kind="proved" by="StressExponentNotes.mixed StressExponentNotes.mixedCases StressExponentNotes.cothSeven StressExponentNotes.everyForm">Proved: the exponents of the example, and the exponent 10 in every form of the table</status></p>
 <lean name="StressExponentNotes.mixed"></lean>
 <lean name="StressExponentNotes.mixedCases"></lean>

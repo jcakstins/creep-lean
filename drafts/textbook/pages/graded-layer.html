@@ -1,4 +1,13 @@
 <!-- known: d i j -->
+<symbols page>
+creepstrength | $\creepstrength_i$ is that of slice $i$
+$\bar\creepstrength$ | mean creep strength of the layer, weighted by area | MPa h$^{1/n}$
+norton | $\norton_i$ is that of slice $i$
+n | Equal for all parts of the section
+sigma | $\sigma_i$ is the stress of slice $i$ along the axis
+steadystress | $\steadystress_i$ is that of slice $i$, $\steadystress_{\mathrm U}$ that of the uniform layer
+meanstress | Constant in time
+</symbols>
 <p class="lead">The hardness of a carburised layer falls gradually from the surface to the bulk. An assessment often replaces the layer by a uniform one. For steady creep by the Norton law with one exponent, this page proves that a uniform layer with the mean creep strength keeps the creep rate of the section. The stress in the slice with the highest creep strength, in a carburised layer that at the surface, is then underestimated by a known factor. So is its damage rate, if one ductility law that falls with the stress holds at every depth. For a constant load, no yielding after loading, a steady state, and creep rates that depend on the stress alone and do not fall when it rises, the page also proves how far the creep strain of a slice can be from the strain that the specimen gains. It examines what measured crack depths say about the ductility of the layer.</p>
 
 <h2>Situation</h2>
@@ -14,13 +23,6 @@
 <p>At least one slice has $\creepstrength_i\ge\bar\creepstrength$.</p></div>
 <symbols>
 areafraction | $\areafraction_i$ is that of slice $i$
-creepstrength | $\creepstrength_i$ is that of slice $i$
-$\bar\creepstrength$ | mean creep strength of the layer, weighted by area | MPa h$^{1/n}$
-norton | $\norton_i$ is that of slice $i$
-n | Equal for all parts of the section
-sigma | $\sigma_i$ is the stress of slice $i$ along the axis
-steadystress | $\steadystress_i$ is that of slice $i$, $\steadystress_{\mathrm U}$ that of the uniform layer
-meanstress | Constant in time
 </symbols>
 <figure data-figure="mean-strength"></figure>
 <ol class="proof">
@@ -48,7 +50,7 @@ meanstress | Constant in time
 <eq id="ductility">\ductility=\ductilityfactor\,(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}</eq>
 <status kind="assumed">Assumption, with source. Fitted to another cast at 570 to 700 °C, without a layer</status>
 <symbols>
-damage | $\dot\damage_i$ is the damage rate of slice $i$, in 1/h
+damage | $\dot\damage_i$ is the damage rate of slice $i$ and $\dot\damage_{\mathrm U}$ that of the uniform layer, in 1/h
 ductility | Here a function of creep rate and stress
 ductilityrate | 0.84 in the source
 ductilitystress | 4.3 in the source

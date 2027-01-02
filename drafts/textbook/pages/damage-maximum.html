@@ -1,15 +1,17 @@
 <!-- known: d -->
+<symbols page>
+E | For a multiaxial stress state the equivalent modulus
+followup | Here constant
+ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
+$z$ | stress divided by the stress at the start, as the variable of integration | none
+</symbols>
 <p class="lead">A higher creep rate gives more creep strain in a dwell. Where the ductility increases with the creep rate, it also gives a higher ductility at each stress. Let the creep law be Norton creep without a primary stress, the follow-up factor constant and the ductility a power law without shelves. If the ductility increases less than in proportion to the creep rate and does not increase with the stress at a given creep rate, the damage of a dwell is proved to have a maximum with respect to the creep coefficient. The maximum is an upper bound that needs no creep coefficient.</p>
 
 <h2>Damage as an integral over the stress</h2>
 <p>The point considered has the stress $\startstress$ at the start of the dwell. The stress follows $\dd\sigma/\dd t=-(E/\followup)\,\creeplaw(\sigma)$ until the time $\dwelltime$, when it is $\finalstress$ ([[^elastic-follow-up]]). The ductility $\ductility$ is a function of the creep rate and the stress. The damage is</p>
 <eq id="e1">\dwelldamage=\int_0^{\dwelltime}\frac{\creeplaw(\sigma(t))}{\ductility(\creeplaw(\sigma(t)),\sigma(t))}\,\dd t</eq>
 <p>In this integral the creep rate appears twice, and the stress depends on it as well. A change of the variable of integration from the time to the stress separates the two effects.</p>
-<symbols>
-E | For a multiaxial stress state the equivalent modulus
-followup | Here constant
-ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)$ shows both
-</symbols>
+<symbols></symbols>
 <div class="statement" id="integral"><h3>Theorem: damage as an integral over the stress</h3><status kind="proved" by="Part1.dwellDamage_eq_stress_integral"></status>
 <p>Let $E$ and the constant $\followup$ be positive, $\startstress\ge0$ and $\dwelltime\ge0$. Let the creep law be continuous, not decrease with the stress and be zero at zero stress, and let $1/\ductility$ along the dwell be a continuous function of the stress between $\finalstress$ and $\startstress$. Then</p>
 <eq id="e2">\dwelldamage=\frac{\followup}{E}\int_{\finalstress}^{\startstress}\frac{\dd\sigma}{\ductility(\creeplaw(\sigma),\sigma)}</eq></div>
@@ -20,8 +22,8 @@ ductility | Here at the present creep rate and stress. $\ductility(\rate,\sigma)
 <li><h4>Integration</h4><p>The stress stays between $\finalstress$ and $\startstress$, because it never increases. This uses that the creep law does not decrease and is zero at zero stress. Integration from 0 to $\dwelltime$ gives $H(\finalstress)=(E/\followup)\,\dwelldamage$, which is [[:e2]].</p></li>
 </ol>
 <symbols>
-$H$ | integral of the reciprocal ductility over the stress | MPa
-$s$ | stress as the variable of integration | MPa
+$H,\ H'$ | integral of the reciprocal ductility over the stress, and its derivative | MPa, none
+$s$ | stress, the lower limit of the integral | MPa
 </symbols>
 <p>In Eq. 28 of [[@hales-1994()]] the increment of the damage is the increment of the creep strain divided by the ductility. Equation [[:e2]] is the integral of this increment along the relaxation. In Lean <code>εf</code> is the ductility, a function of the creep rate <code>f s</code> and the stress <code>s</code>.</p>
 <lean name="Part1.dwellDamage_eq_stress_integral"></lean>
@@ -52,9 +54,7 @@ meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
 <li><h4>Creep coefficient from the relaxation</h4><p>The solution for Norton creep gives $\relaxationratio^{\,1-n}-1=(n-1)E\norton\startstress^{\,n-1}\dwelltime/\followup$ ([[^elastic-follow-up]]). With [[:e4]]</p><eq>\norton\,\startstress^{\,n}=\refrate\;\frac{\relaxationratio^{\,1-n}-1}{n-1}</eq></li>
 <li><h4>Insert</h4><p>The power $\ductilityrate$ of this equation replaces $\norton^{\ductilityrate}$ in step 1. The powers of $\startstress$ combine to $\startstress^{\,1+\ductilitystress}$, since $\damagepower+n\ductilityrate=1+\ductilitystress$:</p><eq>\dwelldamage=\frac{\followup\startstress}{E}\cdot\frac{\startstress^{\,\ductilitystress}}{\ductilityfactor\,(\refrate)^{\ductilityrate}}\;\mastercurve(\relaxationratio)</eq><p>The factor of $\mastercurve$ is $\refdamage$ by [[:e4]].</p></li>
 </ol>
-<symbols>
-$z$ | stress divided by the stress at the start, as the variable of integration | none
-</symbols>
+<symbols></symbols>
 <p>The integral in [[:e6]] is $(1-\relaxationratio^{\,\damagepower})/\damagepower$ for $\damagepower\ne0$ and $-\ln\relaxationratio$ for $\damagepower=0$.</p>
 <p>In Lean <code>C</code> is the factor $\ductilityfactor$, <code>n₁</code> and <code>m₁</code> are $\ductilityrate$ and $\ductilitystress$, and <code>T</code> is $\dwelltime$.</p>
 <lean name="Part1.nortonSmdeDamage_eq_masterCurve"></lean>
@@ -86,10 +86,11 @@ $z$ | stress divided by the stress at the start, as the variable of integration 
 <p>with equality exactly if the stress relaxes to $\finalstress=\worstratio\,\startstress$.</p></div>
 <symbols>
 $y$ | measure of the relaxation: $\relaxationratio^{\,1-n}$, which is 1 without relaxation and increases with $\norton$ | none
-$J(y)$ | integral of $s^{-b}$ from 1 to $y$. Here $s$ is a number, the variable of integration | none
+$J(y)$ | integral of $s^{-b}$ from 1 to $y$ | none
+$s$ | variable of integration, a number from 1 to $y$ | none
 $b$ | ratio $\damagerateexponent/(n-1)$ | none
 $c$ | number $(1+\ductilitystress-\ductilityrate)/(n-1)=b-1+\ductilityrate$ | none
-$g$ | function whose sign is that of the slope of the master curve with respect to $y$ | none
+$g,\ g'$ | function whose sign is that of the slope of the master curve with respect to $y$, and its derivative | none
 $y_{\mathrm{m}}$ | value of $y$ at which $g$ is greatest | none
 </symbols>
 <p><b>Idea.</b> The slope of $\ln\mastercurve$ is the difference of a gain and a loss. At first the gain is larger. It is overtaken once and for all, because the function $g$ below has only one maximum and ends below zero.</p>

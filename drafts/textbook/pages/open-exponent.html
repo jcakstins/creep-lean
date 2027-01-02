@@ -1,4 +1,8 @@
 <!-- known: d i j -->
+<symbols page>
+$\sigma_0$ | stress before the change of the stress | MPa
+$\sigma_{\mathrm{th}}$ | threshold stress below which creep stops, in law (a) | MPa
+</symbols>
 <status kind="open"></status>
 <p class="lead">Why does the creep rate of Grade 91 steel change with about the tenth to twelfth power of the stress while the microstructure does not change?</p>
 
@@ -13,7 +17,6 @@
 <eq id="e1">\begin{aligned}\text{(a)}&\quad \rate = A_1\,(\sigma-\sigma_{\mathrm{th}})^\baseexponent\\ \text{(b)}&\quad \rate = A_2\,\sigma^{\baseexponent+\spread}\\ \text{(c)}&\quad \rate = A_3\,\sigma^\baseexponent\,\euler^{c\,\sigma}\end{aligned}</eq>
 <symbols>
 $A_1,\ A_2,\ A_3$ | constants at one temperature and microstructure | depends on the exponent
-$\sigma_{\mathrm{th}}$ | threshold stress below which creep stops, in law (a) | MPa
 baseexponent | For example 3
 $c$ | constant of thermally activated bypass of obstacles of one strength | 1/MPa
 </symbols>
@@ -24,12 +27,13 @@ $c$ | constant of thermally activated bypass of obstacles of one strength | 1/MP
 <lean name="StressExponent.spread"></lean>
 <lean name="OpenNotes.bypass"></lean>
 <figure data-figure="constant-state"></figure>
+<symbols>
+$\rate_0$ | creep rate just before the change of the stress | 1/h
+</symbols>
 <h2>Significance</h2>
 <p>This exponent governs every rapid change: stress relaxation, load changes, and the material that approaches a crack tip. Its origin decides how it extrapolates to low stress. In law (a) creep stops at the threshold stress. In law (c) the exponent falls to $\baseexponent$.</p>
 <figure data-figure="exponent-origins"></figure>
-<symbols>
-$\sigma_0$ | stress before the change | MPa
-</symbols>
+<symbols></symbols>
 <h2>Investigation and decision</h2>
 <p><b>Proposal.</b> Load specimens of one tube at one stress $\sigma_0$ and one temperature up to the same creep strain. Then reduce the stress to $0.9\,\sigma_0$, $0.8\,\sigma_0$ or $0.7\,\sigma_0$, with one reduction for each specimen. The creep rate directly after the reduction belongs to one microstructure.</p>
 <p>One reduction is not enough, because $\rapidexponent$ before the change is not known exactly. An error of 0.8 in $\rapidexponent$ changes the calculated rate at $0.8\,\sigma_0$ by a factor of 1.20. This is as much as the difference between laws (b) and (c). Therefore $\rapidexponent$ and the law are fitted together to all reductions. Let the rate at $0.8\,\sigma_0$ be $0.8^{11}$ times that before the change, as for a constant exponent of 11, and let $\baseexponent=3$. The laws fitted to this value differ at $0.7\,\sigma_0$:</p>
@@ -43,9 +47,7 @@ $\sigma_0$ | stress before the change | MPa
 <lean name="OpenNotes.thresholdNumber"></lean>
 <lean name="OpenNotes.thresholdFour"></lean>
 <lean name="OpenNotes.bypassPair"></lean>
-<symbols>
-$\sigma_0$ | stress before the reduction | MPa
-</symbols>
+<symbols></symbols>
 <ul>
 <li><b>Threshold stress</b> if the rate at $0.7\,\sigma_0$ is far below the value of a constant exponent. The factor depends on $\baseexponent$: it is about 0.2 for $\baseexponent=3$ and about 0.5 for $\baseexponent=4$, in both cases with the rate $0.8^{11}$ at $0.8\,\sigma_0$.</li>
 <li><b>Constant exponent</b> or <b>bypass of one strength</b> if it is near 1 or 1.2. The two can be separated only if the ratios of the rates are known to better than 10 %. This needs several specimens for each reduction.</li>

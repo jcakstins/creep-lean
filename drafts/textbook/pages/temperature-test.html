@@ -1,4 +1,20 @@
 <!-- known: d e i j -->
+<symbols page>
+strengthdrop | Positive if the strength decreases with temperature
+modulusdrop | Equation [[:e2]] with $G$ in place of $\strength$
+$z_j$ | logarithm of the ratio $\sigma/\strength_j$ | none
+$\Delta G$ | activation free energy for passing the obstacle | kJ/mol
+$\hat \strength_0$ | obstacle strength at 621 °C in the example | MPa
+$n_a,\ n_b$ | stress exponents of the two creep laws | none
+$Q_a,\ Q_b$ | activation energies of the two creep laws | kJ/mol
+$\rate_a,\ \rate_b$ | creep rates of the two laws | 1/h
+$\sigma_1,\ \sigma_2$ | the two stresses of the test | MPa
+$n_1,\ n_2$ | stress exponents at $\sigma_1$ and $\sigma_2$ | none
+$Q_1,\ Q_2$ | apparent activation energies at $\sigma_1$ and $\sigma_2$ | kJ/mol
+$\Delta Q,\ \Delta n$ | differences $Q_2-Q_1$ and $n_2-n_1$ | kJ/mol, none
+$\sigma_\times,\ \strengthdrop_\times$ | stress at which the two creep laws give the same rate, and its temperature dependence | MPa, kJ/mol
+$\strength_0$ | part of the strength that depends on temperature only | MPa
+</symbols>
 <p class="lead">A strength that decreases with temperature makes creep faster when the steel is heated, in addition to faster diffusion. If it is the only strength in the creep law, a higher stress exponent is then accompanied by a higher apparent activation energy. This page derives the relation between the two, first for one strength, then for several strengths, for thermally activated bypass of obstacles and for two parallel mechanisms. It leads to a test with two stresses at one temperature that does not need the activation energy of diffusion.</p>
 
 <h2>Quantities</h2>
@@ -8,13 +24,10 @@
 <eq id="e2">\strengthdrop = -R\,T^2\,\frac{\dd\ln \strength}{\dd T}</eq>
 <symbols>
 $Q_0$ | constant activation energy in the example | kJ/mol
-strengthdrop | Positive if the strength decreases with temperature
 </symbols>
 <p>A value of $\strengthdrop=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus, $\modulusdrop$ is 3.4 kJ/mol at 538 °C and 6.4 kJ/mol at 760 °C in the austenitic steels, and 5.0 kJ/mol at 550 °C and 7.4 kJ/mol at 675 °C in Grade 91 steel (<a href="exponent-data.html#eq-e5">equation [[exponent-data:e5]] of [[^exponent-data]]</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $G\burgers/l$, which has $\strengthdrop=\modulusdrop$.</p>
 <p><status kind="assumed">Assumption: modulus after [[@frost-1982]], Table 8.1</status></p>
-<symbols>
-modulusdrop | Equation [[:e2]] with $G$ in place of $\strength$
-</symbols>
+<symbols></symbols>
 <p><status kind="proved" by="StressExponentNotes.arrhenius StressExponentNotes.decreaseCase StressExponentNotes.spacingTheta">Proved: $Q=Q_0$ in the example, the decrease of 0.47 % per kelvin, and $\strengthdrop=\modulusdrop$ for the strength $G\burgers/l$ with constant $\burgers$ and $l$</status></p>
 <lean name="StressExponentNotes.arrhenius"></lean>
 <lean name="StressExponentNotes.decreaseCase"></lean>
@@ -89,7 +102,7 @@ baseexponent | $\baseexponent=\velocitypower+2$ by statement 1
 strength | $\strength_j(T)$ are those of the material. A length $l$ enters as the strength $G\burgers/l$
 form | Positive. Here of the ratios $\sigma/\strength_j$
 ratioeffect | $\ratioeffect_j=\pd\ln \form/\pd\ln(\sigma/\strength_j)$ belongs to the ratio $\sigma/\strength_j$
-$\strengthdrop_j$ | temperature dependence [[:e2]] of the strength $\strength_j$ | kJ/mol
+strengthdrop | $\strengthdrop_j$ belongs to the strength $\strength_j$
 QD | $\QD=RT^2\,\dd\ln \ratefactor/\dd T$. For diffusion it is the activation energy of diffusion, apart from small contributions of $G$ and $1/T$
 </symbols>
 <ol class="proof">
@@ -107,7 +120,6 @@ QD | $\QD=RT^2\,\dd\ln \ratefactor/\dd T$. For diffusion it is the activation en
 </ol>
 <symbols>
 logstress | $\logstress=\ln\sigma$
-$z_j$ | logarithm of the ratio $\sigma/\strength_j$ | none
 $\Phi$ | logarithm of $\form$ as a function of the $z_j$ | none
 </symbols>
 <lean name="StressExponent.exponent"></lean>
@@ -152,7 +164,7 @@ form | Positive
 $w_j$ | weight of strength $j$ | none
 strength | $\strength_j$ are those of the material
 ratioeffect | $\ratioeffect_j$ belongs to the ratio $\sigma/\strength_j$
-$\strengthdrop_j$ | temperature dependence of strength $j$ | kJ/mol
+strengthdrop | $\strengthdrop_j$ belongs to the strength $\strength_j$
 </symbols>
 <figure data-figure="weighted-mean"></figure>
 <p><b>Consequence.</b> If, under the conditions of statement 4, the ratio is above $\modulusdrop$ for the true values of $\QD$ and $\baseexponent$, at least one strength decreases with temperature faster than the modulus. The Lean proof has the same content in another form: if all $\strengthdrop_j$ were on one side of the ratio, the sum $\sum_j\ratioeffect_j\,[\strengthdrop_j-(Q-\QD)/(n-\baseexponent)]$ could not be zero.</p>
@@ -170,7 +182,6 @@ $\strengthdrop_j$ | temperature dependence of strength $j$ | kJ/mol
 <p>where $A$ and $V_0$ are constants, $g$ is differentiable, $\strengthdrop$ belongs to the differentiable strength $\hat \strength>0$, $\ratefactor>0$ is differentiable, and $RT+\strengthdrop>0$. Then, for every $g$,</p>
 <eq id="e9">\frac{\Delta G}{R\,T} = \frac{Q-\QD-\strengthdrop\,(n-\baseexponent)}{R\,T+\strengthdrop}</eq></div>
 <symbols>
-$\Delta G$ | activation free energy for passing the obstacle | kJ/mol
 $\hat \strength$ | obstacle strength: stress at which the obstacle is passed without thermal activation | MPa
 $V_0$ | constant volume of the obstacle, per mole | kJ/(mol MPa)
 $g$ | dependence of the activation free energy on the ratio $\sigma/\hat \strength$ | none
@@ -207,9 +218,7 @@ $g'$ | derivative of $g$ with respect to $z$. It is negative if $\Delta G$ decre
 <symbols></symbols>
 <h3>Distance from the line of one strength</h3>
 <p>Under the conditions of statement 5 the activation energy lies above the line [[:e6]] by $\Delta G\,(1+\strengthdrop/(RT))$, which is positive for $\Delta G>0$ and $RT+\strengthdrop>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\strengthdrop$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat \strength/\hat \strength_0)(1-\sigma/\hat \strength)$ with $\hat \strength$ proportional to the modulus and $\hat \strength=\hat \strength_0=850$ MPa at 621 °C and $\strengthdrop=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $\baseexponent=3$ and $\QD=280$ kJ/mol. The ratio $(Q-\QD)/(n-\baseexponent)$ is 26 kJ/mol and thus far above $\strengthdrop$. In this example $Q$ decreases with stress. <status kind="proved" by="StressExponentNotes.bypassDifference StressExponentNotes.linearBypass StressExponentNotes.linearBypassCase"></status></p>
-<symbols>
-$\hat \strength_0$ | obstacle strength at 621 °C in the example | MPa
-</symbols>
+<symbols></symbols>
 <lean name="StressExponentNotes.bypassDifference"></lean>
 <lean name="StressExponentNotes.linearBypass"></lean>
 <lean name="StressExponentNotes.linearBypassCase"></lean>
@@ -229,13 +238,7 @@ $\hat \strength_0$ | obstacle strength at 621 °C in the example | MPa
 <eq>\frac{\dd\ln\sigma_\times}{\dd T} = -\frac{1}{R\,T^2}\;\frac{Q_b-Q_a}{n_b-n_a}</eq>
 <p>Comparison with [[:e2]] gives [[:e10]].</p></li>
 </ol>
-<symbols>
-$\sigma_\times$ | stress at which the two creep laws give the same rate | MPa
-$\strengthdrop_\times$ | its temperature dependence | kJ/mol
-$n_a,\ n_b$ | stress exponents of the two creep laws | none
-$Q_a,\ Q_b$ | their activation energies | kJ/mol
-$\rate_a,\ \rate_b$ | their creep rates | 1/h
-</symbols>
+<symbols></symbols>
 <figure data-figure="equal-rates"></figure>
 <lean name="StressExponent.crossing"></lean>
 
@@ -250,11 +253,8 @@ $\rate_a,\ \rate_b$ | their creep rates | 1/h
 <li><b>(d) Several strengths.</b> Under the conditions of statement 2 at both stresses, with $n_2>n_1$ and no $\ratioeffect_j$ that decreases from $\sigma_1$ to $\sigma_2$: at least one strength whose $\ratioeffect_j$ increases has $\strengthdrop_j\ge\Delta Q/\Delta n$.</li>
 <li><b>(e) Strength that decreases with the duration of the test.</b> See below: the ratio is not bounded by $\strengthdrop$.</li></ul></div>
 <symbols>
-$\sigma_1,\ \sigma_2$ | the two stresses of the test | MPa
-$n_1,\ n_2$ | stress exponents at $\sigma_1$ and $\sigma_2$ | none
-$Q_1,\ Q_2$ | apparent activation energies at $\sigma_1$ and $\sigma_2$ | kJ/mol
-$\Delta Q,\ \Delta n$ | differences $Q_2-Q_1$ and $n_2-n_1$ | kJ/mol, none
 ratioeffect | $\ratioeffect_j$ belongs to the ratio $\sigma/\strength_j$ at the stress considered
+strengthdrop | $\strengthdrop_j$ belongs to the strength $\strength_j$
 </symbols>
 <figure data-figure="two-stress-classes"></figure>
 
@@ -269,7 +269,8 @@ ratioeffect | $\ratioeffect_j$ belongs to the ratio $\sigma/\strength_j$ at the 
 <eq>\begin{aligned} Q-\QD &= (n-\baseexponent)\,(R\,T+2\,\strengthdrop)\\ \Rightarrow\quad \frac{\Delta Q}{\Delta n} &= R\,T+2\,\strengthdrop > \strengthdrop\end{aligned}</eq>
 <p>for $\strengthdrop>0$. At 850 K with $\strengthdrop=5$ kJ/mol, $\baseexponent=3$ and $\Delta G/(RT)=2$ at $\sigma_1$, twice the stress reduces the exponent from 5 to 4, and the ratio is 17 kJ/mol. The test with two stresses therefore uses (b) only if $n$ increases with stress.</p>
 <symbols>
-$g(y)$ | function of the activation free energy in [[:e8]], with $y=\sigma/\hat \strength$ | none
+$g(y)$ | function of the activation free energy in [[:e8]] | none
+$y$ | ratio $\sigma/\hat \strength$ | none
 $\hat \strength$ | obstacle strength, with the temperature dependence $\strengthdrop$ | MPa
 $V_0$ | constant of the activation free energy in [[:e8]] | kJ/(mol MPa)
 baseexponent
@@ -320,10 +321,9 @@ ratioeffect | It is the derivative of $\Phi$
 <eq id="e13">\Delta Q = \frac{\rapidenergy-\changeenergy}{\rapidexponent}\;\Delta n</eq></div>
 <symbols>
 strength | Here during the test at the minimum creep rate
-$\strength_0$ | its part that depends on temperature only | MPa
-durationlaw | It increases if slow tests have a lower strength
+durationlaw | It increases if slow tests have a lower strength. $\durationlaw'$ is its derivative
 durationeffect | $\durationeffect\ge0$: the strength does not increase with the duration
-$\Phi$ | logarithm of $\form$ as a function of $\ln(\sigma/\strength)$ | none
+$\Phi,\ \Phi'$ | logarithm of $\form$ as a function of $\ln(\sigma/\strength)$, and its derivative | none
 rapidexponent | Here for constant $\durationlaw$
 </symbols>
 <details class="more"><summary>Proof of [[:e12]] and [[:e13]]</summary>

@@ -1,24 +1,24 @@
+<symbols page>
+sigma | Here in the wall without the crack, at the place of the crack
+t | Here since the start of the dwell
+E | For a multiaxial stress state the equivalent modulus
+followup | Here constant
+strain | Here accumulated since the start of the dwell
+</symbols>
 <p class="lead">In a hold at high temperature a thermal stress relaxes, and the crack that it drives slows down. The creep rate that causes the relaxation also causes the growth. This page treats a dwell without a primary stress, with a constant follow-up factor and a stress that is at no time compressive. It proves a bound on the growth load that holds for every creep law, and adds the transient at the crack tip after loading. Without this transient it finds the creep rate that is most severe if creep follows the Norton law.</p>
 
 <h2>Creep work of a dwell</h2>
 <p>The wall has the stress $\startstress$ at the place of the crack when the hold begins. It is caused by a difference in temperature or by a residual strain, and no external load maintains it. Creep strain replaces elastic strain, and the surrounding structure adds elastic follow-up ([[elastic-follow-up]]):</p>
 <eq id="e1">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\;\rate(t)</eq>
 <p>The creep rate is left open. It may follow the Norton law, a law of primary creep with any hardening rule, or a measured curve.</p>
-<symbols>
-sigma | Here in the wall without the crack, at the place of the crack
-t | Here since the start of the dwell
-E | For a multiaxial stress state the equivalent modulus
-followup | Here constant
-</symbols>
+<symbols></symbols>
 <div class="statement" id="work"><h3>Theorem: creep work of a dwell</h3><status kind="proved" by="Part6.relaxation_work"></status>
 <p>Let $E$ and $\followup$ be positive, and let the stress be continuous in time and follow [[:e1]] at every time between the start and the end with a creep rate that has a finite integral over the dwell. Then the creep work per volume is</p>
 <eq id="e2">\int_0^{\dwelltime}\sigma\,\rate\,\dd t=\followup\,\frac{\startstress^2-\finalstress^2}{2E}</eq></div>
 <p><b>Proof.</b> By [[:e1]] $\sigma\,\rate=-(\followup/E)\,\sigma\,\dd\sigma/\dd t$, and $\sigma\,\dd\sigma/\dd t$ is the derivative of $\sigma^2/2$. Integration from 0 to $\dwelltime$ gives [[:e2]].</p>
 <lean name="Part6.relaxation_work"></lean>
 <p>In Lean <code>r</code> is the creep rate, a function of the time, and <code>T</code> is $\dwelltime$. The work is $\followup$ times the decrease of the elastic energy $\sigma^2/(2E)$ of a unit volume. For $\followup=1$ creep uses the energy that this volume has stored. For $\followup\gt1$ the surrounding structure supplies the remainder. The creep law decides only how much of the energy is used in the time available.</p>
-<symbols>
-strain | Here accumulated since the start of the dwell
-</symbols>
+<symbols></symbols>
 <figure data-figure="creep-work"></figure>
 
 <h2>Bound for every creep law</h2>

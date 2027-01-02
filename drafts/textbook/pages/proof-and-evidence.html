@@ -1,4 +1,14 @@
 <!-- known: d -->
+<symbols page>
+sigma | In $\ln\sigma$ it is divided by a unit of stress
+strengthfactor | $\strengthfactor\ge1$
+$z$ | logarithm of the stress, $z=\ln\sigma$ | none
+$q$ | logarithm of the strength ratio, $q=\ln \strengthfactor\ge0$ | none
+$f(z),\ g(z)$ | logarithm of the creep rate of heat A and of heat B | none
+$n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the same stress, $f'(z)$ and $g'(z)$ | none
+$u,\ w$ | lower and upper end of the range of $z$ that is considered | none
+$a,\ b,\ m,\ x$ | in the Lean text: the numbers that are called $u$, $w$, $q$ and $z$ above | none
+</symbols>
 <p class="lead">The results of this book are of different kinds. Some are proved and checked by a computer, some are calculated, some rest on tests of steel, and some are assumptions. This page explains the kinds, shows one proof in full in symbolic mathematics and in Lean, and explains why a result can be proved and still not hold for a steel.</p>
 
 <h2>Two questions</h2>
@@ -28,14 +38,7 @@
 
 <h3>Statement in symbols</h3>
 <p>The logarithms are used, because the exponent is a slope in logarithmic axes. Let $z$ be the logarithm of the stress, $f(z)$ the logarithm of the creep rate of heat A and $g(z)$ that of heat B. Dividing the stress by $\strengthfactor$ means subtracting $q = \ln \strengthfactor$ from $z$. The exponents are the derivatives $n_{\mathrm{A}} = f'$ and $n_{\mathrm{B}} = g'$.</p>
-<symbols>
-sigma | In $\ln\sigma$ it is divided by a unit of stress
-strengthfactor | $\strengthfactor\ge1$
-$z$ | logarithm of the stress, $z=\ln\sigma$ | none
-$q$ | logarithm of the strength ratio, $q=\ln \strengthfactor\ge0$ | none
-$f(z),\ g(z)$ | logarithm of the creep rate of heat A and of heat B | none
-$n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the same stress, $f'(z)$ and $g'(z)$ | none
-</symbols>
+<symbols></symbols>
 <div class="statement"><h3>The stronger heat does not have the larger exponent</h3><status kind="proved" by="HeatFactors.strongerNotLarger"></status>
 <p>Let $u\lt w$ be two values of $z$. If</p>
 <ul>
@@ -45,9 +48,7 @@ $n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the sam
 </ul>
 <p>then, for all $z$ between $u$ and $w$,</p>
 <eq id="e1">\begin{aligned} &g'(z)\;\le\;f'(z) \\ &\text{that is}\quad n_{\mathrm{B}}\le n_{\mathrm{A}} \end{aligned}</eq></div>
-<symbols>
-$u,\ w$ | lower and upper end of the range of $z$ that is considered | none
-</symbols>
+<symbols></symbols>
 
 <h3>Proof in symbols</h3>
 <p><b>Idea.</b> The exponent of heat B at one stress is the exponent of heat A at a lower stress. It is not larger, because the exponent of heat A does not decrease with stress.</p>
@@ -112,9 +113,7 @@ $k$ | power of the threshold law, 3 in the graph | none
 <tr><td><code>(hx : x ∈ Ioo a b)</code></td><td>$x$ lies in the interval. With this the theorem speaks of every such $x$.</td></tr>
 <tr><td><code>: deriv g x ≤ deriv f x</code></td><td>Conclusion.</td></tr>
 </tbody></table></div>
-<symbols>
-$a,\ b,\ m,\ x$ | in the Lean text: the numbers that are called $u$, $w$, $q$ and $z$ above | none
-</symbols>
+<symbols></symbols>
 <p>The proof has the same three steps.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Lean</th><th>Step of the proof in symbols</th></tr></thead>

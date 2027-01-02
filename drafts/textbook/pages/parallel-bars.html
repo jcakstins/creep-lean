@@ -1,4 +1,21 @@
 <!-- known: d i j -->
+<symbols page>
+meanstress | Constant in time
+areafraction | $\areafraction_i$ is that of part $i$, positive
+sigma | $\sigma_i$ is the stress of part $i$ along the axis, positive in tension
+E | $E_i$ is that of part $i$, positive
+strain | $\strain_i$ is that of part $i$, a continuous function of time
+varepsilon | Here with the mismatch strain. Equal in all parts
+creeplaw | $\creeplaw_i$ is that of part $i$
+t | Counted from the start of the hold
+$u(t),\,v(t)$ | two functions of time, compared with each other | any
+$\eta$ | any positive number with the unit of $u$ for a time in h | any
+$\overstrain_{\max},\,\overstrain_{\min}$ | largest and smallest over-strain of all parts at the start of the hold | none
+$\mathrm B,\ \mathrm L$ | as an index: the bulk and the layer | none
+n | That of the Norton law, equal in all parts
+steadystress | $\steadystress_i$ is that of part $i$
+creepstrength | $\creepstrength_i$ is that of part $i$
+</symbols>
 <p class="lead">After elastic loading, a section of two or more steels that stretch together carries its load at first according to the stiffness of the steels, and later according to their resistance to creep. This page proves the state of steady creep for the Norton law with one exponent, and how far the creep strain of each part can be from that of steady creep during the change. The second proof needs a constant load, no yielding after loading, creep rates that depend on the stress alone and do not fall when it rises, and a steady state.</p>
 
 <h2>Situation</h2>
@@ -13,21 +30,10 @@
 <p>Every part creeps at the rate that its own creep law gives for its own stress. The creep strain is counted from the start of the hold:</p>
 <eq id="law">\frac{\dd\strain_i}{\dd t}=\creeplaw_i(\sigma_i),\qquad \strain_i(0)=0</eq>
 <symbols>
-meanstress | Constant in time
-areafraction | $\areafraction_i$ is that of part $i$, positive
-sigma | $\sigma_i$ is the stress of part $i$ along the axis, positive in tension
-E | $E_i$ is that of part $i$, positive
-strain | $\strain_i$ is that of part $i$, a continuous function of time
 $m_i$ | mismatch strain of part $i$, constant during the hold: strain that is neither elastic strain nor creep strain of the hold, for instance plastic strain of the loading or a difference of thermal expansion | none
-varepsilon | Here with the mismatch strain. Equal in all parts
-creeplaw | $\creeplaw_i$ is that of part $i$
-t | Counted from the start of the hold
 </symbols>
 <figure data-figure="strain-parts"></figure>
-<symbols>
-n | That of the Norton law, equal in both parts of the example
-sigma
-</symbols>
+<symbols></symbols>
 <p>After elastic loading $m_i=0$, and the stresses are in the ratio of the moduli. The mismatch strain describes every other state at the start. Each creep law is assumed not to fall when the stress rises. In the proofs the rate of change is the right derivative, so that the creep strain may have a corner.</p>
 
 <h2 id="theorem-1">Steady creep</h2>
@@ -39,10 +45,7 @@ sigma
 <eq id="steadyrate">\steadyrate=\Bigl(\frac{\meanstress}{\sum_j\areafraction_j\,\creepstrength_j}\Bigr)^{n}</eq>
 <p>If every creep law rises strictly with the stress, a section has no more than one steady state for a given load. This holds for the Norton law and for other laws.</p></div>
 <symbols>
-steadystress | $\steadystress_i$ is that of part $i$
 norton | $\norton_i$ is that of part $i$. In compression the rate is $-\norton_i\,\lvert\sigma\rvert^n$
-n | Equal for all parts
-creepstrength | $\creepstrength_i$ is that of part $i$
 </symbols>
 <figure data-figure="common-rate"></figure>
 <ol class="proof">
@@ -78,7 +81,6 @@ $\sigma_i'$ | stresses of the second of them | MPa
 <div class="statement"><h3>Lemma</h3><status kind="proved" by="Part2.comparison_principle"></status>
 <p>Let $u$ and $v$ be continuous for $0\le t\le \holdend$, with right derivatives for $0\le t\lt \holdend$. Let $u(0)\le v(0)$, and let $u'(t)\le v'(t)$ at every time at which $u(t)\gt v(t)$. Then $u(t)\le v(t)$ for $0\le t\le \holdend$.</p></div>
 <symbols>
-$u(t),\,v(t)$ | two functions of time, compared with each other | any
 $u',\,v'$ | their right derivatives | unit of $u$ per h
 </symbols>
 <figure data-figure="no-overtaking"></figure>
@@ -95,7 +97,6 @@ $u',\,v'$ | their right derivatives | unit of $u$ per h
 <p>Therefore $u\le v+\eta\,(1+t)$ for every $\eta\gt0$. With $\eta\to0$ it follows that $u\le v$.</p></li>
 </ol>
 <symbols>
-$\eta$ | any positive number with the unit of $u$ for a time in h | any
 $s$ | first time at which $u$ could overtake $v_\eta$ | h
 </symbols>
 <lean name="Part2.comparison_principle"></lean>
@@ -163,9 +164,7 @@ $x$ | stress of the layer as the variable of $g$ | MPa
 <eq id="many">\overstrain_i-\overstrain_{\max}\;\le\;\strain_i(t)-\steadyrate\,t\;\le\;\overstrain_i-\overstrain_{\min}</eq>
 <eq id="total">-\overstrain_{\max}\;\le\;\varepsilon(t)-\varepsilon(0)-\steadyrate\,t\;\le\;-\overstrain_{\min}</eq>
 <eq id="stress">\lvert\sigma_i(t)-\steadystress_i\rvert\;\le\;E_i\,\allowance</eq></div>
-<symbols>
-$\overstrain_{\max},\,\overstrain_{\min}$ | largest and smallest over-strain of all parts at the start of the hold | none
-</symbols>
+<symbols></symbols>
 <p>The creep strain of every part is therefore within $\allowance$ of steady creep, because $\overstrain_{\min}\le\overstrain_i\le\overstrain_{\max}$. Inequality [[:total]] concerns the strain that an extensometer records.</p>
 <h3>Idea of the proof</h3>
 <p>At each time the part with the largest over-strain is considered. It creeps at least at the steady rate. Its over-strain at the start less its creep strain in excess of steady creep therefore does not rise at that time. So the largest value of this difference never increases, whichever part has it. The largest over-strain itself can rise.</p>
@@ -224,7 +223,7 @@ $B$ | measured reduction: creep rate of the bulk steel alone divided by that of 
 <div class="scroll"><table class="stack">
 <tr><th>Result</th><th>Further conditions</th><th>In Lean</th></tr>
 <tr><td>The stress of each of two bars tends to its steady value.</td><td>Steady state exists. The bar that sheds stress has a creep law that rises strictly. No end of the hold.</td><td><a href="#lean-Part2.twoBar_tendsto"><code>twoBar_tendsto</code></a></td></tr>
-<tr><td>The distance to the steady state decays as $e^{-t/\tau}$, in the sense $-\ln\lvert\sigma_{\mathrm L}-\steadystress_{\mathrm L}\rvert/t\to1/\tau$, with $\steadyrate\,\tau=(\areafraction_{\mathrm B}/E_{\mathrm L}+\areafraction_{\mathrm L}/E_{\mathrm B})\,\steadystress_{\mathrm B}\steadystress_{\mathrm L}/(n\meanstress)$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$, start not in the steady state.</td><td><a href="#lean-Part2.twoBar_norton_timeConstant_abs"><code>twoBar_norton_timeConstant_abs</code></a></td></tr>
+<tr><td>The distance to the steady state decays as $\euler^{-t/\tau}$, in the sense $-\ln\lvert\sigma_{\mathrm L}-\steadystress_{\mathrm L}\rvert/t\to1/\tau$, with $\steadyrate\,\tau=(\areafraction_{\mathrm B}/E_{\mathrm L}+\areafraction_{\mathrm L}/E_{\mathrm B})\,\steadystress_{\mathrm B}\steadystress_{\mathrm L}/(n\meanstress)$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$, start not in the steady state.</td><td><a href="#lean-Part2.twoBar_norton_timeConstant_abs"><code>twoBar_norton_timeConstant_abs</code></a></td></tr>
 <tr><td>A bar that sheds stress reaches the creep strain $e_1$ after $1-\allowance/e_1$ to 1 times the time $e_1/\steadyrate$.</td><td>Two bars, steady state exists with $\steadyrate\gt0$, and $e_1\gt0$ is reached during the hold.</td><td><a href="#lean-Part2.twoBar_time_to_strain"><code>twoBar_time_to_strain</code></a></td></tr>
 <tr><td>A bar that gains stress reaches it after 1 to $1+\allowance/e_1$ times this time.</td><td>As above.</td><td><a href="#lean-Part2.twoBar_time_to_strain_gaining"><code>twoBar_time_to_strain_gaining</code></a></td></tr>
 <tr><td>After elastic loading the layer starts at or above its steady stress exactly if $\strengthratio\le\modulusratio$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$.</td><td><a href="#lean-Part2.elastic_start_ge_steady_iff"><code>elastic_start_ge_steady_iff</code></a></td></tr>

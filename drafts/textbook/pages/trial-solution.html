@@ -1,4 +1,22 @@
 <!-- known: d i j -->
+<symbols page>
+share | $\share_i$ belongs to the point $i$. In a finite element model it is the weight of the integration point
+sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
+$v$ | any displacement that the supports admit | m
+varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
+bandload | It may vary with time and reverse
+compliance | $\compliance_i$ belongs to the point $i$. In a solid it is Hooke's law
+band | $\band_i(t)$ is that of the point $i$ at the time $t$
+norton | For the middle of the band
+n | Here the constant power of the stress
+$x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
+$\displacement_P$ | elastic displacement under the unit load $\boundload$ | m/MPa
+$b_i$ | creep strain of the linear problem at the point $i$, per unit of $\trialfactor$ | 1/MPa
+$\rho(b)$ | residual stress that the creep strain $b$ leaves in the structure without load, per unit of $\trialfactor$ | none
+$\sigma_P,\ \sigma_{P,i}$ | elastic stress under the unit load $\boundload$, and its value at the point $i$ | none
+$\hat c,\ \hat c_i$ | creep strain of the trial solution, and its value at the point $i$, with the rate $\trialrate_i$ | none
+$\hat\rho,\ \hat\rho_i$ | residual stress that the creep strains $\hat c(0)$ leave in the structure without load, and its value at the point $i$ | MPa
+</symbols>
 <p class="lead">This page derives an upper bound on a displacement and on the damage for every material in the band, in any elastic structure, or in any finite element model with positive integration weights. It needs one calculation with a creep rate that may be chosen freely, called the trial solution, and the distance of this solution from the band at each point and time.</p>
 
 <h2>Model</h2>
@@ -7,20 +25,10 @@
 <eq id="fit">\compliance_i\,\sigma_i+\pointstrain_i+\prescribed_i(t)=\varepsilon_i(\displacement)</eq>
 <eq id="band">(\sigma_i,\pointrate_i)\in\band_i(t),\qquad \pointstrain_i(0)=0</eq>
 <symbols>
-share | $\share_i$ belongs to the point $i$. In a finite element model it is the weight of the integration point
-sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
-$v$ | any displacement that the supports admit | m
-varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
-bandload | It may vary with time and reverse
-compliance | $\compliance_i$ belongs to the point $i$. In a solid it is Hooke's law
 prescribed | It may vary with time
-band | $\band_i(t)$ is that of the point $i$ at the time $t$
 </symbols>
 <p>The compliance is symmetric, and the elastic energy of every stress that is not zero is positive. Hooke's law has both properties if Young's modulus is positive and Poisson's ratio lies between $-1$ and $\tfrac12$. A material in the band is any history with [[:balance]] to [[:band]] whose creep strains are continuous in time. Its creep rate is their derivative from the right and may jump. Nothing is assumed about the cause of its creep rate: it may harden, soften, or differ from point to point. The creep rate of Norton's law with a scatter factor $\bandfactor$ gives the band $\norton\,\sigma^n/\bandfactor\le\rate\le\bandfactor\,\norton\,\sigma^n$.</p>
-<symbols>
-norton | For the middle of the band
-n | Here the constant power of the stress
-</symbols>
+<symbols></symbols>
 
 <figure data-figure="band-structure"></figure>
 
@@ -31,7 +39,6 @@ n | Here the constant power of the stress
 gap | $\gap_i$ belongs to the point $i$
 trialstress | $\trialstress_i$ belongs to the point $i$
 trialrate | $\trialrate_i$ belongs to the point $i$
-$x,\ y$ | any stress and creep rate that the band contains as a pair | MPa, 1/h
 </symbols>
 <p>For a single stress the product is the area of a rectangle between the trial solution and a pair of the band. In the theorems the gap may be replaced by any larger number.</p>
 <figure data-figure="band-gap"></figure>
@@ -46,11 +53,8 @@ $x',\ y'$ | stress and creep rate of a second pair in the band | MPa, 1/h
 <p>Let $\boundload(\displacement)$ be the quantity of interest: a linear function of the displacements, such as the mean strain of a region or the mean displacement of a loaded face. It is also applied as a load. Without creep and prescribed strains, this unit load causes the stress $\sigma_{P,i}$ and the displacement $\displacement_P$. The trial solution carries the load $\bandload+\trialfactor\boundload$. It may start with creep strains $\hat c_i(0)$, which cause the residual stress $\hat\rho_i$ in the unloaded structure. The elastic energy of a stress field is</p>
 <eq id="energy">\storedenergy(x)=\frac12\sum_i\share_i\,x_i:\compliance_i\,x_i</eq>
 <symbols>
-$\sigma_{P,i}$ | elastic stress at the point $i$ under the unit load $\boundload$ | none
-$\displacement_P$ | elastic displacement under the unit load $\boundload$ | m/MPa
-$\hat c_i$ | creep strain of the trial solution at the point $i$, with the rate $\trialrate_i$ | none
-$\hat\rho_i$ | residual stress at the point $i$ that the creep strains $\hat c(0)$ leave in the structure without load | MPa
-storedenergy | $\storedenergy(x)$ is that of the stress field $x_i$
+storedenergy | $\storedenergy(x)$ is that of the stress field $x$
+$x,\ x_i$ | any stress field, and its value at the point $i$ | MPa
 </symbols>
 <div class="statement">
 <h3>Theorem 1. Displacement</h3>
@@ -79,10 +83,10 @@ storedenergy | $\storedenergy(x)$ is that of the stress field $x_i$
 <p>By [[:rate]], $\psi(\finaltime)-\psi(0)\le\int_0^{\finaltime}\sum_i\share_i\gap_i\,\dd t$. Steps 3 and 4 are inserted, and $\boundload(z)=\boundload(\trialdisplacement)-\boundload(\displacement)$. Division by $\trialfactor\gt0$ gives [[:e1]].</p></li>
 </ol>
 <symbols>
-$x_i$ | in the proof: stress of the trial solution less that of the material at the point $i$ | MPa
+$x,\ x_i$ | in the proof: stress of the trial solution less that of the material, and its value at the point $i$ | MPa
 $e_i$ | creep strain of the trial solution less that of the material at the point $i$ | none
-$z$ | displacement of the trial solution less that of the material | m
-$\psi$ | $\storedenergy(x)-\trialfactor\,\boundload(z)$ | MPa
+$z,\ \dot z$ | displacement of the trial solution less that of the material, and its rate | m, m/h
+$\psi,\ \dot\psi$ | $\storedenergy(x)-\trialfactor\,\boundload(z)$, and its rate | MPa, MPa/h
 </symbols>
 <p>In Lean the structure is <code>B</code> with the shares <code>φ</code>, the compliance <code>S</code> and the strains <code>Y</code>. The trial solution has primes, <code>σP</code> and <code>uP</code> belong to the unit load, and <code>GapLE</code> states that <code>Φ</code> is not smaller than the gap.</p>
 <lean name="Part7.oneRun_bounds"></lean>
@@ -102,6 +106,9 @@ tred | Here at the mean stress, for the middle creep rate
 <eq id="exactbar">\begin{aligned}&\frac{\sigma+\trialfactor}{E}+\bandfactor\,\norton(\sigma-\trialfactor)\,\finaltime-\frac{\trialfactor}{E}+\frac{\bandfactor\,\norton\,\trialfactor^2\,\finaltime}{\trialfactor}\\&\quad=\frac\sigma E+\bandfactor\,\norton\,\sigma\,\finaltime\end{aligned}</eq>
 <p>The right side is the strain of the bar with the highest creep rate. The bound is attained and cannot be improved in general.</p>
 <p>For the derivation, the product in [[:gap]] is linear in $y$. For $x\le\sigma+\trialfactor$ it is largest for $y=\bandfactor\,\norton x$, and then it is $\bandfactor\,\norton(\trialfactor^2-(x-\sigma)^2)$, with the maximum at $x=\sigma$. For $x\gt\sigma+\trialfactor$ it is largest for $y=\norton x/\bandfactor$, and the left inequality of [[:barchoice]] ensures that it does not exceed $\bandfactor\,\norton\,\trialfactor^2$.</p>
+<symbols>
+$x,\ y$ | stress and creep rate of any pair that the band contains | MPa, 1/h
+</symbols>
 <lean name="CreepBandNotes.exact_bar"></lean>
 
 <h2>Bound on the damage</h2>
@@ -125,7 +132,7 @@ regionweight | $\regionweight_i$ belongs to the point $i$
 <ol class="proof">
 <li><h4>Rate of the energy</h4>
 <p>Trial solution and material now carry the same load. Equation [[:rate]] becomes, without the term in $\boundload$,</p>
-<eq>\begin{aligned}\frac{\dd}{\dd t}\storedenergy(x)&=\sum_i\share_i\,(\trialstress_i-\sigma_i):(\pointrate_i-\trialrate_i)\\&\le\sum_i\share_i\,\gap_i-\trialfactor\sum_i\share_i\,\frac{\regionweight_i\,\equivalentrate_i}{\minductility}\end{aligned}</eq>
+<eq>\begin{aligned}\frac{\dd}{\dd t}\storedenergy(\trialstress-\sigma)&=\sum_i\share_i\,(\trialstress_i-\sigma_i):(\pointrate_i-\trialrate_i)\\&\le\sum_i\share_i\,\gap_i-\trialfactor\sum_i\share_i\,\frac{\regionweight_i\,\equivalentrate_i}{\minductility}\end{aligned}</eq>
 <p>by the definition [[:damagegap]] for the pair $(\sigma_i,\pointrate_i)$.</p></li>
 <li><h4>Integration</h4>
 <p>At the time 0 the energy is $\storedenergy(\hat\rho)$, because load and prescribed strains are equal and the material has no creep strain. At the end it is not negative. So</p>
@@ -174,10 +181,8 @@ A material with the highest creep rate where $a_i:\pointrate_i\gt0$ and with the
 <p>Equation [[:adjoint]] is that for a displacement. For the damage, $\sigma_P$ is replaced by $\regionweight_iN_i/\minductility$.</p>
 <symbols>
 $a_i$ | sensitivity of the quantity to creep strain at the point $i$ | none
-$b_i$ | creep strain of the linear problem at the point $i$, per unit of $\trialfactor$ | 1/MPa
 $H_i$ | slope of the creep rate with the stress in the solution of step 1, and in step 2 in the solution of the material concerned | 1/(MPa h)
 $N_i$ | slope of the equivalent creep rate with the creep rate, in the same solution as $H_i$: for a single stress the sign of the creep rate, for a tensor $\sqrt{2/3}$ times its direction | none
-$\rho(b)$ | residual stress that the creep strain $b$ leaves in the structure without load, per unit of $\trialfactor$ | none
 </symbols>
 <p>In the graph the trial solution is simpler. It creeps at the rate of a material at a stress that is reduced in proportion to $\trialfactor$, as the exact choice for the bar does. For a small $\trialfactor$ the gap is divided by a small number, and for a large one the additional load distorts the solution.</p>
 <figure data-figure="band-factor"></figure>

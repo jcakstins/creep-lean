@@ -1,18 +1,32 @@
 <!-- known: d i j -->
+<symbols page>
+$\Gamma$ | path around the tip from the lower face of the crack to the upper face | none
+$\sigma_{ij}$ | stress components: $\sigma_{yy}$ acts across the crack plane | MPa
+$z$ | coordinate along the crack front | m
+$\rate_{ij}$ | components of the creep rate | 1/h
+$\dot u$ | displacement rate of the points of loading in steady creep | m/h
+$c,\ c(\cracklength)$ | creep compliance: depends on the crack length, the body and the creep law, not on the load | $\mathrm{m/(h\,MN}^{n})$
+$W^{*}$ | density of the creep power that belongs to the strain rate | MPa/h
+$\dot u_i$ | velocity of the material in the direction $i$ | m/h
+$\ell$ | length along the path | m
+$J$ | integral of Rice, with strain in the place of strain rate | MJ/m²
+$\rate_{zz},\ \sigma_{zz}$ | creep rate and normal stress along the crack front | 1/h, MPa
+$h_{ij}(\azimuth)$ | dependence of the stress on the angle | MPa m$^{\fieldpower}$
+$q$ | product of stress, creep rate and distance | MPa m/h
+$E'$ | modulus that relates $K$ to the energy release rate: $E$ in plane stress, $E/(1-\nu^2)$ in plane strain | MPa
+$r_1$ | in the graph: boundary of the creep zone as the distance at which the elastic field and the HRR field have equal stress | m
+</symbols>
 <p class="lead">At the tip of a sharp crack the calculated stress increases without limit. How fast it increases depends on what the material does there: elastic strain, steady creep, or both at a moving tip. Each case gives a power of the distance from the tip. This page states the conditions of each power, proves the exponents of the stationary and of the growing crack from them, and estimates where each field applies. The exponent of the elastic field is taken from the literature.</p>
 
 <h2>Coordinates</h2>
 <figure data-figure="crack-tip-coordinates"></figure>
-<symbols>
-$\Gamma$ | path around the tip from the lower face of the crack to the upper face | none
-</symbols>
+<symbols></symbols>
 <p>The crack lies on the negative $\ahead$ axis and is loaded in tension across its plane, which is the opening mode. The stress components are written $\sigma_{ij}$, where $i$ and $j$ stand for $\ahead$ or $\across$. The index that occurs twice in a product is summed.</p>
 
 <h2>Elastic field</h2>
 <p>In a linear elastic body the stress close to the tip is</p>
 <eq id="e1">\begin{aligned} \sigma_{ij} &= \frac{K}{\sqrt{2\pi r}}\;f_{ij}(\azimuth) \\ f_{yy} &= \cos\tfrac{\azimuth}{2}\left(1+\sin\tfrac{\azimuth}{2}\sin\tfrac{3\azimuth}{2}\right) \end{aligned}</eq>
 <symbols>
-$\sigma_{ij}$ | stress components: $\sigma_{yy}$ acts across the crack plane | MPa
 $f_{ij}(\azimuth)$ | angular functions of the elastic field. $f_{yy}$ is that of $\sigma_{yy}$ and equals 1 ahead of the crack | none
 </symbols>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eq. 4.1, p. 80</status></p>
@@ -30,7 +44,6 @@ cracklength | Here half of the length of the crack
 <symbols>
 elasticstrain | $\elasticstrain_{ij}$ are the components
 $g_{ij}$ | elastic strain that belongs to the stress components $f_{ij}$ | 1/MPa
-$z$ | coordinate along the crack front | m
 </symbols>
 <lean name="Foundations.elasticProduct"></lean>
 <p>At a fixed angle the product is proportional to $1/r$ ([[@webster-1994]], eq. 4.4, p. 81). Half of it is the elastic energy per volume.</p>
@@ -41,15 +54,15 @@ $z$ | coordinate along the crack front | m
 <p><status kind="assumed">Assumption: flow rule and equivalent stress of von Mises, [[@webster-1994]], eqs 2.35 to 2.37, p. 32, with the Norton law</status></p>
 <p>In the creep law and in the density of the creep power $i$, $j$ and $k$ stand for $\ahead$, $\across$ and $z$.</p>
 <symbols>
-$\rate_{ij}$ | components of the creep rate | 1/h
-$\sigma_{kk}$ | sum of the three normal stresses. $k$ stands for $\ahead$, $\across$ and $z$ | MPa
+$\sigma_{kk}$ | sum of the three normal stresses | MPa
+$k$ | index that stands for $\ahead$, $\across$ and $z$ | none
 </symbols>
 <figure data-figure="stress-ellipse"></figure>
 <div class="statement"><h3>Powers of the creep law</h3><status kind="proved" by="Foundations.creepRate_smul Foundations.creepRate_tension"></status>
 <p>If every stress component is multiplied by a number $\lambda>0$, every component of the creep rate [[:e2]] is multiplied by $\lambda^n$. In tension with the stress $\sigma>0$ the creep rate in the direction of the stress is $\norton\,\sigma^n$.</p></div>
 <p><b>Proof.</b> $\devstress$ and $\mises$ are multiplied by $\lambda$. The creep rate is multiplied by $\lambda^{n-1}\cdot\lambda=\lambda^n$. In tension $s_{xx}=\tfrac23\sigma$ and the two other normal components are $-\tfrac13\sigma$. This gives $\mises = \sigma$ and $\tfrac32\norton\,\sigma^{n-1}\cdot\tfrac23\sigma = \norton\,\sigma^n$.</p>
 <symbols>
-$\lambda$ | factor on the stress or on the load | none
+$\lambda$ | factor on the stress | none
 $s_{xx}$ | component of $\devstress$ in the direction of the tension | MPa
 sigma | Here in tension
 </symbols>
@@ -72,12 +85,15 @@ sigma | Here in tension
 <symbols>
 creeppower | It is the area between the load axis and the curve of load against displacement rate
 load | $\load'$ is the variable of integration
-$\dot u$ | displacement rate of the points of loading in steady creep | m/h
 $B$ | thickness of the body, equal to the length of the crack front | m
 cracklength
 </symbols>
 <p>This page uses the units meganewton, metre and hour, because 1 MPa is 1 MN/m². No factors of conversion are then needed. The unit of $\Cstar$ is MPa m/h, which is $10^6\ \mathrm{J/(m^2\,h)}$ or 278 W/m².</p>
 <figure data-figure="creep-power-area"></figure>
+<symbols>
+$\load_1$ | load of the graph, constant during the increase of the crack length | MN
+$\lambda$ | factor on the stress, and on the load | none
+</symbols>
 <div class="statement"><h3>Displacement rate and load</h3><status kind="proved" by="Foundations.displacementRate"></status>
 <p>Let the following conditions hold for a body with a given crack.</p>
 <ul>
@@ -100,9 +116,7 @@ cracklength
 <li><h4>Differentiate at constant load</h4>
 <p>$\load$ and $n$ do not change with $\cracklength$. Only $\dot u$ does. Equation [[:e4]] then gives the second part of [[:e5]], which is equation (4.55) of [[@webster-1994(p. 103)]].</p></li>
 </ol>
-<symbols>
-$c,\ c(\cracklength)$ | creep compliance: depends on the crack length, the body and the creep law, not on the load | $\mathrm{m/(h\,MN}^{n})$
-</symbols>
+<symbols></symbols>
 <p>The theorem <code>creepPower</code> is the first equation of [[:e5]] and <code>cStar</code> the second.</p>
 <lean name="Foundations.creepPower"></lean>
 <lean name="Foundations.cStar"></lean>
@@ -113,11 +127,7 @@ $c,\ c(\cracklength)$ | creep compliance: depends on the crack length, the body 
 <eq id="e6">\begin{aligned} \Cstar &= \int_{\Gamma}\left( W^{*}\,\dd \across - \pathtraction\,\frac{\pd\dot u_i}{\pd \ahead}\,\dd\ell\right) \\ W^{*} &= \int_0^{\rate_{ij}} \sigma_{ij}\,\dd\rate_{ij} \end{aligned}</eq>
 <p><status kind="assumed">Assumption: both definitions give the same value, and the integral does not depend on the path where the elastic strain rate is negligible. [[@webster-1994]], eqs 4.51 to 4.53, pp. 101 and 102, and [[@rice-1968a]] for the integral J</status></p>
 <symbols>
-$W^{*}$ | density of the creep power that belongs to the strain rate | MPa/h
 pathtraction | $\pathtraction=\sigma_{ij}\normal$
-$\dot u_i$ | velocity of the material in the direction $i$ | m/h
-$\ell$ | length along the path | m
-$J$ | integral of Rice, with strain in the place of strain rate | MJ/m²
 </symbols>
 <p>Two parts of this assumption are proved here for the creep law [[:e2]]. The density $W^{*}$ does not depend on the intermediate states through which the strain rate is reached, and in plane strain and in plane stress the integral around a rectangle that does not contain the tip is zero, under the conditions stated below.</p>
 <div class="statement"><h3>Density for a proportional increase</h3><status kind="proved" by="Foundations.powerDensity"></status>
@@ -169,7 +179,6 @@ $\tau$ | fraction of the final strain rate | none
 <symbols>
 $D$ | rectangle. $\dd D$ is its element of area | m²
 $\ahead_j$ | coordinate $\ahead$ or $\across$ | m
-$\rate_{zz},\ \sigma_{zz}$ | creep rate and normal stress along the crack front | 1/h, MPa
 $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MPa
 </symbols>
 <details class="more"><summary>Definitions in Lean</summary>
@@ -218,7 +227,6 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 <symbols>
 $F(r)$ | integral over the angle on the circle of the radius $r$ | MPa/h
 fieldpower | $\sigma_{ij}\propto r^{-\fieldpower}$
-$h_{ij}(\azimuth)$ | dependence of the stress on the angle | MPa m$^{\fieldpower}$
 $\hat u_i(\azimuth)$ | dependence of the velocity in the direction $i$ on the angle | m$^{n\fieldpower}$/h
 $I$ | value of $r^{(n+1)\fieldpower}F(r)$ | MPa m$^{(n+1)\fieldpower}$/h
 $\lambda$ | factor on both coordinates | none
@@ -237,7 +245,6 @@ $\lambda$ | factor on both coordinates | none
 <p><b>Proof.</b> The powers of $r$ add up to $-(n+1)\fieldpower=-1$. From $\norton\,\sigma^{n+1}=q/r$ the root gives equation [[:e10]].</p>
 <symbols>
 $h,\ g$ | amplitudes of stress and creep rate | MPa m$^\fieldpower$, m$^{n\fieldpower}$/h
-$q$ | product of stress, creep rate and distance | MPa m/h
 </symbols>
 <p>The theorem <code>productOfPowers</code> is the first part of the statement and <code>stationaryStress</code> equation [[:e10]].</p>
 <lean name="Foundations.productOfPowers"></lean>
@@ -280,12 +287,13 @@ sigma | Here at this distance
 <p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.74 to 4.79, pp. 112 and 113, for t → 0, and [[@riedel-1980]], eqs 29 to 32 of the report of 1979</status></p>
 <p>Riedel and Rice derive equation [[:e13]] with the approximation that the integral $J$ does not depend on the path. The transition time $t_{\mathrm{T}}$ is defined as the time at which the formula [[:e13]] gives $\Cstar$. Near this time and later the formula does not hold. The amplitude approaches $\Cstar$ only asymptotically ([[@webster-1994]], p. 113).</p>
 <figure data-figure="transition-time"></figure>
+<symbols>
+Ct | It is the amplitude of the field at the tip
+</symbols>
 <div class="statement"><h3>Transition time</h3><status kind="proved" by="Foundations.transitionTime"></status>
 <p>For $K\ne0$ and positive $\Cstar$, $E'$ and $n$ the value of formula [[:e13]] equals $\Cstar$ at exactly one positive time:</p>
 <eq id="e14">t_{\mathrm{T}} = \frac{K^2}{(n+1)\,E'\,\Cstar}</eq></div>
 <symbols>
-Ct | It is the amplitude of the field at the tip
-$E'$ | modulus that relates $K$ to the energy release rate: $E$ in plane stress, $E/(1-\nu^2)$ in plane strain | MPa
 $t_{\mathrm{T}}$ | transition time | h
 </symbols>
 <lean name="Foundations.transitionTime"></lean>
@@ -308,6 +316,11 @@ hrr | See equation [[:e11]]
 <h2 id="growing">Growing crack</h2>
 <p>At a stationary tip in steady creep the stress is constant and the elastic strain rate is zero. At a growing tip this is not so. The tip approaches every point of the material in its path, and the stress at the point changes as long as the crack grows.</p>
 <figure data-figure="moving-tip"></figure>
+<symbols>
+$\ahead_{\mathrm{P}}$ | coordinate of the material point P in the direction of growth | m
+$h$ | distance of the point P from the crack plane | m
+$\lambda$ | factor on both coordinates | none
+</symbols>
 <h3>Rate of change at a fixed point</h3>
 <p>The coordinates $\ahead$ and $\across$ move with the tip at the speed $\speed$. In steady growth the field looks the same at every time if it is seen from the tip. A material point has the coordinate $\ahead = X - \speed\,t$. Its stress changes only because $\ahead$ changes.</p>
 <div class="statement"><h3>Rate of the stress at a growing tip</h3><status kind="proved" by="Foundations.fixedPoint Foundations.slopeOfField"></status>
@@ -385,10 +398,12 @@ $h$ | amplitude of the stress | MPa m$^{1/(n-1)}$
 $r_2$ | distance inside of which the field of the growing crack replaces the HRR field | m
 $r_0$ | value of $r_2$ for $k=1$ | m
 $k$ | ratio of the numerical factors and angular functions of the two fields | none
-$r_1$ | in the graph: boundary of the creep zone as the distance at which the elastic field and the HRR field have equal stress | m
 </symbols>
 <lean name="Foundations.equalStress"></lean>
 <figure data-figure="three-fields"></figure>
+<symbols>
+$\speed_0$ | crack speed to which the speed in the graph is related | m/h
+</symbols>
 <p>At constant $\Cstar$ the inner zone grows with the power $(n+1)/2$ of the speed. For $n=7$ twice the speed makes it $2^4=16$ times as large. Equation [[:e18]] gives no reliable size, because $k$ enters with the power $(n^2-1)/2$, which is 24 for $n=7$. For small crack speeds the zone is negligible, and $\Cstar$ remains the relevant parameter ([[@webster-1994]], p. 119).</p>
 
 <h2>Estimate of C* by the reference stress</h2>
@@ -405,10 +420,11 @@ $r_1$ | in the graph: boundary of the creep zone as the distance at which the el
 <eq id="e20">\Cstar \approx \refstress\;\rate(\refstress)\;\left(\frac{K}{\refstress}\right)^{2}</eq>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.63 to 4.65, p. 106</status></p>
 <symbols>
-$\rate(\refstress)$ | creep rate of a tensile test at the reference stress | 1/h
+rate | $\rate(\refstress)$ is that of a tensile test at the reference stress
 $L_n$ | length that depends on the body, the crack and $n$ | m
 $c'$ | derivative of the creep compliance $c(\cracklength)$ with respect to the crack length | $\mathrm{1/(h\,MN}^{n})$
 $\kappa$ | reference stress per load | MPa/MN
+$\lambda$ | factor on the load | none
 $B$ | thickness of the body | m
 load
 </symbols>

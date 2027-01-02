@@ -1,7 +1,16 @@
 <!-- known: d i k -->
+<symbols page>
+speed | Normal to the front and in the crack plane
+Cstar | At one point of a crack front
+frontlength | For a single front its length
+$\grownarea_\steps$ | grown area at the end | m²
+</symbols>
 <p class="lead">A steel component creeps under a constant load and contains cracks. This chapter asks how long the cracks need, at the least, to grow by a given area. The answer uses the creep power of the whole component. It does not use the crack tip parameter $\Cstar$ of each crack at each moment.</p>
 
 <figure data-figure="crack-power"></figure>
+<symbols>
+$\creeppower_0$ | creep power before the growth | MJ/h
+</symbols>
 
 <h2>Question</h2>
 <p>In the creep range, cracks grow slowly through components such as steam pipes ([[@webster-1994]], p. 298). An inspection finds some of them. An assessment then needs a time during which they cannot grow beyond a given size. The cracks can be numerous, of any shape, and close to each other.</p>
@@ -10,22 +19,16 @@
 <h3>Growth law</h3><status kind="assumed"></status>
 <p>In steady creep the speed of a crack front is described by a power law of $\Cstar$, which is fitted to crack growth tests ([[@landes-1976]], [[@mehmanparast-2016]], Table 5):</p>
 <eq id="e1">\speed = \growthfactor\,(\Cstar)^{\growthexponent}</eq>
-<symbols>
-speed | Normal to the front and in the crack plane
-Cstar | At one point of a crack front
-</symbols>
+<symbols></symbols>
 <p>The speed gives the time that a front needs for a new area. The graph shows it for a front with the same $\Cstar$ at all its points.</p>
 <figure data-figure="front-time"></figure>
 <symbols>
-frontlength | For a single front its length
 computedtime | From 0.1 to 0.6 of the width
 </symbols>
 <h3>Time of a single front</h3><status kind="proved" by="CrackLifeNotes.exact_time"></status>
 <p>Let $\growthfactor\gt0$. Let a single front of the constant length $\frontlength\gt0$ have the same $\Cstar$ at all its points, let $\Cstar$ be a continuous and positive function of the grown area $\grownarea$, and let the front move exactly by [[:e1]]. Then $\dd\grownarea/\dd t = \frontlength\,\growthfactor\,(\Cstar)^\growthexponent$. Separation of the variables gives the time to sweep the area $\grownarea_\steps$:</p>
 <eq id="e2">\growthtime = \frac{1}{\growthfactor\,\frontlength}\int_0^{\grownarea_\steps}\frac{\dd\grownarea}{\Cstar(\grownarea)^{\,\growthexponent}}</eq>
-<symbols>
-$\grownarea_\steps$ | grown area at the end | m²
-</symbols>
+<symbols></symbols>
 <p>In Lean <code>C</code> is $\Cstar$ as a function of the grown area, <code>a</code> the grown area as a function of time, <code>A</code> is $\grownarea_\steps$, and $(\Cstar)^{-\growthexponent}$ stands for $1/(\Cstar)^\growthexponent$.</p>
 <lean name="CrackLifeNotes.exact_time"></lean>
 <p>This needs $\Cstar$ for every state between the start and the end. For several cracks, $\Cstar$ of each front depends on the sizes and positions of all others, and it changes while they grow. Calculations for every possible growth are not practicable.</p>

@@ -1,4 +1,11 @@
 <!-- known: d i j -->
+<symbols page>
+$z_{(j)}$ | $j$-th highest of the $m$ tested scores. $z_{(1)}$ is the highest | none
+$\epsilon$ | share of the population of casts | none
+$c$ | number of the component | none
+$m$ | number of tested casts | none
+$p$ | number of untested casts | none
+</symbols>
 <p class="lead">A component is usually made of a cast on which no creep test was made. This page shows what tests on other casts state about it without an assumed distribution. If the new cast is exchangeable with the tested ones, their scores give a limit for all components made of it. The number of tested casts then determines an upper bound on the probability that the limit is exceeded. The conditions on the components are stated in the two theorems.</p>
 
 <h2>Scores and exchangeable casts</h2>
@@ -21,8 +28,6 @@
 </div>
 <symbols>
 $z_i$ | score of the cast $i$ | none
-$m,\ p$ | number of tested and of untested casts | none
-$z_{(j)}$ | $j$-th highest of the $m$ tested scores | none
 $\Pr$ | probability over the selection of all casts, tested and untested | none
 </symbols>
 <figure data-figure="casts-ranks"></figure>
@@ -44,10 +49,7 @@ $\Pr$ | probability over the selection of all casts, tested and untested | none
 <p>Let $m\ge1$ casts be drawn independently from a population and tested, and let $0\le\epsilon\le1$. The probability that more than the share $\epsilon$ of the population has a score above the highest tested score is at most</p>
 <eq id="share">(1-\epsilon)^m</eq>
 </div>
-<symbols>
-$\epsilon$ | share of the population of casts | none
-$m$ | number of tested casts | none
-</symbols>
+<symbols></symbols>
 <p><b>Proof.</b> Let $Z$ be the set of all scores above which more than the share $\epsilon$ of the population lies. With each score it contains all lower ones, so that a cast has a score in $Z$ with a probability of at most $1-\epsilon$. If more than the share $\epsilon$ lies above the highest tested score, this score is in $Z$, and so are all other tested scores. The $m$ casts are independent.</p>
 <symbols>
 $Z$ | set of the scores above which more than the share $\epsilon$ of the population lies | none
@@ -89,7 +91,6 @@ $x$ | variable of integration | none
 <symbols>
 $\scatterfactor_i,\ \liferatio_i,\ \ductilityratio_i$ | scatter factor, life ratio and ductility ratio of the cast $i$ | none
 $\scatterfactor_{(j)}$ | $j$-th highest scatter factor of the tested casts | none
-$c$ | number of the component | none
 referencedamage | $\referencedamage_c$ is that of the component $c$
 finaltime | $\finaltime_c$ is that of the component $c$
 </symbols>
@@ -109,7 +110,6 @@ finaltime | $\finaltime_c$ is that of the component $c$
 <p>for all triples $(x,v,\delta)$ of the band, and its bound is</p>
 <eq id="trial">\Omega(z)=\frac1q\left(\int_0^{\finaltime}\sum_i\share_i\,\gap_i\,\dd t+\storedenergy_0\right)</eq>
 <symbols>
-$z$ | width of the band. It is also the score of a cast | none
 share | $\share_i$ belongs to the point $i$
 regionweight | $\regionweight_i$ belongs to the point $i$
 $\delta,\ \delta_i$ | damage rate of a triple of the band, and of the component at the point $i$ | 1/h
@@ -118,6 +118,7 @@ trialstress | $\trialstress_i$ belongs to the point $i$
 trialrate | $\trialrate_i$ belongs to the point $i$
 gap | $\gap_i$ belongs to the point $i$
 $q$ | positive factor that is chosen for the trial solution | MPa
+$z$ | width of the band. It is also the score of a cast | none
 $\Omega(z)$ | bound of the trial solution for the band of width $z$ | none
 $\storedenergy_0$ | elastic energy of the residual stress that the creep strain of the trial solution at the start would cause in the unloaded component | MPa
 </symbols>
