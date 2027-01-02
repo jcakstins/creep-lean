@@ -53,7 +53,8 @@ $x',\ y'$ | stress and creep rate of a second pair in the band | MPa, 1/h
 <p>Let $\boundload(\displacement)$ be the quantity of interest: a linear function of the displacements, such as the mean strain of a region or the mean displacement of a loaded face. It is also applied as a load. Without creep and prescribed strains, this unit load causes the stress $\sigma_{P,i}$ and the displacement $\displacement_P$. The trial solution carries the load $\bandload+\trialfactor\boundload$. It may start with creep strains $\hat c_i(0)$, which cause the residual stress $\hat\rho_i$ in the unloaded structure. The elastic energy of a stress field is</p>
 <eq id="energy">\storedenergy(x)=\frac12\sum_i\share_i\,x_i:\compliance_i\,x_i</eq>
 <symbols>
-storedenergy | $\storedenergy(x)$ is that of the stress field $x_i$
+storedenergy | $\storedenergy(x)$ is that of the stress field $x$
+$x,\ x_i$ | any stress field, and its value at the point $i$ | MPa
 </symbols>
 <div class="statement">
 <h3>Theorem 1. Displacement</h3>
@@ -82,7 +83,7 @@ storedenergy | $\storedenergy(x)$ is that of the stress field $x_i$
 <p>By [[:rate]], $\psi(\finaltime)-\psi(0)\le\int_0^{\finaltime}\sum_i\share_i\gap_i\,\dd t$. Steps 3 and 4 are inserted, and $\boundload(z)=\boundload(\trialdisplacement)-\boundload(\displacement)$. Division by $\trialfactor\gt0$ gives [[:e1]].</p></li>
 </ol>
 <symbols>
-$x_i$ | in the proof: stress of the trial solution less that of the material at the point $i$ | MPa
+$x,\ x_i$ | in the proof: stress of the trial solution less that of the material, and its value at the point $i$ | MPa
 $e_i$ | creep strain of the trial solution less that of the material at the point $i$ | none
 $z,\ \dot z$ | displacement of the trial solution less that of the material, and its rate | m, m/h
 $\psi,\ \dot\psi$ | $\storedenergy(x)-\trialfactor\,\boundload(z)$, and its rate | MPa, MPa/h
@@ -105,6 +106,9 @@ tred | Here at the mean stress, for the middle creep rate
 <eq id="exactbar">\begin{aligned}&\frac{\sigma+\trialfactor}{E}+\bandfactor\,\norton(\sigma-\trialfactor)\,\finaltime-\frac{\trialfactor}{E}+\frac{\bandfactor\,\norton\,\trialfactor^2\,\finaltime}{\trialfactor}\\&\quad=\frac\sigma E+\bandfactor\,\norton\,\sigma\,\finaltime\end{aligned}</eq>
 <p>The right side is the strain of the bar with the highest creep rate. The bound is attained and cannot be improved in general.</p>
 <p>For the derivation, the product in [[:gap]] is linear in $y$. For $x\le\sigma+\trialfactor$ it is largest for $y=\bandfactor\,\norton x$, and then it is $\bandfactor\,\norton(\trialfactor^2-(x-\sigma)^2)$, with the maximum at $x=\sigma$. For $x\gt\sigma+\trialfactor$ it is largest for $y=\norton x/\bandfactor$, and the left inequality of [[:barchoice]] ensures that it does not exceed $\bandfactor\,\norton\,\trialfactor^2$.</p>
+<symbols>
+$x,\ y$ | stress and creep rate of any pair that the band contains | MPa, 1/h
+</symbols>
 <lean name="CreepBandNotes.exact_bar"></lean>
 
 <h2>Bound on the damage</h2>
@@ -128,7 +132,7 @@ regionweight | $\regionweight_i$ belongs to the point $i$
 <ol class="proof">
 <li><h4>Rate of the energy</h4>
 <p>Trial solution and material now carry the same load. Equation [[:rate]] becomes, without the term in $\boundload$,</p>
-<eq>\begin{aligned}\frac{\dd}{\dd t}\storedenergy(x)&=\sum_i\share_i\,(\trialstress_i-\sigma_i):(\pointrate_i-\trialrate_i)\\&\le\sum_i\share_i\,\gap_i-\trialfactor\sum_i\share_i\,\frac{\regionweight_i\,\equivalentrate_i}{\minductility}\end{aligned}</eq>
+<eq>\begin{aligned}\frac{\dd}{\dd t}\storedenergy(\trialstress-\sigma)&=\sum_i\share_i\,(\trialstress_i-\sigma_i):(\pointrate_i-\trialrate_i)\\&\le\sum_i\share_i\,\gap_i-\trialfactor\sum_i\share_i\,\frac{\regionweight_i\,\equivalentrate_i}{\minductility}\end{aligned}</eq>
 <p>by the definition [[:damagegap]] for the pair $(\sigma_i,\pointrate_i)$.</p></li>
 <li><h4>Integration</h4>
 <p>At the time 0 the energy is $\storedenergy(\hat\rho)$, because load and prescribed strains are equal and the material has no creep strain. At the end it is not negative. So</p>
