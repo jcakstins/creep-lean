@@ -1,85 +1,68 @@
 <!-- known: d -->
+<symbols page>
+$r_0$ | reference distance from the tip, at which the path of the material point begins | m
+$\sigma_0$ | stress at the distance $r_0$ | MPa
+sigma | Here the equivalent stress at the material point
+</symbols>
 <p class="lead">The stress at the tip of a crack in a creeping steel depends on the stress exponent. If the microstructure follows the stress with delay, the exponent at constant microstructure can differ from that of the minimum creep rates. This chapter asks which of them applies to the material ahead of a growing crack. Four theorems limit the creep rate on the path to the tip, and a dimensionless group follows from them. The group has not been evaluated for a crack in any steel.</p>
 
 <figure data-figure="crack-path"></figure>
-<symbols>
-r
-$r_0$ | reference distance from the tip, at which the path of the material point begins | m
-$\sigma_0$ | stress at the distance $r_0$ | MPa
-$\sigma$ | equivalent stress at the material point | MPa
-$p$ | power of the stress field at the tip, $\sigma\propto r^{-p}$ | none
-$v$ | speed of the crack tip | m/h
-n
-rate
-</symbols>
+<symbols></symbols>
 
 <h2>Question</h2>
 <p>A material point ahead of a growing crack moves into higher and higher stress. At the same time it creeps, and creep changes its microstructure. If the stress rises fast, the microstructure stays as it was, and the creep rate rises with the exponent at constant microstructure. If the stress rises slowly, the microstructure follows, and the creep rate rises with the exponent of the minimum creep rate. Which of the two cases occurs at a crack tip?</p>
-<symbols>
-$n_{\mathrm i}$ | exponent at constant state: exponent of the creep rate for a change of stress during which the microstructure does not change | none
-$n_{\mathrm m}$ | exponent of the minimum creep rate, $\dd\ln\minrate/\dd\ln\sigma$ | none
-minrate
-</symbols>
+<symbols></symbols>
 
 <h2>Component and test</h2>
 <p>A pipe of a 9 % Cr steel at 600 °C contains a crack that grows by creep. The growth is calculated from the field at the tip, and this field depends on the exponent. The exponent is taken from creep tests at constant load, whose specimens have the time to change their microstructure. Whether the material at a crack tip has this time is not examined in such a calculation.</p>
 
 <h2>Classical theory</h2>
 <p>The fields at a crack tip are solutions for one creep law at all stresses and in every state of the material ([[crack-tip-fields]]):</p>
-<eq id="e1">\rate = A\,\sigma^n</eq>
+<eq id="e1">\rate = \norton\,\sigma^n</eq>
 <p>Its exponent sets the power of the stress field. For a stationary crack in steady creep, and for the zone close to the tip of a growing crack with $n\gt3$, the power is</p>
-<eq id="e2">p_{\mathrm{HRR}} = \frac1{n+1},\qquad p_{\mathrm{HR}} = \frac1{n-1}</eq>
+<eq id="e2">\fieldpower_{\mathrm{HRR}} = \frac1{n+1},\qquad \fieldpower_{\mathrm{HR}} = \frac1{n-1}</eq>
 <symbols>
-rate
-A.norton
-n
-$p_{\mathrm{HRR}}$ | power of the field of a stationary crack (Hutchinson, Rice and Rosengren) | none
-$p_{\mathrm{HR}}$ | power of the field of a growing crack (Hui and Riedel) | none
+$\fieldpower_{\mathrm{HRR}}$ | power of the field of a stationary crack (Hutchinson, Rice and Rosengren) | none
+$\fieldpower_{\mathrm{HR}}$ | power of the field of a growing crack (Hui and Riedel) | none
 </symbols>
 <status kind="assumed">Assumed: equation [[:e1]] from [[creep-curve]], equation [[:e2]] from [[@riedel-1980]] and [[@hui-1981]]</status>
 <p>The exponent also sets the constants of $\Cstar$ and the energy flux of [[crack-tip-energy]]. The theory does not say which exponent is meant if the steel has more than one.</p>
-<symbols>
-Cstar
-</symbols>
+<symbols></symbols>
+
+<p>The figure shows the two fields that result if the theory is used with the one or with the other exponent of such a steel.</p>
+<figure data-figure="field-by-exponent"></figure>
 
 <h2>Measured exponents</h2>
 <status kind="data">Data, with the limits stated</status>
 <ul>
 <li><b>T91.</b> In one tube the mean exponent after small increments of stress is 12.4 at 665 °C, and that of the lowest creep rates is 7.5. At 700 °C the values are 10.8 and 5.6. The difference is 1.7 to 5.1 standard errors, depending on the strains over which the exponent is averaged. It is therefore not established ([[rapid-changes]]).</li>
-<li><b>P92.</b> The values of $n_{\mathrm i}$ of one pipe at 650 °C, 9.7 to 10.2, hold if one state variable describes the microstructure. They exceed the values of $n_{\mathrm m}$ of three other products by factors of 1.1 to 1.6, and that of one further fit by a factor of about 3. A difference is not established ([[relaxation-data]]).</li></ul>
+<li><b>P92.</b> The values of $\rapidexponent$ of one pipe at 650 °C, 9.7 to 10.2, hold if one state variable describes the microstructure. They exceed the values of $\minexponent$ of three other products by factors of 1.1 to 1.6, and that of one further fit by a factor of about 3. A difference is not established ([[relaxation-data]]).</li></ul>
 <p>The theorems below hold for any two exponents that satisfy their conditions, also for equal ones. Their use for a steel needs a measured difference.</p>
 
 <h2>Group that compares adaptation and loading</h2>
 <p>The number that separates the two cases compares the adaptation of the microstructure with the increase of the stress. It is a definition:</p>
-<eq id="e3">\varPi = \frac{h\,\rate\,r}{p\,v}</eq>
+<eq id="e3">\group = \frac{\adaptation\,\rate\,r}{\fieldpower\,\speed}</eq>
 <symbols>
-$\varPi$ | adaptation of the microstructure while $\ln\sigma$ increases by 1, at the rates that hold at the distance $r$ | none
-$h$ | adaptation per unit of creep strain: decrease of $\ln\rate$ per creep strain at constant stress, divided by the excess of $\ln\rate$ over its adapted value | none
-rate
-r
-$p$ | power of the stress field at the tip | none
-$v$ | speed of the crack tip | m/h
+group | At the rates that hold at the distance $r$
 </symbols>
 <figure data-figure="exponent-regimes"></figure>
-<p>For a law in which the microstructure adapts in proportion to its distance from the adapted state, with constant $\varPi\,$ and a start in the adapted state, the mean exponent changes from $n_{\mathrm i}$ for small $\varPi\,$ to $n_{\mathrm m}$ for large $\varPi$. With the values of the graph the transition extends over more than two decades.</p>
+<symbols>
+$\sigma_1$ | stress at the end of the path | MPa
+$\rate_0,\ \rate_1$ | creep rates at the start and at the end of the path | 1/h
+</symbols>
+<p>For a law in which the microstructure adapts in proportion to its distance from the adapted state, with constant $\group\,$ and a start in the adapted state, the mean exponent changes from $\rapidexponent$ for small $\group\,$ to $\minexponent$ for large $\group$. With the values of the graph the transition extends over more than two decades.</p>
 
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Conditions</th><th>Status</th></tr></thead><tbody>
 <tr><td>The creep rate at the end of the path is at least the adapted rate at the final stress, and at most the rate at the start, increased with the highest exponent at constant state (<a href="path-theorems.html">Theorem A</a>)</td><td>The stress does not decrease. The exponent at constant state is not below that of the adapted rate. The rate at the start is at least the adapted one. Creep at constant stress does not decrease a rate below the adapted one and does not increase one that is at or above it</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>The creep rate is at least that at constant state, multiplied by $e^{-H\,\Delta\strain}$ (<a href="path-theorems.html">Theorem B</a>). This is a lower limit only</td><td>The stress does not decrease. The exponent at constant state has a lower limit. Creep at constant stress decreases $\ln\rate$ by at most $H$ per unit of creep strain</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>An excess over the adapted rate that is at most $B$ at the start stays at most $B$. The part of an excess above $B$ decreases at least by the factor $e^{-h\,\Delta\strain}$ (<a href="path-theorems.html">Theorem C</a>)</td><td>The stress does not decrease, and $\ln\sigma$ increases by at most $\kappa$ per unit of creep strain. The creep strain does not decrease. The exponents differ by at most $d$. Creep at constant stress removes at least the part $h\gt0$ of the excess per unit of creep strain. $B\ge d\,\kappa/h$ and $B\ge0$</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>Ahead of a moving tip with $\sigma\propto r^{-p}$, $\ln\sigma$ increases by $p\,v/(\rate\,r)$ per unit of creep strain (<a href="path-theorems.html">Theorem D</a>). With this value for $\kappa$, $h/\kappa$ is the group $\varPi\,$</td><td>Constant speed, a field that does not change with time in a frame that moves with the tip, and a positive creep rate</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>The mean exponent lies between $n_{\mathrm i}-(n_{\mathrm i}-n_{\mathrm m})\,\varPi X/2$ and the smaller of $n_{\mathrm i}$ and $n_{\mathrm m}+(n_{\mathrm i}-n_{\mathrm m})/(\varPi X)$ (<a href="adaptation-group.html">adaptation group</a>)</td><td>Linear adaptation, constant exponents with $n_{\mathrm i}\ge n_{\mathrm m}$, constant $\varPi\gt0$ on the path, start in the adapted state</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td>Value of $\varPi\,$ for a crack in a steel</td><td></td><td><status kind="open">Open</status></td></tr></tbody></table></div>
+<tr><td>The creep rate is at least that at constant state, multiplied by $\euler^{-\hardening\,\Delta\strain}$ (<a href="path-theorems.html">Theorem B</a>). This is a lower limit only</td><td>The stress does not decrease. The exponent at constant state has a lower limit. Creep at constant stress decreases $\ln\rate$ by at most $\hardening$ per unit of creep strain</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>An excess over the adapted rate that is at most $\excesslimit$ at the start stays at most $\excesslimit$. The part of an excess above $\excesslimit$ decreases at least by the factor $\euler^{-\adaptation\,\Delta\strain}$ (<a href="path-theorems.html">Theorem C</a>)</td><td>The stress does not decrease, and $\ln\sigma$ increases by at most $\stressgain$ per unit of creep strain. The creep strain does not decrease. The exponents differ by at most $\exponentgap$. Creep at constant stress removes at least the part $\adaptation\gt0$ of the excess per unit of creep strain. $\excesslimit\ge \exponentgap\,\stressgain/\adaptation$ and $\excesslimit\ge0$</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>Ahead of a moving tip with $\sigma\propto r^{-\fieldpower}$, $\ln\sigma$ increases by $\fieldpower\,\speed/(\rate\,r)$ per unit of creep strain (<a href="path-theorems.html">Theorem D</a>). With this value for $\stressgain$, $\adaptation/\stressgain$ is the group $\group\,$</td><td>Constant speed, a field that does not change with time in a frame that moves with the tip, and a positive creep rate</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>The mean exponent lies between $\rapidexponent-(\rapidexponent-\minexponent)\,\group \stressrise/2$ and the smaller of $\rapidexponent$ and $\minexponent+(\rapidexponent-\minexponent)/(\group \stressrise)$ (<a href="adaptation-group.html">adaptation group</a>)</td><td>Linear adaptation, constant exponents with $\rapidexponent\ge \minexponent$, constant $\group\gt0$ on the path, start in the adapted state</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td>Value of $\group\,$ for a crack in a steel</td><td></td><td><status kind="open">Open</status></td></tr></tbody></table></div>
 <symbols>
-strain
 $\Delta\strain$ | creep strain collected on the path | none
-$H$ | largest decrease of $\ln\rate$ per unit of creep strain in creep at constant stress | none
-$B$ | limit of the excess, which is the logarithm of the creep rate divided by the adapted rate | none
-$d$ | upper limit of the difference between the exponent at constant state and that of the adapted rate | none
-$\kappa$ | largest increase of $\ln\sigma$ per unit of creep strain on the path | none
-$X$ | increase of $\ln\sigma$ on the path | none
-$e$ | base of the natural logarithm | none
+stressgain | Here the largest on the path
 </symbols>
 
 <h2>Evidence</h2>
@@ -87,9 +70,9 @@ $e$ | base of the natural logarithm | none
 
 <h2>What is not known</h2>
 <ul>
-<li>The value of $\varPi\,$ for a crack in any steel. The adaptation $h$ has not been measured at the stresses near a crack tip. Creep curves of P92 give it only in their range of 40 to 170 MPa.</li>
-<li>Whether $n_{\mathrm i}$ and $n_{\mathrm m}$ differ in the steels of interest.</li>
-<li>The stress field of a growing crack in a material that adapts. If the exponent changes along the path, the field is not a power law, and $p$ is a local value.</li>
+<li>The value of $\group\,$ for a crack in any steel. The adaptation $\adaptation$ has not been measured at the stresses near a crack tip. Creep curves of P92 give it only in their range of 40 to 170 MPa.</li>
+<li>Whether $\rapidexponent$ and $\minexponent$ differ in the steels of interest.</li>
+<li>The stress field of a growing crack in a material that adapts. If the exponent changes along the path, the field is not a power law, and $\fieldpower$ is a local value.</li>
 <li>Whether a steel can creep more slowly than in its adapted state while it still hardens. Theorem A excludes this by a condition.</li>
 <li>The part of damage. In the fracture zone itself, cavities change the creep rate.</li></ul>
 <p>An evaluation of existing creep curves and crack growth tests, and a further test, are proposed in [[open-tip-exponent]].</p>

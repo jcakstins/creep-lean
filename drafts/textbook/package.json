@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.js",
     "check": "node check.js",
-    "test": "node --test test.js"
+    "test": "node --test test.js 'lib/*.test.js' 'graphs/*.test.js'"
   },
   "dependencies": {
     "katex": "0.16.22"

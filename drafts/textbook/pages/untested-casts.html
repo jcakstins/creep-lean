@@ -1,0 +1,171 @@
+<!-- known: d i j -->
+<symbols page>
+$z_{(j)}$ | $j$-th highest of the $m$ tested scores. $z_{(1)}$ is the highest | none
+$\epsilon$ | share of the population of casts | none
+$c$ | number of the component | none
+$m$ | number of tested casts | none
+$p$ | number of untested casts | none
+</symbols>
+<p class="lead">A component is usually made of a cast on which no creep test was made. This page shows what tests on other casts state about it without an assumed distribution. If the new cast is exchangeable with the tested ones, their scores give a limit for all components made of it. The number of tested casts then determines an upper bound on the probability that the limit is exceeded. The conditions on the components are stated in the two theorems.</p>
+
+<h2>Scores and exchangeable casts</h2>
+<p>A <em>score</em> is a number that is assigned to each cast by a rule that is fixed before the tests. A higher score is less favourable. An example is the scatter factor of [[damage-of-a-cast]], which follows from the life ratio and the ductility ratio of a creep test:</p>
+<eq id="factor">\scatterfactor=\max\!\left(\frac1\liferatio,\frac1\ductilityratio\right)</eq>
+<symbols></symbols>
+<p>The scores of a group of casts are <em>exchangeable</em> if every order of the casts has the same joint distribution. The order in which they are taken then carries no information. This is an assumption on the selection of the casts. It is fulfilled if the casts are drawn independently from one population.</p>
+<h3>Independent casts</h3><status kind="proved" by="Part9.exchangeable_of_independent"></status>
+<p>The scores of finitely many casts that are drawn independently, with one common distribution, are exchangeable.</p>
+<lean name="Part9.exchangeable_of_independent"></lean>
+
+<h2>Rank of an untested cast</h2>
+<div class="statement">
+<h3>Proposition 1. One and several untested casts</h3>
+<status kind="proved" by="Part9.next_cast Part9.several_casts"></status>
+<p>Let the scores $z_1,\dots,z_{m+p}$ of $m+p$ casts be exchangeable. The first $m\ge1$ casts are tested, and $z_{(j)}$ is the $j$-th highest tested score. If $p=1$, then for each $j\le m$</p>
+<eq id="rank">\Pr\left\{z_{m+1}\gt z_{(j)}\right\}\le\frac{j}{m+1}</eq>
+<p>For any $p$, the probability that at least one untested cast has a score above all tested scores is</p>
+<eq id="several">\Pr\left\{\max_{i\gt m}z_i\gt z_{(1)}\right\}\le\frac{p}{m+p}</eq>
+</div>
+<symbols>
+$z_i$ | score of the cast $i$ | none
+$\Pr$ | probability over the selection of all casts, tested and untested | none
+</symbols>
+<figure data-figure="casts-ranks"></figure>
+<h3>Proof</h3>
+<ol class="proof">
+<li><h4>One untested cast</h4>
+<p>The event in [[:rank]] means that fewer than $j$ of the other casts have a score of at least $z_{m+1}$. In a group of $m+1$ casts at most $j$ casts have this property. If there were $j+1$ of them, the one with the lowest score would have $j$ others that are not lower. As the casts are exchangeable, each has the property with the same probability. The sum of these $m+1$ probabilities is at most $j$.</p></li>
+<li><h4>Several untested casts</h4>
+<p>The highest score of the group is held by one cast or shared by several. Each holder receives an equal part of a total of 1. By exchangeability the mean part of every cast is $1/(m+p)$, and that of the untested casts together is $p/(m+p)$. In the event of [[:several]] all holders are untested, and their parts add up to 1. Its probability is therefore at most this mean.</p></li>
+</ol>
+<lean name="Part9.next_cast"></lean>
+<lean name="Part9.several_casts"></lean>
+<p>Nothing is assumed about the distribution of the scores. This is the principle of conformal prediction ([[@vovk-2022]]). With 19 tested casts the probability for one further cast is at most 5 %. The probability refers to the selection of all 20 casts. It is not the share of the population above the limit, which is the subject of the next statement.</p>
+
+<h2>Share of the population</h2>
+<div class="statement">
+<h3>Proposition 2. Confidence</h3>
+<status kind="proved" by="Part9.confidence"></status>
+<p>Let $m\ge1$ casts be drawn independently from a population and tested, and let $0\le\epsilon\le1$. The probability that more than the share $\epsilon$ of the population has a score above the highest tested score is at most</p>
+<eq id="share">(1-\epsilon)^m</eq>
+</div>
+<symbols></symbols>
+<p><b>Proof.</b> Let $Z$ be the set of all scores above which more than the share $\epsilon$ of the population lies. With each score it contains all lower ones, so that a cast has a score in $Z$ with a probability of at most $1-\epsilon$. If more than the share $\epsilon$ lies above the highest tested score, this score is in $Z$, and so are all other tested scores. The $m$ casts are independent.</p>
+<symbols>
+$Z$ | set of the scores above which more than the share $\epsilon$ of the population lies | none
+</symbols>
+<lean name="Part9.confidence"></lean>
+<p>This is the one-sided tolerance limit of Wilks ([[@wilks-1941]]). A share of 5 % with a confidence of 95 % requires 59 casts, because $0.95^{59}\lt0.05\le0.95^{58}$.</p>
+<figure data-figure="casts-number"></figure>
+
+<h2>Best possible level</h2>
+<p>A better rule than the highest tested score might give a lower probability with the same number of casts. This is not possible without an assumption on the population.</p>
+<div class="statement">
+<h3>Proposition 3. No rule gives a lower level for all populations</h3>
+<status kind="proved" by="Part9.no_better_rule"></status>
+<p>Consider any rule that converts the scores of $m$ tested casts into a limit, and any $\eta\gt0$. There is a population with finitely many scores, all positive, for which the score of the next cast exceeds the limit with a probability of at least</p>
+<eq id="best">\frac{1}{m+1}-\eta</eq>
+<p>if all $m+1$ casts are drawn independently.</p>
+</div>
+<symbols>
+$\eta$ | any positive number, as small as desired | none
+</symbols>
+<p><b>Proof.</b> The population is constructed from the given rule. It has $N\ge1/\eta$ equally likely scores. They are chosen one after the other, and each is higher than every limit that the rule gives for tested scores below it. The limit is then exceeded whenever the next cast has the single highest score of the $m+1$ casts. The probability of this is</p>
+<eq>\begin{aligned}\frac1N\sum_{i=0}^{N-1}\left(\frac iN\right)^m&\ge\int_0^1x^m\,\dd x-\frac1N\\&=\frac1{m+1}-\frac1N\end{aligned}</eq>
+<symbols>
+$N$ | number of scores in the population | none
+$x$ | variable of integration | none
+</symbols>
+<figure data-figure="casts-staircase"></figure>
+<lean name="Part9.no_better_rule"></lean>
+<p>Without an assumption on the population, 19 casts cannot support a probability below 5 %. Lower probabilities in an assessment rest on the assumed form of a distribution, which the tests cannot confirm in its tail.</p>
+
+<h2>Components of an untested cast</h2>
+<div class="statement">
+<h3>Theorem 1. One factor for all components</h3>
+<status kind="proved" by="Part9.untested_cast"></status>
+<p>Let the scatter factors $\scatterfactor_i$ of $m+1$ casts, with positive $\liferatio_i$ and $\ductilityratio_i$, be exchangeable, and let the first $m$ casts be tested. Any number of components are made of the last cast, under the conditions of one calculation for all casts ([[damage-of-a-cast]]), in particular with steady loads, temperatures and thermal strains. For each component $c$ let the damage $\referencedamage_c(t)$ of the reference material not decrease and $\referencedamage_c(t)/t$ not increase for $t\gt0$, and let $\finaltime_c\gt0$ be the time of interest. For each $j\le m$ the probability that the damage of at least one component exceeds</p>
+<eq id="bound">\scatterfactor_{(j)}\,\referencedamage_c(\finaltime_c)</eq>
+<p>is at most $j/(m+1)$.</p>
+</div>
+<symbols>
+$\scatterfactor_i,\ \liferatio_i,\ \ductilityratio_i$ | scatter factor, life ratio and ductility ratio of the cast $i$ | none
+$\scatterfactor_{(j)}$ | $j$-th highest scatter factor of the tested casts | none
+referencedamage | $\referencedamage_c$ is that of the component $c$
+finaltime | $\finaltime_c$ is that of the component $c$
+</symbols>
+<p><b>Proof.</b> By the theorem on two casts in [[damage-of-a-cast]], with the reference material as the first cast, the damage of the last cast is at most $\scatterfactor_{m+1}\,\referencedamage_c(\finaltime_c)$ in every component. If any component exceeds [[:bound]], then $\scatterfactor_{m+1}\gt\scatterfactor_{(j)}$. Equation [[:rank]] gives the probability of this one event.</p>
+<lean name="Part9.untested_cast"></lean>
+<p>The limit $j/(m+1)$ does not depend on the number of components. All exceedances have one cause: the new cast is less favourable than the tested ones. The assessment needs one calculation of each component with the reference material and one factor.</p>
+<figure data-figure="casts-components"></figure>
+<symbols></symbols>
+<h3>Example</h3><status kind="computed"></status>
+<p>Groups of 20 casts were drawn from a lognormal distribution of $\liferatio$ and $\ductilityratio$ with the means, the variances and the correlation of 83 creep tests on Type 304 steel at 593 °C ([[@sikka-1975]], [[@lee-2026]]). Casts that creep more than 100 times as fast as the reference material were excluded from the draws. The first 19 casts of each group were treated as tested. In 3.6 % of 20,000 groups the damage of the last cast exceeded [[:bound]] with $j=1$ in at least one of the four components of [[damage-of-a-cast]] after 1000 hours. The proved limit is 5 %. For the single components the share is 3.5 % in the bar under constant stress, 0.66 % in the tube, 0.86 % in the plate and 0.11 % in the bar at constant length.</p>
+
+<h2>Casts without constant ratios</h2>
+<p>Theorem 1 needs constant ratios and steady loads. If the creep laws of the casts differ in form, or if the loads vary, the bound of a trial solution ([[trial-solution]]) takes the place of the factor. The band now contains triples of stress, creep rate and damage rate. A <em>band of width</em> $z$ states for every point and time which triples are admitted. A component <em>stays in the band</em> if its stress, creep rate and damage rate at every point and time are such a triple. The creep damage of a region is</p>
+<eq id="region">\int_0^{\finaltime}\sum_i\share_i\,\regionweight_i\,\delta_i\,\dd t</eq>
+<p>A trial solution has the loads and thermal strains of the component and any creep rate. Its gap $\gap_i(t)$ is a number with</p>
+<eq id="gap">(\trialstress_i-x):(v-\trialrate_i)+q\,\regionweight_i\,\delta\le\gap_i(t)</eq>
+<p>for all triples $(x,v,\delta)$ of the band, and its bound is</p>
+<eq id="trial">\Omega(z)=\frac1q\left(\int_0^{\finaltime}\sum_i\share_i\,\gap_i\,\dd t+\storedenergy_0\right)</eq>
+<symbols>
+share | $\share_i$ belongs to the point $i$
+regionweight | $\regionweight_i$ belongs to the point $i$
+$\delta,\ \delta_i$ | damage rate of a triple of the band, and of the component at the point $i$ | 1/h
+$x,\ v$ | stress and creep rate of a triple of the band, in a solid tensors | MPa, 1/h
+trialstress | $\trialstress_i$ belongs to the point $i$
+trialrate | $\trialrate_i$ belongs to the point $i$
+gap | $\gap_i$ belongs to the point $i$
+$q$ | positive factor that is chosen for the trial solution | MPa
+$z$ | width of the band. It is also the score of a cast | none
+$\Omega(z)$ | bound of the trial solution for the band of width $z$ | none
+$\storedenergy_0$ | elastic energy of the residual stress that the creep strain of the trial solution at the start would cause in the unloaded component | MPa
+</symbols>
+<div class="statement">
+<h3>Theorem 2. Band with a width from tests</h3>
+<status kind="proved" by="Part9.Component.Trial.damage_le Part9.every_component Part9.component_of_several_casts Part9.share_of_casts"></status>
+<p>Let the components be elastic structures or finite element models with small strains. The shares $\share_i$ are positive. The elastic compliance is symmetric and positive definite, does not vary with time and is the same for all casts and the trial solutions. The material does not yield, and all casts are free of creep strain at the start. The creep strains of the casts and of the trial solutions are continuous in time and have a rate from the right. The integrals exist. Loads and thermal strains may vary with time.</p>
+<ol>
+<li>The damage [[:region]] of every component that stays in the band of width $z$ is at most the bound $\Omega(z)$ of any trial solution for this band.</li>
+</ol>
+<p>Consider now any family of components, and for each component $c$ and each width a trial solution with the bound $\Omega_c(z)$. Let every component stay in every band that is at least as wide as the scores of all casts of which it is made.</p>
+<ol start="2">
+<li>If the scores of $m+1$ casts are exchangeable and the components are made of the last one, the probability that the damage exceeds $\Omega_c(z_{(j)})$ in at least one component is at most $j/(m+1)$, for each $j\le m$.</li>
+<li>If the scores of $m+p$ casts are exchangeable, $m\ge1$, and the components are made of the last $p$ casts in any combination, the probability that the damage exceeds $\Omega_c(z_{(1)})$ in at least one component is at most $p/(m+p)$.</li>
+<li>If $m\ge1$ tested casts are drawn independently from a population and $0\le\epsilon\le1$, the probability that more than the share $\epsilon$ of the population exceeds $\Omega_c(z_{(1)})$ in at least one component is at most $(1-\epsilon)^m$.</li>
+</ol>
+</div>
+<symbols>
+$\Omega_c(z)$ | bound of the trial solution for the component $c$ and the width $z$ | none
+</symbols>
+<p><b>Proof.</b> The first part is the argument of [[trial-solution]]. The elastic energy of the difference between the stresses of the trial solution and of the component is at first $\storedenergy_0$ and never negative. By [[:gap]] its rate is at most $\sum_i\share_i\gap_i-q\sum_i\share_i\regionweight_i\delta_i$. Integration gives [[:trial]]. For the other parts, an exceedance in any component means that it did not stay in the band, so that the score of one of its casts is above the tested one. Propositions 1 and 2 give the probabilities.</p>
+<lean name="Part9.Component.Trial.damage_le"></lean>
+<lean name="Part9.every_component"></lean>
+<lean name="Part9.component_of_several_casts"></lean>
+<lean name="Part9.share_of_casts"></lean>
+<figure data-figure="casts-band"></figure>
+<ul>
+<li>A band of triples can tie the damage rate to the creep rate. A cast that creeps fast and has a high ductility is then not combined with the low ductility of another cast.</li>
+<li>The components of the third part may contain several casts, for example the two sides of a weld or all pipes of a plant.</li>
+<li>The bands of all widths must be fixed before the tests. The envelope of the creep laws of the tested casts is not such a band. If the creep laws cross, a new cast can lie outside the envelope at one of several stresses with a probability above $1/(m+1)$. As an example, the creep rate of each cast at one stress is that of the reference material times a factor of the cast, and at another stress divided by the same factor. Of 20 exchangeable casts with different factors, the last one creeps faster than the other 19 at one of the two stresses if its factor is the highest or the lowest. The probability of this is 2/20 and not 1/20.</li>
+</ul>
+
+<h2>Comparison with tests</h2><status kind="data"></status>
+<p>The tests are creep tests on 20 casts of Type 304 steel at 593 °C, as received and reannealed, at 207 and 241 MPa ([[@sikka-1975]], [[@lee-2026]]), and tests on ten tubes of one cast under internal pressure, with and without an axial force ([[@corum-1979]]).</p>
+<ul>
+<li><b>Bars.</b> Each cast in turn was treated as untested. Its scatter factor at 207 MPa was compared with the factors of the other casts at 241 MPa. This was done separately for the two conditions of the material. For no rank did the number of casts above it exceed the 95 % limit of a binomial distribution with the proved probability. The level of 95 % is nominal, because the counts share the factors at 241 MPa and are not independent.</li>
+<li><b>Tubes.</b> Two of ten tubes, with the factors 4.52 and 4.61, exceed the highest factor of 78 bars of the other casts, 4.34. Bars of the same cast have factors of only 0.80 to 1.67. If the tubes were exchangeable with the 78 bars, at least one of them would exceed all bars with a probability of at most 11.4 % by [[:several]]. The comparison therefore indicates a difference between tubes and bars, but does not prove it. The product form and the stress state are possible reasons.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>The new cast must be exchangeable with the tested ones. This requires the same specification, product form and heat treatment. The result for the tubes shows that scores from bars cannot be assumed to cover another product form.</li>
+<li>The reference material and the rule for the score must be fixed before the tests.</li>
+<li>A score from one specimen contains the scatter within the cast. The statements then apply to scores that are obtained in the same way for the new cast.</li>
+<li>That the band contains the behaviour of the cast in the component, and not only in the creep test, is an assumption.</li>
+<li>If creep rate and ductility were measured on different casts, the probabilities add ([[unknown-dependence]]).</li>
+</ul>
+
+<h2>References</h2>
+<references></references>

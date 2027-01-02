@@ -16,9 +16,12 @@ import StatisticalInference
 import RuptureTimeScale
 import StrengthEvolution
 import StressExponent
+import CastsNotes
 import CrackLifeNotes
 import CrackTipEnergyNotes
 import CrackTipExponentNotes
+import CreepBandNotes
+import DwellNotes
 import Foundations
 import HeatsNotes
 import OpenNotes
@@ -127,8 +130,7 @@ run_meta do
       logError m!"{m} lets Lean show a function as an arrow: `attribute [coe]`"
     for n in env.header.moduleData[k]!.constNames do
       for problem in ← misleading n do logError problem
-  let linters := (← getChecks (slow := true) (runOnly := none) (runAlways := none)).filter
-    (·.name != `docBlame) -- until the 91 descriptions are written
+  let linters ← getChecks (slow := true) (runOnly := none) (runAlways := none)
   for library in libraries do
     let some found := theorems.find? library | throwError "{library} has no theorem"
     let axioms ← beyond found

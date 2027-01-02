@@ -1,7 +1,7 @@
 // The one description of the book: pages and their order, numbers, references, works, symbols, labels, Lean statements.
 // build.js writes the pages from it and check.js compares the pages with it. Nothing here draws or writes a file.
 const fs = require("fs"), path = require("path");
-const { CITATION, catalogue, cite, cited, listFaults } = require("./references");
+const { visible } = require("./formulas"), { words } = require("./graphs"), { nomenclature } = require("./nomenclature"), { withTables } = require("./tables"), { CITATION, catalogue, cite, cited, listFaults } = require("./references"), { quantities, inGraph } = require("./symbols");
 
 const KINDS = {
   proved: "Proved in Lean 4",
@@ -47,9 +47,6 @@ const PROVED = /<status kind="proved"(?: by="([^"]*)")?\s*>([\s\S]*?)<\/status>/
 /** The Lean declarations that a page shows, by their full names. */
 const shownLean = (source) => new Set([...source.matchAll(/<lean name="([^"]+)"/g)].map((m) => m[1]));
 
-/** A page without its comments, as the reader gets it. */
-const visible = (source) => source.replace(/<!--[\s\S]*?-->/g, "");
-
 /** The labels "proved" of a page with the theorems that they name: by="first second". Those that the page does not show are missing.
  * `text` is what a label speaks for: from the heading above it to the next heading. `beside` are the Lean declarations shown from the
  * label to the next label or heading. In a table a row links to its statement instead. */
@@ -59,19 +56,18 @@ function proofLabels(source) {
   return [...source.matchAll(PROVED)].filter((m) => !tables.some(([from, to]) => from < m.index && m.index < to)).map((m) => {
     const theorems = (m[1] || "").split(" ").filter(Boolean), end = m.index + m[0].length;
     const above = headings.findLast((h) => h.index < m.index), next = headings.find((h) => h.index > m.index)?.index ?? source.length;
-    const text = source.slice(above?.index ?? 0, next), beside = [...shownLean(source.slice(end, next).split('<status kind="proved" by')[0])];
-    return { at: m.index, length: m[0].length, words: m[2].trim(), title: above?.[1] ?? "", text, theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
+    const from = above?.index ?? 0, text = source.slice(from, next), beside = [...shownLean(source.slice(end, next).split('<status kind="proved" by')[0])];
+    return { at: m.index, from, end: next, length: m[0].length, words: m[2].trim(), title: above?.[1] ?? "", text, theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
   });
 }
 
 /** Opens the book in a folder with book.json, symbols.json, data/references.json, data/lean.json, pages/ and graphs/. */
 function open(folder) {
   const read = (file) => fs.readFileSync(path.join(folder, file), "utf8");
-  const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end)) : []);
+  const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end) && !f.endsWith(".test.js")) : []);
   // A library of Lean is a file and the files of the folder with its name.
   const libraries = () => list(".", ".lean").flatMap((file) => [file, ...list(file.slice(0, -5), ".lean").map((part) => `${file.slice(0, -5)}/${part}`)]);
-  const book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
-  const lean = JSON.parse(read("data/lean.json"));
+  const book = JSON.parse(read("book.json")), symbols = quantities(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
   const pages = arrange(book), bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
   const source = (slug) => read(`pages/${slug}.html`), written = new Set(list("pages", ".html").map((f) => f.replace(/\.html$/, "")));
   const equations = Object.fromEntries(pages.filter((p) => written.has(p.slug)).map((p) => [p.slug, equationNames(source(p.slug))]));
@@ -110,9 +106,11 @@ function open(folder) {
     return text.replace(either, (part, tag) => (tag ? plainReferences(part, here) : refer(part, here, (words, address) => `<a href="${address}">${words}</a>`)));
   }
   /** The declarations of the graphs in a file, each with the page that shows it. What stands between two belongs to the first. */
-  const graphParts = (file) => read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
-  /** References in the captions of the graphs, as plain text. */
-  const graphText = (file) => graphParts(file).map(({ text, page }) => plainReferences(text, page)).join("");
+  const graphParts = (file) => {
+    return read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
+  };
+  /** The graphs of a file with the words of their references and the symbols of their quantities. */
+  const graphText = (file) => inGraph(graphParts(file).map(({ text, page }) => plainReferences(text, page)).join(""), symbols);
 
   // The works that each page cites, in its text and in its graphs
   const citedOn = Object.fromEntries(pages.filter((p) => written.has(p.slug)).map((p) => [p.slug, new Set(cited(source(p.slug)))]));
@@ -120,12 +118,18 @@ function open(folder) {
     for (const { text, page } of graphParts(file))
       for (const key of cited(text)) page ? citedOn[page].add(key) : faults.push(`graphs/${file}: ${key} is cited outside of the graphs that a page shows`);
   faults.push(...listFaults(works, citedOn, source));
+  let lean;
   /** What Lean says of a declaration. series/tools/book.py writes it down. */
   function declaration(name) {
+    lean ??= JSON.parse(read("data/lean.json"));
     if (!lean[name]) throw new Error(`no ${name} in data/lean.json: run python3 tools/book.py --write in series/`);
     return { name, ...lean[name] };
   }
-  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphText };
+  const graphWords = words({ figures, read }), symbolsHere = {};
+  /** The text of a page with its tables and a place for each list of symbols, and what the lists show. The build, the checks and the words for a
+   * review take the lists from here and from nowhere else, so that they cannot differ. */
+  const symbolsOf = (slug) => (symbolsHere[slug] ??= nomenclature(withTables(read, source(slug)), symbols, graphWords));
+  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphText, graphWords, symbolsOf };
 }
 
 module.exports = { KINDS, REFERENCE, arrange, equationNames, visible, shownLean, proofLabels, open };

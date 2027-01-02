@@ -188,9 +188,13 @@ finite energy. The compliance `S x` may differ from point to point, as in a laye
 symmetric, no larger than `C` and no smaller than `s > 0`. -/
 structure Body (X U V : Type*) [MeasurableSpace X] (μ : Measure X) [AddCommGroup U] [Module ℝ U]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
+  /-- Compliance at each point: the elastic strain of a stress. -/
   S : X → V →L[ℝ] V
+  /-- Field of strain of a displacement. -/
   strain : U →ₗ[ℝ] Lp V 2 μ
+  /-- Lower bound of the compliance. -/
   s : ℝ
+  /-- Upper bound of the compliance. -/
   C : ℝ
   s_pos : 0 < s
   meas : AEStronglyMeasurable S μ

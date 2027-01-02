@@ -77,3 +77,12 @@ again. The old numbers are those of that version.
 | The limit for both factors rested on T12 only, because T13 contains no factor on time | T25 |
 | A6: the observed ratio came from the nonlinear regression and the simulated ratios from its linear form | Both come from the nonlinear regression |
 | "This check is not part of `evaluate.py`" (finer grid), and the result with a strength ratio of at most 5 without a program | Both are parts of `evaluate.py` |
+
+## Errors found by a review of the textbook chapter
+
+| Error | Correction |
+|---|---|
+| The likelihood ratio was summarised with "the distribution of the constants of the heats". That the heats are independent of each other stood in A3 only | Named in the results, in the method and in the table of assumptions. It is doubtful for the 9Cr and 12Cr groups |
+| "The planned test rejects" both factors together. The test planned has independent constants and does not reject them for the 9Cr steels | "The likelihood ratio rejects", with the correlation named as a later change |
+| "Equal exponents at equal life" without the temperature in result 6 and in the method | At the reference temperature, and at other temperatures for heats with q = 0 |
+| T7 excluded a description with m and q only | The theorem excludes k, m and q |

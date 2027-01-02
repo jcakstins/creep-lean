@@ -1,0 +1,171 @@
+<!-- known: d -->
+<symbols page>
+E | Here of the creeping bar
+sigma | Here in the creeping bar at the time $t$
+strain | Here accumulated since the start of the dwell
+$t_0$ | characteristic time of the relaxation | h
+</symbols>
+<p class="lead">During a dwell the stress at a point of a component decreases, and creep strain accumulates. The elastic follow-up factor connects the two. This page derives the equation for the stress from two bars, states what is proved about its solutions, and compares them with relaxation tests.</p>
+
+<h2>Two bars between fixed ends</h2>
+<p>A bar with the length $L_1$ and the cross-section $F_1$ creeps. It stands for the region of a component with the highest stress. An elastic bar with the length $L_2$ and the cross-section $F_2$ is in series with it and stands for the surroundings. The ends of the pair are fixed. At the start of the dwell the stress in the creeping bar is $\startstress$. Later it is $\sigma$, and the bar has the creep strain $\strain$.</p>
+<figure data-figure="follow-up-model"></figure>
+<p>The force is the same in both bars. The stress in the elastic bar is therefore $\sigma F_1/F_2$. That the total length does not change is the equation</p>
+<eq id="e1">\begin{aligned}&L_1\frac{\startstress}{E}+L_2\frac{\startstress F_1}{E_2F_2}\\ &\quad=L_1\Bigl(\frac{\sigma}{E}+\strain\Bigr)+L_2\frac{\sigma F_1}{E_2F_2}\end{aligned}</eq>
+<symbols>
+$L_1,\ L_2$ | lengths of the creeping and of the elastic bar | m
+$F_1,\ F_2$ | cross-sections of the two bars | m²
+$E_2$ | Young's modulus of the elastic bar | MPa
+</symbols>
+<div class="statement"><h3>Theorem: follow-up factor of two bars</h3><status kind="proved" by="DwellNotes.series_follow_up DwellNotes.total_strain"></status>
+<p>Let $L_1$, $F_2$, $E$ and $E_2$ be positive and let [[:e1]] hold. Then</p>
+<eq id="e2">\strain=\followup\,\frac{\startstress-\sigma}{E},\qquad \followup=1+\frac{E\,F_1\,L_2}{E_2\,F_2\,L_1}</eq>
+<p>The strain $\varepsilon=\sigma/E+\strain$ of the creeping bar has increased by</p>
+<eq id="e3">\varepsilon-\frac{\startstress}{E}=(\followup-1)\,\frac{\startstress-\sigma}{E}</eq></div>
+<p><b>Idea.</b> The elastic bar shortens when the force falls. The creeping bar takes up this length in addition to its own loss of elastic strain.</p>
+<ol class="proof">
+<li><h4>Collect the creep strain</h4><p>In [[:e1]] the terms with $\startstress$ and $\sigma$ are brought to one side:</p><eq>L_1\,\strain=L_1\frac{\startstress-\sigma}{E}+L_2\frac{(\startstress-\sigma)F_1}{E_2F_2}</eq></li>
+<li><h4>Divide by the length</h4><p>Division by $L_1$ and the common factor $(\startstress-\sigma)/E$ give [[:e2]]. Here $L_1$, $F_2$, $E$ and $E_2$ must not be zero.</p></li>
+<li><h4>Increase of the strain</h4><p>The elastic strain decreases by $(\startstress-\sigma)/E$ and the creep strain increases by $\followup$ times this value. The difference is [[:e3]].</p></li>
+</ol>
+<p>A bar between rigid walls has $L_2=0$ and $\followup=1$: creep strain only replaces elastic strain. A long or thin elastic bar gives a large $\followup$. For $\followup\to\infty$ the stress does not fall, as under a constant load.</p>
+<lean name="DwellNotes.series_follow_up"></lean>
+<lean name="DwellNotes.total_strain"></lean>
+<h3>From the bars to a component</h3><status kind="assumed">Assumption, with source: one constant factor describes a point of a component</status>
+<p>In the two bars $\followup$ is constant because the second bar is elastic. In a component the surroundings also creep, and the ratio of creep strain and loss of elastic strain can change during the dwell. Assessment methods use one value from an elastic-plastic-creep analysis or an estimate ([[@ainsworth-2006]]; for piping [[@boyle-1987]]). In relaxation tests a value of $\followup$ can be set with elastic springs in series with the specimen ([[@wang-2018]]).</p>
+
+<h2>Equation for the stress</h2>
+<p>Differentiation of [[:e2]] with respect to time and the creep law $\rate=\creeplaw(\sigma)$ give</p>
+<eq id="e4">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\creeplaw(\sigma),\qquad \sigma(0)=\startstress</eq>
+<p>for $0\le t\lt\dwelltime$.</p>
+<p>A <em>dwell</em> is a continuous function $\sigma(t)$ that satisfies [[:e4]], where the derivative is taken to the right. $\creeplaw$ is the creep rate as a function of the stress only. The creep law then has no strain hardening. For a multiaxial stress state $\sigma$ is the equivalent stress $\mises$, $\strain$ the equivalent creep strain and $E$ is replaced by $\equivalentmodulus=3E/(2(1+\nu))$, if the directions of the stress do not change ([[@ainsworth-2006]]).</p>
+<symbols></symbols>
+<p>The equation gives a slope at every stress. Three dwells that differ only in the stress at the start show what follows from it.</p>
+<figure data-figure="dwells-in-order"></figure>
+<div class="statement"><h3>Theorem: properties of a dwell</h3><status kind="proved" by="Part1.dwell_unique Part1.dwell_bounds Part1.creepStrain_eq"></status>
+<p>Let $E$ and $\followup$ be positive, and let the creep law not decrease with the stress.</p>
+<ol>
+<li>At most one function satisfies [[:e4]]. The factor may depend on the time.</li>
+<li>If also $\creeplaw(0)=0$ and $\startstress\ge0$, the stress never increases, and $0\le\sigma(t)\le\startstress$. The factor may depend on the time.</li>
+<li>If $\followup$ is constant and $\creeplaw$ continuous, the creep strain is $\followup\,(\startstress-\sigma(t))/E$ at every time.</li>
+</ol></div>
+<p><b>Idea.</b> If one of two solutions were higher, it would also fall at least as fast. It therefore cannot have moved above the other.</p>
+<ol class="proof">
+<li><h4>Comparison of two functions</h4><p>Let $u$ and $v$ be continuous with right derivatives, $u(0)\le v(0)$, and let $u$ increase at most as fast as $v$ wherever $u\gt v$. Then $u\le v$ at all times. Take $\eta\gt0$ and the function $v+\eta(1+t)$, which starts above $u$. At the first time at which $u$ reaches it, $u\gt v$, so $u$ increases at most as fast as $v$ and more slowly than $v+\eta(1+t)$. It cannot pass. This holds for every $\eta$. The argument is classical ([[@walter-1998]]).</p></li>
+<li><h4>Only one solution</h4><p>Let $\sigma_1$ and $\sigma_2$ be two solutions. Where $\sigma_1\gt\sigma_2$, the creep rate $\creeplaw(\sigma_1)$ is not below $\creeplaw(\sigma_2)$, since the creep law does not decrease. Hence $\sigma_1$ falls at least as fast, and step 1 gives $\sigma_1\le\sigma_2$. With the two exchanged, $\sigma_2\le\sigma_1$.</p></li>
+<li><h4>Limits of the stress</h4><p>Where $\sigma\lt0$, $\creeplaw(\sigma)\le\creeplaw(0)=0$, and the stress does not decrease there. Comparison with the constant 0 gives $\sigma\ge0$. Then $\creeplaw(\sigma)\ge0$ and $\dd\sigma/\dd t\le0$. The stress never increases and stays at or below $\startstress$.</p></li>
+<li><h4>Creep strain</h4><p>The creep strain is the integral of $\creeplaw(\sigma)$ over the time. With [[:e4]] and constant $E/\followup$</p><eq>\startstress-\sigma(t)=\frac{E}{\followup}\int_0^t\creeplaw(\sigma)\,\dd s=\frac{E}{\followup}\,\strain(t)</eq></li>
+</ol>
+<symbols>
+$u,\ v$ | two functions of the time that are compared | any, the same for both
+$\eta$ | any positive number | as $u$
+$\sigma_1,\ \sigma_2$ | two solutions of [[:e4]] | MPa
+$s$ | time as the variable of integration | h
+</symbols>
+<p>In Lean <code>f</code> is the creep law, <code>Z</code> the follow-up factor, here a function of the time, and <code>T</code> the length of the dwell. <code>Set.Icc 0 T</code> is the closed interval from 0 to <code>T</code>, <code>Set.Ico 0 T</code> the same without <code>T</code>. <code>Monotone</code> means that the function does not decrease.</p>
+<lean name="Part1.dwell_unique"></lean>
+<lean name="Part1.dwell_bounds"></lean>
+<lean name="Part1.creepStrain_eq"></lean>
+<details class="more"><summary>Definitions in Lean: dwell and creep strain</summary>
+<lean name="Part1.IsDwell"></lean>
+<lean name="Part1.creepStrain"></lean>
+</details>
+<h3>Variable follow-up factor</h3><status kind="proved" by="Part1.stress_sandwich Part1.integral_sandwich"></status>
+<p>Let $E$ be positive, let the creep law not decrease with the stress, $\creeplaw(0)=0$ and $\startstress\ge0$. Let $\followup(t)$ stay between two positive numbers during the dwell, and compare the dwell with two dwells that have these two numbers as constant factors.</p>
+<ol>
+<li>At every time the stress lies between the stresses of these two dwells. The lower number gives the lower stress.</li>
+<li>The integral over the dwell of a quantity that is a function of the stress and does not decrease with it between 0 and $\startstress$ lies between the two integrals for the constant factors.</li>
+</ol>
+<p>The creep rate is such a quantity. Two calculations with constant factors therefore enclose the stress and the creep strain of a dwell with a variable factor. They enclose its damage if the damage rate does not decrease with the stress.</p>
+<lean name="Part1.stress_sandwich"></lean>
+<lean name="Part1.integral_sandwich"></lean>
+<h3>Damage that is not enclosed</h3><status kind="computed"></status>
+<p>If the damage rate decreases with the stress in a part of the range, the damage for a variable factor can lie outside of the two values. In the following example the ductility increases with the square of the creep rate, from 0.023 at $10^{-6}$ per hour and below to 0.40. This ductility is assumed for the example and does not describe a steel. The creep law and the modulus are those of the example with numbers below, $\startstress=300$ MPa and $\dwelltime=1500$ h. The variable factor stays between 4 and 8, hence also between 3 and 20.</p>
+<div class="scroll"><datatable file="dwell-damage" name="variable"></datatable></div>
+<p>The stress at the end of the dwell with the variable factor lies between the other two. Its damage is larger than both.</p>
+<figure data-figure="variable-factor"></figure>
+
+<h2>Solution for Norton creep</h2>
+<div class="statement"><h3>Theorem: relaxation with Norton creep</h3><status kind="proved" by="Part1.nortonRelax_isDwell Part1.dwell_unique DwellNotes.relax_iff"></status>
+<p>Let $\creeplaw(\sigma)=\norton\sigma^n$ with $n\gt1$. For a negative stress $\sigma^n$ denotes $-|\sigma|^n$, so that the creep rate has the sign of the stress. Let $E$, $\norton$, $\startstress$ and the constant $\followup$ be positive. Then the dwell is</p>
+<eq id="e5">\begin{aligned}\frac{\sigma(t)}{\startstress}&=\Bigl(1+\frac{t}{t_0}\Bigr)^{-1/(n-1)},\\ t_0&=\frac{\followup}{(n-1)\,E\,\norton\,\startstress^{\,n-1}}\end{aligned}</eq>
+<p>The stress has fallen to the part $\relaxationratio\gt0$ of its initial value at the time $t\ge0$ exactly if</p>
+<eq id="e6">\frac{t}{t_0}=\relaxationratio^{\,1-n}-1</eq></div>
+<symbols>
+relaxationratio | Here for the time $t$ as the end of the dwell
+</symbols>
+<p><b>Idea.</b> The variables of the differential equation can be separated.</p>
+<ol class="proof">
+<li><h4>Separate the variables</h4><p>Since $\sigma\gt0$, [[:e4]] is divided by $\sigma^n$:</p><eq>\sigma^{-n}\,\frac{\dd\sigma}{\dd t}=-\frac{E\,\norton}{\followup}</eq></li>
+<li><h4>Integrate</h4><p>From the start to the time $t$, with $n\ne1$:</p><eq>\sigma^{1-n}-\startstress^{1-n}=(n-1)\,\frac{E\,\norton}{\followup}\,t</eq></li>
+<li><h4>Divide by the term of the start</h4><p>Division by $\startstress^{1-n}$ gives $(\sigma/\startstress)^{1-n}=1+t/t_0$. This is [[:e6]] with $\relaxationratio=\sigma/\startstress$. Its power $1/(1-n)$ is [[:e5]]. Both steps can be reversed for positive numbers, which gives "exactly if".</p></li>
+<li><h4>No other solution</h4><p>Norton creep does not decrease with the stress. By the preceding theorem there is no second solution.</p></li>
+</ol>
+<p>In Lean <code>nortonRelax E A n Z σ₀ t</code> is the right side of [[:e5]] times $\startstress$, written as $(\startstress^{1-n}+(n-1)(E\norton/\followup)\,t)^{1/(1-n)}$.</p>
+<lean name="Part1.nortonRelax_isDwell"></lean>
+<lean name="DwellNotes.relax_iff"></lean>
+<details class="more"><summary>Definitions in Lean: Norton creep and its relaxation</summary>
+<lean name="Part1.norton"></lean>
+<lean name="Part1.nortonRelax"></lean>
+</details>
+<h3>Example with numbers</h3><status kind="computed"></status>
+<p>Type 316H steel at 550 °C with $\norton=5.28\times10^{-26}$ (MPa, h) and $n=8.2$, the secondary creep of a published mean law ([[@coules-2020]]), $\startstress=300$ MPa and $\followup=3$. The modulus is $\equivalentmodulus=184.6$ GPa. It belongs to $E=160$ GPa and $\nu=0.3$, which are assumed round values. The characteristic time is $t_0=62.5$ h. The stress is 294 MPa after 10 h, 263 MPa after 100 h and 192 MPa after 1500 h. The creep rate has then fallen by a factor of 39, and the creep strain is $1.76\times10^{-3}$. The time for a further decrease becomes longer and longer. To half of the initial stress it takes 9100 h. In the graph the creep rate at 300 MPa is set in steps. At the start it is $1.0\times10^{-5}$ per hour instead of $1.08\times10^{-5}$, so that the values differ slightly.</p>
+<figure data-figure="relaxation-solution"></figure>
+
+<h2>Primary stress</h2>
+<p>A part $\primarystress$ of the stress balances the external load and does not relax. The equation becomes</p>
+<eq id="e7">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\bigl(\creeplaw(\sigma)-\creeplaw(\primarystress)\bigr),\qquad \sigma(0)=\startstress</eq>
+<p>This is the form in [[@hughes-2019()]] (Eqs 8 to 10). Here $\followup$ refers to the creep strain in excess of that of the primary stress alone.</p>
+<symbols></symbols>
+<p>Only the excess of the creep rate over that of the primary stress relaxes the stress.</p>
+<figure data-figure="primary-excess"></figure>
+<div class="statement"><h3>Theorem: relaxation to the primary stress</h3><status kind="proved" by="Part1.floor_bounds Part1.floor_tendsto Part1.floor_creepStrain_eq"></status>
+<p>Let $E$ and $\followup$ be positive and $\followup$ constant, and let $\sigma(t)$ satisfy [[:e7]].</p>
+<ol>
+<li>If $\creeplaw$ does not decrease and $\primarystress\le\startstress$, the stress never increases, and $\primarystress\le\sigma(t)\le\startstress$.</li>
+<li>If $\creeplaw$ is strictly increasing, $\primarystress\le\startstress$ and the dwell has no end, the stress approaches $\primarystress$.</li>
+<li>If $\creeplaw$ is continuous, the creep strain is</li>
+</ol>
+<eq id="e8">\strain(t)=\creeplaw(\primarystress)\,t+\followup\,\frac{\startstress-\sigma(t)}{E}</eq></div>
+<p><b>Idea.</b> Equation [[:e7]] is [[:e4]] for the creep law $\creeplaw(\sigma)-\creeplaw(\primarystress)$, which is zero at $\primarystress$.</p>
+<ol class="proof">
+<li><h4>Limits</h4><p>The function $\creeplaw-\creeplaw(\primarystress)$ does not decrease and is zero at $\primarystress$. The third step of the proof for a dwell holds with $\primarystress$ in place of 0.</p></li>
+<li><h4>Limit for long times</h4><p>The stress decreases to a limit that is not below $\primarystress$. If the limit were higher, a strictly increasing $\creeplaw$ would give a rate of decrease that stays above a positive number, and the stress would decrease without limit. This contradicts the first statement.</p></li>
+<li><h4>Creep strain</h4><p>$\creeplaw(\sigma)$ is the sum of $\creeplaw(\primarystress)$ and the excess. The integral of the first part is $\creeplaw(\primarystress)\,t$. The integral of the excess follows from [[:e7]] as before.</p></li>
+</ol>
+<lean name="Part1.floor_bounds"></lean>
+<lean name="Part1.floor_tendsto"></lean>
+<lean name="Part1.floor_creepStrain_eq"></lean>
+<details class="more"><summary>Definition in Lean: dwell with a primary stress</summary>
+<p><code>σss</code> is the primary stress $\primarystress$ and <code>Zs</code> the follow-up factor.</p>
+<lean name="Part1.IsFloorDwell"></lean>
+</details>
+<h3>Existence</h3><status kind="proved" by="Part1.norton_exists_dwell"></status>
+<p>The theorems speak of a dwell and would be empty if there were none. For Norton creep with $\norton\ge0$ and $n\ge1$, with the same meaning of $\sigma^n$ for a negative stress, and a positive modulus, a dwell of every length exists for every positive and continuous $\followup(t)$ and every $\startstress\ge0$, and with a primary stress for every constant $\followup\gt0$ and every $\primarystress\le\startstress$.</p>
+<lean name="Part1.norton_exists_dwell"></lean>
+
+<h2>Comparison with relaxation tests</h2><status kind="data"></status>
+<p>Relaxation tests on Type 316H steel have been published with a fixed strain, $\followup=1$ ([[@wang-2016]]), and with springs in series with the specimen ([[@wang-2018]]). The springs take the place of the elastic bar. The graph compares the measured stress at the end of 18 tests with the integration of the equation for the stress and a published mean creep law ([[@coules-2020]]). No parameter was fitted.</p>
+<figure data-figure="relaxation-tests"></figure>
+<p>With primary and secondary creep, 17 of the 18 values differ by at most 16 MPa and one by 22 MPa. With secondary creep alone the calculated stress is too high in all 18 tests, by up to 45 MPa, as the second choice of the graph shows. Norton creep, for which the closed results of the following sections hold, is therefore a simplification of the creep law.</p>
+<p>The tests also show the effect of $\followup$ itself. The table gives the difference of the stress after 1000 h between tests with follow-up factors of about 21 and about 1.2 from nearly the same start, in the round numbers of the source ([[@wang-2018]]).</p>
+<div class="scroll"><datatable file="dwell-damage" name="difference"></datatable></div>
+<p>A larger follow-up factor gives a higher stress after 1000 h in all three pairs. This agrees with the order of two dwells in [[follow-up-factor]]. The calculated differences are larger than the measured ones by about a fifth to a quarter.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>Equation [[:e4]] describes one point with one factor. It does not give the value of $\followup$ for a component.</li>
+<li>The creep law contains the stress only. Strain hardening in primary creep is treated in [[follow-up-factor]].</li>
+<li>The modulus and the temperature are constant during the dwell.</li>
+<li>The differential equation assumes that the stress at the start is reached at once. Creep during the loading is neglected.</li>
+</ul>
+
+<h2>Exercises</h2>
+<p><b>1.</b> A creeping bar and an elastic bar of the same steel, $E=160$ GPa, are in series between fixed ends. The elastic bar is four times as long and has twice the cross-section. The stress in the creeping bar falls from 300 to 220 MPa. What are the follow-up factor, the creep strain and the increase of the strain in the creeping bar?</p>
+<details class="more"><summary>Solution</summary>
+<p>By [[:e2]], $\followup=1+4/2=3$. The elastic strain decreases by $80/160\,000=0.0005$. The creep strain is $3\times0.0005=0.0015$. By [[:e3]] the strain increases by $2\times0.0005=0.001$.</p></details>
+<p><b>2.</b> Show that for Norton creep the time to a given relaxation ratio is proportional to $\followup$ and inversely proportional to $\norton$. By what factor does it change if the stress at the start is higher by 10 %, for $n=8.2$?</p>
+<details class="more"><summary>Solution</summary>
+<p>In [[:e6]] the right side contains only $\relaxationratio$ and $n$. The time is therefore proportional to $t_0$, and by [[:e5]] $t_0$ is proportional to $\followup/(\norton\startstress^{\,n-1})$. For the higher stress $1.1^{-7.2}=0.50$: the time is halved.</p></details>
+<h2>References</h2>
+<references></references>

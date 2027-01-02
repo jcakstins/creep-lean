@@ -1,11 +1,12 @@
 """The theorems on the stress exponent tried with simulated dislocations (dislocations.c).
 
-    uv run sum_rule.py            16 runs for each number, in about 6 minutes on 4 cores. They are
+    uv run sum_rule.py            16 runs for each number, in about 10 minutes on 4 cores. They are
                                   compared with results/ and agree within the scatter
-    uv run sum_rule.py --write    write these files, with 64 runs, in 25 minutes
+    uv run sum_rule.py --write    write these files, with 64 runs, in 40 minutes
 
-The files hold the digits that record.md prints, as their `note` says. The runs are chaotic: the
-same random numbers give other values on another computer, within the scatter.
+The runs are chaotic: a difference in the last digit of one step grows until two runs agree only
+within the scatter. The library is therefore compiled with the arithmetic of IEEE 754 and for no
+special processor. Two instruction sets then gave the same numbers.
 
 Every run has its own random numbers, so no two runs are copies of each other. The program was
 written to meet condition 1 of record.md. So an exponent sum that is not 3, beyond the scatter and
@@ -44,7 +45,7 @@ APART = 4  # standard errors by which the means of two sets of runs may differ
 def library():
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "dislocations.so"
-        flags = ["-O3", "-march=native", "-ffast-math", "-shared", "-fPIC"]
+        flags = ["-O3", "-ffp-contract=off", "-shared", "-fPIC"]
         run = ["gcc", *flags, "-o", str(out), str(HERE / "dislocations.c"), "-lm"]
         subprocess.run(run, check=True)
         lib = ctypes.CDLL(str(out))
@@ -129,20 +130,21 @@ def no_friction(runs: Runs, free: dict) -> Table:
     )
 
 
-def theorem_1(runs: Runs, trades: dict) -> str:
-    """What the record of the work says about the direct test of Theorem 1."""
-    words = []
+def together(runs: Runs, trades: dict) -> Table:
+    """The direct test of Theorem 1, which gives FACTOR**3."""
+    rows = []
     for name, (higher, longer) in trades.items():
         (a, da), (b, db) = runs.log(higher), runs.log(longer)
-        found = np.exp(a - b)
-        words.append(f"{found:.2f} ± {found * np.hypot(da, db):.2f} for {name}")
-    return (
-        f"Rate at {FACTOR:g} times the stress over the rate at {FACTOR:g} times the lengths and "
-        f"1/{FACTOR:g} of the friction: {', '.join(words)}. Theorem 1 gives {FACTOR**3:.2f}."
+        rows.append([name, np.exp(a - b), np.exp(a - b) * np.hypot(da, db)])
+    return Table(
+        f"Creep rate at {FACTOR:g} times the stress, over that at {FACTOR:g} times the lengths and "
+        f"1/{FACTOR:g} of the friction. Theorem 1 gives {FACTOR**3:g}",
+        {"material": "", "ratio of the rates": "none", "standard error": "none"},
+        rows,
     )
 
 
-def simulate() -> tuple[str, dict[str, Table]]:
+def simulate() -> dict[str, Table]:
     runs = Runs()
     slopes = {}
     for column, (name, step) in enumerate(SLOPES):
@@ -160,8 +162,11 @@ def simulate() -> tuple[str, dict[str, Table]]:
         trades[name] = runs.add(higher), runs.add(longer)
     free = {s: runs.add([s, FREE_CELL, 0.2 / s, 3 / s, 3 / s, 0]) for s in (0.8, 1, 1.25)}
     runs.do()
-    found = {"sum-rule": sum_rule(runs, slopes), "no-friction": no_friction(runs, free)}
-    return theorem_1(runs, trades), found
+    return {
+        "sum-rule": sum_rule(runs, slopes),
+        "together": together(runs, trades),
+        "no-friction": no_friction(runs, free),
+    }
 
 
 def compare(tables: dict[str, Table]) -> None:
@@ -185,8 +190,7 @@ def exact() -> float:
 def main() -> None:
     if exact() != 8:
         raise SystemExit("the program does not meet condition 1 of record.md")
-    said, found = simulate()
-    print(f"{said}\n")
+    found = simulate()
     if "--write" in sys.argv:
         keep(__file__, found, write=True)
     else:

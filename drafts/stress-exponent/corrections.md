@@ -72,8 +72,6 @@ The corrections 20 to 26 have not been reviewed again. The simulation with sever
 44. the statement on the activation energy of Grade 91, given without the condition k = 3;
 45. the order of descriptions (iv) and (v), which were formulated after the data had been seen, and the reason for the open markers that were not read.
 
-The page `theory.html` still contains the wording before the corrections 37 and 39.
-
 **Check of the citations of the textbook** (an independent reader, 240 citations against the sources). Corrected were:
 
 46. Weertman (1957), p. 362, cited for the exponent of 3. Its law gives 4.5 at low stress. The exponent of about 3 is in his second paper of the year, p. 1185;

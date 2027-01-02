@@ -1,78 +1,72 @@
 <!-- known: d -->
+<symbols page>
+grownarea | $\grownarea(t)$ is that at the time $t$
+speed | Normal to the front and in the crack plane. Never negative
+frontlength | At any time
+fronts | $\fronts(t)$ are those at the time $t$
+$t_1,\,t_2$ | any two times with $0\le t_1\le t_2\le \growthtime$ | h
+$x$ | any number that is not negative. Later $x=\Cstar/p$ | none
+$\varphi,\ \varphi'$ | left side of the inequality as a function of $x$, and its derivative | none
+$p$ | free positive number with the unit of $\Cstar$ | MJ/(m² h)
+$\psi$ | expression for one point of a front | m/h per (MJ/(m² h))$^\growthexponent$
+</symbols>
 <p class="lead">In a given time, under a constant load and in steady creep, the area by which all cracks grow is limited by the rise of the creep power of the whole component. This holds if no front moves faster than the growth law, if all fronts together are at no time longer than a known length, and if each grown area raises the creep power at least by the crack tip parameter. This page proves the limit from one inequality for a single point of a crack front.</p>
 
 <h2>Situation</h2>
 <p>A component contains one or several cracks. Each crack has an edge inside the material, the crack front. The fronts move and sweep new crack area. The quantities of interest are the swept area, the total length of the fronts and the rise of the creep power.</p>
 <figure data-figure="swept-area"></figure>
-<symbols>
-$\alpha(t)$ | grown area: area that all fronts together have swept between the times 0 and $t$. Not the cracked area at the start | m²
-$t$ | time since the start | h
-$T$ | end of the interval of time considered. Not the temperature | h
-$v$ | speed of the front at one point, normal to the front and in the crack plane. Never negative | m/h
-$S$ | upper limit of the length of all crack fronts together, at any time | m
-$s$ | length along the fronts | m
-$\Gamma(t)$ | all crack fronts together at the time $t$ | none
-</symbols>
-<eq id="e1">\alpha(t) = \int_0^{t}\!\!\int_{\Gamma(t')} v\;\dd s\,\dd t'</eq>
+<symbols></symbols>
+<eq id="e1">\grownarea(t) = \int_0^{t}\!\!\int_{\fronts(t')} \speed\;\dd \arc\,\dd t'</eq>
 <symbols>
 $t'$ | time as variable of integration | h
 </symbols>
 
 <h2>Statement</h2>
+<figure data-figure="growth-paths"></figure>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="CrackLife.Growth.one_step"></status>
-<p>Let the following conditions hold for $0\le t\le T$.</p>
+<p>Let the following conditions hold for $0\le t\le \growthtime$.</p>
 <ol>
-<li>The loads are constant and creep is steady. This gives $\Cstar$ and $\Omega$ their meaning.</li>
-<li>At every point of every front $0\le v\le D(\Cstar)^q$, with $D\gt0$, $q\gt0$ and $\Cstar\ge0$.</li>
+<li>The loads are constant and creep is steady. This gives $\Cstar$ and $\creeppower$ their meaning.</li>
+<li>At every point of every front $0\le \speed\le \growthfactor(\Cstar)^\growthexponent$, with $\growthfactor\gt0$, $\growthexponent\gt0$ and $\Cstar\ge0$.</li>
 <li>In every interval from $t_1$ to $t_2$ the creep power rises at least by what the fronts release:
-$\displaystyle\int_{t_1}^{t_2}\!\!\int_{\Gamma(t)}\Cstar v\,\dd s\,\dd t\le\Omega(t_2)-\Omega(t_1)$.</li>
-<li>The fronts together are at no time longer than $S$.</li>
+$\displaystyle\int_{t_1}^{t_2}\!\!\int_{\fronts(t)}\Cstar \speed\,\dd \arc\,\dd t\le\creeppower(t_2)-\creeppower(t_1)$.</li>
+<li>The fronts together are at no time longer than $\frontlength$.</li>
 </ol>
-<p>Then the grown area $\alpha=\alpha(T)$ and the rise $\Delta\Omega=\Omega(T)-\Omega(0)$ satisfy</p>
-<eq id="e2">\alpha^{\,1+q}\;\le\; D\,S\,T\;\Delta\Omega^{\,q}</eq>
-<p>If $\Delta\Omega\gt0$ and $S\gt0$, the time is at least</p>
-<eq id="e3">T\;\ge\;\frac{\alpha^{\,1+q}}{D\,S\,\Delta\Omega^{\,q}}</eq></div>
+<p>Then the grown area $\grownarea=\grownarea(\growthtime)$ and the rise $\powerrise=\creeppower(\growthtime)-\creeppower(0)$ satisfy</p>
+<eq id="e2">\grownarea^{\,1+\growthexponent}\;\le\; \growthfactor\,\frontlength\,\growthtime\;\powerrise^{\,\growthexponent}</eq>
+<p>If $\powerrise\gt0$ and $\frontlength\gt0$, the time is at least</p>
+<eq id="e3">\growthtime\;\ge\;\frac{\grownarea^{\,1+\growthexponent}}{\growthfactor\,\frontlength\,\powerrise^{\,\growthexponent}}</eq></div>
 <symbols>
-$\Cstar$ | crack tip parameter for steady creep at a point of a front: rise of the creep power per new crack area | MJ/(m² h)
-$\Omega(t)$ | creep power of the whole component with its cracks at the time $t$: integral of $A\sigma_{\mathrm{eq}}^{n+1}/(n+1)$ over the volume in steady Norton creep (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>) | MJ/h
-$\Delta\Omega$ | rise of the creep power between 0 and $T$ | MJ/h
-$D$ | constant of the growth law, as an upper value. Not a coefficient of diffusion | m/h per (MJ/(m² h))$^q$
-$q$ | exponent of the growth law | none
-$t_1,\,t_2$ | any two times with $0\le t_1\le t_2\le T$ | h
-$A$ | constant of the Norton law $\rate=A\sigma^n$ | 1/(h MPa$^n$)
-$\rate$ | creep rate | 1/h
-$\sigma$ | stress in a uniaxial test | MPa
-$n$ | stress exponent. It does not enter the theorem | none
-$\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
+Cstar | At a point of a front
+creeppower | $\creeppower(t)$ is that at the time $t$ (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>)
+powerrise | Between the times 0 and $\growthtime$
+growthfactor | Here an upper value
+sigma | In a uniaxial test
+n | It does not enter the theorem
 </symbols>
-<p>The fronts may lengthen, join, disappear and appear, as long as the conditions hold. For cracks through a plate of the thickness 1, $S$ is the number of crack tips and $\alpha$ the total new crack length. As in every statement with integrals, $v$ and $\Cstar v$ have to be integrable over the fronts and the time.</p>
+<p>The fronts may lengthen, join, disappear and appear, as long as the conditions hold. For cracks through a plate of the thickness 1, $\frontlength$ is the number of crack tips and $\grownarea$ the total new crack length. As in every statement with integrals, $\speed$ and $\Cstar \speed$ have to be integrable over the fronts and the time.</p>
 
 <h2>Idea of the proof</h2>
 <p>A fast front needs a high $\Cstar$, and then it raises the creep power. For each point of a front, an inequality expresses this exchange with a free number $p$. The inequality is added up over all points and times. At the end the best $p$ is chosen.</p>
 
 <h2>The basic inequality</h2>
 <div class="statement"><h3>Lemma</h3><status kind="proved" by="CrackLife.young_core CrackLifeNotes.core_eq_iff"></status>
-<p>For every $q\gt0$ and every $x\ge0$</p>
-<eq id="e4">\varphi(x) = (1+q)\,x^{q}-q\,x^{1+q}\;\le\;1</eq>
+<p>For every $\growthexponent\gt0$ and every $x\ge0$</p>
+<eq id="e4">\varphi(x) = (1+\growthexponent)\,x^{\growthexponent}-\growthexponent\,x^{1+\growthexponent}\;\le\;1</eq>
 <p>Equality holds only at $x=1$.</p></div>
-<symbols>
-$x$ | any number that is not negative. Later $x=\Cstar/p$ | none
-$\varphi(x)$ | left side of the inequality | none
-$p$ | free positive number with the unit of $\Cstar$ | MJ/(m² h)
-$q$ | exponent of the growth law | none
-</symbols>
+<symbols></symbols>
 <figure data-figure="young-inequality"></figure>
 
 <h3>Proof by calculus</h3>
 <ol class="proof">
 <li><h4>Derivative</h4>
-<p>For $x\gt0$ both powers can be differentiated. The common factor $q(1+q)x^{q-1}$ is taken out.</p>
-<eq>\begin{aligned}\varphi'(x)&=(1+q)\,q\,x^{q-1}-q\,(1+q)\,x^{q}\\&=q\,(1+q)\,x^{q-1}\,(1-x)\end{aligned}</eq></li>
+<p>For $x\gt0$ both powers can be differentiated. The common factor $\growthexponent(1+\growthexponent)x^{\growthexponent-1}$ is taken out.</p>
+<eq>\begin{aligned}\varphi'(x)&=(1+\growthexponent)\,\growthexponent\,x^{\growthexponent-1}-\growthexponent\,(1+\growthexponent)\,x^{\growthexponent}\\&=\growthexponent\,(1+\growthexponent)\,x^{\growthexponent-1}\,(1-x)\end{aligned}</eq></li>
 <li><h4>Sign</h4>
-<p>The factor $q(1+q)x^{q-1}$ is positive because $q\gt0$. So $\varphi'$ has the sign of $1-x$: $\varphi$ rises for $0\lt x\lt1$ and falls for $x\gt1$.</p></li>
+<p>The factor $\growthexponent(1+\growthexponent)x^{\growthexponent-1}$ is positive because $\growthexponent\gt0$. So $\varphi'$ has the sign of $1-x$: $\varphi$ rises for $0\lt x\lt1$ and falls for $x\gt1$.</p></li>
 <li><h4>Greatest value</h4>
 <p>$\varphi$ is continuous on $x\ge0$, also at $x=0$, where $\varphi(0)=0$. So its greatest value is at $x=1$.</p>
-<eq>\varphi(1)=(1+q)-q=1</eq>
+<eq>\varphi(1)=(1+\growthexponent)-\growthexponent=1</eq>
 <p>It is taken only there, since $\varphi$ is strictly monotonic on both sides.</p></li>
 </ol>
 
@@ -85,13 +79,13 @@ $y_1,\,y_2$ | the two numbers | none
 </symbols>
 <ol class="proof">
 <li><h4>Choice of weights and numbers</h4>
-<eq>\begin{aligned}w_1&=\frac{q}{1+q},& w_2&=\frac{1}{1+q},\\ y_1&=x^{1+q},& y_2&=1\end{aligned}</eq>
-<p>The weights are positive because $q\gt0$, and their sum is 1.</p></li>
+<eq>\begin{aligned}w_1&=\frac{\growthexponent}{1+\growthexponent},& w_2&=\frac{1}{1+\growthexponent},\\ y_1&=x^{1+\growthexponent},& y_2&=1\end{aligned}</eq>
+<p>The weights are positive because $\growthexponent\gt0$, and their sum is 1.</p></li>
 <li><h4>Insertion</h4>
-<p>On the left the exponent is $(1+q)\cdot\frac{q}{1+q}=q$.</p>
-<eq>x^{q}\;\le\;\frac{q}{1+q}\,x^{1+q}+\frac{1}{1+q}</eq></li>
-<li><h4>Multiplication by $1+q$</h4>
-<eq>(1+q)\,x^{q}\;\le\;q\,x^{1+q}+1</eq>
+<p>On the left the exponent is $(1+\growthexponent)\cdot\frac{\growthexponent}{1+\growthexponent}=\growthexponent$.</p>
+<eq>x^{\growthexponent}\;\le\;\frac{\growthexponent}{1+\growthexponent}\,x^{1+\growthexponent}+\frac{1}{1+\growthexponent}</eq></li>
+<li><h4>Multiplication by $1+\growthexponent$</h4>
+<eq>(1+\growthexponent)\,x^{\growthexponent}\;\le\;\growthexponent\,x^{1+\growthexponent}+1</eq>
 <p>This is [[:e4]].</p></li>
 </ol>
 <details class="more"><summary>Proof of the inequality of the means</summary>
@@ -101,47 +95,51 @@ $y_1,\,y_2$ | the two numbers | none
 <symbols>
 $y$ | any positive number | none
 </symbols></details>
-<p>The first Lean statement is the inequality, the second adds the case of equality. Lean obtains the second one from the strict inequality of Bernoulli, $1+r\,y\lt(1+y)^r$ for $r\gt1$ and $y\ge-1$ with $y\ne0$, for $y=x^q-1$ and $r=(1+q)/q$. The printed proof by calculus is another way to the same statement.</p>
+<p>The first Lean statement is the inequality, the second adds the case of equality. Lean obtains the second one from the strict inequality of Bernoulli, $1+m\,y\lt(1+y)^m$ for $m\gt1$ and $y\ge-1$ with $y\ne0$, for $y=x^\growthexponent-1$ and $m=(1+\growthexponent)/\growthexponent$. The printed proof by calculus is another way to the same statement.</p>
 <symbols>
 $y$ | number in the inequality of Bernoulli | none
-$r$ | exponent in the inequality of Bernoulli | none
+$m$ | exponent in the inequality of Bernoulli | none
 </symbols>
 <lean name="CrackLife.young_core"></lean>
 <lean name="CrackLifeNotes.core_eq_iff"></lean>
 
 <h2>Proof of Theorem 1</h2>
+<p>The graph shows the three parts of the proof for two fronts: the condition on each front, the sum over the fronts, and the choice of $p$.</p>
+<figure data-figure="front-mean"></figure>
+<symbols>
+$c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts of the graph | MJ/(m² h)
+</symbols>
 <ol class="proof">
 <li><h4>One point of a front</h4>
 <p>Take any $p\gt0$ and put $x=\Cstar/p$. Consider the expression</p>
-<eq id="e6">\begin{aligned}E&=(1+q)\,p^{-q}\,v-q\,p^{-(1+q)}\,\Cstar v\\&=p^{-q}\,v\,\bigl(1+q-q\,x\bigr)\end{aligned}</eq>
-<p>It is at most $D$. Two cases are needed.</p>
-<p><b>Case $1+q-qx\le0$.</b> Since $v\ge0$, $E\le0\lt D$.</p>
-<p><b>Case $1+q-qx\gt0$.</b> A higher speed raises $E$. By condition 2, $v\le D(\Cstar)^q=D\,p^q x^q$. With [[:e4]]</p>
-<eq>E\le D\,x^{q}\,(1+q-q\,x)=D\,\varphi(x)\le D</eq>
+<eq id="e6">\begin{aligned}\psi&=(1+\growthexponent)\,p^{-\growthexponent}\,\speed-\growthexponent\,p^{-(1+\growthexponent)}\,\Cstar \speed\\&=p^{-\growthexponent}\,\speed\,\bigl(1+\growthexponent-\growthexponent\,x\bigr)\end{aligned}</eq>
+<p>It is at most $\growthfactor$. Two cases are needed.</p>
+<p><b>Case $1+\growthexponent-\growthexponent x\le0$.</b> Since $\speed\ge0$, $\psi\le0\lt \growthfactor$.</p>
+<p><b>Case $1+\growthexponent-\growthexponent x\gt0$.</b> A higher speed raises $\psi$. By condition 2, $\speed\le \growthfactor(\Cstar)^\growthexponent=\growthfactor\,p^\growthexponent x^\growthexponent$. With [[:e4]]</p>
+<eq>\psi\le \growthfactor\,x^{\growthexponent}\,(1+\growthexponent-\growthexponent\,x)=\growthfactor\,\varphi(x)\le \growthfactor</eq>
 <p>So a front that is slower than the growth law does not disturb the proof.</p></li>
 <li><h4>Sum over the fronts and the time</h4>
-<p>Integrate $E\le D$ over all fronts and from $t_1$ to $t_2$. By [[:e1]], the integral of $v$ is the new area. By condition 4, the integral of $D$ is at most $D$ times $S$ times the time.</p>
-<eq>\begin{aligned}(1+q)\,p^{-q}\,&\bigl[\alpha(t_2)-\alpha(t_1)\bigr]\\-\,q\,p^{-(1+q)}&\int_{t_1}^{t_2}\!\!\int_{\Gamma(t)}\!\Cstar v\,\dd s\,\dd t\\&\le D\,S\,(t_2-t_1)\end{aligned}</eq></li>
+<p>Integrate $\psi\le \growthfactor$ over all fronts and from $t_1$ to $t_2$. By [[:e1]], the integral of $\speed$ is the new area. By condition 4, the integral of $\growthfactor$ is at most $\growthfactor$ times $\frontlength$ times the time.</p>
+<eq>\begin{aligned}(1+\growthexponent)\,p^{-\growthexponent}\,&\bigl[\grownarea(t_2)-\grownarea(t_1)\bigr]\\-\,\growthexponent\,p^{-(1+\growthexponent)}&\int_{t_1}^{t_2}\!\!\int_{\fronts(t)}\!\Cstar \speed\,\dd \arc\,\dd t\\&\le \growthfactor\,\frontlength\,(t_2-t_1)\end{aligned}</eq></li>
 <li><h4>Energy balance</h4>
-<p>By condition 3 the double integral is at most $\Omega(t_2)-\Omega(t_1)$. It has the negative factor $-q\,p^{-(1+q)}$. So the left side does not increase if the rise of the creep power takes its place.</p>
-<eq id="e7">\begin{aligned}(1+q)\,p^{-q}\,&\bigl[\alpha(t_2)-\alpha(t_1)\bigr]\\-\,q\,p^{-(1+q)}\,&\bigl[\Omega(t_2)-\Omega(t_1)\bigr]\\&\le D\,S\,(t_2-t_1)\end{aligned}</eq>
+<p>By condition 3 the double integral is at most $\creeppower(t_2)-\creeppower(t_1)$. It has the negative factor $-\growthexponent\,p^{-(1+\growthexponent)}$. So the left side does not increase if the rise of the creep power takes its place.</p>
+<eq id="e7">\begin{aligned}(1+\growthexponent)\,p^{-\growthexponent}\,&\bigl[\grownarea(t_2)-\grownarea(t_1)\bigr]\\-\,\growthexponent\,p^{-(1+\growthexponent)}\,&\bigl[\creeppower(t_2)-\creeppower(t_1)\bigr]\\&\le \growthfactor\,\frontlength\,(t_2-t_1)\end{aligned}</eq>
 <p>This holds for every $p\gt0$ and every interval. In Lean it is the statement <code>Growth.interval</code>. Theorem 2 uses it again.</p></li>
 <li><h4>Best choice of $p$</h4>
-<p>Take the whole interval, $t_1=0$ and $t_2=T$, with $\alpha\gt0$ and $\Delta\Omega\gt0$. The left side is</p>
-<eq>f(p)=(1+q)\,p^{-q}\alpha-q\,p^{-(1+q)}\Delta\Omega</eq>
+<p>Take the whole interval, $t_1=0$ and $t_2=\growthtime$, with $\grownarea\gt0$ and $\powerrise\gt0$. The left side is</p>
+<eq>f(p)=(1+\growthexponent)\,p^{-\growthexponent}\grownarea-\growthexponent\,p^{-(1+\growthexponent)}\powerrise</eq>
 <p>Its derivative is</p>
-<eq>f'(p)=q\,(1+q)\,p^{-q-2}\,(\Delta\Omega-p\,\alpha)</eq>
-<p>So $f$ is greatest at $p=\Delta\Omega/\alpha$, the mean rise of the creep power per new area. There $p^{-(1+q)}\Delta\Omega=p^{-q}\alpha$, and</p>
-<eq>\begin{aligned}f\!\left(\frac{\Delta\Omega}{\alpha}\right)&=p^{-q}\alpha\,(1+q-q)\\&=\alpha\left(\frac{\alpha}{\Delta\Omega}\right)^{q}=\frac{\alpha^{1+q}}{\Delta\Omega^{\,q}}\end{aligned}</eq>
-<p>With [[:e7]] this is at most $D\,S\,T$. Multiplication by $\Delta\Omega^{\,q}$ gives [[:e2]].</p></li>
+<eq>f'(p)=\growthexponent\,(1+\growthexponent)\,p^{-\growthexponent-2}\,(\powerrise-p\,\grownarea)</eq>
+<p>So $f$ is greatest at $p=\powerrise/\grownarea$, the mean rise of the creep power per new area. There $p^{-(1+\growthexponent)}\powerrise=p^{-\growthexponent}\grownarea$, and</p>
+<eq>\begin{aligned}f\!\left(\frac{\powerrise}{\grownarea}\right)&=p^{-\growthexponent}\grownarea\,(1+\growthexponent-\growthexponent)\\&=\grownarea\left(\frac{\grownarea}{\powerrise}\right)^{\growthexponent}=\frac{\grownarea^{1+\growthexponent}}{\powerrise^{\,\growthexponent}}\end{aligned}</eq>
+<p>With [[:e7]] this is at most $\growthfactor\,\frontlength\,\growthtime$. Multiplication by $\powerrise^{\,\growthexponent}$ gives [[:e2]].</p></li>
 <li><h4>Special cases</h4>
-<p>If $\alpha=0$, the left side of [[:e2]] is 0, and [[:e2]] holds because $\Delta\Omega\ge0$ by condition 3. The case $\alpha\gt0$ with $\Delta\Omega=0$ cannot occur: [[:e7]] would give $(1+q)\,p^{-q}\alpha\le D\,S\,T$ for every $p\gt0$, but the left side grows without limit for $p\to0$.</p></li>
+<p>If $\grownarea=0$, the left side of [[:e2]] is 0, and [[:e2]] holds because $\powerrise\ge0$ by condition 3. The case $\grownarea\gt0$ with $\powerrise=0$ cannot occur: [[:e7]] would give $(1+\growthexponent)\,p^{-\growthexponent}\grownarea\le \growthfactor\,\frontlength\,\growthtime$ for every $p\gt0$, but the left side grows without limit for $p\to0$.</p></li>
 </ol>
 <symbols>
-$E$ | expression for one point of a front. Not Young's modulus | m/h per (MJ/(m² h))$^q$
-$f(p)$ | left side of [[:e7]] for the whole interval, as a function of $p$ | m² per (MJ/(m² h))$^q$
+$f,\ f'$ | left side of [[:e7]] for the whole interval as a function of $p$, and its derivative | m² per (MJ/(m² h))$^\growthexponent$, m² per (MJ/(m² h))$^{\growthexponent+1}$
 </symbols>
-<p>Lean follows the same steps. For Theorem 1 it does not maximise over $p$, but inserts $p=\Delta\Omega/\alpha$ at once. That this $p$ is the best one is a separate statement (<code>best_p</code>, where <code>E</code> is $\Delta\Omega$). In Lean the measure of time and front length replaces the double integral, so that the fronts need no smooth shape.</p>
+<p>Lean follows the same steps. For Theorem 1 it does not maximise over $p$, but inserts $p=\powerrise/\grownarea$ at once. That this $p$ is the best one is a separate statement (<code>best_p</code>, where <code>E</code> is $\powerrise$). In Lean the measure of time and front length replaces the double integral, so that the fronts need no smooth shape.</p>
 <lean name="CrackLife.point_bound"></lean>
 <lean name="CrackLife.Growth"></lean>
 <lean name="CrackLife.Growth.interval"></lean>
@@ -151,12 +149,12 @@ $f(p)$ | left side of [[:e7]] for the whole interval, as a function of $p$ | m²
 
 <h2>Equality</h2>
 <div class="statement"><h3>Theorem 1 cannot be improved</h3><status kind="proved" by="CrackLife.steady_sharp"></status>
-<p>A front of the constant length $S$ with one constant $\Cstar=c\gt0$ and the speed $v=D c^q$, whose growth raises the creep power exactly by $c$ per area, gives equality in [[:e2]].</p></div>
+<p>A front of the constant length $\frontlength$ with one constant $\Cstar=c\gt0$ and the speed $\speed=\growthfactor c^\growthexponent$, whose growth raises the creep power exactly by $c$ per area, gives equality in [[:e2]].</p></div>
 <ol class="proof">
 <li><h4>Grown area and rise of the creep power</h4>
-<eq>\alpha=S\,T\,D\,c^{q},\qquad \Delta\Omega=c\,\alpha</eq></li>
+<eq>\grownarea=\frontlength\,\growthtime\,\growthfactor\,c^{\growthexponent},\qquad \powerrise=c\,\grownarea</eq></li>
 <li><h4>Insertion in the right side of [[:e2]]</h4>
-<eq>D\,S\,T\,\Delta\Omega^{\,q}=\underbrace{D\,S\,T\,c^{q}}_{\alpha}\,\alpha^{q}=\alpha^{1+q}</eq></li>
+<eq>\growthfactor\,\frontlength\,\growthtime\,\powerrise^{\,\growthexponent}=\underbrace{\growthfactor\,\frontlength\,\growthtime\,c^{\growthexponent}}_{\grownarea}\,\grownarea^{\growthexponent}=\grownarea^{1+\growthexponent}</eq></li>
 </ol>
 <symbols>
 $c$ | constant value of $\Cstar$ | MJ/(m² h)
@@ -165,65 +163,68 @@ $c$ | constant value of $\Cstar$ | MJ/(m² h)
 <lean name="CrackLife.steady_sharp"></lean>
 
 <figure data-figure="one-step-window"></figure>
+<symbols>
+$\growthfactor_0,\ \frontlength_0,\ \powerrise_0,\ \grownarea_0,\ \growthtime_0$ | values of the reference case. $\growthtime_0$ is the least time for the area $\grownarea_0$ | as without the index
+</symbols>
 
 <h3>One front: the mean of a convex function</h3><status kind="proved" by="CrackLifeNotes.one_front"></status>
-<p>For a single front Theorem 1 can be proved in another way. Let a front of the constant length $S\gt0$ obey the growth law exactly, with $D,q\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous and positive function of the grown area, let $\Omega$ rise exactly by $\Cstar$ per area, and let $\alpha\gt0$. The time is [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, and</p>
-<eq id="e8">\begin{aligned}T&=\frac{1}{D\,S}\int_0^{\alpha}\frac{\dd\alpha'}{\Cstar(\alpha')^{q}}\\&\ge\frac{\alpha^{1+q}}{D\,S\,\Delta\Omega^{\,q}}\end{aligned}</eq>
+<p>For a single front Theorem 1 can be proved in another way. Let a front of the constant length $\frontlength\gt0$ obey the growth law exactly, with $\growthfactor,\growthexponent\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous and positive function of the grown area, let $\creeppower$ rise exactly by $\Cstar$ per area, and let $\grownarea\gt0$. The time is [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, and</p>
+<eq id="e8">\begin{aligned}\growthtime&=\frac{1}{\growthfactor\,\frontlength}\int_0^{\grownarea}\frac{\dd\grownarea'}{\Cstar(\grownarea')^{\growthexponent}}\\&\ge\frac{\grownarea^{1+\growthexponent}}{\growthfactor\,\frontlength\,\powerrise^{\,\growthexponent}}\end{aligned}</eq>
 <symbols>
-$\alpha'$ | grown area as variable of integration | m²
-$\bar C$ | mean value of $\Cstar$ over the grown area, $\Delta\Omega/\alpha$ | MJ/(m² h)
+$\grownarea'$ | grown area as variable of integration | m²
+$\bar C$ | mean value of $\Cstar$ over the grown area, $\powerrise/\grownarea$ | MJ/(m² h)
 </symbols>
 <ol class="proof">
 <li><h4>Tangent of a convex function</h4>
-<p>Divide [[:e4]] by $x^q$, for $x\gt0$:</p>
-<eq>x^{-q}\ge1+q-q\,x</eq>
-<p>The right side is the tangent of $x^{-q}$ at $x=1$.</p></li>
+<p>Divide [[:e4]] by $x^\growthexponent$, for $x\gt0$:</p>
+<eq>x^{-\growthexponent}\ge1+\growthexponent-\growthexponent\,x</eq>
+<p>The right side is the tangent of $x^{-\growthexponent}$ at $x=1$.</p></li>
 <li><h4>Insertion of the mean value</h4>
-<p>Put $x=\Cstar(\alpha')/\bar C$ and multiply by $\bar C^{\,-q}$:</p>
-<eq>\Cstar(\alpha')^{-q}\ge\bar C^{\,-q}\left(1+q-q\,\frac{\Cstar(\alpha')}{\bar C}\right)</eq></li>
+<p>Put $x=\Cstar(\grownarea')/\bar C$ and multiply by $\bar C^{\,-\growthexponent}$:</p>
+<eq>\Cstar(\grownarea')^{-\growthexponent}\ge\bar C^{\,-\growthexponent}\left(1+\growthexponent-\growthexponent\,\frac{\Cstar(\grownarea')}{\bar C}\right)</eq></li>
 <li><h4>Integration</h4>
-<p>The integral of $\Cstar$ from 0 to $\alpha$ is $\Delta\Omega=\bar C\alpha$. The terms with $q$ cancel:</p>
-<eq>\int_0^{\alpha}\frac{\dd\alpha'}{\Cstar(\alpha')^{q}}\ge\bar C^{\,-q}\alpha=\frac{\alpha^{1+q}}{\Delta\Omega^{\,q}}</eq>
-<p>Division by $D\,S$ gives [[:e8]].</p></li>
+<p>The integral of $\Cstar$ from 0 to $\grownarea$ is $\powerrise=\bar C\grownarea$. The terms with $\growthexponent$ cancel:</p>
+<eq>\int_0^{\grownarea}\frac{\dd\grownarea'}{\Cstar(\grownarea')^{\growthexponent}}\ge\bar C^{\,-\growthexponent}\grownarea=\frac{\grownarea^{1+\growthexponent}}{\powerrise^{\,\growthexponent}}</eq>
+<p>Division by $\growthfactor\,\frontlength$ gives [[:e8]].</p></li>
 </ol>
-<p>This is the inequality of Jensen for the convex function $x^{-q}$. For given $\alpha$ and $\Delta\Omega$ the time is shortest if $\Cstar$ is constant. Theorem 1 says more: it holds for many fronts with different $\Cstar$.</p>
+<p>This is the inequality of Jensen for the convex function $x^{-\growthexponent}$. For given $\grownarea$ and $\powerrise$ the time is shortest if $\Cstar$ is constant. Theorem 1 says more: it holds for many fronts with different $\Cstar$.</p>
 <lean name="CrackLifeNotes.one_front"></lean>
 
 <h2>Example</h2><status kind="computed"></status>
-<p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (tool_tables.py, results/least-time-pipe.json). The pipe and its loads are made up. The creep law is $\rate=A\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $A$ of this steel, as a margin for scatter. The growth law follows from the least ductility of the steel. The sources of both are in <a href="early-creep.html#pipe">[[^early-creep]]</a>. In the units N, mm and h:</p>
+<p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (tool_tables.py, results/least-time-pipe.json). The pipe and its loads are made up. The creep law is $\rate=\norton\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $\norton$ of this steel, as a margin for scatter. The growth law follows from the least ductility of the steel. The sources of both are in <a href="early-creep.html#pipe">[[^early-creep]]</a>. In the units N, mm and h:</p>
 <datatable file="tables" name="pipe-input"></datatable>
 <ol>
-<li>Rise of the creep power: $\Delta\Omega\le 0.057667-0.0023933=0.055274$ N mm/h.</li>
-<li>Rise per area: $p=\Delta\Omega/\alpha=4.073\cdot10^{-6}$ N/(mm h).</li>
-<li>Least time: $T\ge\dfrac{\alpha}{D\,S\,p^{q}}=27\,250$ h.</li>
+<li>Rise of the creep power: $\powerrise\le 0.057667-0.0023933=0.055274$ N mm/h.</li>
+<li>Rise per area: $p=\powerrise/\grownarea=4.073\cdot10^{-6}$ N/(mm h).</li>
+<li>Least time: $\growthtime\ge\dfrac{\grownarea}{\growthfactor\,\frontlength\,p^{\growthexponent}}=27\,250$ h.</li>
 </ol>
 <p>The time is a lower bound for steady creep with this creep law and this growth law. It does not cover early creep, which decides in this example (<a href="early-creep.html#pipe">[[^early-creep]]</a>). With three steps the same numbers give 75 700 h (<a href="stepwise-bound.html#example">[[^stepwise-bound]]</a>).</p>
 
 <h2>Limits</h2>
 <ul>
 <li>One step is a weak bound if $\Cstar$ rises by orders of magnitude during the growth. In the plate of the chapter page it gives 54 % of the computed time for $n=3$ and 4 % for $n=10$.</li>
-<li>The constant $D$ has to cover the scatter of the growth tests, since condition 2 is a condition on every point of every front.</li>
-<li>$S$ has to be known from elsewhere. For cracks of irregular shape this can be difficult.</li>
+<li>The constant $\growthfactor$ has to cover the scatter of the growth tests, since condition 2 is a condition on every point of every front.</li>
+<li>$\frontlength$ has to be known from elsewhere. For cracks of irregular shape this can be difficult.</li>
 <li>Condition 3 is an assumption. In plates with moving cracks it was examined numerically (<a href="life-tests.html">[[^life-tests]]</a>).</li>
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>The rise of the creep power $\Delta\Omega$ is known only within a factor of 2. By which factor can the least time [[:e3]] be too long, for $q=0.85$? By which factor if the front length is known only within a factor of 2?</p>
-<details class="more"><summary>Solution</summary><p>Let $T_{\mathrm g}$ be the right side of [[:e3]], and $\lambda\gt0$ a factor on $\Delta\Omega$ or on $S$:</p>
-<eq>\begin{aligned}T_{\mathrm g}(\lambda\,\Delta\Omega)&=\lambda^{-q}\,T_{\mathrm g}(\Delta\Omega)\\T_{\mathrm g}(\lambda\,S)&=\lambda^{-1}\,T_{\mathrm g}(S)\end{aligned}</eq>
-<p>If the true value is twice the value used, the time is too long by the factor $2^{0.85}=1.80$ for $\Delta\Omega$, and by the factor 2 for $S$. In both cases the upper value has to be used.</p>
+<p>The rise of the creep power $\powerrise$ is known only within a factor of 2. By which factor can the least time [[:e3]] be too long, for $\growthexponent=0.85$? By which factor if the front length is known only within a factor of 2?</p>
+<details class="more"><summary>Solution</summary><p>Let $\guaranteed$ be the right side of [[:e3]], and $\lambda\gt0$ a factor on $\powerrise$ or on $\frontlength$:</p>
+<eq>\begin{aligned}\guaranteed(\lambda\,\powerrise)&=\lambda^{-\growthexponent}\,\guaranteed(\powerrise)\\\guaranteed(\lambda\,\frontlength)&=\lambda^{-1}\,\guaranteed(\frontlength)\end{aligned}</eq>
+<p>If the true value is twice the value used, the time is too long by the factor $2^{0.85}=1.80$ for $\powerrise$, and by the factor 2 for $\frontlength$. In both cases the upper value has to be used.</p>
 <symbols>
-$T_{\mathrm g}$ | guaranteed time, the right side of [[:e3]] | h
+guaranteed | The right side of [[:e3]]
 $\lambda$ | factor, in Lean <code>r</code> | none
 </symbols>
-<p><status kind="proved" by="CrackLifeNotes.least_scaling">Proved: both equations, for $\Delta\Omega\gt0$</status></p>
+<p><status kind="proved" by="CrackLifeNotes.least_scaling">Proved: both equations, for $\powerrise\gt0$</status></p>
 <lean name="CrackLifeNotes.least_scaling"></lean></details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>Two separate fronts of the constant lengths $S_1$ and $S_2$ have the constant values $c_1\neq c_2$ of $\Cstar$, both positive. Both obey the growth law exactly, and each raises the creep power exactly by its $\Cstar$ per grown area. Show that [[:e2]] holds with $S=S_1+S_2$, and that it is not an equality for $T\gt0$.</p>
+<p>Two separate fronts of the constant lengths $\frontlength_1$ and $\frontlength_2$ have the constant values $c_1\neq c_2$ of $\Cstar$, both positive. Both obey the growth law exactly, and each raises the creep power exactly by its $\Cstar$ per grown area. Show that [[:e2]] holds with $\frontlength=\frontlength_1+\frontlength_2$, and that it is not an equality for $\growthtime\gt0$.</p>
 <symbols>
-$S_1,\,S_2$ | lengths of the two fronts | m
+$\frontlength_1,\,\frontlength_2$ | lengths of the two fronts | m
 $c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts | MJ/(m² h)
 </symbols>
-<details class="more"><summary>Solution</summary><p>All four conditions hold, so that [[:e2]] holds. For equality, the inequality $E\le D$ would have to be an equality at every point, with one common $p$. By the Lemma this needs $c_1/p=1$ and $c_2/p=1$, which is impossible for $c_1\ne c_2$. Since both fronts have a positive length, the sum is strictly smaller. In Lean the grown area $D\,T\,(S_1c_1^{\,q}+S_2c_2^{\,q})$ and the rise $D\,T\,(S_1c_1^{\,1+q}+S_2c_2^{\,1+q})$ are inserted.</p>
-<p><status kind="proved" by="CrackLifeNotes.two_fronts">Proved: the strict form of [[:e2]] for the two fronts and $T\gt0$</status></p>
+<details class="more"><summary>Solution</summary><p>All four conditions hold, so that [[:e2]] holds. For equality, the inequality $\psi\le \growthfactor$ would have to be an equality at every point, with one common $p$. By the Lemma this needs $c_1/p=1$ and $c_2/p=1$, which is impossible for $c_1\ne c_2$. Since both fronts have a positive length, the sum is strictly smaller. In Lean the grown area $\growthfactor\,\growthtime\,(\frontlength_1c_1^{\,\growthexponent}+\frontlength_2c_2^{\,\growthexponent})$ and the rise $\growthfactor\,\growthtime\,(\frontlength_1c_1^{\,1+\growthexponent}+\frontlength_2c_2^{\,1+\growthexponent})$ are inserted.</p>
+<p><status kind="proved" by="CrackLifeNotes.two_fronts">Proved: the strict form of [[:e2]] for the two fronts and $\growthtime\gt0$</status></p>
 <lean name="CrackLifeNotes.two_fronts"></lean></details></div>

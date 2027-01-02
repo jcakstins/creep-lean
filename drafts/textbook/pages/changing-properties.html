@@ -1,0 +1,200 @@
+<!-- known: d i -->
+<symbols page>
+$E'$ | Young's modulus after the change | MPa
+$z,\ \dot z$ | displacement of the second history less that of the first, and its rate | m, m/h
+storedenergy | $\storedenergy_t$ is calculated with the compliance at the time $t$
+</symbols>
+<p class="lead">The properties of a steel can change while it carries load, for example where carbon diffuses into its surface. This page states the elastic law for a stiffness that increases under stress. It then proves that such an increase never raises the elastic energy of the difference between two histories, and that the bound on the damage remains valid without an additional term.</p>
+
+<h2>Change of the properties in service</h2>
+<p>Boiler tubes in carbon dioxide take up carbon. A hardened layer forms at the surface over years, with a higher elastic modulus, yield stress and creep resistance than the bulk and with a lower creep ductility ([[@cakstins-2020]]). The tube carries its load from the start, so that the layer forms in material that is already stressed and has already crept. Stress and creep strain of this layer are treated in [[layer-under-load]]. This page treats the general case: each property may change at each point in its own way, with the conditions stated in the theorems.</p>
+
+<h2>Elastic law for an increasing stiffness</h2>
+<p>Finite element programs commonly calculate the stress as the present modulus times the whole elastic strain, if Young's modulus depends on a field variable. This is the <em>total form</em>. If the modulus increases at constant strain, the total form increases the stress without any load.</p>
+<div class="statement">
+<h3>Theorem 1. Energy from the total form</h3>
+<status kind="proved" by="Part8.total_form_gains CreepBandNotes.rate_form"></status>
+<p>A bar is strained elastically from zero to the strain $x\ne0$ with Young's modulus $E\gt0$. The modulus then increases to $E'\gt E$ at constant strain, and the bar is unloaded to zero stress. The work put into the bar over this cycle, per unit of volume, is</p>
+<eq id="work">\begin{aligned}\text{total form:}\quad&-\tfrac12\,(E'-E)\,x^2\lt0\\ \text{rate form:}\quad&\tfrac12\,E\,x^2\Bigl(1-\frac{E}{E'}\Bigr)\ge0\end{aligned}</eq>
+<p>In the total form the stress is the present modulus times the strain. In the rate form the stress does not change when the modulus increases, and the present modulus relates the rates of stress and strain.</p>
+</div>
+<symbols>
+$x$ | strain at which the modulus changes | none
+</symbols>
+<ol class="proof">
+<li><h4>Total form</h4>
+<p>Loading takes the work $\int_0^xE\,\loadingstrain\,\dd\loadingstrain=\tfrac12Ex^2$. At constant strain no work is done. Unloading follows the line $E'\loadingstrain$ back to zero strain and returns $\tfrac12E'x^2$. The difference is the first expression in [[:work]].</p></li>
+<li><h4>Rate form</h4>
+<p>Unloading starts from the stress $Ex$ and has the slope $E'$. It reaches zero stress at the strain $x-Ex/E'$ and returns $\tfrac12(Ex)^2/E'$. The difference to $\tfrac12Ex^2$ is the second expression. The strain $x(1-E/E')$ remains.</p></li>
+</ol>
+<symbols></symbols>
+<figure data-figure="band-forms"></figure>
+<p>In the total form the bar gives out more energy than it received. New solid that forms under stress is free of stress when it forms, and for it the rate form is appropriate. Bažant derived this for concrete that hardens under load ([[@bazant-1979]], [[@bazant-1989]]), and models for resins that cure under load have the same form ([[@hossain-2009]]). That it also holds for a carburised layer is an assumption. A change of the modulus with temperature is a different case. It acts on the whole elastic strain and is reversed on cooling, so that the total form is appropriate there.</p>
+<lean name="Part8.total_form_gains"></lean>
+<lean name="CreepBandNotes.rate_form"></lean>
+
+<h2>Model</h2>
+<p>The structure consists of points with positive shares $\share_i$ of the volume, as in [[trial-solution]]. The compliance $\compliance_i(t)$ may change with time. In the rate form the strain changes at the rate</p>
+<eq id="rateform">\varepsilon_i(\dot\displacement)=\compliance_i(t)\,\dot\sigma_i+\pointrate_i+\dot{\prescribed}_i</eq>
+<symbols>
+share | $\share_i$ belongs to the point $i$
+compliance | $\compliance_i(t)$ is that of the point $i$ at the time $t$
+varepsilon | $\varepsilon_i(\displacement)$ is the total strain at the point $i$ that follows from the displacement $\displacement$
+$\dot\sigma_i,\ \dot\displacement,\ \dot{\prescribed}_i$ | rates of stress, displacement and prescribed strain | MPa/h, m/h, 1/h
+pointrate | Here the rate of all inelastic strain, in Theorem 3 that of creep
+</symbols>
+<p>The stiffness <em>increases</em> in the following sense: at every point, the elastic energy $\tfrac12\,\tau:\compliance_i(t)\,\tau$ of every fixed stress $\tau$ does not increase with time. The course may differ from point to point, and it may have jumps. Loads and prescribed strains may jump as well. The inelastic strains are continuous in time and have a rate from the right. A load that causes plastic flow is therefore applied over a finite time, however short, and the yield stress does not fall below the present stress in a jump.</p>
+<symbols>
+$\tau$ | any fixed stress | MPa
+</symbols>
+<figure data-figure="band-layer"></figure>
+<h3>Hooke's law</h3><status kind="proved" by="Part8.hooke_antitone"></status>
+<p>The stiffness increases in this sense if Young's modulus is positive and does not decrease, and Poisson's ratio $\nu$ is constant in time with $-1\lt\nu\lt\tfrac12$. The energy of the stress $\tau$ is then a constant divided by the modulus. The sum of the squares of its components is $\|\tau\|^2$, and</p>
+<eq>\tau:\compliance\,\tau=\frac{(1+\nu)\,\|\tau\|^2-\nu\,(\operatorname{tr}\tau)^2}{E}</eq>
+<p>The numerator is not negative, because $(\operatorname{tr}\tau)^2\le3\|\tau\|^2$.</p>
+<symbols>
+$\operatorname{tr}\tau$ | trace of $\tau$: sum of its three normal stresses | MPa
+</symbols>
+<lean name="Part8.hooke_antitone"></lean>
+
+<h2>Energy of the difference between two histories</h2>
+<p>Two components of the same shape can reach the same properties in different ways. One has been pre-carburised, the other has been loaded first. At the time 0 both have the same properties, and their stresses differ. The energy of the difference between the two stress fields is a measure of this deviation:</p>
+<eq id="energy">\begin{aligned}&\storedenergy_t(\trialstress-\sigma)\\&\quad=\frac12\sum_i\share_i\,(\trialstress_i-\sigma_i):\compliance_i(t)\,(\trialstress_i-\sigma_i)\end{aligned}</eq>
+<symbols>
+trialstress | Here the stress of the second history, in Theorem 3 that of the trial solution. $\trialstress_i$ belongs to the point $i$
+trialrate | Here the rate of all inelastic strain of the second history, in Theorem 3 the creep rate of the trial solution. $\trialrate_i$ belongs to the point $i$
+sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
+</symbols>
+<div class="statement">
+<h3>Theorem 2. Energy of the difference</h3>
+<status kind="proved" by="Part8.GrowingSolid.IsRun.energy_le Part8.GrowingSolid.energy_growth_le"></status>
+<p>Let two histories of one structure have the same load, the same prescribed strains and the same compliance at every point and time from 0 to $\finaltime\ge0$. The load may vary. The inelastic strains of both histories are continuous in time and have the rates $\pointrate_i$ and $\trialrate_i$ from the right. The compliance is symmetric, the energy of every stress that is not zero is positive, and the stiffness increases in the sense above. The initial states may be any. Let the inelastic strain rates satisfy</p>
+<eq id="monotone">(\trialstress_i-\sigma_i):(\trialrate_i-\pointrate_i)\ge0</eq>
+<p>at every point and time. Then</p>
+<eq id="e2">\storedenergy_{\finaltime}\bigl(\trialstress(\finaltime)-\sigma(\finaltime)\bigr)\le\storedenergy_0\bigl(\trialstress(0)-\sigma(0)\bigr)</eq>
+</div>
+<p>Without plastic flow, condition [[:monotone]] holds if both histories follow one creep law at each point and time, in which the creep rate depends on the stress alone and does not decrease with it. Norton's law with the von Mises stress is such a law for $n\ge1$. The condition does not hold in general with kinematic hardening, because the back stresses of the two histories can differ, or if the creep rate also depends on the creep strain.</p>
+<symbols>
+n | Here the constant power of the stress
+</symbols>
+<ol class="proof">
+<li><h4>Differences</h4>
+<p>Let $x_i=\trialstress_i-\sigma_i$, let $z$ be the difference of the displacements and $e_i=\trialrate_i-\pointrate_i$. The loads are equal, so that $x$ is in equilibrium with zero load: $\sum_i\share_i\,x_i:\varepsilon_i(v)=0$ for every admissible displacement $v$. Equation [[:rateform]] for both histories gives $\compliance_i\,\dot x_i=\varepsilon_i(\dot z)-e_i$. Here the compliance has to be the same in both.</p></li>
+<li><h4>Rate of the energy for a smooth change</h4>
+<p>The product rule gives one term for the change of the stress and one for that of the compliance:</p>
+<eq>\begin{aligned}\frac{\dd}{\dd t}\storedenergy_t(x)={}&\sum_i\share_i\,x_i:\compliance_i\,\dot x_i\\&+\frac12\sum_i\share_i\,x_i:\dot{\compliance}_i\,x_i\end{aligned}</eq>
+<p>The second sum is not positive because the stiffness increases.</p></li>
+<li><h4>Work of the difference</h4>
+<p>In the first sum $\compliance_i\,\dot x_i$ is replaced. The term with $\varepsilon_i(\dot z)$ vanishes by equilibrium, and by [[:monotone]]</p>
+<eq>\frac{\dd}{\dd t}\storedenergy_t(x)\le-\sum_i\share_i\,x_i:e_i\le0</eq></li>
+<li><h4>Jumps</h4>
+<p>If the stiffness increases in a jump, the stress does not change in the rate form, and the energy of the fixed stress $x$ does not increase. If the load or the prescribed strain jumps, both histories respond elastically with the same compliance, because their inelastic strains are continuous. The jump of $x$ would be in equilibrium with zero load and its elastic strain compatible, so that its energy is zero and $x$ does not jump. Between the jumps the energy does not increase by step 3.</p></li>
+</ol>
+<symbols>
+$x_i$ | in this proof: stress of the second history less that of the first at the point $i$ | MPa
+$e_i$ | inelastic strain rate of the second history less that of the first | 1/h
+$v$ | any displacement that the supports admit | m
+$\dot{\compliance}_i$ | rate of the compliance | 1/(MPa h)
+</symbols>
+<figure data-figure="band-histories"></figure>
+<symbols>
+tred | At the mean stress
+</symbols>
+<p>The theorem concerns the energy of the whole structure. It does not state that the stresses become equal. At a single point the deviation can increase, and the creep strains and the damage of the two histories can move apart. In the graph with a creep rate that depends on the creep strain, the energy starts from zero and increases.</p>
+<symbols></symbols>
+<p>In Lean <code>A</code> is the structure, and <code>A.now t</code> is the structure with the compliance at the time <code>t</code>. <code>IsRun</code> contains [[:rateform]] in the following form: at each time, the strain that is not elastic with the present compliance is continuous and has the derivative $\pointrate_i$ from the right. The second theorem is the step before [[:monotone]] is used, for an additional load that is constant in time.</p>
+<lean name="Part8.GrowingSolid.IsRun.energy_le"></lean>
+<lean name="Part8.GrowingSolid.energy_growth_le"></lean>
+
+<h2>Bound on the damage</h2>
+<p>The proof of the bound in [[yielding-and-residual-stress]] uses the energy of the difference between the trial solution and the material. If the stiffness increases equally in both, this energy only becomes smaller. The bound therefore keeps its form.</p>
+<p>The same applies to the hardening modulus $\backmodulus$. In the rate form, the back stress $X$ of the kinematic hardening changes only with plastic flow, and its energy per unit of volume is $\|X\|^2/(2\backmodulus)$:</p>
+<eq id="back">\dot X=\backmodulus(t)\,\dot{\plasticstrain}</eq>
+<symbols>
+$X$ | back stress: centre of the yield surface. $\hat X$ is that of the trial solution, and $\dot X$ is its rate | MPa
+backmodulus | $\backmodulus_i(t)$ is that of the point $i$ at the time $t$
+plasticstrain | $\dot{\plasticstrain}$ is its rate
+</symbols>
+<div class="statement">
+<h3>Theorem 3. Damage for changing properties</h3>
+<status kind="proved" by="Part8.ductilityExhaustion_le"></status>
+<p>Let $\trialfactor\gt0$, and let the stiffness of every point increase in the sense above, in the same way in the material and in the trial solution. Let the compliance be as in Theorem 2, and $\finaltime\ge0$. Let the following hold at every point.</p>
+<ul>
+<li>The material yields by equation [[yielding-and-residual-stress:flow]] of [[yielding-and-residual-stress]], with the effective stress $\sigma-X$ and the back stress $X$ of [[:back]]. Either $\backmodulus$ is positive and does not decrease with time, equal in both solutions, or there is no hardening and no back stress.</li>
+<li>The size $\yieldsize$ of the yield surface lies between $\yieldmin$ and $\yieldmax$, the pair of stress and creep rate lies in the band $\band(t)$, and the ductility is at least $\minductility\gt0$.</li>
+<li>The trial solution has the same load and the same prescribed strains. Its plastic rate $\hat a$ has no change of volume, its back stress $\hat X$ follows [[:back]] with the same modulus, and $\|\operatorname{dev}(\trialstress-\hat X)\|\le \yieldmin$.</li>
+<li>The inelastic strains and the back stresses of the material and of the trial solution are continuous in time and have a rate from the right. A change of the load or of the yield stress that causes plastic flow therefore takes a finite time, however short.</li>
+</ul>
+<p>Subject to this, the load, the prescribed strains, the yield stress and its limits, the band and the ductility may change with time in any way.</p>
+<p>With weights $\regionweight_i\ge0$, the gap $\gap_i$ with damage of [[trial-solution]] and $\flowcost_i=\yieldmax_i\|\hat a_i\|-(\trialstress_i-\hat X_i):\hat a_i$,</p>
+<eq id="e3">\begin{aligned}&\sum_i\share_i\regionweight_i\damage_i\\&\;\le\frac1\trialfactor\Bigl(\int_0^{\finaltime}\sum_i\share_i\,(\gap_i+\flowcost_i)\,\dd t\\&\quad+\storedenergy_0\bigl(\trialstress(0)-\sigma(0)\bigr)\\&\quad+\frac12\sum_i\share_i\,\frac{\|\hat X_i(0)-X_i(0)\|^2}{\backmodulus_i(0)}\Bigr)\end{aligned}</eq>
+<p>if the integrals exist. At a point without hardening the last term is zero.</p>
+</div>
+<symbols>
+yieldmin | $\yieldmin_i$ belongs to the point $i$
+yieldmax | $\yieldmax_i$ belongs to the point $i$
+band | $\band(t)$ is that at the time $t$
+regionweight | $\regionweight_i$ belongs to the point $i$
+damage | $\damage_i$ belongs to the point $i$ and the time $\finaltime$
+minductility | It may depend on the point and on time
+gap | $\gap_i$ belongs to the point $i$
+$\hat a,\ \hat a_i$ | rate of the plastic strain of the trial solution, and its value at the point $i$ | 1/h
+flowcost | $\flowcost_i$ belongs to the point $i$
+$\operatorname{dev}$ | deviator of a tensor | that of the tensor
+</symbols>
+<ol class="proof">
+<li><h4>Energy of the hardening</h4>
+<p>$\|\hat X-X\|^2/(2\backmodulus)$ is the energy of an additional spring whose stiffness $\backmodulus$ increases. By [[:back]] its rate is at most $(\hat X-X):(\hat a-\dot{\plasticstrain})$, because the increase of $\backmodulus$ at constant back stress only lowers it.</p></li>
+<li><h4>Sum of both energies</h4>
+<p>Step 3 of the proof of Theorem 2 with creep and plastic flow in the inelastic rate, and step 1, give a rate of at most</p>
+<eq>\begin{aligned}&\sum_i\share_i\,(\trialstress_i-\sigma_i):(\pointrate_i-\trialrate_i)\\&+\sum_i\share_i\,\bigl((\trialstress_i-\hat X_i)-(\sigma_i-X_i)\bigr):(\dot{\plasticstrain}_i-\hat a_i)\end{aligned}</eq></li>
+<li><h4>Gap and plastic work</h4>
+<p>The first product is at most $\gap_i$ less $\trialfactor$ times the rate of the damage. The second is at most $\flowcost_i$ by the two parts of Theorem 1 in [[yielding-and-residual-stress]]. These steps do not contain the stiffness.</p></li>
+<li><h4>Integration</h4>
+<p>The energies are not negative at the end. Division by $\trialfactor$ gives [[:e3]].</p></li>
+</ol>
+<p>In Lean <code>q</code> and <code>a</code> are the rates of creep and of plastic flow, and <code>δmin</code> depends on the point and on time.</p>
+<lean name="Part8.ductilityExhaustion_le"></lean>
+<h3>Unknown course of the change</h3><status kind="proved" by="Part8.ductilityExhaustion_le_of_steady"></status>
+<p>If the load and the prescribed strains are constant in time, a single stress field gives a bound for every course of the change. Let $\balancedstress$ be in equilibrium with the load and $\|\operatorname{dev}\balancedstress_i\|\le\yieldsize_i$ at all times. Let the band $\band_i$ contain every pair of stress and creep rate that the point can have at any time, before, during and after the change, and let $\minductility$ be the lowest ductility at the point at any time. The other conditions on the material are those of Theorem 3, with the continuity in time. With the gap for the stress $\balancedstress_i$ and the creep rate zero, and with the damage in it,</p>
+<eq id="steady">\begin{aligned}&\sum_i\share_i\regionweight_i\damage_i\le\frac1\trialfactor\Bigl(\finaltime\sum_i\share_i\gap_i\\&\quad+\storedenergy_0\bigl(\balancedstress-\sigma(0)\bigr)+\frac12\sum_i\share_i\,\frac{\|X_i(0)\|^2}{\backmodulus_i(0)}\Bigr)\end{aligned}</eq>
+<symbols>
+balancedstress | $\balancedstress_i$ belongs to the point $i$
+</symbols>
+<p>The time at which a layer forms and its rate of growth do not enter, except through the limits. A layer that swells while it forms has a prescribed strain that changes with time, and it is not covered. In Lean the creep rate of the trial solution may also be the strain rate of any constant rate of displacement <code>v</code>. Here it is zero.</p>
+<lean name="Part8.ductilityExhaustion_le_of_steady"></lean>
+<h3>Example: change at an unknown time</h3><status kind="computed"></status>
+<p>At a time that is not known, the creep rate of one of two equal bars changes and its stiffness increases. The elastic law is in rate form. One bound covers all times of the change.</p>
+<figure data-figure="band-course"></figure>
+
+<h2>Limits</h2>
+<ul>
+<li>The elastic modulus and the hardening modulus may only increase. Loss of stiffness, for example by cracks or cavities, is not covered.</li>
+<li>The course of the stiffness is the same in the material and in the trial solution. A trial solution with another course needs an additional creep rate in the gap (<code>Part8.GrowingSolid.IsRun.of_stiffness</code>).</li>
+<li>The back stress has to follow [[:back]]. A law in which it is the present modulus times the whole plastic strain is not covered.</li>
+<li>The rate form is an assumption for a carburised layer. No experiment on it was found.</li>
+<li>Strains are small.</li>
+</ul>
+
+<h2>Exercises</h2>
+<div class="box"><h3>Exercise 1</h3>
+<p>A bar is strained to 0.1 % with $E=150$ GPa. At this strain the modulus increases to $E'=195$ GPa. What are the stress and the work over the cycle of Theorem 1 in both forms?</p>
+<details class="more"><summary>Solution</summary>
+<p>The stress at the end of loading is 150 MPa. In the total form it increases to 195 MPa at constant strain, and the work is $-\tfrac12\cdot45\,000\cdot10^{-6}=-0.0225$ MJ/m³. In the rate form it remains 150 MPa. The work is $\tfrac12\cdot150\,000\cdot10^{-6}\,(1-150/195)=0.0173$ MJ/m³, and the strain 0.023 % remains after unloading.</p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>A component made of two equal bars in parallel carries a steady load. In one history bar 1 starts with the stress $\sigma_1$ and in the other with $\sigma_1+x$. Write down the energy of the difference for the moduli $E_1$ and $E_2$. What happens to it if $E_1$ increases suddenly, with the rate form?</p>
+<details class="more"><summary>Solution</summary>
+<p>The load is equal, so that the stress of bar 2 differs by $-x$. With the share $\tfrac12$ for each bar, $\storedenergy=\tfrac14x^2(1/E_1+1/E_2)$. In the rate form the stresses do not change when $E_1$ increases. The energy decreases, because $1/E_1$ does.</p>
+</details></div>
+<symbols>
+$\sigma_1$ | stress of bar 1 in the first history | MPa
+$E_1,\ E_2$ | Young's moduli of the two bars | MPa
+$x$ | stress of bar 1 in the second history less that in the first | MPa
+</symbols>
+
+<h2>References</h2>
+<references>
+bazant-1979 | Only the abstract or later descriptions were read.
+bazant-1989 | Only the abstract or later descriptions were read.
+hossain-2009 | Only the abstract or later descriptions were read.
+</references>

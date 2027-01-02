@@ -1,20 +1,26 @@
 // Graphs of the textbook. A figure is declared once and drawn from its controls:
 //   Book.figure("name", {height, controls: {n: {label, min, max, step, value, show}}, choices: {k: {label, options: [[value, name]], value}},
 //                        draw(v, g), legend(v), caption(v)})
-// Labels use a short markup: *italic*, _{subscript}, ^{superscript}, @ for the strain rate (epsilon with a dot).
+// Labels use a short markup: *italic*, _{subscript}, ^{superscript}, @ for the strain rate (epsilon with a dot). An index or an exponent
+// can contain italic letters and an index of its own: ^{*n*_{i}}.
 window.Book = (() => {
   const figures = {}, state = {}, $ = id => document.getElementById(id);
   const colour = { blue: "var(--blue)", red: "var(--red)", ink: "var(--ink)", soft: "var(--soft)", gold: "var(--gold)", violet: "var(--violet)", bg: "var(--bg)", wash: "var(--wash)" };
   const C = c => colour[c] || c || colour.ink;
-  const pieces = s => [...String(s).matchAll(/\^\{([^}]*)\}|_\{([^}]*)\}|\*([^*]+)\*|@|[^\^_*@]+|[\^_*]/g)];
+  const pieces = s => [...String(s).matchAll(/\^\{((?:[^{}]|\{[^{}]*\})*)\}|_\{((?:[^{}]|\{[^{}]*\})*)\}|\*([^*]+)\*|@|[^\^_*@]+|[\^_*]/g)];
 
   // markup to SVG text
   function text(x, y, s, o = {}) {
     let out = "", off = 0, last = "", wide = 0;
     const go = (to, t, a = "") => { out += `<tspan${to === off ? "" : ` dy="${to - off}"`}${a}>${t}</tspan>`; off = to; };
+    // an index or an exponent at the height `to`: its letters, and its own index or exponent in a smaller size
+    const script = (to, inner, first) => pieces(inner).forEach((m, i) => {
+      const a = i ? "" : first, [dy, t] = m[1] !== undefined ? [-3, m[1]] : m[2] !== undefined ? [3, m[2]] : [0, m[3] ?? m[0]];
+      go(to + dy, t, ` font-size="${dy ? 8.5 : 10.5}"${m[3] !== undefined ? ' font-style="italic"' : ""}${a}`);
+    });
     for (const m of pieces(s)) {
-      if (m[1] !== undefined) { go(-5, m[1], ` font-size="10.5"${last === "@" ? ' dx=".12em"' : ""}`); wide = m[1].length; last = "^"; }
-      else if (m[2] !== undefined) { go(4, m[2], ` font-size="10.5"${last === "^" ? ` dx="${-0.5 * wide}em"` : ""}`); last = "_"; }
+      if (m[1] !== undefined) { script(-5, m[1], last === "@" ? ' dx=".12em"' : ""); wide = m[1].length; last = "^"; }
+      else if (m[2] !== undefined) { script(4, m[2], last === "^" ? ` dx="${-0.5 * wide}em"` : ""); last = "_"; }
       else if (m[3] !== undefined) { go(0, m[3], ' font-style="italic"'); last = "*"; }
       else if (m[0] === "@") { go(0, "ε", ' font-style="italic"'); go(0, "˙", ' font-style="italic" dx="-.42em"'); last = "@"; }
       else { go(0, m[0]); last = ""; }
@@ -23,7 +29,7 @@ window.Book = (() => {
     return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${turn} class="${o.soft ? "s " : ""}${o.halo === false ? "" : "halo"}" text-anchor="${o.at || "start"}"${o.bold || o.colour ? ` style="${o.bold ? "font-weight:600;" : ""}${o.colour ? `fill:${C(o.colour)}` : ""}"` : ""}>${out}</text>`;
   }
   // markup to HTML
-  const html = s => pieces(s).map(m => m[1] !== undefined ? `<sup>${m[1]}</sup>` : m[2] !== undefined ? `<sub>${m[2]}</sub>` : m[3] !== undefined ? `<i>${m[3]}</i>` : m[0] === "@" ? '<i class="dot">ε</i>' : m[0]).join("");
+  const html = s => pieces(s).map(m => m[1] !== undefined ? `<sup>${html(m[1])}</sup>` : m[2] !== undefined ? `<sub>${html(m[2])}</sub>` : m[3] !== undefined ? `<i>${m[3]}</i>` : m[0] === "@" ? '<i class="dot">ε</i>' : m[0]).join("");
 
   const up = v => String(v).replace(/./g, c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]);
   const ten = v => v === 0 ? "1" : v === 1 ? "10" : "10" + up(v);                        // 10 to the power v
@@ -34,9 +40,10 @@ window.Book = (() => {
 
   // the drawing surface that draw(v, g) receives
   function surface(w, h, name) {
-    const out = [], g = { width: w, height: h };
+    const out = [], g = { width: w, height: h, points: { all: 0, outside: 0 }, words: [] };
     g.raw = s => { out.push(s); return g; };
-    g.text = (x, y, s, o) => g.raw(text(x, y, s, o));                                      // pixel coordinates
+    const write = (x, y, s, o) => { g.words.push(s); return g.raw(text(x, y, s, o)); };    // what is written stands in g.words too
+    g.text = write;                                      // pixel coordinates
     g.axes = o => {                                                                        // {x: {from, to, log, ticks, label}, y: {...}, box: [left, top, right, bottom]}
       for (const k of ["x", "y"]) if (!o[k] || !o[k].label) throw new Error(`${name}: axis ${k} has no label`);
       const [l, t, r, b] = o.box || [54, 34, w - 14, h - 50], a = { left: l, top: t, right: r, bottom: b };
@@ -45,7 +52,7 @@ window.Book = (() => {
       g.raw(`<path d="M${l} ${t - 8}V${b}H${r}" fill="none" stroke="var(--ink)"/>`);
       for (const [v, n] of o.x.ticks || []) g.raw(`<path d="M${a.X(v).toFixed(1)} ${b}v5" stroke="var(--ink)"/><text class="s" x="${a.X(v).toFixed(1)}" y="${b + 20}" text-anchor="middle">${n}</text>`);
       for (const [v, n] of o.y.ticks || []) g.raw(`<path d="M${l} ${a.Y(v).toFixed(1)}h-5" stroke="var(--ink)"/><text class="s" x="${l - 9}" y="${(a.Y(v) + 5).toFixed(1)}" text-anchor="end">${n}</text>`);
-      g.raw(text(r, b + 43, o.x.label, { at: "end" })); g.raw(text(Math.max(4, l - 46), t - 18, o.y.label));
+      write(r, b + 43, o.x.label, { at: "end" }); write(Math.max(4, l - 46), t - 18, o.y.label);
       const inside = q => (v => v >= Math.min(q.from, q.to) * (1 - 1e-9) - (q.log ? 0 : 1e-9) && v <= Math.max(q.from, q.to) * (1 + 1e-9) + (q.log ? 0 : 1e-9));
       const ix = inside(o.x), iy = inside(o.y);
       a.line = (p, s = {}) => {                                                            // points outside the axes are left out
@@ -55,11 +62,15 @@ window.Book = (() => {
       };
       a.area = (p, s = {}) => { g.raw(`<path d="M${p.map(q => a.X(q[0]).toFixed(1) + " " + a.Y(q[1]).toFixed(1)).join("L")}Z" fill="${C(s.colour)}" fill-opacity="${s.fade || 0.18}"/>`); return a; };
       a.curve = (f, s = {}) => { const k = s.points || 160, [u, v] = [s.from ?? o.x.from, s.to ?? o.x.to]; return a.line(range(0, k).map(i => o.x.log ? u * (v / u) ** (i / k) : u + (v - u) * i / k).map(x => [x, f(x)]), s); };
-      a.point = (x, y, s = {}) => { if (ix(x) && iy(y)) g.raw(dot(a.X(x), a.Y(y), C(s.colour || "blue"), s.size || 6, s.open, s.title)); return a; };
+      a.point = (x, y, s = {}) => {
+        if (ix(x) && iy(y)) { g.raw(dot(a.X(x), a.Y(y), C(s.colour || "blue"), s.size || 6, s.open, s.title)); g.points.all++; }
+        else if (Number.isFinite(x) && Number.isFinite(y)) { g.points.outside++; g.points.all++; }
+        return a;
+      };
       a.error = (x, y, e, s = {}) => { const lo = Math.max(y - e, Math.min(o.y.from, o.y.to)), hi = Math.min(y + e, Math.max(o.y.from, o.y.to)); if (ix(x) && hi > lo) g.raw(`<path d="M${a.X(x)} ${a.Y(lo)}V${a.Y(hi)}" stroke="${C(s.colour || "blue")}" stroke-width="2"/>`); return a; };
       a.across = (y, s = {}) => a.line([[o.x.from, y], [o.x.to, y]], { dash: true, width: 1.5, ...s });
       a.up = (x, s = {}) => a.line([[x, o.y.from], [x, o.y.to]], { dash: true, width: 1.5, ...s });
-      a.label = (x, y, s, q = {}) => { g.raw(text(a.X(x) + (q.dx || 0), a.Y(y) + (q.dy || 0), s, q)); return a; };
+      a.label = (x, y, s, q = {}) => { write(a.X(x) + (q.dx || 0), a.Y(y) + (q.dy || 0), s, q); return a; };
       return a;
     };
     g.arrow = (x1, y1, x2, y2, s = {}) => { const k = Math.atan2(y2 - y1, x2 - x1), e = s.head || 8, p = d => `${(x2 - e * Math.cos(k + d)).toFixed(1)} ${(y2 - e * Math.sin(k + d)).toFixed(1)}`; return g.raw(`<path d="M${x1} ${y1}L${x2} ${y2}M${p(0.5)}L${x2} ${y2}L${p(-0.5)}" fill="none" stroke="${C(s.colour)}" stroke-width="${s.width || 2}"/>`); };
@@ -77,6 +88,9 @@ window.Book = (() => {
   };
   const legend = items => (items || []).map(([k, c, t]) => { if (!swatch[k]) throw new Error("legend kind " + k); return `<span><svg viewBox="0 0 34 14" aria-hidden="true">${swatch[k](C(c))}</svg><span>${html(t)}</span></span>`; }).join("");
 
+  // what the caption adds if the axes leave points out, so that no measured point is missing without a word
+  const outside = ({ all, outside: n }) => n ? ` ${n} of ${all} ${all === 1 ? "point" : "points"} ${n === 1 ? "lies" : "lie"} outside the axes and ${n === 1 ? "is" : "are"} not drawn.` : "";
+
   function build(box, name) {
     const f = figures[name], id = box.id || (box.id = "fig-" + name);
     state[id] = {}; let s = "";
@@ -86,14 +100,20 @@ window.Book = (() => {
     for (const k in f.controls || {}) $(`${id}-${k}`).addEventListener("input", e => { state[id][k] = +e.target.value; draw(box, name); });
     for (const k in f.choices || {}) $(`${id}-${k}`).addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state[id][k] = b.dataset.v; draw(box, name); } });
   }
+  /** How far a text from `left` to `right` has to move so that it lies in a drawing of the width `w`. Of a text that is too long the beginning stays visible. */
+  const inward = (left, right, w, rim = 2) => left < rim || right - left > w - 2 * rim ? rim - left : Math.min(0, w - rim - right);
+  function keepInside(svg) {
+    const frame = svg.getBoundingClientRect(); if (!frame.width) return;
+    for (const t of svg.querySelectorAll("text:not([transform])")) { const r = t.getBoundingClientRect(), by = inward(r.left - frame.left, r.right - frame.left, frame.width); if (r.width && Math.abs(by) > 0.5) t.setAttribute("x", +t.getAttribute("x") + by); }
+  }
   function draw(box, name) {
     const f = figures[name], id = box.id, v = { ...state[id] }, svg = $(`${id}-svg`);
     try {
       for (const [k, c] of Object.entries(f.controls || {})) $(`${id}-${k}-v`).innerHTML = html(c.show ? c.show(v[k], v) : num(v[k], String(c.step).split(".")[1]?.length || 0));
       for (const k in f.choices || {}) for (const b of $(`${id}-${k}`).children) b.setAttribute("aria-pressed", b.dataset.v === String(v[k]));
       const w = svg.clientWidth >= 260 ? svg.clientWidth : 620, h = typeof f.height === "function" ? f.height(w) : f.height || 360, g = surface(w, h, name);
-      f.draw(v, g); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = g.html();
-      $(`${id}-key`).innerHTML = legend(f.legend && f.legend(v)); $(`${id}-cap`).innerHTML = f.caption ? html(f.caption(v)) : "";
+      f.draw(v, g); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = g.html(); keepInside(svg);
+      $(`${id}-key`).innerHTML = legend(f.legend && f.legend(v)); $(`${id}-cap`).innerHTML = (f.caption ? html(f.caption(v)) : "") + outside(g.points);
       $(`${id}-values`).innerHTML = (f.values ? f.values(v) : []).map(([n, t]) => `<div><b>${html(n)}</b>${html(t)}</div>`).join("");
     } catch (e) { console.error(name, e); }
   }
@@ -106,5 +126,5 @@ window.Book = (() => {
     addEventListener("pageshow", all); addEventListener("load", all); document.addEventListener("visibilitychange", () => document.hidden || all());
   }
   const data = name => JSON.parse($("data-" + name).textContent);
-  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html };
+  return { figure: (n, f) => { figures[n] = f; }, start, data, num, ten, range, decades, ticks, html, text, surface, outside, inward };
 })();

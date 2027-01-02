@@ -1,86 +1,77 @@
 <!-- known: d -->
+<symbols page>
+$\sigma_0$ | reference stress, to which the graphs relate the stress | MPa
+</symbols>
 <p class="lead">Creep of a steel results from the motion of dislocations, which are line defects of the crystal, from sliding of the grain boundaries and from diffusion ([[@webster-1994]], p. 10). The simplest model of the motion of dislocations gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
 
 <figure data-figure="dislocation-box"></figure>
+<symbols>
+$\density_0,\ \glide_0,\ \rate_0$ | values at the reference stress | 1/m², m/s, 1/h
+</symbols>
 
 <h2>Three relations</h2>
+<p>Three relations lead from the stress to the creep rate. The stress sets the density and the velocity of the dislocations, and both together give the creep rate.</p>
+<figure data-figure="three-relations"></figure>
 <h3>Strain from moving dislocations</h3>
-<p>A dislocation that sweeps an area of the crystal displaces the two sides by the Burgers vector $b$. In a volume with the density $\rho$, all dislocations moving with the mean velocity $v$ give the creep rate</p>
-<eq id="e1">\rate = \rho\, b\, v</eq>
+<p>A dislocation that sweeps an area of the crystal displaces the two sides by the Burgers vector $\burgers$. In a volume with the density $\density$, all dislocations moving with the mean velocity $\glide$ give the creep rate</p>
+<eq id="e1">\rate = \density\, \burgers\, \glide</eq>
 <symbols>
-rate
-rho
-b
-v.disl
+density | Here of the moving dislocations
 </symbols>
 <p><status kind="assumed">Assumption: relation of Orowan, [[@frost-1982]], eq. 2.2, and [[@webster-1994]], eq. 2.4, p. 17</status></p>
-<p>The factor for the orientation of the slip planes is left out here. With $b$ in metres and $v$ in metres per second the rate results in 1/s. Multiplied by 3,600 it is in 1/h.</p>
+<p>The factor for the orientation of the slip planes is left out here. With $\burgers$ in metres and $\glide$ in metres per second the rate results in 1/s. Multiplied by 3,600 it is in 1/h.</p>
 
 <h3>Density from stress</h3>
-<p>Each dislocation has an elastic stress field. At the distance $L$ it is of the order $Gb/L$, and the mean distance of lines with the density $\rho$ is of the order $L = 1/\sqrt{\rho}$. If the fields of neighbours balance the applied stress in the steady state,</p>
-<eq id="e2">\sigma = \alpha\, G\, b\,\sqrt{\rho}</eq>
+<p>Each dislocation has an elastic stress field. At the distance $L$ it is of the order $G\burgers/L$, and the mean distance of lines with the density $\density$ is of the order $L = 1/\sqrt{\density}$. If the fields of neighbours balance the applied stress in the steady state,</p>
+<eq id="e2">\sigma = \taylor\, G\, \burgers\,\sqrt{\density}</eq>
 <p><status kind="assumed">Assumption: [[@frost-1982]], eq. 2.3, for the density of the moving dislocations</status></p>
 <p>Frost and Ashby call it the simplest function of the stress that is consistent with theory and experiment. It is used here for the same density as in equation [[:e1]], that of the moving dislocations.</p>
 <symbols>
-sigma
-alpha
-G
-b
-rho
 $L$ | mean distance between dislocations | nm
 </symbols>
 
 <h3>Velocity from stress</h3>
-<p>The stress exerts the force $\sigma b$ on each unit of length of the line. The velocity is the mobility times this force:</p>
-<eq id="e3">v = M\, b\,\sigma</eq>
+<p>The stress exerts the force $\sigma \burgers$ on each unit of length of the line. The velocity is the mobility times this force:</p>
+<eq id="e3">\glide = \mobility\, \burgers\,\sigma</eq>
 <p><status kind="assumed">Assumption: [[@frost-1982]], eq. 2.4, and for climb eqs 2.17 and 2.18. The constant mobility is an assumption of the model</status></p>
-<p>Equation (2.4) of Frost and Ashby alone does not say how the mobility depends on the stress. Here $M$ is assumed to be a constant. Frost and Ashby make this assumption for climb that is controlled by lattice diffusion. Its velocity is proportional to the local normal stress (eq. 2.17), and they suppose that this stress is proportional to the applied stress. For glide that is limited by obstacles the assumption does not hold. There the velocity is an exponential function of the stress ([[@frost-1982]], <work>Section 2.2</work>).</p>
-<symbols>
-v.disl
-M.mob
-b
-sigma
-</symbols>
+<p>Equation (2.4) of Frost and Ashby alone does not say how the mobility depends on the stress. Here $\mobility$ is assumed to be a constant. Frost and Ashby make this assumption for climb that is controlled by lattice diffusion. Its velocity is proportional to the local normal stress (eq. 2.17), and they suppose that this stress is proportional to the applied stress. For glide that is limited by obstacles the assumption does not hold. There the velocity is an exponential function of the stress ([[@frost-1982]], <work>Section 2.2</work>).</p>
+<symbols></symbols>
 
 <h2>Derivation of the exponent</h2>
+<p>The stress enters the creep rate twice, by the density and by the velocity.</p>
+<figure data-figure="cubic-slopes"></figure>
+<symbols>
+velocitypower | Here the power of the stress in the velocity
+</symbols>
 <div class="statement"><h3>Natural creep law</h3><status kind="proved" by="Foundations.cubic"></status>
-<p>If relations [[:e1]] to [[:e3]] hold at every stress $\sigma>0$ with positive $M$, $G$, $\alpha$ and $b$ that do not depend on stress, and with a density $\rho\ge0$, then at every stress $\sigma>0$</p>
-<eq id="e4">\rate = \frac{M}{\alpha^2 G^2}\,\sigma^3, \qquad n = 3</eq></div>
-<p>With the stress and the shear modulus in pascals (1 MPa = $10^6$ N/m²) and $M$ in m²/(N s), the creep rate results in 1/s.</p>
+<p>If relations [[:e1]] to [[:e3]] hold at every stress $\sigma>0$ with positive $\mobility$, $G$, $\taylor$ and $\burgers$ that do not depend on stress, and with a density $\density\ge0$, then at every stress $\sigma>0$</p>
+<eq id="e4">\rate = \frac{\mobility}{\taylor^2 G^2}\,\sigma^3, \qquad n = 3</eq></div>
+<p>With the stress and the shear modulus in pascals (1 MPa = $10^6$ N/m²) and $\mobility$ in m²/(N s), the creep rate results in 1/s.</p>
 <ol class="proof">
 <li><h4>Solve [[:e2]] for the density</h4>
-<p>Square both sides and divide by $\alpha^2G^2b^2$. As $\rho\ge0$, the square of its root is $\rho$.</p>
-<eq>\rho = \frac{\sigma^2}{\alpha^2 G^2 b^2}</eq></li>
+<p>Square both sides and divide by $\taylor^2G^2\burgers^2$. As $\density\ge0$, the square of its root is $\density$.</p>
+<eq>\density = \frac{\sigma^2}{\taylor^2 G^2 \burgers^2}</eq></li>
 <li><h4>Insert density and velocity in [[:e1]]</h4>
-<eq>\rate = \underbrace{\frac{\sigma^2}{\alpha^2 G^2 b^2}}_{\rho}\; b\; \underbrace{M b\,\sigma}_{v}</eq></li>
+<eq>\rate = \underbrace{\frac{\sigma^2}{\taylor^2 G^2 \burgers^2}}_{\density}\; \burgers\; \underbrace{\mobility \burgers\,\sigma}_{\glide}</eq></li>
 <li><h4>Collect the powers</h4>
-<p>The Burgers vector cancels: $b\cdot b/b^2 = 1$. The density contributes $\sigma^2$ and the velocity $\sigma^1$.</p>
-<eq>\rate = \frac{M}{\alpha^2 G^2}\,\sigma^{3}</eq></li>
+<p>The Burgers vector cancels: $\burgers\cdot \burgers/\burgers^2 = 1$. The density contributes $\sigma^2$ and the velocity $\sigma^1$.</p>
+<eq>\rate = \frac{\mobility}{\taylor^2 G^2}\,\sigma^{3}</eq></li>
 <li><h4>Read the exponent</h4>
 <p>The stress exponent is the derivative of $\ln\rate$ with respect to $\ln\sigma$ (<a href="creep-curve.html">[[^creep-curve]]</a>). The first term does not depend on stress.</p>
-<eq>\begin{aligned} &\ln\rate = \ln\frac{M}{\alpha^2G^2} + 3\ln\sigma \\ &\Rightarrow\quad n = \frac{\dd\ln\rate}{\dd\ln\sigma} = 3 \end{aligned}</eq></li>
+<eq>\begin{aligned} &\ln\rate = \ln\frac{\mobility}{\taylor^2G^2} + 3\ln\sigma \\ &\Rightarrow\quad n = \frac{\dd\ln\rate}{\dd\ln\sigma} = 3 \end{aligned}</eq></li>
 </ol>
 <symbols>
-rate
-sigma
-rho
-v.disl
-b
-M.mob
-alpha
-G
-n
+density | Here of the moving dislocations
 </symbols>
 <lean name="Foundations.cubic"></lean>
 <h3>More general statement</h3>
 <div class="statement"><h3>Creep rate from a change of scale</h3><status kind="proved" by="CreepExponent.natural"></status>
-<p>Straight, parallel dislocations move, appear and vanish by rules, and no process has a fixed rate. The creep strain is the Burgers vector times the area that they sweep, divided by the volume. In a change of scale with the factor $c$, the applied stress and all strengths of the material are multiplied by $c$. The distances of the dislocations, also those at the start, the size of the volume and all other lengths of the material are divided by $c$. The Burgers vector and the shear modulus keep their values. Let the following hold for every $c>0$: every velocity is multiplied by $c^m$, and the same events happen in the smaller picture, with all times divided by $c^{m+1}$. Let a steady creep rate exist in large volumes at every stress $\sigma>0$, and let it not depend on a further length or strength. Then it is proportional to $\sigma^{m+2}$.</p></div>
+<p>Straight, parallel dislocations move, appear and vanish by rules, and no process has a fixed rate. The creep strain is the Burgers vector times the area that they sweep, divided by the volume. In a change of scale with the factor $\scale$, the applied stress and all strengths of the material are multiplied by $\scale$. The distances of the dislocations, also those at the start, the size of the volume and all other lengths of the material are divided by $\scale$. The Burgers vector and the shear modulus keep their values. Let the following hold for every $\scale>0$: every velocity is multiplied by $\scale^\velocitypower$, and the same events happen in the smaller picture, with all times divided by $\scale^{\velocitypower+1}$. Let a steady creep rate exist in large volumes at every stress $\sigma>0$, and let it not depend on a further length or strength. Then it is proportional to $\sigma^{\velocitypower+2}$.</p></div>
 <div class="statement"><h3>Exponent of this creep rate</h3><status kind="proved" by="Foundations.scalingExponent"></status>
-<p>If the creep rate at every stress $\sigma>0$ is proportional to $\sigma^{m+2}$ and is not zero, its stress exponent is $m+2$ at every stress.</p></div>
-<p>The relation [[:e2]] is not needed here. The relation [[:e1]] is contained in the definition of the creep strain. The velocity [[:e3]] has $m=1$. <a href="scaling-law.html">[[^scaling-law]]</a> gives the full conditions and the proof.</p>
+<p>If the creep rate at every stress $\sigma>0$ is proportional to $\sigma^{\velocitypower+2}$ and is not zero, its stress exponent is $\velocitypower+2$ at every stress.</p></div>
+<p>The relation [[:e2]] is not needed here. The relation [[:e1]] is contained in the definition of the creep strain. The velocity [[:e3]] has $\velocitypower=1$. <a href="scaling-law.html">[[^scaling-law]]</a> gives the full conditions and the proof.</p>
 <symbols>
-$m$ | power by which the velocity increases with the stress under this change of scale | none
-$c$ | factor of the change of scale, positive | none
+velocitypower | Here the power by which the velocity increases with the stress under this change of scale
 </symbols>
 <lean name="CreepExponent.natural"></lean>
 <lean name="Foundations.scalingExponent"></lean>
@@ -90,16 +81,16 @@ $c$ | factor of the change of scale, positive | none
 <p>[[@frost-1982(eqs 2.18 and 2.19)]] state that some materials creep with the power 3, and that experiments give exponents from 3 to about 10. Models of creep by glide and climb of dislocations typically predict an exponent of 3 to 5, and much larger values are often measured ([[@webster-1994]], p. 15). The Type 304 steel of <a href="creep-curve.html">[[^creep-curve]]</a> has exponents of 6.8 to 11.3. <a href="stress-exponent.html">[[^stress-exponent]]</a> shows what has to be added to the model for a higher exponent.</p>
 
 <div class="box"><h3>Exercise</h3>
-<p>Let relations [[:e1]] and [[:e2]] hold at every stress $\sigma>0$, with $b>0$ and with $\alpha$ and $G$ that do not depend on stress. Let the velocity increase with the square of the stress, $v = M' b\,\sigma^2$ with $M'>0$. Which exponent follows? Which exponent follows from $v = M' b\,\sigma^m$, if $\alpha$ and $G$ are positive and $\rho\ge0$?</p>
-<details class="more"><summary>Solution</summary><p>With $b>0$, relation [[:e2]] at every stress $\sigma>0$ gives $\alpha G>0$ and $\rho>0$, so that these are no conditions of their own. The density still contributes $\sigma^2$. The creep rate is $\frac{M'}{\alpha^2G^2}\,\sigma^4$, so that $n = 4$. In the same way the velocity $M' b\,\sigma^m$ gives $\frac{M'}{\alpha^2G^2}\,\sigma^{m+2}$ and $n = m+2$.</p>
+<p>Let relations [[:e1]] and [[:e2]] hold at every stress $\sigma>0$, with $\burgers>0$ and with $\taylor$ and $G$ that do not depend on stress. Let the velocity increase with the square of the stress, $\glide = \mobility' \burgers\,\sigma^2$ with $\mobility'>0$. Which exponent follows? Which exponent follows from $\glide = \mobility' \burgers\,\sigma^\velocitypower$, if $\taylor$ and $G$ are positive and $\density\ge0$?</p>
+<details class="more"><summary>Solution</summary><p>With $\burgers>0$, relation [[:e2]] at every stress $\sigma>0$ gives $\taylor G>0$ and $\density>0$, so that these are no conditions of their own. The density still contributes $\sigma^2$. The creep rate is $\frac{\mobility'}{\taylor^2G^2}\,\sigma^4$, so that $n = 4$. In the same way the velocity $\mobility' \burgers\,\sigma^\velocitypower$ gives $\frac{\mobility'}{\taylor^2G^2}\,\sigma^{\velocitypower+2}$ and $n = \velocitypower+2$.</p>
 <p><status kind="proved" by="Foundations.quartic Foundations.dislocations Foundations.dislocationExponent"></status></p>
 <lean name="Foundations.quartic"></lean>
 <lean name="Foundations.dislocations"></lean>
 <lean name="Foundations.dislocationExponent"></lean>
 </details></div>
 <symbols>
-$M'$ | constant of the law of the velocity | 1/(MPa$^m$ s)
-$m$ | power of the stress in the law of the velocity | none
+$\mobility'$ | constant of the law of the velocity | 1/(MPa$^\velocitypower$ s)
+velocitypower
 </symbols>
 
 <h2>Limits</h2>

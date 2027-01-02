@@ -1,17 +1,29 @@
 // Tests of the build: node --test test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
-const { arrange, visible, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references");
+const { arrange, visible, proofLabels, open } = require("./lib/model"), { render, navigation, document } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references"), { markup, listed } = require("./lib/symbols"), { nomenclature, withMeanings } = require("./lib/nomenclature");
 
 const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
 const part = (title, ...chapters) => ({ title, about: "about", chapters });
 const BOOK = { title: "Book", about: "about", repository: "https://example.org/", front: { slug: "index", title: "Overview", short: "Overview" } };
 
+const SYMBOLS = {
+  sigma: { symbol: "\\sigma", meaning: "applied stress", unit: "MPa" },
+  n: { symbol: "n", meaning: "stress exponent", unit: "none" },
+  rate: { symbol: "\\dot{\\varepsilon}^{\\mathrm{c}}", meaning: "creep rate", unit: "1/h" },
+  minrate: { symbol: "\\rate_{\\min}", meaning: "minimum creep rate", unit: "1/h" },
+  rapid: { symbol: "\\n_{\\mathrm{i}}", meaning: "exponent at constant state", unit: "none" },
+  speed: { symbol: "v", meaning: "speed of the crack tip", unit: "m/h" },
+  glide: { symbol: "v", meaning: "velocity of a dislocation", unit: "m/s" },
+};
+
+const list = (...lines) => `<symbols>\n${lines.join("\n")}\n</symbols>`;
+
 /** A small book in a temporary folder. */
-function small(parts, pages, graphs = {}, works = [], lean = {}) {
+function small(parts, pages, graphs = {}, works = [], lean = {}, symbols = SYMBOLS) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "book-"));
   for (const sub of ["pages", "graphs", "data"]) fs.mkdirSync(path.join(folder, sub));
   fs.writeFileSync(path.join(folder, "book.json"), JSON.stringify({ ...BOOK, parts }));
-  fs.writeFileSync(path.join(folder, "symbols.json"), JSON.stringify({ sigma: ["\\sigma", "applied stress", "MPa"] }));
+  fs.writeFileSync(path.join(folder, "symbols.json"), JSON.stringify(symbols));
   fs.writeFileSync(path.join(folder, "data/references.json"), JSON.stringify(works));
   fs.writeFileSync(path.join(folder, "data/lean.json"), JSON.stringify(lean));
   for (const [slug, text] of Object.entries(pages)) fs.writeFileSync(path.join(folder, "pages", `${slug}.html`), text);
@@ -45,10 +57,14 @@ test("a library of Lean is its file and the files of its folder", () => {
 });
 
 test("a list of symbols has symbol, meaning and unit, and a bar inside a formula separates nothing", () => {
-  const { model, folder } = small([part("One", chapter("a"))], { a: "<symbols>\nsigma\n$x$ | size of $|y|$ here | MPa\n$|z|$ | number | none\n</symbols>" });
+  const { model, folder } = small([part("One", chapter("a"))], { a: "$\\sigma\\,x\\,|z|$<symbols>\n$x$ | size of $|y|$ here | MPa\n$|z|$ | number | none\n</symbols>" });
   const html = render(model, "a", folder);
   assert.equal(html.match(/<dt>/g).length, 3);
   assert.ok(html.includes("here [MPa]") && html.includes("number (no dimension)") && html.includes("applied stress [MPa]"));
+  const other = small([part("One", chapter("a"))], { a: "$\\sigma$<symbols>\nsigma | Divided by the yield stress | none\n</symbols>" });
+  assert.ok(render(other.model, "a", other.folder).includes("applied stress. Divided by the yield stress (no dimension)"), "a page can give another unit");
+  const same = small([part("One", chapter("a"))], { a: "<symbols>\nsigma | In tension | MPa\n</symbols>" });
+  assert.throws(() => render(same.model, "a", same.folder), /this unit of sigma stands in symbols.json/);
   const wrong = small([part("One", chapter("a"))], { a: "<symbols>\n$x$\n</symbols>" });
   assert.throws(() => render(wrong.model, "a", wrong.folder), /symbol line/);
 });
@@ -104,7 +120,7 @@ test("the words of a citation come from the data of the work, and lead to its en
 });
 
 test("the list of a page holds the works of its text, of its graphs and of its own lines", () => {
-  const graph = 'Book.figure("g", { caption: "Data of [[@evans-2014()]]" })', page = '[[@frost-1982]] <figure data-figure="g"></figure><references>\nfrost-1982 | See [[b]].\nevans-2025\n</references>';
+  const graph = 'Book.figure("g", { draw() {}, caption: () => "Data of [[@evans-2014()]]" })', page = '[[@frost-1982]] <figure data-figure="g"></figure><references>\nfrost-1982 | See [[b]].\nevans-2025\n</references>';
   const { model, folder } = small(ONE, { a: page, b: "<bibliography></bibliography>" }, { "g.js": graph }, WORKS.slice(0, 3));
   const entries = (slug) => render(model, slug, folder).match(/<li id="ref-.*<\/li>/g);
   assert.deepEqual(model.faults, []);
@@ -198,15 +214,154 @@ test("a Lean statement is shown as Lean reads it, with links to its definitions,
 });
 
 test("rules: undefined symbols and typed numbers", () => {
-  const symbols = { sigma: ["\\sigma"] };
-  assert.deepEqual(rules.symbolsAreDefined("<symbols>\nsigma\n$n$ | exponent | none\n</symbols>$\\sigma^n$", symbols), []);
-  assert.match(rules.symbolsAreDefined("$\\sigma^n$", symbols)[0], /sigma n/);
+  const defined = (source, symbols = SYMBOLS) => rules.listsAreComplete(nomenclature(source, symbols, () => ""), symbols);
+  assert.deepEqual(defined("$\\sigma^k$<symbols>\n$k$ | exponent | none\n</symbols>"), []);
+  assert.match(defined("$\\sigma^k\\,\\speed\\,v$")[0], /: k v$/, "a typed letter is not the quantity");
+  assert.deepEqual(defined("$\\sigma_{v}$<symbols>\nsigma | $\\sigma_v$ is that of the volume\n</symbols>"), [], "but it is a label in an index");
+  assert.match(defined("<h2>A</h2>$\\sigma_{v}$")[0], /^symbols without a definition in "A": \\sigma _\{v\}$/, "and no list leaves the index out");
+  assert.deepEqual(defined("$|\\sigma|$<symbols>\n$|\\sigma|$ | size of the stress | MPa\n</symbols>"), []);
+  const slope = { ...SYMBOLS, n: { ...SYMBOLS.n, meaning: "slope of $\\rate$ against $w$" } };
+  assert.match(defined("$n$", slope)[0], /: w$/, "the meaning of n contains both");
+  assert.match(defined("$\\sigma$<symbols>\nsigma\n</symbols>")[0], /line sigma: a list has the quantities/);
+  assert.match(defined("$\\sigma$<symbols>\nn | Constant\n</symbols>")[0], /line n: nothing on this page uses it/);
   assert.equal(rules.numbersAreNotTyped("In 1982, see section 4.1 and equation (3)").length, 2);
   assert.deepEqual(rules.numbersAreNotTyped("Frost and Ashby 1982, <work>chapter 2</work>, and [[a]]"), []);
+});
+
+test("a page, its check and the words for its review have the same lists", () => {
+  const page = `<!-- known: r k --><h2>A</h2><status kind="proved" by="N.t"></status><lean name="N.t"></lean><eq>\\sigma_r\\,w_k</eq>${list("$w_k$ | weight of the ring $k$ | none", "sigma | $\\sigma_r$ is the radial one")}<datatable file="d" name="t"></datatable><eq>r</eq>${list("$r$ | radius | m")}`;
+  const { folder } = small([part("One", chapter("a"))], { a: page }, {}, [], { "N.t": { kind: "theorem", file: "f/F.lean", line: 3, doc: "", statement: "theorem N.t : True", rests: [], example: "" } });
+  fs.writeFileSync(path.join(folder, "data/d.json"), JSON.stringify({ tables: { t: { head: ["$\\speed$"], rows: [["1"]] } } }));
+  const model = open(folder), here = model.symbolsOf("a"), html = render(model, "a", folder), shown = here.lists.flatMap((l) => l.groups.flatMap((g) => g.lines.map((x) => x.meaning.split(/[. ]/)[0])));
+  assert.deepEqual(shown, ["applied", "weight", "radius", "speed"], "r is known, so that no list has it in an index, and the table of data/ has a symbol");
+  assert.deepEqual([...html.matchAll(/<dd>(\w+)/g)].map((m) => m[1]), shown);
+  assert.equal(model.symbolsOf("a"), here, "one description of the page for all that ask");
+  const [{ from, end }] = proofLabels(here.text);
+  assert.deepEqual(withMeanings(here, from, end).split("\n").slice(1).map((l) => l.split(" | ")[1].split(/[. ]/)[0]).sort(), [...shown].sort());
+  const program = (file) => fs.readFileSync(path.join(__dirname, file), "utf8");
+  for (const file of ["lib/page.js", "lib/claims.js", "check.js"]) assert.ok(program(file).includes("symbolsOf(") && !/\bnomenclature\(/.test(program(file)), `${file} makes no lists`);
+});
+
+test("a list that shows nothing prints nothing", () => {
+  const { model, folder } = small([part("One", chapter("a"))], { a: "<symbols page>\n$w$ | width | m\n</symbols><p>At $w$.</p>" });
+  assert.equal(render(model, "a", folder).split('<div class="symbols">').length, 2);
+});
+
+test("rules: a typed line for a quantity of symbols.json, and two lines for one symbol", () => {
+  const typed = (line) => rules.quantitiesAreNamed(`$\\sigma$${list(line)}`, SYMBOLS).join();
+  assert.match(typed("$\\sigma(\\zeta)$ | stress at the rate $\\zeta$ | MPa"), /\\sigma is the name of a quantity/, "also with an argument");
+  assert.equal(typed("sigma | $\\sigma(\\zeta)$ is that at the rate $\\zeta$"), "");
+  const once = (source) => rules.listsNameOnce(nomenclature(source, SYMBOLS, () => ""), SYMBOLS);
+  const pair = nomenclature(`<eq>p\\,m</eq>${list("$m$ | number of casts | none", "$m,\\ p$ | number of tested and of other casts | none")}`, SYMBOLS, () => "");
+  assert.deepEqual([rules.listsNameOnce(pair, SYMBOLS), rules.listsAreComplete(pair, SYMBOLS)], [[], ["symbol line m: nothing on this page uses it"]], "a letter and a pair with this letter");
+  assert.match(once(`<eq>\\speed_0+v_0</eq>${list("$\\speed_0$ | speed at the start | m/h", "$v_0$ | volume | m³")}`)[0], /^list 1: v_\{0\} has the lines "speed at the start" and "volume"$/, "a name and a letter that print alike");
+  assert.deepEqual(once(`<eq>m+p</eq>${list("$m,\\ p$ | number of tested and of other casts | none")}`), []);
 });
 
 test("the contents name each part, and open the chapter of the page", () => {
   const { model } = small([part("One", chapter("a", "a1")), part("Two", chapter("b", "b1"))], { a: "", a1: "", b: "", b1: "" });
   const html = navigation(model, "a1");
   assert.ok(html.includes("<span>Two</span>") && html.includes('aria-current="page">1.1 a1') && !html.includes("b1"));
+});
+
+test("a change in symbols.json reaches the formulas, the lists and the graphs", () => {
+  const page = `<p>$\\speed$</p>${list("speed | Constant in time")}<eq>\\minrate</eq>${list()}<figure data-figure="f"></figure>`, graph = 'Book.figure("f", { draw() {} }); "speed [[$speed]], [[$minrate]] and 10^{[[$n]]}"';
+  const show = (symbols) => {
+    const { model, folder } = small([part("One", chapter("a"))], { a: page }, { "a.js": graph }, [], {}, symbols);
+    return [render(model, "a", folder), model.graphText("a.js")];
+  };
+  const [html, drawn] = show(SYMBOLS);
+  assert.match(html, /<dd>speed of the crack tip\. Constant in time \[m\/h\]<\/dd>/);
+  assert.match(html, /<dd>minimum creep rate \[1\/h\]<\/dd>/);
+  assert.ok(drawn.includes('"speed *v*, @^{c}_{min} and 10^{n}"'), drawn);
+
+  const [later, redrawn] = show({ ...SYMBOLS, speed: { symbol: "\\dot a", meaning: "growth rate", unit: "mm/h" }, rate: { ...SYMBOLS.rate, symbol: "r" } });
+  const tex = (text) => [...text.matchAll(/<annotation[^>]*>([^<]*)</g)].map((m) => m[1].replace(/[\s{}]/g, ""));
+  assert.deepEqual(tex(html), ["v", "v", "\\dot\\varepsilon^\\mathrmc_\\min", "\\dot\\varepsilon^\\mathrmc_\\min"]);
+  assert.deepEqual(tex(later), ["\\dota", "\\dota", "r_\\min", "r_\\min"]);
+  assert.match(later, /growth rate\. Constant in time \[mm\/h\]/);
+  assert.ok(redrawn.includes('"speed *a\u0307*, *r*_{min} and 10^{n}"'), redrawn);
+});
+
+test("symbols.json: a name is a word that KaTeX does not know, and an entry is complete", () => {
+  const show = (symbols, page = "") => {
+    const { model, folder } = small([part("One", chapter("a"))], { a: page }, {}, [], {}, { ...SYMBOLS, ...symbols });
+    return render(model, "a", folder);
+  };
+  const entry = { symbol: "w", meaning: "width", unit: "m" };
+  assert.throws(() => show({ frac: entry }), /frac is a command of KaTeX/);
+  assert.throws(() => show({ "a.width": entry }), /a name consists of letters/);
+  assert.throws(() => show({ width: { symbol: "w", meaning: "width" } }), /needs a symbol, a meaning and a unit/);
+  assert.throws(() => show({}, list("width")), /unknown symbol width/);
+  assert.throws(() => show({}, list("speed", "speed | Constant")), /speed: it stands twice in one list/);
+  assert.throws(() => show({}, list("speed | Constant | m/h")), /this unit of speed stands in symbols.json/);
+});
+
+test("a formula keeps its words, and a symbol can be that of another quantity with a sign", () => {
+  const symbols = { ...SYMBOLS, sigma: { ...SYMBOLS.sigma, symbol: "\\bar\\sigma" } };
+  const { model, folder } = small([part("One", chapter("a"))], { a: "$\\sigma_{\\mathrm{n}}\\text{ in }\\mathrm n$" }, {}, [], {}, { ...symbols, n: { ...symbols.n, symbol: "N" } });
+  assert.match(render(model, "a", folder), /\\bar\\sigma\s*_\{\\mathrm\{n\}\}\\text\{ in \}\\mathrm n</);
+});
+
+test("the symbol of a graph follows from that of the formulas", () => {
+  const drawn = (symbol) => markup("x", { ...SYMBOLS, x: { symbol } });
+  const cases = { "\\rate_{\\min}": "@^{c}_{min}", "C^{*}": "*C*^{*}", "\\n_{\\mathrm i}": "*n*_{i}", "\\bar\\sigma": "*σ\u0304*", "\\Omega": "Ω", "\\varPi": "*Π*", "\\Delta\\speed": "Δ*v*", "C(t)": "*C*(*t*)" };
+  for (const [symbol, text] of Object.entries(cases)) assert.equal(drawn(symbol), text, symbol);
+  const { model } = small([part("One", chapter("a"))], { a: "" }, { "a.js": '"[[$vector]]"' }, [], {}, { vector: { symbol: "\\boldsymbol{r}", meaning: "position", unit: "m" } });
+  assert.throws(() => model.graphText("a.js"), /a graph cannot draw the symbol of vector/);
+});
+
+test("rules: a quantity of symbols.json is named, not typed", () => {
+  const faults = (source) => rules.quantitiesAreNamed(source, SYMBOLS);
+  assert.deepEqual(faults(`${list("rapid", "minrate", "$n_0$ | value at the start | none")}$\\rapid\\gt n_0\\;\\minrate_1\\;\\int_{i}\\mathrm{i}$`), []);
+  assert.match(faults("$n_{\\mathrm i}$")[0], /write \\rapid$/);
+  assert.match(faults("$\\dot\\varepsilon^{\\mathrm{c}}_{\\min}$").join(), /write \\minrate$/);
+  assert.match(faults("the exponent <i>n</i>")[0], /write a formula/);
+  assert.match(faults(list("$n$ | exponent of the life | none"))[0], /^n is the name of a quantity/);
+});
+
+/** What a page shows if its lists have these lines. */
+const shown = (...lines) => ({ shown: listed(list(...lines), SYMBOLS) });
+
+test("rules: a symbol stands for one quantity on a page", () => {
+  const faults = (...lines) => rules.symbolsAreUnique(shown(...lines), SYMBOLS);
+  assert.deepEqual(faults("speed", "$w$ | width | m"), []);
+  assert.match(faults("speed", "glide | In step 2")[0], /v stands for speed and glide/);
+  assert.deepEqual(faults("speed | In step 1", "glide | In step 2"), []);
+  assert.match(faults("speed", "$v$ | volume of the bar | m³")[0], /v stands for speed and for "volume of the bar"/);
+  assert.deepEqual(faults("speed", "$v$ | variable of integration | m"), []);
+});
+
+test("rules: a graph names the quantities of its page", () => {
+  const faults = (text) => rules.graphsNameQuantities(text, shown("speed", "rapid"), SYMBOLS);
+  assert.deepEqual(faults("[[$speed]] and *n* at 2 * v * x"), [], "the page does not name n");
+  assert.match(faults("speed *v*")[0], /write \[\[\$speed\]\]/);
+  assert.match(faults("*n*_{i}")[0], /write \[\[\$rapid\]\]/);
+});
+
+test("rules: a quantity of two pages stands in symbols.json, and every quantity there is used", () => {
+  const { sigma, n } = SYMBOLS, width = "$w$ | width of the plate | m", variable = "$w$ | variable of integration | m";
+  assert.deepEqual(rules.sharedQuantities({ a: shown("sigma", width, variable), b: shown("n", variable) }, { sigma, n }), []);
+  const faults = rules.sharedQuantities({ a: shown("sigma", width), b: shown(width) }, { sigma, n });
+  assert.match(faults[0], /is defined on a and b: give it a name/);
+  assert.match(faults[1], /no page uses n/);
+});
+
+test("the test of a model is not a graph", () => {
+  const { model } = small([part("One", chapter("a"))], { a: "" }, { "g.js": "", "g.test.js": "" });
+  assert.deepEqual(model.list("graphs", ".js"), ["g.js"]);
+});
+
+test("a page gets the solver only if one of its graphs calls it", () => {
+  const graph = (name, text) => `Book.figure("${name}", { draw: () => ${text} });`, page = (name) => `<figure data-figure="${name}"></figure>`;
+  const { model, folder } = small([part("One", chapter("a", "b"))], { a: page("f"), b: page("g") }, { "f.js": graph("f", "Book.solve(() => [0], [1], [0, 1])"), "g.js": graph("g", "0") });
+  const solver = '<script src="book.js"></script>\n<script src="solve.js"></script>\n<script src="graphs/f.js"></script>';
+  assert.ok(document(model, "a", folder).includes(solver) && !document(model, "b", folder).includes("solve.js"));
+});
+
+test("rules: a page opens quickly, with its scripts and data", () => {
+  const faults = (page, script) => rules.pagesOpenQuickly(`${"x".repeat(page)}<script src="a.js"></script>`, () => script);
+  assert.deepEqual(faults(1000, 1000), []);
+  assert.match(faults(2e6, 0)[0], /the page has 2000 kB/);
+  assert.match(faults(0, 4e5)[0], /scripts and data have 400 kB/);
 });

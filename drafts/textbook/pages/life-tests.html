@@ -1,4 +1,8 @@
 <!-- known: d i k -->
+<symbols page>
+speed | Here of a crack tip
+frontlength | In a plate of the thickness 1 it is the number of tips
+</symbols>
 <p class="lead">This page describes how the draft tried to break the bounds of this chapter with numbers, what these tests can show and what they cannot. It then describes the program that applies Theorems 2 and 6 to input files of CalculiX, with its safeguards, and compares the results with the literature.</p>
 
 <h2>Purpose of the tests</h2>
@@ -8,57 +12,44 @@
 <li>whether the program is correct;</li>
 <li>how much time the bound gives away.</li>
 </ol>
-<p>In the calculation the cracks move exactly by the growth law $v=D(\Cstar)^q$, and $S$ is the number of crack tips. If the energy balance holds in the calculation, a guaranteed time above the computed time is impossible by Theorem 1. The tests are therefore no independent evidence for the theorems.</p>
-<symbols>
-$v$ | speed of a crack front at one point, here of a crack tip | m/h
-$D$ | constant of the growth law. Not a coefficient of diffusion | m/h per (MJ/(m² h))$^q$
-$\Cstar$ | crack tip parameter for steady creep: rise of the creep power per new crack area | MJ/(m² h)
-$q$ | exponent of the growth law | none
-$S$ | upper limit of the total length of all crack fronts. In a plate of the thickness 1 it is the number of tips | m
-</symbols>
+<p>In the calculation the cracks move exactly by the growth law $\speed=\growthfactor(\Cstar)^\growthexponent$, and $\frontlength$ is the number of crack tips. If the energy balance holds in the calculation, a guaranteed time above the computed time is impossible by Theorem 1. The tests are therefore no independent evidence for the theorems.</p>
+<symbols></symbols>
 
 <h2>Moving cracks in a plate</h2><status kind="computed"></status>
-<p>The program crack_life.py computes steady Norton creep with finite elements in a plate under tension, in plane stress. After each step the tips move by the growth law. Cracks can join. $\Cstar$ is calculated as a domain integral at each tip, and the creep power $\Omega$ from the rate at which the ends part.</p>
+<p>The program crack_life.py computes steady Norton creep with finite elements in a plate under tension, in plane stress. After each step the tips move by the growth law. Cracks can join. $\Cstar$ is calculated as a domain integral at each tip, and the creep power $\creeppower$ from the rate at which the ends part.</p>
 <figure data-figure="bound-tests"></figure>
 <symbols>
-$\Omega$ | creep power of the whole plate: integral of $A\sigma_{\mathrm{eq}}^{n+1}/(n+1)$ over its volume in steady Norton creep | MJ/h
-$A$ | constant of the Norton law $\rate=A\sigma^n$ | 1/(h MPa$^n$)
-$\rate$ | creep rate in a uniaxial test | 1/h
-$\sigma$ | stress in a uniaxial test | MPa
-$\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
-$n$ | stress exponent | none
+creeppower | Here of the whole plate
+rate | In a uniaxial test
+sigma | In a uniaxial test
 </symbols>
 <p>In the cases computed, no guaranteed time is longer than the computed one. The other results are:</p>
 <ul>
-<li>For tips that move alike, Theorem 2 with many steps and the computed $\Omega$ gives the computed time within the numerical error.</li>
+<li>For tips that move alike, Theorem 2 with many steps and the computed $\creeppower$ gives the computed time within the numerical error.</li>
 <li>For cracks that affect each other it gives between 0.59 and 0.89 of the computed time at the end of the growth (100 elements across the width).</li>
 <li>One step gives little if $\Cstar$ rises by orders of magnitude. For $n=10$ it gives at most about a tenth at the end of the growth in all these cases.</li>
 <li>Theorem 4 uses neither the positions of the cracks nor $\Cstar$. Its time is short for many cracks and for long plates.</li>
 </ul>
 
 <h3>Energy balance in the calculation</h3>
-<p>The quotient of the two sides of condition 3 is a direct test. Jumps of $\Omega$ when cracks join are left out:</p>
-<eq id="e1">b=\frac{1}{\Delta\Omega}\int_0^{t}\!\!\int_{\Gamma(t')}\Cstar\,v\,\dd s\,\dd t'</eq>
+<p>The quotient of the two sides of condition 3 is a direct test. Jumps of $\creeppower$ when cracks join are left out:</p>
+<eq id="e1">b=\frac{1}{\powerrise}\int_0^{t}\!\!\int_{\fronts(t')}\Cstar\,\speed\,\dd \arc\,\dd t'</eq>
 <symbols>
 $b$ | energy balance: released part of the creep power over its rise. Condition 3 requires $b\le1$ | none
-$\Delta\Omega$ | rise of the creep power from the start to the time $t$, without jumps | MJ/h
-$t$ | time since the start | h
+powerrise | From the start to the time $t$, without jumps
 $t'$ | time as variable of integration | h
-$\Gamma(t')$ | all crack fronts together at the time $t'$ | none
-$s$ | length along the fronts | m
+fronts | $\fronts(t')$ are those at the time $t'$
 </symbols>
 <datatable file="tables" name="energy-balance"></datatable>
 <p class="note">Lowest and highest value during the growth, 100 elements across the width (crack_life.py, results/several-cracks.json).</p>
-<p>By the definition of $\Cstar$ as the rise of $\Omega$ per new crack area, $b$ is 1 in an exact calculation. In the program it is lower, because a tip keeps its speed while it crosses an element. The error is largest just before cracks join. With 200 elements $b$ rises, for one crack in the middle and $n=3$ from 0.92 to 0.96 at the lowest. A value below 1 makes the guaranteed time look shorter than it is. So the distance from the limit 1 in the graph is partly numerical.</p>
+<p>By the definition of $\Cstar$ as the rise of $\creeppower$ per new crack area, $b$ is 1 in an exact calculation. In the program it is lower, because a tip keeps its speed while it crosses an element. The error is largest just before cracks join. With 200 elements $b$ rises, for one crack in the middle and $n=3$ from 0.92 to 0.96 at the lowest. A value below 1 makes the guaranteed time look shorter than it is. So the distance from the limit 1 in the graph is partly numerical.</p>
 
 <h3>Random components for early creep</h3>
-<p>Theorem 6 was tried on components made of random numbers: up to five fronts, random energy, exponents $q$, $n$ and $m$, creep law, primary creep and redistribution time. The cracks grow by the formula of R5 with the creep strain that has accumulated.</p>
+<p>Theorem 6 was tried on components made of random numbers: up to five fronts, random energy, exponents $\growthexponent$, $n$ and $\earlyexponent$, creep law, primary creep and redistribution time. The cracks grow by the formula of R5 with the creep strain that has accumulated.</p>
 <figure data-figure="random-tests"></figure>
 <symbols>
-$m$ | exponent in the formula of R5 for early creep (<a href="early-creep.html">[[^early-creep]]</a>) | none
-$T$ | time of the growth considered. Not the temperature | h
-$H(T)$ | integral of the factor of primary creep up to $T$. Without primary creep it is $T$ | h
-$\tred$ | redistribution time | h
+earlyexponent | See <a href="early-creep.html">[[^early-creep]]</a>
+primarytime | $\primarytime(\growthtime)$ is that up to the time $\growthtime$
 </symbols>
 <p>The greatest value is 0.9998. The first bound of Theorem 6 is reached exactly in the case of equality of <a href="early-creep.html">[[^early-creep]]</a>, so that values close to 1 are expected. In half of the components the guarantee is below 0.575 of the true value.</p>
 
@@ -66,51 +57,45 @@ $\tred$ | redistribution time | h
 <p>The program calculix_life.py applies the theorems to a component that is already modelled for the finite element program CalculiX.</p>
 <figure data-figure="tool-flow"></figure>
 <symbols>
-$U_0$ | lower estimate of the creep power for the first file | MJ/h
-$U_i$ | upper estimate of the creep power for the file $i$ | MJ/h
+estimate | $\estimate_0$ is a lower estimate for the first file. $\estimate_i$ is an upper estimate for the file $i$
 $i$ | number of the file, 0 for the first | none
 </symbols>
 
 <h3>Input and output</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>Files</td><td>The same component under the same load. Each file has the cracks at one stage. For each file the grown area is given</td></tr>
-<tr><td>$D$ and $q$</td><td>Growth law, as an upper value of the tests</td></tr>
-<tr><td>$S$</td><td>Greatest length of all fronts together</td></tr>
+<tr><td>$\growthfactor$ and $\growthexponent$</td><td>Growth law, as an upper value of the tests</td></tr>
+<tr><td>$\frontlength$</td><td>Greatest length of all fronts together</td></tr>
 <tr><td>Number of copies</td><td>How many equal parts the component has, if the model uses symmetry</td></tr>
 <tr><td>$\tred$, if wanted</td><td>Redistribution time, for Theorem 6</td></tr>
 </tbody></table></div>
-<p>The output is, for each stage, the added area, the lower and the upper value of $\Omega$, the least time in steady creep and, if $\tred$ is given, the least time with early creep. Below the table the program prints the conditions under which the times hold. The pipe of <a href="stepwise-bound.html#example">[[^stepwise-bound]]</a> is an example.</p>
+<p>The output is, for each stage, the added area, the lower and the upper value of $\creeppower$, the least time in steady creep and, if $\tred$ is given, the least time with early creep. Below the table the program prints the conditions under which the times hold. The pipe of <a href="stepwise-bound.html#example">[[^stepwise-bound]]</a> is an example.</p>
 
 <h3>Creep power from both sides</h3>
-<p>Theorem 2 needs an upper value of $\Omega$ later and a lower one at the start. The displacement rate of a finite element calculation is only an estimate. In the cases tried it was too low, by a sixth with ten elements across the plate. The time would then be too long. The program therefore computes two bounds.</p>
+<p>Theorem 2 needs an upper value of $\creeppower$ later and a lower one at the start. The displacement rate of a finite element calculation is only an estimate. In the cases tried it was too low, by a sixth with ten elements across the plate. The time would then be too long. The program therefore computes two bounds.</p>
 <div class="statement"><h3>Two bounds of the creep power</h3><status kind="proved" by="CrackLifeNotes.velocity_bound CrackLife.creepPower_le"></status>
-<p>Let $\boldsymbol\sigma$ be any stress field in equilibrium with the load $P$ and with a finite creep power. Let $\boldsymbol u$ be any motion that the supports and cracks allow and that keeps the volume at every point, with a finite integral of $\psi$. In steady Norton creep with $A\gt0$ and $n\gt0$</p>
-<eq id="e2">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)-\int_{\mathcal V}\psi(\dot{\boldsymbol\varepsilon}(\boldsymbol u))\,\dd\mathcal V\\\Omega&\le\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V\end{aligned}</eq>
-<eq id="e3">\begin{aligned}w(\boldsymbol\sigma)&=\frac{A\,\sigma_{\mathrm{eq}}^{\,n+1}}{n+1},\\\psi(\dot{\boldsymbol\varepsilon})&=\frac{n}{n+1}\,A^{-1/n}\,\dot\varepsilon_{\mathrm{eq}}^{\,(n+1)/n}\end{aligned}</eq></div>
+<p>Let $\stresstensor$ be any stress field in equilibrium with the load $\load$ and with a finite creep power. Let $\motion$ be any motion that the supports and cracks allow and that keeps the volume at every point, with a finite integral of $\psi$. In steady Norton creep with $\norton\gt0$ and $n\gt0$</p>
+<eq id="e2">\begin{aligned}\creeppower&\ge \load\,\extensionrate(\motion)-\int_{\volume}\psi(\ratetensor(\motion))\,\dd\volume\\\creeppower&\le\int_{\volume}\powerdensity(\stresstensor)\,\dd\volume\end{aligned}</eq>
+<eq id="e3">\begin{aligned}\powerdensity(\stresstensor)&=\frac{\norton\,\mises^{\,n+1}}{n+1},\\\psi(\ratetensor)&=\frac{n}{n+1}\,\norton^{-1/n}\,\dot\varepsilon_{\mathrm{eq}}^{\,(n+1)/n}\end{aligned}</eq></div>
 <symbols>
-$\boldsymbol\sigma$ | stress tensor at a point, with the deviator $\boldsymbol\sigma'$ | MPa
-$\boldsymbol\sigma'$ | deviator: stress without its mean normal stress | MPa
-$P$ | load, constant in time | MN
-$\boldsymbol u$ | velocity field of a motion | m/h
-$V(\boldsymbol u)$ | rate at which the points of application of the load part in this motion | m/h
-$\dot{\boldsymbol\varepsilon}(\boldsymbol u)$ | strain rate tensor of the motion | 1/h
-$\dot\varepsilon_{\mathrm{eq}}$ | equivalent strain rate $\sqrt{\tfrac23\,\dot{\boldsymbol\varepsilon}:\dot{\boldsymbol\varepsilon}}$ | 1/h
-$\mathcal V$ | volume of the component | m³
-$w$ | complementary creep power per volume | MJ/(m³ h)
+load | Constant in time
+extensionrate | $\extensionrate(\motion)$ is that in the motion $\motion$
+ratetensor | $\ratetensor(\motion)$ is that of the motion $\motion$
+$\dot\varepsilon_{\mathrm{eq}}$ | equivalent strain rate $\sqrt{\tfrac23\,\ratetensor:\ratetensor}$ | 1/h
 $\psi$ | creep power per volume as a function of the strain rate | MJ/(m³ h)
 </symbols>
-<p>$\Omega$ is the least creep power of all stress fields in equilibrium, as in <a href="creep-power-bound.html#eq-e3">[[^creep-power-bound]]</a>. The upper bound is part 1 of Theorem 3. The lower bound follows in three steps.</p>
+<p>$\creeppower$ is the least creep power of all stress fields in equilibrium, as in <a href="creep-power-bound.html#eq-e3">[[^creep-power-bound]]</a>. The upper bound is part 1 of Theorem 3. The lower bound follows in three steps.</p>
 <ol class="proof">
 <li><h4>Inequality at one point</h4>
-<p>The motion keeps the volume, so that only the deviator does work: $\boldsymbol\sigma:\dot{\boldsymbol\varepsilon}=\boldsymbol\sigma'\!:\dot{\boldsymbol\varepsilon}$. By Cauchy and Schwarz this is at most $\sigma_{\mathrm{eq}}\,\dot\varepsilon_{\mathrm{eq}}$, because the factors $\tfrac32$ and $\tfrac23$ cancel. The weighted inequality of the means with the weights $\tfrac1{n+1}$ and $\tfrac n{n+1}$ (inequality of Young) gives</p>
-<eq id="e4">\boldsymbol\sigma:\dot{\boldsymbol\varepsilon}\le\sigma_{\mathrm{eq}}\,\dot\varepsilon_{\mathrm{eq}}\le w(\boldsymbol\sigma)+\psi(\dot{\boldsymbol\varepsilon})</eq></li>
+<p>The motion keeps the volume, so that only the deviator does work: $\stresstensor:\ratetensor=\deviator\!:\ratetensor$. By Cauchy and Schwarz this is at most $\mises\,\dot\varepsilon_{\mathrm{eq}}$, because the factors $\tfrac32$ and $\tfrac23$ cancel. The weighted inequality of the means with the weights $\tfrac1{n+1}$ and $\tfrac n{n+1}$ (inequality of Young) gives</p>
+<eq id="e4">\stresstensor:\ratetensor\le\mises\,\dot\varepsilon_{\mathrm{eq}}\le \powerdensity(\stresstensor)+\psi(\ratetensor)</eq></li>
 <li><h4>Integration</h4>
-<p>For a stress field in equilibrium the integral of the left side is $P\,V(\boldsymbol u)$ by the principle of virtual power:</p>
-<eq>P\,V(\boldsymbol u)-\int_{\mathcal V}\psi\,\dd\mathcal V\le\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V</eq></li>
+<p>For a stress field in equilibrium the integral of the left side is $\load\,\extensionrate(\motion)$ by the principle of virtual power:</p>
+<eq>\load\,\extensionrate(\motion)-\int_{\volume}\psi\,\dd\volume\le\int_{\volume}\powerdensity(\stresstensor)\,\dd\volume</eq></li>
 <li><h4>Least value</h4>
-<p>The left side does not depend on $\boldsymbol\sigma$. So it is also a lower bound of the least value of the right side over all fields in equilibrium. This is $\Omega$.</p></li>
+<p>The left side does not depend on $\stresstensor$. So it is also a lower bound of the least value of the right side over all fields in equilibrium. This is $\creeppower$.</p></li>
 </ol>
-<p>In Lean <code>dissipation</code> is $\psi$, <code>norton</code> is $w$, and the load of a motion is the power $P\,V(\boldsymbol u)$. The lower bound is <code>velocity_bound</code>, and inequality [[:e4]] is <code>power_le</code>. The upper bound is <code>creepPower_le</code>.</p>
+<p>In Lean <code>dissipation</code> is $\psi$, <code>norton</code> is $\powerdensity$, and the load of a motion is the power $\load\,\extensionrate(\motion)$. The lower bound is <code>velocity_bound</code>, and inequality [[:e4]] is <code>power_le</code>. The upper bound is <code>creepPower_le</code>.</p>
 <lean name="CrackLifeNotes.power_le"></lean>
 <lean name="CrackLifeNotes.velocity_bound"></lean>
 <lean name="CrackLife.creepPower_le"></lean>
@@ -120,64 +105,64 @@ $\psi$ | creep power per volume as a function of the strain rate | MJ/(m³ h)
 <li><b>Stress field.</b> The stress is linear in each triangle. In plane strain the stress across the plane is the mean of the two normal stresses in the plane, and in plane stress it is 0. The field fulfils the equations of equilibrium inside each triangle. On a side that two triangles share, their tractions are opposite. On the outer sides the tractions are the given ones, and the sides that move as one carry together the given force.</li>
 <li><b>Velocity field.</b> The velocity is continuous and quadratic in each triangle. It is one that the supports and the cracks allow, and it keeps the volume. In plane stress the strain rate across the plane is the one that keeps the volume.</li>
 </ul>
-<p>The integrals in [[:e2]] are replaced by sums over the corners of the triangles. Such a sum is not the exact integral. The following statement shows that each sum is nevertheless on its side of $\Omega$.</p>
+<p>The integrals in [[:e2]] are replaced by sums over the corners of the triangles. Such a sum is not the exact integral. The following statement shows that each sum is nevertheless on its side of $\creeppower$.</p>
+<figure data-figure="corner-rule"></figure>
 <div class="statement"><h3>The two sums enclose the creep power</h3><status kind="proved" by="CrackLifeNotes.Mesh.two_sides_plane"></status>
-<p>Let a body of the thickness 1 in plane strain or plane stress creep by the Norton law with $A\gt0$ and $n\gt0$. Let it be divided into $N$ triangles of any size and shape. Let $\boldsymbol\sigma$ and $\boldsymbol u$ be any two fields with the properties above, not only the best ones. Then</p>
-<eq id="e5">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)-\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\psi(\dot{\boldsymbol\varepsilon}_{jc})\\\Omega&\le\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}w(\boldsymbol\sigma_{jc})\end{aligned}</eq></div>
+<p>Let a body of the thickness 1 in plane strain or plane stress creep by the Norton law with $\norton\gt0$ and $n\gt0$. Let it be divided into $N$ triangles of any size and shape. Let $\stresstensor$ and $\motion$ be any two fields with the properties above, not only the best ones. Then</p>
+<eq id="e5">\begin{aligned}\creeppower&\ge \load\,\extensionrate(\motion)-\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\psi(\ratetensor_{jc})\\\creeppower&\le\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\powerdensity(\stresstensor_{jc})\end{aligned}</eq></div>
 <symbols>
 $N$ | number of triangles | none
 $j$ | number of a triangle | none
 $F_j$ | area of triangle $j$. The thickness is 1 | m²
 $c$ | number of a corner of the triangle, 1 to 3 | none
-$\boldsymbol\sigma_{jc}$ | stress of the field $\boldsymbol\sigma$ in triangle $j$ at its corner $c$ | MPa
-$\dot{\boldsymbol\varepsilon}_{jc}$ | strain rate of the motion $\boldsymbol u$ in triangle $j$ at its corner $c$ | 1/h
+$\stresstensor_{jc}$ | stress of the field $\stresstensor$ in triangle $j$ at its corner $c$ | MPa
+$\ratetensor_{jc}$ | strain rate of the motion $\motion$ in triangle $j$ at its corner $c$ | 1/h
 </symbols>
 <ol class="proof">
 <li><h4>The stress field is in equilibrium with the loads</h4>
-<p>Take any motion. Integration by parts in one triangle turns the power of the stress into the power of the tractions on its three sides, because the equations of equilibrium hold inside. In the sum over the triangles the two contributions of a shared side cancel: the velocities are equal and the tractions opposite. The outer sides remain. There the traction is given, or the side is held, or it moves as one with a given force. The sum is the power $P\,V$ of the loads, as in [[creep-power-bound:e2]] of <a href="creep-power-bound.html#eq-e2">[[^creep-power-bound]]</a>. The size and the shape of the triangles do not matter.</p></li>
+<p>Take any motion. Integration by parts in one triangle turns the power of the stress into the power of the tractions on its three sides, because the equations of equilibrium hold inside. In the sum over the triangles the two contributions of a shared side cancel: the velocities are equal and the tractions opposite. The outer sides remain. There the traction is given, or the side is held, or it moves as one with a given force. The sum is the power $\load\,\extensionrate$ of the loads, as in [[creep-power-bound:e2]] of <a href="creep-power-bound.html#eq-e2">[[^creep-power-bound]]</a>. The size and the shape of the triangles do not matter.</p></li>
 <li><h4>Rule for a convex function</h4>
-<p>Let $\lambda_c$ be the linear function that is 1 at the corner $c$ and 0 at the other two. In the triangle $\lambda_c\ge0$ and $\lambda_1+\lambda_2+\lambda_3=1$. A linear field is the mean of its values at the corners with the weights $\lambda_c$. The function $w$ is convex. So at every point</p>
-<eq>w(\boldsymbol\sigma)=w\!\left(\sum_{c=1}^{3}\lambda_c\,\boldsymbol\sigma_{jc}\right)\le\sum_{c=1}^{3}\lambda_c\,w(\boldsymbol\sigma_{jc})</eq></li>
+<p>Let $\lambda_c$ be the linear function that is 1 at the corner $c$ and 0 at the other two. In the triangle $\lambda_c\ge0$ and $\lambda_1+\lambda_2+\lambda_3=1$. A linear field is the mean of its values at the corners with the weights $\lambda_c$. The function $\powerdensity$ is convex. So at every point</p>
+<eq>\powerdensity(\stresstensor)=\powerdensity\!\left(\sum_{c=1}^{3}\lambda_c\,\stresstensor_{jc}\right)\le\sum_{c=1}^{3}\lambda_c\,\powerdensity(\stresstensor_{jc})</eq></li>
 <li><h4>Integration over the triangle</h4>
 <p>The integral of $\lambda_c$ over the triangle is $F_j/3$. Hence</p>
-<eq>\int_{F_j}w(\boldsymbol\sigma)\,\dd F\le\frac{F_j}{3}\sum_{c=1}^{3}w(\boldsymbol\sigma_{jc})</eq>
+<eq>\int_{F_j}\powerdensity(\stresstensor)\,\dd F\le\frac{F_j}{3}\sum_{c=1}^{3}\powerdensity(\stresstensor_{jc})</eq>
 <p>The strain rates of a quadratic velocity are linear in the triangle (<code>quadratic_rates</code>), and $\psi$ is convex too. The same inequality holds for $\psi$.</p></li>
 <li><h4>Conclusion</h4>
-<p>By steps 1 and 3 the second sum in [[:e5]] is at least the integral of $w$ of a field in equilibrium, and so at least $\Omega$ by [[:e2]]. The first sum in [[:e5]] is at least the integral of $\psi$. With it in place of the integral, the lower bound in [[:e2]] can only become lower.</p></li>
+<p>By steps 1 and 3 the second sum in [[:e5]] is at least the integral of $\powerdensity$ of a field in equilibrium, and so at least $\creeppower$ by [[:e2]]. The first sum in [[:e5]] is at least the integral of $\psi$. With it in place of the integral, the lower bound in [[:e2]] can only become lower.</p></li>
 </ol>
 <symbols>
 $\lambda_c$ | linear function on a triangle, 1 at the corner $c$ and 0 at the other two corners | none
 $\dd F$ | element of area | m²
 </symbols>
-<p>$\Omega$ is here the least creep power over all stress fields that are in equilibrium for a set of motions. This set contains $\boldsymbol u$. Its motions are continuous, agree on shared sides, obey the supports, and have derivatives in the triangles that can be integrated. The derivatives may be unbounded at a crack tip. In Lean <code>Mesh</code> is the division into triangles, and <code>Mesh.Balanced</code> contains the properties of the stress field. Step 1 is <code>Mesh.balances</code>, and steps 2 and 3 are <code>corner_rule</code>. There <code>det</code> is twice the area of a triangle, so that $F_j/3$ is <code>det/6</code>.</p>
+<p>$\creeppower$ is here the least creep power over all stress fields that are in equilibrium for a set of motions. This set contains $\motion$. Its motions are continuous, agree on shared sides, obey the supports, and have derivatives in the triangles that can be integrated. The derivatives may be unbounded at a crack tip. In Lean <code>Mesh</code> is the division into triangles, and <code>Mesh.Balanced</code> contains the properties of the stress field. Step 1 is <code>Mesh.balances</code>, and steps 2 and 3 are <code>corner_rule</code>. There <code>det</code> is twice the area of a triangle, so that $F_j/3$ is <code>det/6</code>.</p>
 <lean name="CrackLifeNotes.Mesh.two_sides_plane"></lean>
 <lean name="CrackLifeNotes.Mesh.Balanced"></lean>
 <lean name="CrackLifeNotes.Mesh.balances"></lean>
 <lean name="CrackLifeNotes.corner_rule"></lean>
 <lean name="CrackLifeNotes.quadratic_rates"></lean>
 <p><b>Small triangles.</b> For both sums the program cuts each triangle into 64 equal ones. The fields are linear or quadratic in the small triangles too, and they have the same properties there. The small triangles are then the triangles of the statement.</p>
-<p><b>With numbers.</b> A square with the side 1 in plane stress is cut into two triangles and pulled by the traction 1, with $A=1$ and $n=3$. A uniform stress field and a uniform extension give the value $\tfrac14$ for both sums. So $\Omega=\tfrac14$ exactly.</p>
+<p><b>With numbers.</b> A square with the side 1 in plane stress is cut into two triangles and pulled by the traction 1, with $\norton=1$ and $n=3$. A uniform stress field and a uniform extension give the value $\tfrac14$ for both sums. So $\creeppower=\tfrac14$ exactly.</p>
 <lean name="CrackLifeNotes.square_power"></lean>
 
 <div class="statement"><h3>The two sums for a body of revolution</h3><status kind="proved" by="CrackLifeNotes.Mesh.two_sides_ring"></status>
-<p>Let a body of revolution have a hole, so that the radius $r$ is above 0 in every triangle of its section. Let the stress times $r$ be linear in each triangle and have the properties of the stress field above, with the radial equation of equilibrium as the one that gives the hoop stress. Let the velocity be one that the supports and the cracks allow, and let it keep the volume. Let its strain rates in triangle $j$ be $r^{-2}\sum_{a,b}\lambda_a\lambda_b\,\boldsymbol c_{jab}$. In the program the velocity times $r$ is quadratic, and the strain rates have this form (<code>quadratic_rates</code>). Then with $A\gt0$ and $n\gt0$</p>
-<eq id="e6">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)\\&\quad-4\pi\sum_{j=1}^{N}F_j\sum_{a,b,c=1}^{3}\frac{J_{abc}\,\psi(\boldsymbol c_{jab})}{r_{jc}^{\,(n+2)/n}}\\\Omega&\le2\pi\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}r_{jc}\,w(\boldsymbol\sigma_{jc})\end{aligned}</eq>
+<p>Let a body of revolution have a hole, so that the radius $\radius$ is above 0 in every triangle of its section. Let the stress times $\radius$ be linear in each triangle and have the properties of the stress field above, with the radial equation of equilibrium as the one that gives the hoop stress. Let the velocity be one that the supports and the cracks allow, and let it keep the volume. Let its strain rates in triangle $j$ be $\radius^{-2}\sum_{a,b}\lambda_a\lambda_b\,\boldsymbol c_{jab}$. In the program the velocity times $\radius$ is quadratic, and the strain rates have this form (<code>quadratic_rates</code>). Then with $\norton\gt0$ and $n\gt0$</p>
+<eq id="e6">\begin{aligned}\creeppower&\ge \load\,\extensionrate(\motion)\\&\quad-4\pi\sum_{j=1}^{N}F_j\sum_{a,b,c=1}^{3}\frac{J_{abc}\,\psi(\boldsymbol c_{jab})}{\radius_{jc}^{\,(n+2)/n}}\\\creeppower&\le2\pi\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\radius_{jc}\,\powerdensity(\stresstensor_{jc})\end{aligned}</eq>
 <p>Here $J_{abc}=\tfrac{6}{120}$ if $a,b,c$ are equal, $\tfrac{2}{120}$ if two of them are equal, and $\tfrac1{120}$ if all are different.</p></div>
 <symbols>
-$r$ | radius: distance from the axis | m
-$r_{jc}$ | radius at the corner $c$ of triangle $j$ | m
+radius | $\radius_{jc}$ is that at the corner $c$ of triangle $j$
 $a,\ b$ | numbers of corners, 1 to 3 | none
-$\boldsymbol c_{jab}$ | control values of the strain rates times $r^2$ in triangle $j$ | m²/h
+$\boldsymbol c_{jab}$ | control values of the strain rates times $\radius^2$ in triangle $j$ | m²/h
 $J_{abc}$ | integral of $\lambda_a\lambda_b\lambda_c$ over the triangle with the corners (0, 0), (1, 0) and (0, 1) | none
-$\dd\mathcal V$ | element of volume, $2\pi r\,\dd F$ | m³
+$\dd\volume$ | element of volume, $2\pi \radius\,\dd F$ | m³
 </symbols>
 <ol class="proof">
 <li><h4>Upper sum</h4>
-<p>The stress is $\sum_c(\lambda_c\,r_{jc}/r)\,\boldsymbol\sigma_{jc}$. The weights $\lambda_c\,r_{jc}/r$ are not negative and have the sum 1, because $r=\sum_c\lambda_c\,r_{jc}$. Since $w$ is convex, $r\,w(\boldsymbol\sigma)\le\sum_c\lambda_c\,r_{jc}\,w(\boldsymbol\sigma_{jc})$. Integration over the triangle and the factor $2\pi$ give the second line of [[:e6]].</p></li>
+<p>The stress is $\sum_c(\lambda_c\,\radius_{jc}/\radius)\,\stresstensor_{jc}$. The weights $\lambda_c\,\radius_{jc}/\radius$ are not negative and have the sum 1, because $\radius=\sum_c\lambda_c\,\radius_{jc}$. Since $\powerdensity$ is convex, $\radius\,\powerdensity(\stresstensor)\le\sum_c\lambda_c\,\radius_{jc}\,\powerdensity(\stresstensor_{jc})$. Integration over the triangle and the factor $2\pi$ give the second line of [[:e6]].</p></li>
 <li><h4>Power of the radius</h4>
-<p>$\psi$ grows with the power $(n+1)/n$ of the strain rate. The factor $r^{-2}$ in the strain rate and the factor $r$ of the volume together give $r^{1-2(n+1)/n}=r^{-(n+2)/n}$.</p></li>
+<p>$\psi$ grows with the power $(n+1)/n$ of the strain rate. The factor $\radius^{-2}$ in the strain rate and the factor $\radius$ of the volume together give $\radius^{1-2(n+1)/n}=\radius^{-(n+2)/n}$.</p></li>
 <li><h4>Two estimates</h4>
-<p>The products $\lambda_a\lambda_b$ are not negative and have the sum 1 over all $a$ and $b$. Since $\psi$ is convex, $\psi$ of their mean is at most $\sum_{a,b}\lambda_a\lambda_b\,\psi(\boldsymbol c_{jab})$. A negative power of $r$ is a convex function, so that $r^{-(n+2)/n}\le\sum_c\lambda_c\,r_{jc}^{-(n+2)/n}$.</p></li>
+<p>The products $\lambda_a\lambda_b$ are not negative and have the sum 1 over all $a$ and $b$. Since $\psi$ is convex, $\psi$ of their mean is at most $\sum_{a,b}\lambda_a\lambda_b\,\psi(\boldsymbol c_{jab})$. A negative power of $\radius$ is a convex function, so that $\radius^{-(n+2)/n}\le\sum_c\lambda_c\,\radius_{jc}^{-(n+2)/n}$.</p></li>
 <li><h4>Integration</h4>
 <p>The product of the two estimates is integrated. This gives the numbers $J_{abc}$. The factor $4\pi F_j$ is the circumference $2\pi$ for the radius 1 times twice the area.</p></li>
 </ol>
@@ -185,28 +170,28 @@ $\dd\mathcal V$ | element of volume, $2\pi r\,\dd F$ | m³
 <lean name="CrackLifeNotes.Mesh.two_sides_ring"></lean>
 <lean name="CrackLifeNotes.ring_rule"></lean>
 <lean name="CrackLifeNotes.integral_shares"></lean>
-<p><b>With numbers.</b> A ring with the radii 3 and 4 and the height 1 is pulled along its axis by the traction 1, with $A=n=1$. Its section is cut into two triangles. A uniform stress field and a uniform extension give $3\pi\le\Omega\le\tfrac72\pi$ by [[:e6]].</p>
+<p><b>With numbers.</b> A ring with the radii 3 and 4 and the height 1 is pulled along its axis by the traction 1, with $\norton=n=1$. Its section is cut into two triangles. A uniform stress field and a uniform extension give $3\pi\le\creeppower\le\tfrac72\pi$ by [[:e6]].</p>
 <lean name="CrackLifeNotes.hoop_power"></lean>
 
 <h4>Best multiple of the velocity</h4><status kind="proved" by="CrackLifeNotes.best_multiple CrackLifeNotes.best_multiple_greatest"></status>
-<p>Every multiple of a motion is a motion. Let $G\ge0$ be the power $P\,V(\boldsymbol u)$ and $B\gt0$ the sum for $\psi$ in [[:e5]] or [[:e6]]. The multiple $\kappa\boldsymbol u$ has the power $\kappa G$ and the sum $\kappa^{(n+1)/n}B$. The program takes the following $\kappa$ and obtains the lower value on the right:</p>
-<eq id="e7">\begin{aligned}\kappa&=\left(\frac{n\,G}{(n+1)\,B}\right)^{n}\\\kappa\,G-\kappa^{(n+1)/n}B&=\frac{\kappa\,G}{n+1}\end{aligned}</eq>
+<p>Every multiple of a motion is a motion. Let $\loadpower\ge0$ be the power $\load\,\extensionrate(\motion)$ and $B\gt0$ the sum for $\psi$ in [[:e5]] or [[:e6]]. The multiple $\kappa\motion$ has the power $\kappa \loadpower$ and the sum $\kappa^{(n+1)/n}B$. The program takes the following $\kappa$ and obtains the lower value on the right:</p>
+<eq id="e7">\begin{aligned}\kappa&=\left(\frac{n\,\loadpower}{(n+1)\,B}\right)^{n}\\\kappa\,\loadpower-\kappa^{(n+1)/n}B&=\frac{\kappa\,\loadpower}{n+1}\end{aligned}</eq>
 <symbols>
-$G$ | power of the loads in the motion $\boldsymbol u$, in Lean <code>L</code> | MJ/h
-$B$ | sum for $\psi$ in the motion $\boldsymbol u$, in Lean <code>D</code> | MJ/h
+loadpower | Here in the motion $\motion$, in Lean <code>L</code>
+$B$ | sum for $\psi$ in the motion $\motion$, in Lean <code>D</code> | MJ/h
 $\kappa$ | factor on the velocity, in Lean <code>c</code> | none
 </symbols>
 <p>No other factor $\kappa'\ge0$ gives more. This is the inequality of Young for the exponents $(n+1)/n$ and $n+1$:</p>
-<eq>\kappa'\,G-\kappa'^{\,(n+1)/n}B\;\le\;\frac{\kappa\,G}{n+1}</eq>
+<eq>\kappa'\,\loadpower-\kappa'^{\,(n+1)/n}B\;\le\;\frac{\kappa\,\loadpower}{n+1}</eq>
 <symbols>
 $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 </symbols>
 <lean name="CrackLifeNotes.best_multiple"></lean>
 <lean name="CrackLifeNotes.best_multiple_greatest"></lean>
-<p>The program halves the triangles where the two fields differ most, until the two values are 1 % apart. By the statements above each value is on its side of $\Omega$ wherever this stops. The statements are about exact numbers. The rounding in the computer and the code of the program are tested and not proved.</p>
+<p>The program halves the triangles where the two fields differ most, until the two values are 1 % apart. By the statements above each value is on its side of $\creeppower$ wherever this stops. The statements are about exact numbers. The rounding in the computer and the code of the program are tested and not proved.</p>
 
 <h3>Closeness of the least time</h3><status kind="computed"></status>
-<p>A plate of width and length 1 has one crack in the middle that grows from 0.1 to 0.6 of the width, with $q=0.85$. The life is calculated from the slope of $\Omega$ between the two bounds.</p>
+<p>A plate of width and length 1 has one crack in the middle that grows from 0.1 to 0.6 of the width, with $\growthexponent=0.85$. The life is calculated from the slope of $\creeppower$ between the two bounds.</p>
 <datatable file="tables" name="plate-files"></datatable>
 <p class="note">Times in the units of the calculation (tool_tables.py, results/least-time-plate.json).</p>
 
@@ -221,29 +206,26 @@ $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 <h3>Conditions that the program does not check</h3>
 <ul>
 <li>that the cracks in the files have the highest creep power of all cracks with the same area;</li>
-<li>that the fronts are never longer than $S$, and that no new crack appears;</li>
+<li>that the fronts are never longer than $\frontlength$, and that no new crack appears;</li>
 <li>that the cracks stay open, and that no pressure gets into a gap where the files have none;</li>
-<li>that the growth law is an upper one, and for early creep that $C(t)$ is not above the formula of R5 for the given $\tred$;</li>
-<li>for early creep that there is no primary creep. With primary creep the value that the program prints is a bound of $H(T)$ and not of the time, and only if one factor $h(t)\ge1$ holds for the whole body;</li>
+<li>that the growth law is an upper one, and for early creep that $\Ct$ is not above the formula of R5 for the given $\tred$;</li>
+<li>for early creep that there is no primary creep. With primary creep the value that the program prints is a bound of $\primarytime(\growthtime)$ and not of the time, and only if one factor $\primary(t)\ge1$ holds for the whole body;</li>
 <li>for early creep that the body does not yield when it is loaded, and that the load is constant from then on;</li>
 <li>that damage away from the cracks is small enough to be left out.</li>
 </ul>
-<symbols>
-$C(t)$ | crack tip parameter before steady creep | MJ/(m² h)
-$h(t)$ | factor of primary creep: creep rate divided by the rate of secondary creep at the same stress | none
-</symbols>
+<symbols></symbols>
 <p>It takes plane stress, plane strain and bodies of revolution that do not reach the axis, with one material in Norton creep.</p>
 
 <h2 id="literature">Known results and possible new ones</h2>
 <p>This comparison rests on a limited search. The closest papers were mostly read as abstracts only.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Literature</th><th>Assessment</th></tr></thead><tbody>
-<tr><td>Inequality behind Theorem 1</td><td>Standard for elastic cracks with $q=1$, also for several cracks ([[@lazzaroni-2011]], [[@knees-2008]]). It is used there to prove that solutions exist</td><td>Known for $q=1$</td></tr>
+<tr><td>Inequality behind Theorem 1</td><td>Standard for elastic cracks with $\growthexponent=1$, also for several cracks ([[@lazzaroni-2011]], [[@knees-2008]]). It is used there to prove that solutions exist</td><td>Known for $\growthexponent=1$</td></tr>
 <tr><td>Upper bound of the creep power by a stress field in equilibrium, bound by the limit load</td><td>[[@he-1981()]] mention for cracks that the complementary formulation gives upper estimates, and do not use it. A source for the bound by the limit load is not at hand</td><td>Known</td></tr>
 <tr><td>Limited growth from the whole component</td><td>[[@ainsworth-1990()]] show that crack growth under a constant displacement is limited, and predict it from the relaxation of the load. Abstract read</td><td>Close</td></tr>
-<tr><td>Loss of about one redistribution time</td><td>[[@ainsworth-1989()]] integrates a formula for $C(t)$ and gives the factor 1 + elastic strain/creep strain. [[@budden-1991()]] limit the growth rate by the sum of the values for short and for long times. R5 has a rule that doubles the growth rate until the redistribution time, as reported by [[@messner-2020()]]. Abstracts read for [[@ainsworth-1989]] and [[@budden-1991]]</td><td>Known as an estimate</td></tr>
+<tr><td>Loss of about one redistribution time</td><td>[[@ainsworth-1989()]] integrates a formula for $\Ct$ and gives the factor 1 + elastic strain/creep strain. [[@budden-1991()]] limit the growth rate by the sum of the values for short and for long times. R5 has a rule that doubles the growth rate until the redistribution time, as reported by [[@messner-2020()]]. Abstracts read for [[@ainsworth-1989]] and [[@budden-1991]]</td><td>Known as an estimate</td></tr>
 <tr><td>Guaranteed time from the creep power, steps of Theorem 2, Theorem 4, and Theorem 6 as a proved bound for many cracks that affect each other</td><td>Not found</td><td>Possibly new</td></tr>
 </tbody></table></div>
-<p>[[@linkens-1995()]] compared three formulas for $C(t)$ with finite elements. By their abstract that of R5 was high enough in most cases, with some values too low in plane bodies shortly after loading, and high enough throughout with the reference stress of plane stress. The formula of Ehlers and Riedel was mostly too low. The growth law from long tests in <a href="early-creep.html#pipe">[[^early-creep]]</a> is from [[@mehmanparast-2016()]].</p>
+<p>[[@linkens-1995()]] compared three formulas for $\Ct$ with finite elements. By their abstract that of R5 was high enough in most cases, with some values too low in plane bodies shortly after loading, and high enough throughout with the reference stress of plane stress. The formula of Ehlers and Riedel was mostly too low. The growth law from long tests in <a href="early-creep.html#pipe">[[^early-creep]]</a> is from [[@mehmanparast-2016()]].</p>
 <h3>References</h3>
 <references>
 lazzaroni-2011 | Equation 7.3 of the preprint.
@@ -261,14 +243,13 @@ messner-2020 | Pages 80 to 82.
 </ul>
 
 <div class="box"><h3>Exercise</h3>
-<p>A program moves one crack exactly by the growth law with $q=0.85$. It reports a guaranteed time by Theorem 1 that is 1.03 times the computed time. $S$ is correct. Which condition is violated in the calculation, and by how much at least?</p>
-<details class="more"><summary>Solution</summary><p>Let $\Delta\Omega_{\mathrm r}\gt0$ be the integral of $\Cstar v$ over the front and the time. With it in place of $\Delta\Omega$ the energy balance holds as an equality, and Theorem 1 gives $\alpha^{1+q}\le D\,S\,T\,\Delta\Omega_{\mathrm r}^{\,q}$. The guaranteed time of the program is $T_{\mathrm g}=\alpha^{1+q}/(D\,S\,\Delta\Omega^{\,q})$. Hence</p>
-<eq>\frac{T_{\mathrm g}}{T}\le\left(\frac{\Delta\Omega_{\mathrm r}}{\Delta\Omega}\right)^{q}=b^{\,q}</eq>
-<p>$1.03\le b^{\,0.85}$ gives $b\ge1.03^{1/0.85}\gt1.035.$ Condition 3 is violated by at least 3.5 %. Either $\Cstar$ is too high or the rise of $\Omega$ too low. In Lean <code>R</code> is $\Delta\Omega_{\mathrm r}$, <code>E</code> is $\Delta\Omega$ and <code>r</code> is the quotient $T_{\mathrm g}/T$.</p>
+<p>A program moves one crack exactly by the growth law with $\growthexponent=0.85$. It reports a guaranteed time by Theorem 1 that is 1.03 times the computed time. $\frontlength$ is correct. Which condition is violated in the calculation, and by how much at least?</p>
+<details class="more"><summary>Solution</summary><p>Let $\powerrise_{\mathrm r}\gt0$ be the integral of $\Cstar \speed$ over the front and the time. With it in place of $\powerrise$ the energy balance holds as an equality, and Theorem 1 gives $\grownarea^{1+\growthexponent}\le \growthfactor\,\frontlength\,\growthtime\,\powerrise_{\mathrm r}^{\,\growthexponent}$. The guaranteed time of the program is $\guaranteed=\grownarea^{1+\growthexponent}/(\growthfactor\,\frontlength\,\powerrise^{\,\growthexponent})$. Hence</p>
+<eq>\frac{\guaranteed}{\growthtime}\le\left(\frac{\powerrise_{\mathrm r}}{\powerrise}\right)^{\growthexponent}=b^{\,\growthexponent}</eq>
+<p>$1.03\le b^{\,0.85}$ gives $b\ge1.03^{1/0.85}\gt1.035.$ Condition 3 is violated by at least 3.5 %. Either $\Cstar$ is too high or the rise of $\creeppower$ too low. In Lean <code>R</code> is $\powerrise_{\mathrm r}$, <code>E</code> is $\powerrise$ and <code>r</code> is the quotient $\guaranteed/\growthtime$.</p>
 <symbols>
-$\alpha$ | grown area: area that the crack front has swept since the start | m²
-$T_{\mathrm g}$ | guaranteed time by Theorem 1 | h
-$\Delta\Omega_{\mathrm r}$ | part of the creep power that the front releases | MJ/h
+$\powerrise_{\mathrm r}$ | part of the creep power that the front releases | MJ/h
+$b$ | ratio $\powerrise_{\mathrm r}/\powerrise$ | none
 </symbols>
-<p><status kind="proved" by="CrackLifeNotes.balance_ratio">Proved: the inequality, and $b\ge(T_{\mathrm g}/T)^{1/q}$</status></p>
+<p><status kind="proved" by="CrackLifeNotes.balance_ratio">Proved: the inequality, and $b\ge(\guaranteed/\growthtime)^{1/\growthexponent}$</status></p>
 <lean name="CrackLifeNotes.balance_ratio"></lean></details></div>

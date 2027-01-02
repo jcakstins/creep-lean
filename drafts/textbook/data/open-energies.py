@@ -279,7 +279,8 @@ def equal_planes(a, b):
 
 
 def two_products(whole):
-    """The two products of heat 796, also at the temperatures that both have."""
+    """The two products of heat 796, also at the temperatures that both have: the tests of each, and
+    the comparison."""
     marks = np.array([r["heat"] for r in whole.rows])
     plate, other = whole.only(marks == "796P"), whole.only(marks == "K796")
     low, high = other.celsius.min(), other.celsius.max()
@@ -290,7 +291,7 @@ def two_products(whole):
         "Product 796P, temperatures of K796": short,
         "Product K796": other,
     }
-    return plate, {
+    compared = {
         "gap": gap(plate, other),
         "gap_short": gap(short, other),
         "fisher": equal_planes(short, other),
@@ -299,6 +300,7 @@ def two_products(whole):
             for n, s in sets.items()
         ],
     }
+    return plate, other, compared
 
 
 def one_theta(heats):
@@ -320,6 +322,12 @@ def cavity_growth(h):
         c, e, *_ = h.fit(-(1 + 1 / p) * np.log(h.life) - np.log(h.rate) / p)
         found.append([float(c[2]), float(e[2])])
     return found
+
+
+def below_diffusion(h):
+    """By how much the energy of a rate of diffusion, which goes as D stress/T, lies below that of
+    the coefficient D at a constant stress/G and the mean temperature of the tests, in kJ/mol."""
+    return round(float(GAS * h.centre + theta_modulus(h.centre, h.kind)), 2)
 
 
 def tube_slope():
@@ -410,7 +418,7 @@ def said_on_rupture_data(heats, found, outcome, products, joint, sources):
         f"{products['gap_short'][1]:.1f} standard errors",
         f"Equal planes [[:e1]] for both products in this range have the probability "
         f"$p={products['fisher'][1] * 1e6:.0f}\\cdot10^{{-6}}$",
-        f"for which $\\theta$ is {min(falls):.0f} to {max(falls):.0f} kJ/mol",
+        f"for which $\\strengthdrop$ is {min(falls):.0f} to {max(falls):.0f} kJ/mol",
         f"then has {tests} tests and {pm(pair)} kJ/mol",
         f"the count is {outcome['doubtful']['met']} of {len(found)}",
         f"The count remains {outcome['curved']['met']} of {len(found)}",
@@ -419,8 +427,8 @@ def said_on_rupture_data(heats, found, outcome, products, joint, sources):
         f"fall to two standard errors or below when one temperature is left out: {fails}",
         f"Heat 813 permits {allowed['813']} kJ/mol, heat 796 {allowed['796']} and heat 697 "
         f"{allowed['697']}",
-        f"n_{{\\mathrm t}}/n={exponents:.2f}$",
-        f"Q_{{\\mathrm t}}/Q={energies:.2f}$",
+        f"\\ruptureexponent/n={exponents:.2f}$",
+        f"\\ruptureenergy/Q={energies:.2f}$",
     ]
 
 
@@ -509,7 +517,7 @@ def main():
     )
 
     heading("the products of heat 796")
-    plate, products = two_products(next(h for h in heats if h.mark == "796"))
+    plate, other, products = two_products(next(h for h in heats if h.mark == "796"))
     print(json.dumps(products, ensure_ascii=False, indent=1))
 
     heading("one theta for Grade 91, and heats of more than one source")
@@ -538,10 +546,22 @@ def main():
     keys = ("name", "steel", "known", "tests", "difference", "thetas", "verdict")
     data = {
         "heats": [{k: f[k] for k in keys} for f in found],
+        "cavities": [
+            {
+                "name": h.name,
+                "q": f["q"],
+                "qt": f["qt"],
+                "growth": cavity_growth(h),
+                "below diffusion": below_diffusion(h),
+            }
+            for h, f in zip(heats, found, strict=True)
+            if h.kind == "austenite"
+        ],
         "products": products["sets"][1::2],
         "slope": slope,
     }
     data = brief(data) | {"points": {h.name: points(h) for h in heats if h.name in DRAWN}}
+    data["pair"] = {f"Product {h.mark}": points(h) for h in (plate, other)}
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     (HERE / "open-energies.json").write_text(text + "\n", encoding="utf-8")
 

@@ -1,29 +1,32 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references");
+const { KINDS, visible, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references"), { LIST: SYMBOLS, GREEK, printed } = require("./symbols");
 
-const MACROS = {
-  "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}",
-  "\\minrate": "\\dot{\\varepsilon}^{\\mathrm{c}}_{\\min}",
-  "\\strain": "\\varepsilon^{\\mathrm{c}}",
-  "\\tr": "t_{\\mathrm{r}}",
-  "\\tred": "t_{\\mathrm{red}}",
-  "\\tredp": "t_{\\mathrm{red,p}}",
-  "\\Cstar": "C^{*}",
-  "\\dd": "\\mathrm{d}",
-  "\\pd": "\\partial",
-};
+const SIGNS = { "\\dd": "\\mathrm{d}", "\\pd": "\\partial" }; // operators. The quantities stand in symbols.json
 const UNITS = "%|MPa|GPa|h\\b|K\\b|°C|kJ|mm\\b|m\\b|nm\\b|years?\\b";
 const SHORT = 28; // characters of a formula that stays on one line with the punctuation around it
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
-function formula(tex, displayMode) {
-  try {
-    return katex.renderToString(unescape(tex).trim(), { displayMode, macros: { ...MACROS }, strict: "error", throwOnError: true });
-  } catch (e) {
-    throw new Error(`${e.message}\n${tex.trim().slice(0, 200)}`);
-  }
+/** Prints formulas with the quantities of the book. */
+function formulaPrinter(symbols) {
+  const print = (tex, displayMode) => katex.renderToString(tex, { displayMode, macros: { ...SIGNS }, strict: "error", throwOnError: true });
+  const isCommand = (name) => {
+    try {
+      return Boolean(print(`\\${name}`));
+    } catch (e) {
+      return !e.message.includes("Undefined control sequence");
+    }
+  };
+  const taken = Object.keys(symbols).find((name) => name.length > 1 && !GREEK[name] && isCommand(name));
+  if (taken) throw new Error(`symbols.json: ${taken} is a command of KaTeX`);
+  return (tex, displayMode) => {
+    try {
+      return print(printed(unescape(tex).trim(), symbols), displayMode);
+    } catch (e) {
+      throw new Error(`${e.message}\n${tex.trim().slice(0, 200)}`);
+    }
+  };
 }
 
 /** A declaration as Lean reads it, with every condition, and links to its definitions, its case with numbers and its proof. */
@@ -39,32 +42,16 @@ function leanBlock(model, name, shown) {
   return `<details class="more" id="lean-${escape(name)}"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${escape(name)}</code></summary><pre>${escape(`${doc && `/-- ${doc} -/\n`}${statement}`)}</pre><p class="note">${notes.filter(Boolean).join(" ")}</p></details>`;
 }
 
-function symbolList(text, symbols) {
-  const rows = text.trim().split("\n").map((l) => l.trim()).filter(Boolean).map((line) => {
-    if (!line.startsWith("$")) {
-      if (!symbols[line]) throw new Error(`unknown symbol ${line}`);
-      return symbols[line];
-    }
-    const columns = line.match(/(?:\$[^$]*\$|[^|$])+/g).map((t) => t.trim()); // a bar inside a formula separates nothing
-    const symbol = columns[0].match(/^\$([^$]+)\$$/);
-    if (!symbol || columns.length < 2 || columns.length > 3) throw new Error(`symbol line ${line}`);
-    return [symbol[1], ...columns.slice(1)];
-  });
+/** One list of lib/nomenclature.js. What the section has explained above is named in one line. A list with nothing to show, such as one that
+ * only defines the quantities of the page, prints nothing. */
+function symbolList({ groups, again }) {
+  if (!groups.length && !again.length) return "";
   const unit = (u) => (!u ? "" : u === "none" ? " (no dimension)" : ` [${u}]`);
-  const items = rows.map(([symbol, meaning, u]) => `<dt>$${symbol}$</dt><dd>${meaning}${unit(u)}</dd>`).join("");
-  return `<div class="symbols${rows.length > 5 ? " wide" : ""}"><p>Symbols</p><dl>${items}</dl></div>`;
-}
-
-const NUMBER = /^[\s(±−+<>≤≥-]*\$?[\d.]/;
-
-/** A table of data/<file>.json: {"tables": {name: {head: […], rows: [[…]], text: true}}}. A program writes it, so that no number is typed.
- * A column with numbers is set to the right. With `text` the rows are set below each other on a phone. */
-function dataTable(model, file, name) {
-  const table = JSON.parse(model.read(`data/${file}.json`)).tables?.[name];
-  if (!table) throw new Error(`no table ${name} in data/${file}.json`);
-  const numbers = table.head.map((_, i) => !table.text && table.rows.some((r) => NUMBER.test(r[i])));
-  const row = (cells, tag) => `<tr>${cells.map((c, i) => `<${tag}${numbers[i] ? ' class="n"' : ""}>${c}</${tag}>`).join("")}</tr>`;
-  return `<div class="scroll"><table${table.text ? ' class="stack"' : ""}><thead>${row(table.head, "th")}</thead><tbody>\n${table.rows.map((r) => row(r, "td")).join("\n")}\n</tbody></table></div>`;
+  const item = ({ symbol, meaning, unit: u }) => `<dt>$${symbol}$</dt><dd>${meaning}${unit(u)}</dd>`;
+  const items = (lines) => `<dl${lines.length > 5 ? ' class="wide"' : ""}>${lines.map(item).join("")}</dl>`;
+  const signs = again.map(({ symbol }) => `$${symbol}$`).join(", ");
+  const before = again.length ? `<p class="again">Explained above in this section: ${signs}</p>` : "";
+  return `<div class="symbols">${groups.map(({ title, lines }) => `<p>${title}</p>${items(lines)}`).join("")}${before}</div>`;
 }
 
 /** The list of the sections of a chapter, with one line on each. */
@@ -136,12 +123,9 @@ function labelsAreUnderstood(s, labels) {
 /** The inner HTML of a page. Finished pieces are kept aside, so that later steps do not change them. */
 function render(model, slug, repository) {
   const kept = [], keep = (html) => `\u0001${kept.push(html) - 1}\u0002`;
-  const { book, symbols } = model, page = model.bySlug[slug];
-  let s = visible(model.source(slug));
-  const labels = proofLabels(s).length;
-
-  s = s.replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
-  s = s.replace(/<datatable file="([^"]+)" name="([^"]+)"\s*>\s*<\/datatable>/g, (_, file, name) => dataTable(model, file, name));
+  const { book, symbols } = model, page = model.bySlug[slug], formula = formulaPrinter(symbols);
+  const labels = proofLabels(visible(model.source(slug))).length, { text, lists } = model.symbolsOf(slug), left = [...lists];
+  let s = text.replace(SYMBOLS, () => symbolList(left.shift())).replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
   s = s.replace(LIST, () => referenceList(model, slug)).replace(ALL, () => bibliography(model));
   s = model.linkReferences(s, slug);
   labelsAreUnderstood(s, labels);
@@ -154,7 +138,6 @@ function render(model, slug, repository) {
   });
   s = s.replace(/<\/?work>/g, "");
   s = s.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, keep);
-  s = s.replace(/<symbols>([\s\S]*?)<\/symbols>/g, (_, text) => symbolList(text, symbols));
   s = s.replace(/<status kind="(\w+)"\s*>([\s\S]*?)<\/status>/g, (_, kind, words) => {
     if (!KINDS[kind]) throw new Error(`status ${kind}`);
     if (kind !== "proved" && /(?<!\bnot )\bproved\b/i.test(words)) throw new Error(`a label of the kind "${kind}" says "${words.trim()}"`);
@@ -195,7 +178,8 @@ function document(model, slug, repository) {
     if (!model.figures[name]) throw new Error(`no figure ${name} in graphs/`);
     return model.figures[name].file;
   }))];
-  const data = [...new Set(scripts.flatMap((f) => [...model.read(`graphs/${f}`).matchAll(/Book\.data\("([^"]+)"\)/g)].map((m) => m[1])))];
+  const code = scripts.map((f) => model.read(`graphs/${f}`)), libraries = ["book.js", ...(code.some((text) => text.includes("Book.solve(")) ? ["solve.js"] : [])];
+  const data = [...new Set(code.flatMap((text) => [...text.matchAll(/Book\.data\("([^"]+)"\)/g)].map((m) => m[1])))];
   const path = [`<a href="${book.front.slug}.html">Contents</a>`];
   if (page.chapter && page.chapter.slug !== slug) path.push(`<a href="${page.chapter.slug}.html">${page.chapter.title}</a>`);
   const turn = (p, word) => (p ? `<a href="${p.slug}.html"><small>${word}</small>${p.title}</a>` : "");
@@ -218,7 +202,7 @@ ${inner}
 </main></div>
 ${data.map((n) => `<script type="application/json" id="data-${n}">${model.read(`data/${n}.json`).replace(/</g, "\\u003c")}</script>`).join("\n")}
 <script>${OPEN_TARGET}</script>
-${scripts.length ? `<script src="book.js"></script>\n${scripts.map((f) => `<script src="graphs/${f}"></script>`).join("\n")}\n<script>Book.start()</script>` : ""}
+${scripts.length ? `${[...libraries, ...scripts.map((f) => `graphs/${f}`)].map((f) => `<script src="${f}"></script>`).join("\n")}\n<script>Book.start()</script>` : ""}
 </body></html>`;
 }
 

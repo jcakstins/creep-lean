@@ -32,9 +32,9 @@ before you change a statement, a proof, a formula or a claim. The reasons and th
 10. **What was wrong is recorded** in the paper's `faults.toml` and in
     [`series/docs/corrections.md`](series/docs/corrections.md), looked for in all other papers, and
     planted in `series/tools/tests` if a program could find it.
-
 11. **One place per fact.** A README says what a folder is about and where to look, and states no
-    result. The README of a paper is written from its `paper.toml`.
+    result. The README of a paper is written from its `paper.toml`. A text names the Lean theorem
+    that it rests on. A Lean file never names the number of a result in a text, or a page.
 
 A finished paper that you change becomes `in progress` in its `paper.toml` until its reviews are
 sealed again.

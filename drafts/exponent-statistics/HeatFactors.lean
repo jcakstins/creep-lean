@@ -16,7 +16,7 @@ open Set
 
 namespace HeatFactors
 
-/-- **Theorem 1, factor on time.** On an interval of stress, two heats have the same exponent at
+/-- **Factor on time.** On an interval of stress, two heats have the same exponent at
 equal stress if and only if their creep rates differ by one factor. -/
 theorem timeFactor {f g : ℝ → ℝ} {a b : ℝ} (hf : DifferentiableOn ℝ f (Ioo a b))
     (hg : DifferentiableOn ℝ g (Ioo a b)) :
@@ -41,8 +41,8 @@ lemma stressOfRate {f X : ℝ → ℝ} {a b y n : ℝ} (hy : y ∈ Ioo a b) (hX 
   hf.of_local_left_inverse (hX.continuousAt (isOpen_Ioo.mem_nhds hy)) hn
     (Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hy) inv)
 
-/-- **Theorem 2, factor on strength.** `X y` and `Y y` are the logarithms of the stress at which two
-heats creep with the rate `y`. They are continuous on an interval of rates that both heats reach. The
+/-- **Factor on strength.** `X y` and `Y y` are the logarithms of the stress at which two heats
+creep with the rate `y`. They are continuous on an interval of rates that both heats reach. The
 exponents are not zero. Then the heats have the same exponent at equal rate if and only if the
 stresses for equal rate differ by one factor. -/
 theorem strengthFactor {f g X Y n p : ℝ → ℝ} {a b : ℝ}
@@ -60,7 +60,7 @@ theorem strengthFactor {f g X Y n p : ℝ → ℝ} {a b : ℝ}
   refine forall₂_congr fun y hy => ?_
   rw [(dX y hy).deriv, (dY y hy).deriv, inv_inj]
 
-/-- Theorem 3 for a factor on strength above 1. -/
+/-- `bothOnlyIfConstant` for a factor on strength above 1. -/
 lemma bothOnlyIfConstantAbove {n : ℝ → ℝ} {a b m : ℝ} (hm : 0 < m) (hab : a + m ≤ b)
     (mono : MonotoneOn n (Icc a b)) (same : ∀ x ∈ Icc (a + m) b, n (x - m) = n x) :
     ∀ x ∈ Icc a b, n x = n a := by
@@ -87,9 +87,9 @@ lemma bothOnlyIfConstantAbove {n : ℝ → ℝ} {a b m : ℝ} (hm : 0 < m) (hab 
   rw [div_le_iff₀ hm] at hi
   linarith
 
-/-- **Theorem 3, both descriptions at once.** The exponent `n` does not decrease with stress on
-`[a, b]`. A factor on strength has the logarithm `m`, which is not zero and not larger in magnitude than
-the interval. If it leaves the exponent unchanged at equal stress, as a factor on time does, then the
+/-- **Both descriptions at once.** The exponent `n` does not decrease with stress on `[a, b]`. A
+factor on strength has the logarithm `m`, which is not zero and not larger in magnitude than the
+interval. If it leaves the exponent unchanged at equal stress, as a factor on time does, then the
 exponent is the same at all stresses of the interval. -/
 theorem bothOnlyIfConstant {n : ℝ → ℝ} {a b m : ℝ} (hm : m ≠ 0) (hab : |m| ≤ b - a)
     (mono : MonotoneOn n (Icc a b)) (same : ∀ x ∈ Icc a b, x - m ∈ Icc a b → n (x - m) = n x) :
@@ -105,15 +105,15 @@ theorem bothOnlyIfConstant {n : ℝ → ℝ} {a b m : ℝ} (hm : m ≠ 0) (hab :
     exact bothOnlyIfConstantAbove h (by linarith) mono fun x hx =>
       same x ⟨by linarith [hx.1], hx.2⟩ ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
-/-- The condition of Theorem 3 is necessary: an exponent that is periodic in the logarithm of the
-stress is unchanged by a factor on strength, although it depends on stress. -/
+/-- The condition of `bothOnlyIfConstant` is necessary: an exponent that is periodic in the
+logarithm of the stress is unchanged by a factor on strength, although it depends on stress. -/
 theorem periodicExponent : ∃ n : ℝ → ℝ, (∀ x, 0 < n x) ∧ (∀ x, n (x - 2 * Real.pi) = n x) ∧
     n 0 ≠ n Real.pi := by
   refine ⟨fun x => 2 + Real.cos x, fun x => by linarith [Real.neg_one_le_cos x], fun x => ?_, ?_⟩
   · simp [Real.cos_sub_two_pi]
   · norm_num
 
-/-- **Theorem 4, stronger heat.** On the interval of ln stress from `a` to `b`, the curve `g` is the
+/-- **Stronger heat.** On the interval of ln stress from `a` to `b`, the curve `g` is the
 curve `f` with a factor on strength, whose logarithm is `m ≥ 0`. If the exponent of `f` does not
 decrease between `a - m` and `b`, the exponent of `g` at equal stress is not larger. -/
 theorem strongerNotLarger {f g : ℝ → ℝ} {a b m x : ℝ} (hm : 0 ≤ m)
@@ -124,10 +124,10 @@ theorem strongerNotLarger {f g : ℝ → ℝ} {a b m x : ℝ} (hm : 0 ≤ m)
   rw [near.deriv_eq, deriv_comp_sub_const]
   exact mono ⟨by linarith [hx.1], by linarith [hx.2]⟩ ⟨by linarith [hx.1], hx.2⟩ (by linarith)
 
-/-- **Theorem 5, change of the strength ratio.** `X y` and `Y y` are the logarithms of the stress at
-which two heats creep with the rate `y`, or rupture at the life `-y`. The derivative of the logarithm
-of the ratio of these stresses with respect to `y` is the difference of the reciprocal exponents at
-equal rate. -/
+/-- **Change of the strength ratio.** `X y` and `Y y` are the logarithms of the stress at which two
+heats creep with the rate `y`, or rupture at the life `-y`. The derivative of the logarithm of the
+ratio of these stresses with respect to `y` is the difference of the reciprocal exponents at equal
+rate. -/
 theorem strengthRatio {f g X Y : ℝ → ℝ} {a b y n p : ℝ} (hy : y ∈ Ioo a b)
     (hX : ContinuousOn X (Ioo a b)) (hY : ContinuousOn Y (Ioo a b))
     (fX : ∀ y ∈ Ioo a b, f (X y) = y) (gY : ∀ y ∈ Ioo a b, g (Y y) = y)
@@ -139,7 +139,8 @@ theorem strengthRatio {f g X Y : ℝ → ℝ} {a b y n p : ℝ} (hy : y ∈ Ioo 
 
 /-- Two heats with the rate `exp (σ / s)`, `s = 1` and `s = e`, between the logarithms of the rate
 1 and 2. Their exponent is the logarithm of the rate, and the stresses differ by the factor `e`. -/
-theorem Example.strengthFactor_applied : ∃ m, ∀ y ∈ Ioo (1 : ℝ) 2, Real.log y + 1 = Real.log y + m := by
+theorem Example.strengthFactor_applied :
+    ∃ m, ∀ y ∈ Ioo (1 : ℝ) 2, Real.log y + 1 = Real.log y + m := by
   have pos : ∀ y ∈ Ioo (1 : ℝ) 2, 0 < y := fun y hy => by linarith [hy.1]
   have hX : ContinuousOn Real.log (Ioo 1 2) :=
     Real.continuousOn_log.mono fun y hy => (pos y hy).ne'
@@ -159,25 +160,28 @@ theorem Example.strengthFactor_applied : ∃ m, ∀ y ∈ Ioo (1 : ℝ) 2, Real.
 
 /-- The same two heats at the stress whose logarithm is 2: the exponent of the stronger heat is
 smaller. -/
-theorem Example.strongerNotLarger_applied : deriv (fun x => Real.exp (x - 1)) 2 ≤ deriv Real.exp 2 :=
+theorem Example.strongerNotLarger_applied :
+    deriv (fun x => Real.exp (x - 1)) 2 ≤ deriv Real.exp 2 :=
   strongerNotLarger (a := 1) (b := 3) zero_le_one (fun _ _ => rfl)
     (by simpa using Real.exp_monotone.monotoneOn _) ⟨by norm_num, by norm_num⟩
 
 /-- The same heat with a factor on time of `e`: equal exponents at equal stress. -/
-theorem Example.timeFactor_applied : ∀ x ∈ Ioo (1 : ℝ) 2, deriv (fun x => Real.exp x + 1) x = deriv Real.exp x :=
+theorem Example.timeFactor_applied :
+    ∀ x ∈ Ioo (1 : ℝ) 2, deriv (fun x => Real.exp x + 1) x = deriv Real.exp x :=
   (timeFactor Real.differentiable_exp.differentiableOn
     (Real.differentiable_exp.add_const 1).differentiableOn).2 ⟨1, fun _ _ => rfl⟩
 
 /-- Two power laws with exponents 4 and 8: the logarithm of the stress ratio changes by 1/8 for a
 change of 1 in the logarithm of the rate. -/
-theorem Example.strengthRatio_applied : HasDerivAt (fun y : ℝ => y / 8 - y / 4) ((8 : ℝ)⁻¹ - 4⁻¹) 1 :=
+theorem Example.strengthRatio_applied : HasDerivAt (fun y : ℝ => y / 8 - y / 4)
+    ((8 : ℝ)⁻¹ - 4⁻¹) 1 :=
   strengthRatio (f := fun x => 4 * x) (g := fun x => 8 * x) (a := 0) (b := 2) ⟨one_pos, one_lt_two⟩
     (by fun_prop) (by fun_prop) (fun y _ => by ring) (fun y _ => by ring)
     (by simpa using (hasDerivAt_id (1 / 4 : ℝ)).const_mul 4)
     (by simpa using (hasDerivAt_id (1 / 8 : ℝ)).const_mul 8) (by norm_num) (by norm_num)
 
 /-- A power law with exponent 5 between the logarithms of the stress 0 and 3, and a weaker heat with
-`m = -1`, meet all conditions of Theorem 3. -/
+`m = -1`, meet all conditions of `bothOnlyIfConstant`. -/
 theorem Example.bothOnlyIfConstant_applied : ∀ x ∈ Icc (0 : ℝ) 3, (fun _ : ℝ => (5 : ℝ)) x = 5 :=
   bothOnlyIfConstant (n := fun _ => (5 : ℝ)) (m := -1) (by norm_num) (by norm_num) monotoneOn_const
     fun _ _ _ => rfl

@@ -22,7 +22,7 @@ function copyAssets(model) {
   const css = fs.readFileSync(path.join(katex, "katex.min.css"), "utf8");
   fs.writeFileSync(path.join(SITE, "katex/katex.min.css"), css.replace(/,url\(fonts\/[^)]*\.(woff|ttf)\) format\("[a-z]+"\)/g, ""));
   for (const f of fs.readdirSync(path.join(katex, "fonts"))) if (f.endsWith(".woff2")) fs.copyFileSync(path.join(katex, "fonts", f), path.join(SITE, "katex/fonts", f));
-  for (const f of ["style.css", "book.js"]) fs.copyFileSync(path.join(HERE, "lib", f), path.join(SITE, f));
+  for (const f of ["style.css", "book.js", "solve.js"]) fs.copyFileSync(path.join(HERE, "lib", f), path.join(SITE, f));
   return model.list("graphs", ".js").flatMap((f) => attempt(`graphs/${f}`, () => fs.writeFileSync(path.join(SITE, "graphs", f), model.graphText(f))));
 }
 

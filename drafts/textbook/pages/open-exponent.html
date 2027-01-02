@@ -1,60 +1,59 @@
 <!-- known: d i j -->
+<symbols page>
+$\sigma_0$ | stress before the change of the stress | MPa
+$\sigma_{\mathrm{th}}$ | threshold stress below which creep stops, in law (a) | MPa
+</symbols>
 <status kind="open"></status>
 <p class="lead">Why does the creep rate of Grade 91 steel change with about the tenth to twelfth power of the stress while the microstructure does not change?</p>
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> Without a strength and a length of the material, steady creep by parallel dislocations has the exponent $m+2$, which is 3 for $m=1$, under the conditions of [[scaling-law]]. A higher exponent needs a quantity of the material that enters the rate.</li>
-<li><b>Measured.</b> One T91 tube has $n_{\mathrm i}=12.4\pm1.0$ at 665 °C and $10.8\pm0.8$ at 700 °C with the mean over all strains, and 9.4 to 16.0 with other choices of the strains ([[rapid-changes]]). For a P92 pipe at 650 °C, relaxation gives about 10 if the microstructure has one state variable ([[relaxation-data]]).</li>
-<li><b>Measured.</b> Between the six specimens of the T91 tube no dependence of $n_{\mathrm i}$ on the stress was found: $\dd\ln n_{\mathrm i}/\dd\ln\sigma = 0.07\pm0.20$. This does not decide the question, because the specimens had different microstructures.</li></ul>
-<symbols>
-$n_{\mathrm i}$ | stress exponent at constant microstructure | none
-$m$ | power of the stress in the velocity of a dislocation | none
-sigma
-</symbols>
+<li><b>Proved.</b> Without a strength and a length of the material, steady creep by parallel dislocations has the exponent $\velocitypower+2$, which is 3 for $\velocitypower=1$, under the conditions of [[scaling-law]]. A higher exponent needs a quantity of the material that enters the rate.</li>
+<li><b>Measured.</b> One T91 tube has $\rapidexponent=12.4\pm1.0$ at 665 °C and $10.8\pm0.8$ at 700 °C with the mean over all strains, and 9.4 to 16.0 with other choices of the strains ([[rapid-changes]]). For a P92 pipe at 650 °C, relaxation gives about 10 if the microstructure has one state variable ([[relaxation-data]]).</li>
+<li><b>Measured.</b> Between the six specimens of the T91 tube no dependence of $\rapidexponent$ on the stress was found: $\dd\ln \rapidexponent/\dd\ln\sigma = 0.07\pm0.20$. This does not decide the question, because the specimens had different microstructures.</li></ul>
+<symbols></symbols>
 <h2>Not known</h2>
 <p>The quantity itself. Three laws give the same exponent at one stress:</p>
-<eq id="e1">\begin{aligned}\text{(a)}&\quad \rate = A_1\,(\sigma-\sigma_{\mathrm{th}})^k\\ \text{(b)}&\quad \rate = A_2\,\sigma^{k+\beta}\\ \text{(c)}&\quad \rate = A_3\,\sigma^k\,e^{c\,\sigma}\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\text{(a)}&\quad \rate = A_1\,(\sigma-\sigma_{\mathrm{th}})^\baseexponent\\ \text{(b)}&\quad \rate = A_2\,\sigma^{\baseexponent+\spread}\\ \text{(c)}&\quad \rate = A_3\,\sigma^\baseexponent\,\euler^{c\,\sigma}\end{aligned}</eq>
 <symbols>
-rate
 $A_1,\ A_2,\ A_3$ | constants at one temperature and microstructure | depends on the exponent
-$\sigma_{\mathrm{th}}$ | threshold stress below which creep stops, in law (a) | MPa
-$k$ | exponent of the law without obstacles, for example 3 | none
-$\beta$ | exponent of the distribution of strengths: the share of regions with a strength between $s$ and $s+\dd s$ is proportional to $s^{\beta-1}$ | none
+baseexponent | For example 3
 $c$ | constant of thermally activated bypass of obstacles of one strength | 1/MPa
-$e$ | base of the natural logarithm | none
 </symbols>
 <p>Law (b) results from a wide distribution of local strengths ([[forms-of-law]]). The laws differ in the change of the exponent with stress:</p>
-<eq id="e2">\frac{\dd n_{\mathrm i}}{\dd\ln\sigma} = \begin{cases}-\,n_{\mathrm i}\,(n_{\mathrm i}-k)/k & \text{(a)}\\ 0 & \text{(b)}\\ n_{\mathrm i}-k & \text{(c)}\end{cases}</eq>
+<eq id="e2">\frac{\dd \rapidexponent}{\dd\ln\sigma} = \begin{cases}-\,\rapidexponent\,(\rapidexponent-\baseexponent)/\baseexponent & \text{(a)}\\ 0 & \text{(b)}\\ \rapidexponent-\baseexponent & \text{(c)}\end{cases}</eq>
 <status kind="proved" by="StressExponent.threshold StressExponent.spread OpenNotes.bypass">Proved: equation [[:e2]], for the three laws, in law (a) at $\sigma>\sigma_{\mathrm{th}}$</status>
 <lean name="StressExponent.threshold"></lean>
 <lean name="StressExponent.spread"></lean>
 <lean name="OpenNotes.bypass"></lean>
 <figure data-figure="constant-state"></figure>
+<symbols>
+$\rate_0$ | creep rate just before the change of the stress | 1/h
+</symbols>
 <h2>Significance</h2>
-<p>This exponent governs every rapid change: stress relaxation, load changes, and the material that approaches a crack tip. Its origin decides how it extrapolates to low stress. In law (a) creep stops at the threshold stress. In law (c) the exponent falls to $k$.</p>
+<p>This exponent governs every rapid change: stress relaxation, load changes, and the material that approaches a crack tip. Its origin decides how it extrapolates to low stress. In law (a) creep stops at the threshold stress. In law (c) the exponent falls to $\baseexponent$.</p>
+<figure data-figure="exponent-origins"></figure>
+<symbols></symbols>
 <h2>Investigation and decision</h2>
 <p><b>Proposal.</b> Load specimens of one tube at one stress $\sigma_0$ and one temperature up to the same creep strain. Then reduce the stress to $0.9\,\sigma_0$, $0.8\,\sigma_0$ or $0.7\,\sigma_0$, with one reduction for each specimen. The creep rate directly after the reduction belongs to one microstructure.</p>
-<p>One reduction is not enough, because $n_{\mathrm i}$ before the change is not known exactly. An error of 0.8 in $n_{\mathrm i}$ changes the calculated rate at $0.8\,\sigma_0$ by a factor of 1.20. This is as much as the difference between laws (b) and (c). Therefore $n_{\mathrm i}$ and the law are fitted together to all reductions. Let the rate at $0.8\,\sigma_0$ be $0.8^{11}$ times that before the change, as for a constant exponent of 11, and let $k=3$. The laws fitted to this value differ at $0.7\,\sigma_0$:</p>
+<p>One reduction is not enough, because $\rapidexponent$ before the change is not known exactly. An error of 0.8 in $\rapidexponent$ changes the calculated rate at $0.8\,\sigma_0$ by a factor of 1.20. This is as much as the difference between laws (b) and (c). Therefore $\rapidexponent$ and the law are fitted together to all reductions. Let the rate at $0.8\,\sigma_0$ be $0.8^{11}$ times that before the change, as for a constant exponent of 11, and let $\baseexponent=3$. The laws fitted to this value differ at $0.7\,\sigma_0$:</p>
 <div class="scroll"><table><thead><tr><th>Law</th><th class="n">Rate at $0.7\,\sigma_0$, relative to law (b)</th></tr></thead><tbody>
 <tr><td>(a) threshold stress</td><td class="n">0.21 to 0.22</td></tr>
 <tr><td>(b) constant exponent</td><td class="n">1</td></tr>
 <tr><td>(c) bypass of one strength</td><td class="n">1.19 to 1.20</td></tr></tbody></table></div>
-<status kind="proved" by="OpenNotes.exponentError OpenNotes.thresholdPair OpenNotes.thresholdNumber OpenNotes.thresholdFour OpenNotes.bypassPair">Proved: the factor 1.20 and the table, for $k=3$ and the exponent 11</status>
+<status kind="proved" by="OpenNotes.exponentError OpenNotes.thresholdPair OpenNotes.thresholdNumber OpenNotes.thresholdFour OpenNotes.bypassPair">Proved: the factor 1.20 and the table, for $\baseexponent=3$ and the exponent 11</status>
 <lean name="OpenNotes.exponentError"></lean>
 <lean name="OpenNotes.thresholdPair"></lean>
 <lean name="OpenNotes.thresholdNumber"></lean>
 <lean name="OpenNotes.thresholdFour"></lean>
 <lean name="OpenNotes.bypassPair"></lean>
-<symbols>
-$\sigma_0$ | stress before the reduction | MPa
-</symbols>
+<symbols></symbols>
 <ul>
-<li><b>Threshold stress</b> if the rate at $0.7\,\sigma_0$ is far below the value of a constant exponent. The factor depends on $k$: it is about 0.2 for $k=3$ and about 0.5 for $k=4$, in both cases with the rate $0.8^{11}$ at $0.8\,\sigma_0$.</li>
+<li><b>Threshold stress</b> if the rate at $0.7\,\sigma_0$ is far below the value of a constant exponent. The factor depends on $\baseexponent$: it is about 0.2 for $\baseexponent=3$ and about 0.5 for $\baseexponent=4$, in both cases with the rate $0.8^{11}$ at $0.8\,\sigma_0$.</li>
 <li><b>Constant exponent</b> or <b>bypass of one strength</b> if it is near 1 or 1.2. The two can be separated only if the ratios of the rates are known to better than 10 %. This needs several specimens for each reduction.</li>
 <li><b>Origin.</b> A constant exponent shows a power law in this range of stress. It does not show where the power comes from. A wide distribution of strengths is one origin.</li></ul>
 <p>After a reduction the specimen can contract for some time by the return of bowed dislocations. In a fine-grained copper alloy [[@blum-2019()]] found this for reductions of more than about 25 %, so that the reduction to $0.7\,\sigma_0$ may be affected. The method has to separate this strain, for example by the rate at the end of the contraction and by a second reduction. A repetition at a second temperature gives the activation energy at constant microstructure, which [[open-particles]] needs.</p>
-<p><b>Theory.</b> If law (b) is found, the open task is a derivation of $\beta\approx8$ from the arrangement of particles, subgrain boundaries and solutes. No such derivation was found.</p>
+<p><b>Theory.</b> If law (b) is found, the open task is a derivation of $\spread\approx8$ from the arrangement of particles, subgrain boundaries and solutes. No such derivation was found.</p>
 <h2>Literature</h2>
 <p>Tests with changes of the stress at constant structure are established for metals ([[@sherby-1977]], [[@milicka-1993]], [[@milicka-1997]]), also for a very fine-grained copper alloy with an exponent of 17 for the part of the creep rate without recovery, against 6 in steady state ([[@blum-2019]]). [[@zhao-2018()]] obtained exponents of 6.1 and 11.5 for Grade 91 steel from detachment from particles and a back stress, with a detachment parameter and a coefficient taken from the literature. A test that separates the three laws in a 9 % Cr steel by large reductions from one state was not found.</p>
 

@@ -1,45 +1,46 @@
 <!-- known: d h -->
-<p class="lead">The regression gives a strength and an exponent for each heat of 2.25Cr, 9Cr and 12Cr steels and of Type 304, and relates both to composition and heat treatment. Under the assumptions of the regression, neither one factor on strength nor one factor on time describes the differences between the heats. In the 2.25Cr, 9Cr and 12Cr steels both together do not either. For 9Cr and 12Cr steels and Type 304, composition predicts most of the differences in strength, if other heats of the same grade are in the regression.</p>
+<p class="lead">The regression gives a strength and an exponent for each heat of 2.25Cr, 9Cr and 12Cr steels and of Type 304, and relates both to composition and heat treatment. Under the assumptions of the regression, neither one factor on strength nor one factor on time describes the differences between the heats. In the 2.25Cr, 9Cr and 12Cr steels both together do not either. For the 9Cr steels this depends on the correlation between the constants of a heat. For 9Cr and 12Cr steels and Type 304, composition and heat treatment predict most of the differences in strength, if other heats of the same grade are in the regression.</p>
 <status kind="data"></status>
 
 <h2>Measured exponents</h2>
 <figure data-figure="exponents-of-heats"></figure>
-<symbols>
-n
-sigma
-tr
-minrate
-</symbols>
+<symbols></symbols>
 <p>Within each of the four groups the exponent varies strongly between tests. A cubic polynomial of stress and temperature accounts for most of the variance of $\ln n$, and so does one of life (or creep rate) and temperature:</p>
 <datatable file="heats-tables" name="exponents"></datatable>
 <p class="note">Exponent of the regression at the tests of each group. The heats were tested at different stresses, so that the shares can contain a part that is due to the heats.</p>
 
 <h2>Differences between heats</h2>
 <symbols>
-$S_h$ | strength of heat $h$: stress at which it has a given life, divided by the stress at which the average heat of the group has the same life, at the reference temperature of the group | none
-$d_h$ | relative difference of the exponent of heat $h$ from that of the average heat. $d_h = 0.1$: higher by 10 % | none
-$h$ | index of the heat | none
+heatstrength | $\heatstrength_h$ is that of heat $h$ at the reference temperature of the group
 </symbols>
 <datatable file="heats-tables" name="differences"></datatable>
 <p class="note">Standard deviation between heats, without the error of the estimates. For Type 304 creep rates at 593 °C replace the lives. The strength is that at the life which the average heat has at the reference stress.</p>
 
 <h2>Factor on strength and factor on time</h2>
-<p>Heats that differ only by a factor on strength have equal exponents at equal life. Heats that differ only by a factor on time have equal exponents at equal stress ([[two-heats]]). Two tests examine these descriptions and both factors together. [[^regression]] states their conditions.</p>
+<p>Heats that differ only by a factor on strength have equal exponents at equal life. Heats that differ only by a factor on time have equal exponents at equal stress ([[two-heats]]). Two tests examine these descriptions and both factors together. Their assumptions stand in <a href="regression.html#assumptions">the table of [[regression]]</a>. The planned polynomial is the common curve of [[regression]]. The table of the exact test with other curves names the polynomials with fewer and with more terms.</p>
 <datatable file="heats-tables" name="tests"></datatable>
+<symbols></symbols>
 <p class="note">Level 1 % for each test by itself. Power: fraction of simulated groups in which the test rejects the description if the exponents of the heats differ with a standard deviation of 30 %. Each heat has an activation energy of its own where tests at several temperatures share a curve.</p>
 <ul>
 <li><strong>2.25Cr steels.</strong> Each factor alone is rejected by both tests. One factor on strength is rejected also if it can have another value at each temperature. Both factors together, with one value for all temperatures, are rejected by both tests.</li>
-<li><strong>12Cr steels.</strong> The same holds with one value of each factor for all temperatures. With the exact test, the rejection of both factors together depends on the number of terms of the polynomial. A factor on strength with a value for each temperature is not rejected, and the power of this test is low.</li>
-<li><strong>9Cr steels.</strong> The likelihood ratio rejects each factor and both together. This rests on the assumptions of the likelihood ratio. The exact test rejects one factor on strength with the planned polynomial, but not with more terms or with a t distribution of the scatter. It does not reject one factor on time.</li>
+<li><strong>12Cr steels.</strong> The same holds with one value of each factor for all temperatures. With the exact test, the rejection of both factors together depends on the number of terms of the polynomial. A factor on strength with a value for each temperature is not rejected with the planned polynomial, and the power of this test is low. A factor on time with a value for each temperature is rejected with the planned polynomial and normally distributed scatter, but not with more terms or with a t distribution of the scatter.</li>
+<li><strong>9Cr steels.</strong> The likelihood ratio rejects each factor and both together. This rests on the assumptions of the likelihood ratio. With independent constants of a heat, as planned, both factors together are not rejected ([[regression]]). The exact test rejects one factor on strength with the planned polynomial, but not with more terms or with a t distribution of the scatter. It does not reject one factor on time, except with fewer terms.</li>
 <li><strong>Type 304.</strong> The likelihood ratio rejects each factor. It rejects both together with the planned polynomial, and not with one degree more. The exact test rejects none of them. The power of the tests that do not reject is low for differences of the size found.</li>
 </ul>
+<details class="more"><summary>Exact test with other curves and other scatter</summary>
+<datatable file="heats-tables" name="forms"></datatable>
+<p class="note">p values. A description is rejected if the value is at most 0.01. With one value for all temperatures, the polynomial with fewer terms is of the third degree and linear in the temperature variable of [[regression]]. That with more terms has all products of a power of the reduced stress up to the fourth and a power of the temperature variable up to the second. Where only tests at one temperature share a curve, its highest power is changed by one. The last two columns change the distribution of the simulated scatter: a t distribution with 4 degrees of freedom, and a standard deviation that increases towards low stress.</p></details>
+<p>Two groups of minimum creep rates with fewer heats were evaluated with the likelihood ratio as well:</p>
+<datatable file="heats-tables" name="smaller"></datatable>
+<p class="note">Level and power as in the table above. Each heat has an activation energy of its own.</p>
+<p>In neither group is one factor on strength rejected. For 2.25Cr-1Mo steel one factor on time is not rejected either, and a single factor can be sufficient. No conclusion is drawn from the rejection of both factors for modified 9Cr-1Mo steel, because it depends on the variant of the evaluation.</p>
 <p>If the assumptions of the likelihood ratio are met, at least one further quantity besides a factor on strength, a factor on time and the activation energy differs between the heats of 2.25Cr, 9Cr and 12Cr steels. The data do not show which. A strength ratio that depends on temperature is one of the possibilities.</p>
 
 <h2>Prediction from composition</h2>
 <figure data-figure="left-out"></figure>
 <symbols>
-$S_h$ | strength of heat $h$ relative to the average heat of the group, at the reference temperature | none
-$d_h$ | relative difference of the exponent of heat $h$ from the average heat, at equal stress or at equal life | none
+heatexponent | $\heatexponent_h$ is that of heat $h$, at equal stress or at equal life
+heatstrength | $\heatstrength_h$ is that of heat $h$ at the reference temperature of the group
 </symbols>
 <p>The predicted fraction is one minus the ratio of two sums of squares, those of the errors of prediction and those of the departures from the mean of the other compositions:</p>
 <datatable file="heats-tables" name="predicted"></datatable>
@@ -47,15 +48,12 @@ $d_h$ | relative difference of the exponent of heat $h$ from the average heat, a
 <p>The 9Cr and 12Cr groups consist of several grades. The mean strength of the other compositions of the same grade predicts nearly as much as the composition itself. If a whole grade is left out, the prediction is poorer. For the 2.25Cr steels no predictive value was found.</p>
 
 <h2>Single parameters</h2>
-<p>A single parameter is tested within the grades, by the permutation described in [[regression]]. An association is called established if it is found at the level of 0.05/15 in every planned variant, and if it also reduces the error of prediction.</p>
+<p>A single parameter is tested within the grades, by the permutation described in [[regression]]. A parameter is examined if at least half of its standard deviation lies within the grades. An association is called established if it is found at the level of 0.05/15 in every planned variant that can be evaluated, and if it also reduces the error of prediction by at least 5 %. For Type 304 there are two such variants: the planned degree of the common curve and one degree more.</p>
 <datatable file="heats-tables" name="associated"></datatable>
 <p class="note">All established associations. The last column is the largest p value of the variants.</p>
 <figure data-figure="associations"></figure>
 <symbols>
-$S$ | strength of a heat relative to the average heat of the group | none
-n
-$\mathrm{Mo}+\mathrm{W}/2$ | molybdenum content plus half of the tungsten content | % by mass
-$t$ | t value: slope of the regression on the parameter divided by its standard error | none
+heatstrength
 </symbols>
 <p>The nitrogen bound by V and Nb is the smaller of N/14.0 and V/50.9 + Nb/92.9, with the contents in % by mass. The tempering parameter is the product of the tempering temperature in K and 20 plus the decimal logarithm of the tempering time in hours.</p>
 <ul>

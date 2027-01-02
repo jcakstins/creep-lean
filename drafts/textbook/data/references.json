@@ -1351,5 +1351,989 @@
   "volume": "149",
   "pages": "19–28",
   "doi": "10.1016/j.actamat.2018.02.001"
+ },
+ {
+  "key": "boyle-1983",
+  "authors": [
+   "J. T. Boyle",
+   "J. Spence"
+  ],
+  "year": 1983,
+  "title": "Stress Analysis for Creep",
+  "publisher": "Butterworths"
+ },
+ {
+  "key": "hyde-1996",
+  "authors": [
+   "T. H. Hyde",
+   "K. Yehia",
+   "W. Sun"
+  ],
+  "year": 1996,
+  "title": "Observations on the creep of two-material structures",
+  "journal": "The Journal of Strain Analysis for Engineering Design",
+  "volume": "31",
+  "pages": "441–461",
+  "doi": "10.1243/03093247V316441"
+ },
+ {
+  "key": "eaton-mckay-2022",
+  "authors": [
+   "J. Eaton-Mckay",
+   "K. Yan",
+   "M. D. Callaghan",
+   "E. Jimenez-Melero"
+  ],
+  "year": 2022,
+  "title": "Creep performance of carburized 316H stainless steel at 550 °C",
+  "journal": "Journal of Nuclear Materials",
+  "volume": "558",
+  "pages": "153329",
+  "doi": "10.1016/j.jnucmat.2021.153329"
+ },
+ {
+  "key": "ainsworth-2006",
+  "authors": [
+   "R. A. Ainsworth"
+  ],
+  "year": 2006,
+  "title": "R5 procedures for assessing structural integrity of components under creep and creep–fatigue conditions",
+  "journal": "International Materials Reviews",
+  "volume": "51",
+  "pages": "107–126",
+  "doi": "10.1179/174328006X79463"
+ },
+ {
+  "key": "spindler-2006",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2006,
+  "title": "An improved method to calculate the creep-fatigue endurance of Type 316H stainless steel",
+  "journal": "Materials for Advanced Power Engineering 2006: Proceedings of the 8th Liège Conference, Part III",
+  "volume": "53",
+  "pages": "1673–1682",
+  "publisher": "Forschungszentrum Jülich",
+  "url": "https://www.osti.gov/etdeweb/biblio/20910531"
+ },
+ {
+  "key": "mehmanparast-2013",
+  "authors": [
+   "A. Mehmanparast",
+   "C. M. Davies",
+   "D. W. Dean",
+   "K. M. Nikbin"
+  ],
+  "year": 2013,
+  "title": "The Influence of Inelastic Damage on Tensile Deformation and Creep Crack Growth Behaviour of Type 316H Stainless Steel",
+  "journal": "Proceedings of the ASME 2013 Pressure Vessels and Piping Conference"
+ },
+ {
+  "key": "hales-1994",
+  "authors": [
+   "R. Hales"
+  ],
+  "year": 1994,
+  "title": "The role of cavity growth mechanisms in determining creep-rupture under multiaxial stresses",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "17",
+  "pages": "579–591"
+ },
+ {
+  "key": "he-2016",
+  "authors": [
+   "J. He",
+   "R. Sandström"
+  ],
+  "year": 2016,
+  "title": "Formation of creep cavities in austenitic stainless steels",
+  "journal": "Journal of Materials Science",
+  "volume": "51",
+  "pages": "6674–6685",
+  "doi": "10.1007/s10853-016-9954-z"
+ },
+ {
+  "key": "nikbin-2017",
+  "authors": [
+   "K. Nikbin"
+  ],
+  "year": 2017,
+  "title": "A unified multiscale ductility exhaustion based approach to predict uniaxial, multiaxial creep rupture and crack growth",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "179",
+  "pages": "240–259",
+  "doi": "10.1016/j.engfracmech.2017.04.046"
+ },
+ {
+  "key": "hughes-2019",
+  "authors": [
+   "D. G. J. Hughes",
+   "M. Chevalier",
+   "D. W. Dean"
+  ],
+  "year": 2019,
+  "title": "Recent developments in the R5 procedures for assessing the high temperature response of structures",
+  "journal": "Proceedings of the ASME 2019 Pressure Vessels & Piping Conference"
+ },
+ {
+  "key": "bazant-1979",
+  "authors": [
+   "Z. P. Bažant"
+  ],
+  "year": 1979,
+  "title": "Thermodynamics of Solidifying or Melting Viscoelastic Material",
+  "journal": "Journal of the Engineering Mechanics Division",
+  "volume": "105",
+  "number": "6",
+  "pages": "933–952",
+  "doi": "10.1061/JMCEA3.0002555"
+ },
+ {
+  "key": "bradford-2015c",
+  "authors": [
+   "R. A. W. Bradford"
+  ],
+  "year": 2015,
+  "title": "Tutorial notes for the course T73S04 on R5 Volume 2/3, Sessions 32 to 34",
+  "url": "http://rickbradford.co.uk/T73S04TutorialNotes32.pdf"
+ },
+ {
+  "key": "energy-2024",
+  "authors": [
+   "EDF Energy"
+  ],
+  "year": 2024,
+  "title": "R5 and R6 Newsletter, Number 56",
+  "url": "https://fesi.org.uk/wp-content/uploads/2025/01/R5-R6_Newsletter56_Issue2.pdf"
+ },
+ {
+  "key": "wen-2016",
+  "authors": [
+   "J.-F. Wen",
+   "S.-T. Tu",
+   "F.-Z. Xuan",
+   "X.-W. Zhang",
+   "X.-L. Gao"
+  ],
+  "year": 2016,
+  "title": "Effects of stress level and stress state on creep ductility: evaluation of different models",
+  "journal": "Journal of Materials Science & Technology",
+  "doi": "10.1016/j.jmst.2016.02.014",
+  "note": "Read in the article in press"
+ },
+ {
+  "key": "eaton-mckay-2021",
+  "authors": [
+   "J. Eaton-Mckay",
+   "K. Yan",
+   "X. Zhong",
+   "M. D. Callaghan",
+   "E. Jimenez-Melero"
+  ],
+  "year": 2021,
+  "title": "Oxidation and carburization behaviour of two type 316H stainless steel casts in simulated AGR gas environment at 550 and 600 °C",
+  "journal": "Journal of Nuclear Materials",
+  "volume": "552",
+  "pages": "152999",
+  "doi": "10.1016/j.jnucmat.2021.152999"
+ },
+ {
+  "key": "rafferty-2023",
+  "authors": [
+   "J. P. Rafferty",
+   "S. Palko",
+   "M. Chevalier",
+   "E. Jimenez-Melero",
+   "F. Scenini"
+  ],
+  "year": 2023,
+  "title": "Understanding the effect of stress on carburisation of Type 316H stainless steel in a simulated AGR gas coolant",
+  "journal": "Canadian Nuclear Society Proceedings",
+  "volume": "21",
+  "doi": "10.83144/pcns.v21i1.7556"
+ },
+ {
+  "key": "nasser-2016",
+  "authors": [
+   "M. Nasser",
+   "C. M. Davies",
+   "K. Nikbin"
+  ],
+  "year": 2016,
+  "title": "The Influence of AGR Gas Carburisation on the Creep and Fracture Properties of Type 316H Stainless Steel",
+  "journal": "Proceedings of the ASME 2016 Pressure Vessels and Piping Conference, Volume 5",
+  "doi": "10.1115/PVP2016-63076"
+ },
+ {
+  "key": "spindler-2004",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2004,
+  "title": "The multiaxial creep ductility of austenitic stainless steels",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "27",
+  "pages": "273–281",
+  "doi": "10.1111/j.1460-2695.2004.00732.x"
+ },
+ {
+  "key": "spindler-2007",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2007,
+  "title": "An improved method for calculation of creep damage during creep–fatigue cycling",
+  "journal": "Materials Science and Technology",
+  "volume": "23",
+  "pages": "1461–1470",
+  "doi": "10.1179/174328407X243924"
+ },
+ {
+  "key": "robinson-1955",
+  "authors": [
+   "E. L. Robinson"
+  ],
+  "year": 1955,
+  "title": "Steam-Piping Design to Minimize Creep Concentrations",
+  "journal": "Transactions of the American Society of Mechanical Engineers",
+  "volume": "77",
+  "pages": "1147–1158",
+  "doi": "10.1115/1.4014623"
+ },
+ {
+  "key": "boyle-1987",
+  "authors": [
+   "J. T. Boyle",
+   "K. Nakamura"
+  ],
+  "year": 1987,
+  "title": "The assessment of elastic follow-up in high temperature piping systems—Overall survey and theoretical aspects",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "29",
+  "pages": "167–194",
+  "doi": "10.1016/0308-0161(87)90049-4"
+ },
+ {
+  "key": "quintero-2016",
+  "authors": [
+   "H. Quintero",
+   "A. Mehmanparast"
+  ],
+  "year": 2016,
+  "title": "Prediction of creep crack initiation behaviour in 316H stainless steel using stress dependent creep ductility",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "97–98",
+  "pages": "101–115"
+ },
+ {
+  "key": "wang-2016",
+  "authors": [
+   "Y. Q. Wang",
+   "M. W. Spindler",
+   "C. E. Truman",
+   "D. J. Smith"
+  ],
+  "year": 2016,
+  "title": "Critical analysis of the prediction of stress relaxation from forward creep of Type 316H austenitic stainless steel",
+  "journal": "Materials & Design",
+  "volume": "95",
+  "pages": "656–668",
+  "doi": "10.1016/j.matdes.2016.01.118"
+ },
+ {
+  "key": "wang-2018",
+  "authors": [
+   "Y. Q. Wang",
+   "H. E. Coules",
+   "C. E. Truman",
+   "D. J. Smith"
+  ],
+  "year": 2018,
+  "title": "Effect of elastic follow-up and ageing on the creep of an austenitic stainless steel",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "135",
+  "pages": "219–232",
+  "doi": "10.1016/j.ijsolstr.2017.11.022",
+  "note": "Read in the open preprint UKAEA-CCFE-PR(18)9"
+ },
+ {
+  "key": "coules-2020",
+  "authors": [
+   "H. E. Coules",
+   "S. O. Nneji",
+   "J. A. James",
+   "S. Kabra",
+   "J. N. Hu",
+   "Y. Wang"
+  ],
+  "year": 2020,
+  "title": "Full-tensor measurement of multiaxial creep stress relaxation in Type 316H stainless steel",
+  "number": "UKAEA-CCFE-PR(20)132",
+  "publisher": "United Kingdom Atomic Energy Authority",
+  "url": "https://scientific-publications.ukaea.uk/wp-content/uploads/UKAEA-CCFE-PR20132.PDF"
+ },
+ {
+  "key": "walter-1998",
+  "authors": [
+   "W. Walter"
+  ],
+  "year": 1998,
+  "title": "Ordinary Differential Equations",
+  "publisher": "Springer",
+  "doi": "10.1007/978-1-4612-0601-9"
+ },
+ {
+  "key": "bradford-2015a",
+  "authors": [
+   "R. Bradford"
+  ],
+  "year": 2015,
+  "title": "Application of probabilistic assessments to the lifetime management of nuclear boilers in the creep regime",
+  "journal": "Transactions of the 23rd International Conference on Structural Mechanics in Reactor Technology (SMiRT-23), Division II",
+  "url": "http://rickbradford.co.uk/SMiRT-23_Paper.pdf"
+ },
+ {
+  "key": "bradford-2015b",
+  "authors": [
+   "R. A. W. Bradford"
+  ],
+  "year": 2015,
+  "title": "Tutorial Session 31 (T73S04: R5V2/3): Materials Data Requirements",
+  "url": "http://rickbradford.co.uk/T73S04TutorialNotes31.pdf"
+ },
+ {
+  "key": "bradford-2014",
+  "authors": [
+   "R. A. W. Bradford"
+  ],
+  "year": 2014,
+  "title": "Tutorial Session 23: T73S06 (Creep Rupture / R5V6): Creep Mechanisms",
+  "url": "http://rickbradford.co.uk/T73S06TutorialNotes23.pdf"
+ },
+ {
+  "key": "zentuti-2020",
+  "authors": [
+   "N. A. Zentuti",
+   "J. D. Booker",
+   "R. A. W. Bradford",
+   "C. E. Truman"
+  ],
+  "year": 2020,
+  "title": "Probabilistic structural integrity: methodology and case-study in the creep regime",
+  "journal": "Materials at High Temperatures",
+  "volume": "37",
+  "pages": "101–113",
+  "doi": "10.1080/09603409.2019.1709731"
+ },
+ {
+  "key": "chavoshi-2021",
+  "authors": [
+   "S. Zare Chavoshi",
+   "R. Bradford",
+   "J. Booker"
+  ],
+  "year": 2021,
+  "title": "A validated approach for probabilistic structural integrity design code implementation",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "257",
+  "pages": "108028",
+  "doi": "10.1016/j.engfracmech.2021.108028"
+ },
+ {
+  "key": "martin-1966",
+  "authors": [
+   "J. B. Martin"
+  ],
+  "year": 1966,
+  "title": "A note on the determination of an upper bound on displacement rates for steady creep problems",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "33",
+  "pages": "216–217",
+  "doi": "10.1115/1.3624992"
+ },
+ {
+  "key": "leckie-1967",
+  "authors": [
+   "F. A. Leckie",
+   "J. B. Martin"
+  ],
+  "year": 1967,
+  "title": "Deformation bounds for bodies in a state of creep",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "34",
+  "pages": "411–417",
+  "note": "Not read for this work"
+ },
+ {
+  "key": "leckie-1970",
+  "authors": [
+   "F. A. Leckie",
+   "A. R. S. Ponter"
+  ],
+  "year": 1970,
+  "title": "Deformation bounds for bodies which creep in the plastic range",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "37",
+  "pages": "426–430",
+  "doi": "10.1115/1.3408523"
+ },
+ {
+  "key": "ponter-1974",
+  "authors": [
+   "A. R. S. Ponter"
+  ],
+  "year": 1974,
+  "title": "General bounding theorems for the quasi-static deformation of a body of inelastic material, with applications to metallic creep",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "41",
+  "pages": "947–952",
+  "note": "Not read for this work"
+ },
+ {
+  "key": "boyle-2013",
+  "authors": [
+   "J. T. Boyle"
+  ],
+  "year": 2013,
+  "title": "The role of uncertainty in creep mechanics",
+  "url": "https://strathprints.strath.ac.uk/47995/"
+ },
+ {
+  "key": "flor-1969",
+  "authors": [
+   "P. Flor"
+  ],
+  "year": 1969,
+  "title": "On groups of non-negative matrices",
+  "journal": "Compositio Mathematica",
+  "volume": "21",
+  "pages": "376–382",
+  "url": "https://www.numdam.org/item/CM_1969__21_4_376_0/"
+ },
+ {
+  "key": "edelstein-1980",
+  "authors": [
+   "W. S. Edelstein",
+   "P. G. Reichel"
+  ],
+  "year": 1980,
+  "title": "On bounds and approximate solutions for a class of transient creep problems",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "16",
+  "pages": "107–118",
+  "doi": "10.1016/0020-7683(80)90028-1"
+ },
+ {
+  "key": "reichel-1980",
+  "authors": [
+   "P. G. Reichel",
+   "W. S. Edelstein"
+  ],
+  "year": 1980,
+  "title": "On refined creep bounds and brittle damage estimates for pressure vessels",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "16",
+  "pages": "41–59",
+  "doi": "10.1016/0020-7683(80)90094-3"
+ },
+ {
+  "key": "ladeveze-2006",
+  "authors": [
+   "P. Ladevèze"
+  ],
+  "year": 2006,
+  "title": "Upper error bounds on calculated outputs of interest for linear and nonlinear structural problems",
+  "journal": "Comptes Rendus Mécanique",
+  "volume": "334",
+  "pages": "399–407",
+  "doi": "10.1016/j.crme.2006.04.004"
+ },
+ {
+  "key": "hill-1948",
+  "authors": [
+   "R. Hill"
+  ],
+  "year": 1948,
+  "title": "A variational principle of maximum plastic work in classical plasticity",
+  "journal": "Quarterly Journal of Mechanics and Applied Mathematics",
+  "volume": "1",
+  "pages": "18–28",
+  "doi": "10.1093/qjmam/1.1.18"
+ },
+ {
+  "key": "ponter-1972",
+  "authors": [
+   "A. R. S. Ponter"
+  ],
+  "year": 1972,
+  "title": "Deformation, displacement, and work bounds for structures in a state of creep and subject to variable loading",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "39",
+  "pages": "953–958",
+  "doi": "10.1115/1.3422897"
+ },
+ {
+  "key": "halphen-1975",
+  "authors": [
+   "B. Halphen",
+   "Q. S. Nguyen"
+  ],
+  "year": 1975,
+  "title": "Sur les matériaux standard généralisés",
+  "journal": "Journal de Mécanique",
+  "volume": "14",
+  "pages": "39–63"
+ },
+ {
+  "key": "chen-2005",
+  "authors": [
+   "H. Chen",
+   "A. R. S. Ponter"
+  ],
+  "year": 2005,
+  "title": "Integrity assessment of a 3D tubeplate using the linear matching method. Part 2: Creep relaxation and reverse plasticity",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "82",
+  "pages": "95–104",
+  "doi": "10.1016/j.ijpvp.2004.07.016"
+ },
+ {
+  "key": "bree-1967",
+  "authors": [
+   "J. Bree"
+  ],
+  "year": 1967,
+  "title": "Elastic-plastic behaviour of thin tubes subjected to internal pressure and intermittent high-heat fluxes with application to fast-nuclear-reactor fuel elements",
+  "journal": "Journal of Strain Analysis",
+  "volume": "2",
+  "pages": "226–238",
+  "doi": "10.1243/03093247v023226"
+ },
+ {
+  "key": "bazant-1989",
+  "authors": [
+   "Z. P. Bažant",
+   "S. Prasannan"
+  ],
+  "year": 1989,
+  "title": "Solidification Theory for Concrete Creep. I: Formulation",
+  "journal": "Journal of Engineering Mechanics",
+  "volume": "115",
+  "pages": "1691–1703",
+  "doi": "10.1061/(ASCE)0733-9399(1989)115:8(1691)"
+ },
+ {
+  "key": "hossain-2009",
+  "authors": [
+   "M. Hossain",
+   "G. Possart",
+   "P. Steinmann"
+  ],
+  "year": 2009,
+  "title": "A small-strain model to simulate the curing of thermosets",
+  "journal": "Computational Mechanics",
+  "volume": "43",
+  "pages": "769–779",
+  "doi": "10.1007/s00466-008-0344-5"
+ },
+ {
+  "key": "nikbin-1986",
+  "authors": [
+   "K. M. Nikbin",
+   "D. J. Smith",
+   "G. A. Webster"
+  ],
+  "year": 1986,
+  "title": "An engineering approach to the prediction of creep crack growth",
+  "journal": "Journal of Engineering Materials and Technology",
+  "volume": "108",
+  "pages": "186–191",
+  "doi": "10.1115/1.3225859"
+ },
+ {
+  "key": "zhou-2020",
+  "authors": [
+   "H. Zhou",
+   "A. Mehmanparast",
+   "K. Nikbin"
+  ],
+  "year": 2020,
+  "title": "Near-weld creep crack growth behaviour in Type 316H steel ex-service components",
+  "journal": "Materials at High Temperatures",
+  "volume": "37",
+  "pages": "488–498",
+  "doi": "10.1080/09603409.2020.1831143"
+ },
+ {
+  "key": "zerbst-2007",
+  "authors": [
+   "U. Zerbst",
+   "M. Schödel",
+   "S. Webster",
+   "R. A. Ainsworth"
+  ],
+  "year": 2007,
+  "title": "Fitness-for-Service Fracture Assessment of Structures Containing Cracks: A Workbook based on the European SINTAP/FITNET Procedure",
+  "publisher": "Academic Press"
+ },
+ {
+  "key": "tada-2000",
+  "authors": [
+   "H. Tada",
+   "P. C. Paris",
+   "G. R. Irwin"
+  ],
+  "year": 2000,
+  "title": "The Stress Analysis of Cracks Handbook",
+  "publisher": "ASME Press",
+  "doi": "10.1115/1.801535"
+ },
+ {
+  "key": "mehmanparast-2018",
+  "authors": [
+   "A. Mehmanparast",
+   "C. M. Davies"
+  ],
+  "year": 2018,
+  "title": "The influence of inelastic pre-straining on fracture toughness behaviour of Type 316H stainless steel",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "188",
+  "pages": "112–125",
+  "doi": "10.1016/j.engfracmech.2017.08.001"
+ },
+ {
+  "key": "abaqus-2016",
+  "authors": [
+   "Dassault Systèmes"
+  ],
+  "year": 2016,
+  "title": "Abaqus 2016 Analysis User's Guide, Section 22.2.1: Linear elastic behavior",
+  "url": "https://ceae-server.colorado.edu/v2016/books/usb/pt05ch22s02abm02.html"
+ },
+ {
+  "key": "kim-2012",
+  "authors": [
+   "N. H. Kim",
+   "Y. J. Kim",
+   "C. M. Davies",
+   "K. M. Nikbin",
+   "D. W. Dean"
+  ],
+  "year": 2012,
+  "title": "Creep failure simulations for 316H at 550 °C",
+  "journal": "Proceedings of the ASME 2012 Pressure Vessels and Piping Conference, Volume 3",
+  "pages": "325–330",
+  "doi": "10.1115/PVP2012-78133"
+ },
+ {
+  "key": "mcafee-1980",
+  "authors": [
+   "W. J. McAfee",
+   "W. K. Sartory"
+  ],
+  "year": 1980,
+  "title": "Materials heat-to-heat variability study. Part I. Compilation and analysis of data",
+  "number": "ORNL-5604",
+  "publisher": "Oak Ridge National Laboratory",
+  "doi": "10.2172/706232"
+ },
+ {
+  "key": "holt-2012",
+  "authors": [
+   "P. J. Holt",
+   "R. A. W. Bradford"
+  ],
+  "year": 2012,
+  "title": "Application of probabilistic modelling to the lifetime management of nuclear boilers in the creep regime: Part 1",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "95",
+  "pages": "48–55",
+  "doi": "10.1016/j.ijpvp.2012.05.007"
+ },
+ {
+  "key": "bradford-2013",
+  "authors": [
+   "R. A. W. Bradford",
+   "P. J. Holt"
+  ],
+  "year": 2013,
+  "title": "Application of probabilistic modelling to the lifetime management of nuclear boilers in the creep regime: Part 2",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "111–112",
+  "pages": "232–245",
+  "doi": "10.1016/j.ijpvp.2013.08.002"
+ },
+ {
+  "key": "zentuti-2017",
+  "authors": [
+   "N. A. Zentuti",
+   "J. D. Booker",
+   "R. A. W. Bradford",
+   "C. E. Truman"
+  ],
+  "year": 2017,
+  "title": "A review of probabilistic techniques: towards developing a probabilistic lifetime methodology in the creep regime",
+  "journal": "Materials at High Temperatures",
+  "volume": "34",
+  "pages": "333–341",
+  "doi": "10.1080/09603409.2017.1371933"
+ },
+ {
+  "key": "zentuti-2018",
+  "authors": [
+   "N. A. Zentuti",
+   "J. D. Booker",
+   "R. A. W. Bradford",
+   "C. E. Truman"
+  ],
+  "year": 2018,
+  "title": "Correlations between creep parameters and application to probabilistic damage assessments",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "165",
+  "pages": "295–305",
+  "doi": "10.1016/j.ijpvp.2018.07.004"
+ },
+ {
+  "key": "chavoshi-2021a",
+  "authors": [
+   "S. Zare Chavoshi",
+   "J. Booker",
+   "R. Bradford",
+   "M. Martin"
+  ],
+  "year": 2021,
+  "title": "A review of probabilistic structural integrity assessment in the nuclear sector and possible future directions",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "44",
+  "pages": "3227–3257",
+  "doi": "10.1111/ffe.13572"
+ },
+ {
+  "key": "chavoshi-2021b",
+  "authors": [
+   "S. Zare Chavoshi",
+   "R. Bradford",
+   "J. Booker"
+  ],
+  "year": 2021,
+  "title": "A validated approach for probabilistic structural integrity design code implementation",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "257",
+  "pages": "108028",
+  "doi": "10.1016/j.engfracmech.2021.108028"
+ },
+ {
+  "key": "chavoshi-2023",
+  "authors": [
+   "S. Zare Chavoshi",
+   "V. L. Tagarielli"
+  ],
+  "year": 2023,
+  "title": "Data-driven prediction of the probability of creep–fatigue crack initiation in 316H stainless steel",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "46",
+  "pages": "212–227",
+  "doi": "10.1111/ffe.13858"
+ },
+ {
+  "key": "tuck-2021",
+  "authors": [
+   "O. C. G. Tuck",
+   "C. K. Pyke",
+   "N. J. Underwood"
+  ],
+  "year": 2021,
+  "title": "A review of probabilistic creep assessment reporting relating to volume 2/3 of the R5 procedure",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "190",
+  "pages": "104295",
+  "doi": "10.1016/j.ijpvp.2020.104295"
+ },
+ {
+  "key": "nicolas-2021a",
+  "authors": [
+   "A. Nicolas",
+   "M. C. Messner",
+   "T. L. Sham"
+  ],
+  "year": 2021,
+  "title": "A method for predicting failure statistics for steady state elevated temperature structural components",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "192",
+  "pages": "104363",
+  "doi": "10.1016/j.ijpvp.2021.104363"
+ },
+ {
+  "key": "nicolas-2021b",
+  "authors": [
+   "A. Nicolas",
+   "M. C. Messner",
+   "T. L. Sham"
+  ],
+  "year": 2021,
+  "title": "Comprehensive margin assessment of the ASME Section III, Division 5, Class A primary load design rules",
+  "number": "ANL-ART-226",
+  "publisher": "Argonne National Laboratory",
+  "doi": "10.2172/1817212"
+ },
+ {
+  "key": "evans-2024",
+  "authors": [
+   "M. Evans"
+  ],
+  "year": 2024,
+  "title": "Estimating the Monkman–Grant relation in the presence of errors in measurement of times to failure and minimum creep rates: with application to some high temperature materials",
+  "journal": "Materials at High Temperatures",
+  "volume": "41",
+  "pages": "585–600",
+  "doi": "10.1080/09603409.2024.2377497"
+ },
+ {
+  "key": "wilshire-2008",
+  "authors": [
+   "B. Wilshire",
+   "P. J. Scharning"
+  ],
+  "year": 2008,
+  "title": "A new methodology for analysis of creep and creep fracture data for 9–12% chromium steels",
+  "journal": "International Materials Reviews",
+  "volume": "53",
+  "pages": "91–104",
+  "doi": "10.1179/174328008x254349"
+ },
+ {
+  "key": "broberg-1978",
+  "authors": [
+   "H. Broberg",
+   "R. Westlund"
+  ],
+  "year": 1978,
+  "title": "Creep in structures with random material properties",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "14",
+  "pages": "365–374",
+  "doi": "10.1016/0020-7683(78)90018-5"
+ },
+ {
+  "key": "popov-2012",
+  "authors": [
+   "N. N. Popov",
+   "V. P. Radchenko"
+  ],
+  "year": 2012,
+  "title": "Analytical solution of the stochastic steady-state creep boundary value problem for a thick-walled tube",
+  "journal": "Journal of Applied Mathematics and Mechanics",
+  "volume": "76",
+  "pages": "738–744",
+  "doi": "10.1016/j.jappmathmech.2013.02.011"
+ },
+ {
+  "key": "rocquigny-2009",
+  "authors": [
+   "E. de Rocquigny"
+  ],
+  "year": 2009,
+  "title": "Structural reliability under monotony: properties of FORM, simulation or response surface methods and a new class of monotonous reliability methods (MRM)",
+  "journal": "Structural Safety",
+  "volume": "31",
+  "pages": "363–374",
+  "doi": "10.1016/j.strusafe.2009.02.002"
+ },
+ {
+  "key": "makarov-1982",
+  "authors": [
+   "G. D. Makarov"
+  ],
+  "year": 1982,
+  "title": "Estimates for the distribution function of a sum of two random variables when the marginal distributions are fixed",
+  "journal": "Theory of Probability & Its Applications",
+  "volume": "26",
+  "pages": "803–806",
+  "doi": "10.1137/1126086"
+ },
+ {
+  "key": "rueschendorf-1982",
+  "authors": [
+   "L. Rüschendorf"
+  ],
+  "year": 1982,
+  "title": "Random variables with maximum sums",
+  "journal": "Advances in Applied Probability",
+  "volume": "14",
+  "pages": "623–632",
+  "doi": "10.2307/1426677"
+ },
+ {
+  "key": "frank-1987",
+  "authors": [
+   "M. J. Frank",
+   "R. B. Nelsen",
+   "B. Schweizer"
+  ],
+  "year": 1987,
+  "title": "Best-possible bounds for the distribution of a sum: a problem of Kolmogorov",
+  "journal": "Probability Theory and Related Fields",
+  "volume": "74",
+  "pages": "199–211",
+  "doi": "10.1007/bf00569989"
+ },
+ {
+  "key": "wilks-1941",
+  "authors": [
+   "S. S. Wilks"
+  ],
+  "year": 1941,
+  "title": "Determination of sample sizes for setting tolerance limits",
+  "journal": "The Annals of Mathematical Statistics",
+  "volume": "12",
+  "pages": "91–96",
+  "doi": "10.1214/aoms/1177731788"
+ },
+ {
+  "key": "vovk-2022",
+  "authors": [
+   "V. Vovk",
+   "A. Gammerman",
+   "G. Shafer"
+  ],
+  "year": 2022,
+  "title": "Algorithmic Learning in a Random World",
+  "publisher": "Springer",
+  "doi": "10.1007/978-3-031-06649-8"
+ },
+ {
+  "key": "corum-1979",
+  "authors": [
+   "J. M. Corum",
+   "C. E. Pugh"
+  ],
+  "year": 1979,
+  "title": "High-temperature structural design program semiannual progress report for period ending December 31, 1978",
+  "number": "ORNL-5540",
+  "publisher": "Oak Ridge National Laboratory",
+  "doi": "10.2172/5587717"
+ },
+ {
+  "key": "maiya-1978",
+  "authors": [
+   "P. S. Maiya"
+  ],
+  "year": 1978,
+  "title": "Creep-fatigue life prediction for different heats of type 304 stainless steel by linear-damage rule, strain-range partitioning method, and damage-rate approach",
+  "number": "ANL-78-59",
+  "publisher": "Argonne National Laboratory",
+  "doi": "10.2172/6552184"
+ },
+ {
+  "key": "diercks-1976",
+  "authors": [
+   "D. R. Diercks",
+   "D. T. Raske"
+  ],
+  "year": 1976,
+  "title": "Elevated-temperature, strain-controlled fatigue data on type 304 stainless steel. A compilation, multiple linear regression model, and statistical analysis",
+  "number": "ANL-76-95",
+  "publisher": "Argonne National Laboratory",
+  "doi": "10.2172/7213461"
  }
 ]

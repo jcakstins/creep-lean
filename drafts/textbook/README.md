@@ -20,11 +20,16 @@ citation, the list of each page and the full list with the citing pages are comp
 | `data/references.json` | authors, year, title and address of each cited work |
 | `data/lean.json` | every theorem and definition that a page shows, as Lean reads it. `series/tools/book.py` writes it |
 | `*.lean`, and the folder with the name of a file | proofs of relations that only the book uses. The main theorems stand in the folders of the drafts |
-| `symbols.json` | symbols that several pages use |
+| `symbols.json` | the quantities of the book: name, symbol, meaning and unit of each |
 | `lib/model.js` | the description of the book: order, numbers, references, labels, Lean statements |
 | `lib/references.js` | citations and lists of works |
+| `lib/symbols.js` | the quantities in formulas, lists and graphs |
+| `lib/nomenclature.js` | the lists of symbols: which quantities each of them shows, and where a line holds |
+| `lib/tables.js` | the tables of numbers from `data/` in the text of a page |
+| `lib/formulas.js`, `lib/graphs.js` | the formulas of a text, and the words of a graph |
 | `lib/claims.js` | prints the labels "proved" and the Lean names of all pages, for the programs in `series/tools` |
 | `lib/page.js`, `lib/style.css`, `lib/book.js` | form of a page, style, graphs |
+| `lib/solve.js` | solves the equations of a small model in the page |
 | `lib/rules.js` | rules for the text that need no browser |
 | `lib/guide.md` | rules and forms for authors |
 | `reviews.toml` | the review of each statement with the label "proved", sealed to its words and its Lean statements |

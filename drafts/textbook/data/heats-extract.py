@@ -17,6 +17,11 @@ STEELS = {
     "12Cr, life": "<b>12Cr</b>",
     "304 at 593 °C, rate": "<b>Type 304</b>",
 }
+# groups of minimum creep rates with fewer heats: their likelihood ratios only
+SMALL = {
+    "2.25Cr-1Mo, rate": "<b>2.25Cr-1Mo</b>",
+    "modified 9Cr-1Mo, rate": "<b>modified 9Cr-1Mo</b>",
+}
 QUANTITIES = {
     "strength": "strength",
     "exponent at equal stress": "exponent, equal stress",
@@ -27,6 +32,14 @@ DESCRIPTIONS = {
     "one factor on strength": ("equal exponents at equal life", "factor on strength"),
     "one factor on time": ("equal exponents at equal stress", "factor on time"),
     "both factors": ("P20", "both factors"),
+}
+# exact test: curve and distribution of the scatter of each column
+FORMS = {
+    "As planned": ("planned", "normal"),
+    "Fewer terms": ("fewer terms", "normal"),
+    "More terms": ("more terms", "normal"),
+    "t distribution": ("planned", "t"),
+    "More scatter at low stress": ("planned", "larger at low stress"),
 }
 LEVEL = 0.01
 SPREAD = "0.30"  # standard deviation of the exponents for which the power stands in the table
@@ -48,8 +61,8 @@ def chance(p):
 def verdict(p, power):
     """The outcome of a test. The power stands beside a description that is not rejected."""
     if p <= LEVEL:
-        return f"rejected, ${{p={chance(p)}}}$"
-    return f"not rejected, ${{p={chance(p)}}}$, power {percent(power[SPREAD])}"
+        return f"rejected, ${{\\pvalue={chance(p)}}}$"
+    return f"not rejected, ${{\\pvalue={chance(p)}}}$, power {percent(power[SPREAD])}"
 
 
 def tests(results, sets):
@@ -76,6 +89,73 @@ def tests(results, sets):
                 cells[1:] = [cells[2], "one temperature"]
             rows.append([steel, text, *cells])
     return rows
+
+
+def forms(results):
+    """The p values of the exact test with other curves and other distributions of the scatter."""
+    rows = []
+    for name, steel in STEELS.items():
+        kinds = results[name]["one strength"]
+        for unit in ("heat", "heat and temperature"):
+            for text, (_, factor) in DESCRIPTIONS.items():
+                if unit in kinds:
+                    words = f"{text}, for each temperature" if "heat" in kinds else text
+                    found = (kinds[unit][curve][factor][e][1] for curve, e in FORMS.values())
+                    rows.append([steel, text if unit == "heat" else words, *map(chance, found)])
+    return rows
+
+
+def extent(results):
+    """What each evaluation uses: tests, heats and parameters."""
+    rows = []
+    for name, steel in STEELS.items():
+        r = results[name]
+        kinds = r["one strength"]
+        used = kinds.get("heat", kinds["heat and temperature"])["planned"]["both factors"]
+        rows.append(
+            [
+                steel,
+                r["heats"],
+                r["tests"],
+                r["exponents"]["not positive"],
+                used["units"],
+                used["pairs"],
+                len(r["parameters"]),
+                len(r["effects"]["strength"]["within"]["parameters"]),
+            ]
+        )
+    return rows
+
+
+def draws(settings):
+    """The number of simulated or drawn sets, and the smallest p value that they permit."""
+    tests = {
+        "Likelihood ratio": "simulated ratios",
+        "Exact test": "simulated scatter",
+        "Permutation test": "permutations",
+    }
+    return [[text, f"{settings[k]:,}", f"{1 / (settings[k] + 1):.1g}"] for text, k in tests.items()]
+
+
+def smaller(sets):
+    """The likelihood ratio of each description in the groups with few heats."""
+    rows = []
+    for name, steel in SMALL.items():
+        r = sets[name]["as planned"]
+        found = (r[ratio] for ratio, _ in DESCRIPTIONS.values())
+        rows.append(
+            [steel, r["heats"], r["tests"], *(verdict(x["p"], x.get("power")) for x in found)]
+        )
+    return rows
+
+
+def one_degree_more(row):
+    """Likelihood ratio for both factors with one degree more, and its limit if it was simulated."""
+    if "P20" in row:
+        return [round(row["P20"][x], 4) for x in ("ratio", "limit")]
+    both = "kmq" if "kmq" in row["aicc"] else "km"
+    d = row["minus2ll"]
+    return [round(d[f"{both}, correlated"] - d[f"{both}d, correlated"], 4)]
 
 
 def difference(row, end):
@@ -193,13 +273,32 @@ def tables(groups, sets):
             ],
             once(tests(first, sets)),
         ),
+        "forms": (["Group", "Description", *FORMS], once(forms(first))),
+        "extent": (
+            [
+                "Group",
+                "Heats",
+                "Tests",
+                "Tests at which the fitted life does not decrease with stress",
+                "Heats in the exact test",
+                "Pairs of heats",
+                "Parameters",
+                "Parameters examined",
+            ],
+            extent(first),
+        ),
+        "draws": (["Test", "Number of sets $B$", "Smallest p value"], draws(sets["settings"])),
+        "smaller": (
+            ["Group", "Heats", "Tests", *(text.capitalize() for text in DESCRIPTIONS)],
+            smaller(sets),
+        ),
         "constants": (
             [
                 "Group",
                 "As planned",
-                "With $q$",
-                "With $q$ and correlations",
-                "Both factors, independent",
+                "With $\\energyconstant$",
+                "With $\\energyconstant$ and correlations",
+                "Both factors, independent (as planned)",
                 "Both factors, correlated",
             ],
             constants(first),
@@ -275,6 +374,7 @@ def main():
             for unit in ("heat", "heat and temperature")
             if unit in kinds
         }
+        group["more"] = one_degree_more(sets[name]["one degree more"])
     groups["settings"] = {"groups": sets["settings"]["simulated groups"]}
     for name, value in (("heats", groups), ("heats-tables", {"tables": tables(groups, sets)})):
         text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))

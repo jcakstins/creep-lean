@@ -180,7 +180,9 @@ definitions. When one side changes, its seal breaks and the result needs another
 
 The two sides are kept apart so that a text can be reworded without a doubt about the proof. If only
 `words` is broken, Lean is as it was reviewed, and the referee compares the new words with it. The
-comments in Lean are in neither seal. They explain the code, and no result rests on them.
+comments in Lean are in neither seal. They explain the code, and no result rests on them. They name
+other Lean theorems and never the number of a result in a text, which the gate checks. So a paper, a
+page or the order of the results can change without a change of a Lean file.
 
 A repair is new text, written in a hurry and by someone who knows what it should say. Several repairs
 had a fault of their own, one of them an unsafe piece of advice. So the referee reads the new words

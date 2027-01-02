@@ -1,55 +1,53 @@
 <!-- known: d i j -->
+<symbols page>
+$f_0$ | volume fraction if nothing is dissolved | none
+$w(T)$ | dissolved part of this fraction | none
+$H$ | heat of solution | kJ/mol
+</symbols>
 <status kind="open"></status>
 <p class="lead">Can the strength that controls creep of a steel, with its dependence on temperature, be derived from measured particles and solutes without a fitted constant?</p>
 
 <h2>Known</h2>
 <ul>
-<li><b>Measured.</b> If one strength that depends on temperature only controls the minimum creep rate of Grade 91, it has $\theta\approx47$ kJ/mol for tubes and 42 kJ/mol for plates, and 20 kJ/mol for one pipe ([[exponent-data]]). The shear modulus has $\theta_G\approx6$ kJ/mol.</li>
-<li><b>Proved.</b> The change of the activation energy divided by that of the exponent between two stresses is $\theta$ for one strength that depends on temperature only. If the exponent is higher at the higher stress, the ratio is at most $\theta$ for thermally activated bypass whose activation free energy is not higher at the higher stress ([[temperature-test]]). If the exponent increases with stress, a strength that is proportional to the modulus and constant during the test therefore does not give 42 to 47 kJ/mol, with or without such bypass.</li></ul>
+<li><b>Measured.</b> If one strength that depends on temperature only controls the minimum creep rate of Grade 91, it has $\strengthdrop\approx47$ kJ/mol for tubes and 42 kJ/mol for plates, and 20 kJ/mol for one pipe ([[exponent-data]]). The shear modulus has $\modulusdrop\approx6$ kJ/mol.</li>
+<li><b>Proved.</b> The change of the activation energy divided by that of the exponent between two stresses is $\strengthdrop$ for one strength that depends on temperature only. If the exponent is higher at the higher stress, the ratio is at most $\strengthdrop$ for thermally activated bypass whose activation free energy is not higher at the higher stress ([[temperature-test]]). If the exponent increases with stress, a strength that is proportional to the modulus and constant during the test therefore does not give 42 to 47 kJ/mol, with or without such bypass.</li></ul>
 <h2>Not known</h2>
 <p>The strength itself. A strength that is proportional to the modulus and decreases during the test, as with coarser particles, describes the tubes equally well ([[exponent-data]]). In the class of softening laws of [[temperature-test]] the ratio is</p>
-<eq id="e1">\frac{\Delta Q}{\Delta n} = \frac{Q_D+\beta\,\theta-Q_{\mathrm c}}{k+\beta}\;\le\;\theta\quad\text{if } Q_{\mathrm c}\ge Q_D</eq>
+<eq id="e1">\frac{\Delta Q}{\Delta n} = \frac{\QD+\beta\,\strengthdrop-\changeenergy}{\baseexponent+\beta}\;\le\;\strengthdrop\quad\text{if } \changeenergy\ge \QD</eq>
 <symbols>
 $\Delta Q,\ \Delta n$ | differences of the apparent activation energy and of the exponent of the minimum creep rate between two stresses at one temperature | kJ/mol, none
-$Q_D$ | activation energy of the process that controls the creep rate | kJ/mol
-$Q_{\mathrm c}$ | activation energy of the softening, for example of the coarsening | kJ/mol
+changeenergy | Here of the softening, for example of the coarsening
 $\beta$ | sensitivity of the creep rate to the strength at constant microstructure, positive | none
-$k$ | exponent of the law without the strength, not negative | none
-$\theta$ | temperature dependence of the strength before softening, not negative | kJ/mol
-$\theta_G$ | temperature dependence of the shear modulus | kJ/mol
-G
-$s(T)$ | characteristic strength of the steel at the temperature $T$ | MPa
-R.gas
-T
+baseexponent | Not negative
+strengthdrop | Here before softening, not negative
 </symbols>
-<p>The equality holds if $k+\beta$ and $Q_D+\beta\,\theta$, the exponent and the activation energy at constant microstructure, are the same at both stresses.</p>
+<p>The equality holds if $\baseexponent+\beta$ and $\QD+\beta\,\strengthdrop$, the exponent and the activation energy at constant microstructure, are the same at both stresses.</p>
 <status kind="proved" by="StressExponent.twoStressesSoftening OpenNotes.coarsening OpenNotes.softeningNumber">Proved: equation [[:e1]], for the class of laws named</status>
 <lean name="StressExponent.twoStressesSoftening"></lean>
 <lean name="OpenNotes.coarsening"></lean>
-<p>A ratio above $\theta$ thus needs a softening with a lower activation energy than the process that controls the creep rate. For $k=3$, $\beta=8$, $\theta=6$ kJ/mol and the measured ratio of 47 kJ/mol the difference $Q_D-Q_{\mathrm c}$ is 469 kJ/mol. Self-diffusion in ferrite has 251 kJ/mol ([[@frost-1982]], Table 8.1). Softening explains the ratio only with a rate-controlling process of a much higher activation energy.</p>
+<p>A ratio above $\strengthdrop$ thus needs a softening with a lower activation energy than the process that controls the creep rate. For $\baseexponent=3$, $\beta=8$, $\strengthdrop=6$ kJ/mol and the measured ratio of 47 kJ/mol the difference $\QD-\changeenergy$ is 469 kJ/mol. Self-diffusion in ferrite has 251 kJ/mol ([[@frost-1982]], Table 8.1). Softening explains the ratio only with a rate-controlling process of a much higher activation energy.</p>
 <lean name="OpenNotes.softeningNumber"></lean>
 <h2>Significance</h2>
 <p>A strength from first principles would replace the fit of each heat by a calculation from composition and heat treatment. It would also give the extrapolation to times that cannot be tested.</p>
 <h2>Proposal: particles that dissolve with increasing temperature</h2>
-<p>Let the strength be $s=c\,G\,\sqrt f$ with the volume fraction $f=f_0-w(T)$ of particles in equilibrium. The dissolved part $w$ has the heat of solution $H$, $\dd\ln w/\dd T=H/(R\,T^2)$. Then</p>
-<eq id="e2">\theta = \theta_G+\frac H2\,\frac{w}{f_0-w}</eq>
+<p>Let the strength be $\strength=c\,G\,\sqrt f$ with the volume fraction $f=f_0-w(T)$ of particles in equilibrium. The dissolved part $w$ has the heat of solution $H$, $\dd\ln w/\dd T=H/(R\,T^2)$. Then</p>
+<eq id="e2">\strengthdrop = \modulusdrop+\frac H2\,\frac{w}{f_0-w}</eq>
 <symbols>
 $c$ | constant of the strength law at a constant radius of the particles | none
 $f$ | volume fraction of the particles | none
-$f_0$ | volume fraction if nothing is dissolved | none
-$w(T)$ | dissolved part of this fraction | none
-$H$ | heat of solution | kJ/mol
 </symbols>
 <status kind="proved" by="OpenNotes.dissolution OpenNotes.dissolutionNumber">Proved: equation [[:e2]], for the strength law named</status>
 <lean name="OpenNotes.dissolution"></lean>
-<p>With $\theta_G=6$ kJ/mol and half of the particles dissolved, $\theta=45$ kJ/mol needs $H=78$ kJ/mol. The strength law is a proposal. For particles of constant radius that are bypassed, the strength is proportional to $G\sqrt f$ ([[@sandstrom-2024]], eqs 7.3 and 7.4). The law does not describe particles that become smaller while they dissolve.</p>
+<p>With $\modulusdrop=6$ kJ/mol and half of the particles dissolved, $\strengthdrop=45$ kJ/mol needs $H=78$ kJ/mol. The strength law is a proposal. For particles of constant radius that are bypassed, the strength is proportional to $G\sqrt f$ ([[@sandstrom-2024]], eqs 7.3 and 7.4). The law does not describe particles that become smaller while they dissolve.</p>
 <lean name="OpenNotes.dissolutionNumber"></lean>
 <h2>Investigation and decision</h2>
+<figure data-figure="particle-origins"></figure>
 <ul>
-<li><b>Calculation.</b> Equilibrium fractions of carbides, nitrides and Laves phase of Grade 91 between 550 and 675 °C give $w(T)$, $H$ and, by [[:e2]], $\theta$ for each kind of particle. No creep test enters.</li>
-<li><b>Supported</b> if one kind of particle gives $\theta$ between 40 and 55 kJ/mol, and if the same calculation gives the lower value for the pipe and the order of the heats.</li>
-<li><b>Excluded</b> if all give values near $\theta_G$. This excludes the strength law of [[:e2]] for these particles. A strength of another origin is not excluded, for example from solutes or from a particle law that depends on the temperature in another way. Two parallel power laws with constant activation energies lead to the same form of the creep law ([[exponent-data]]). The rapid changes of stress do not support two parallel power laws in a microstructure that is the same at all stresses ([[rapid-changes]]).</li>
-<li><b>Direct test.</b> Rapid changes of the temperature during creep give $\theta$ at constant microstructure. A value near 6 kJ/mol would show that the high value comes from a change of the microstructure between the tests.</li></ul>
+<li><b>Calculation.</b> Equilibrium fractions of carbides, nitrides and Laves phase of Grade 91 between 550 and 675 °C give $w(T)$, $H$ and, by [[:e2]], $\strengthdrop$ for each kind of particle. No creep test enters.</li>
+<li><b>Supported</b> if one kind of particle gives $\strengthdrop$ between 40 and 55 kJ/mol, and if the same calculation gives the lower value for the pipe and the order of the heats.</li>
+<li><b>Excluded</b> if all give values near $\modulusdrop$. This excludes the strength law of [[:e2]] for these particles. A strength of another origin is not excluded, for example from solutes or from a particle law that depends on the temperature in another way. Two parallel power laws with constant activation energies lead to the same form of the creep law ([[exponent-data]]). The rapid changes of stress do not support two parallel power laws in a microstructure that is the same at all stresses ([[rapid-changes]]).</li>
+<li><b>Direct test.</b> Rapid changes of the temperature during creep give $\strengthdrop$ at constant microstructure. A value near 6 kJ/mol would show that the high value comes from a change of the microstructure between the tests.</li></ul>
+<figure data-figure="particle-theta"></figure>
 <h2>Literature</h2>
 <p>Models with particles are well developed: climb over particles ([[@rosler-1988]]), also in 9 % Cr steels ([[@magnusson-2007a magnusson-2007b]]), detachment of dislocations from particles that attract them ([[@arzt-1988]]) and the combination with a back stress ([[@zhao-2018]]). Simulations of dislocations with climb exist in three dimensions ([[@liu-2020 liu-2023]]), also with particles ([[@liu-2021]]). None of the texts and abstracts read reports a prediction of the difference between heats.</p>
 

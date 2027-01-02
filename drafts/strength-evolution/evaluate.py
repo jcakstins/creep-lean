@@ -2,14 +2,11 @@
 """Exponent and activation energy of stress relaxation in 9 to 12 % Cr steels, criteria P12 to P15.
 
 `uv run evaluate.py` prints the tables and compares those that the textbook shows with results/. `--write`
-writes them. `--page` puts the data of the figures into theory.html. The present theory.html has the text before the
-corrections and needs the former keys `local`, `energies` and `limit`, so that it has to be rewritten first.
+writes them.
 """
 
 import csv
-import json
 import math
-import re
 import sys
 from collections import defaultdict
 from itertools import pairwise
@@ -766,7 +763,7 @@ def rates(curve: np.ndarray, stiffness: float, width: float = WIDTH) -> list:
 
 
 def figures() -> dict:
-    """Numbers of the graphs in theory.html."""
+    """Numbers of the graphs of the textbook."""
     pipe = Pipe()
     _, found = states(pipe)
     _, spread = ranges(pipe, found)
@@ -828,32 +825,7 @@ def figures() -> dict:
     }
 
 
-def brief(x):
-    """Four significant digits."""
-    if isinstance(x, dict):
-        return {str(k): brief(v) for k, v in x.items()}
-    if isinstance(x, list | tuple):
-        return [brief(v) for v in x]
-    return float(f"{x:.4g}") if isinstance(x, float) else x
-
-
-def page() -> None:
-    """Puts the numbers of the graphs into theory.html."""
-    path = HERE / "theory.html"
-    block = f"/* data */\n{json.dumps(brief(figures()), ensure_ascii=False)}\n/* end of data */"
-    text = path.read_text(encoding="utf-8")
-    text, count = re.subn(
-        r"/\* data \*/\n.*?/\* end of data \*/", lambda m: block, text, flags=re.S
-    )
-    if count != 1:
-        raise SystemExit("theory.html: no place for the data")
-    path.write_text(text, encoding="utf-8")
-
-
 def main() -> None:
-    if "--page" in sys.argv:
-        page()
-        return
     pipe = Pipe()
     for name, text in tables(pipe).items():
         print(f"{name}\n{text}\n")

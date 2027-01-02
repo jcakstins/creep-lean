@@ -26,7 +26,6 @@ The strength or process that causes the large ratio ΔQ/Δn is not identified, a
 | [`changes.py`](changes.py) | Tests with changes of stress and with previous exposure: Tables 11 to 14 |
 | [`two_speeds.py`](two_speeds.py), [`two_speeds.c`](two_speeds.c) | Dislocation simulation: Table 8 |
 | [`data`](data) | Measured and published values with their sources |
-| [`theory.html`](theory.html), [`theory.py`](theory.py) | Summary with interactive figures, and the program that inserts the data |
 | [`corrections.md`](corrections.md) | Errors found in the reviews, and their correction |
 
 ## Definitions

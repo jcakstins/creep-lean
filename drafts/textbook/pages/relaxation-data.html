@@ -1,4 +1,8 @@
 <!-- known: d i j -->
+<symbols page>
+$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at the common point | none
+followup | 1.14 to 1.83 in the tests on P92 and 1 in those on Grade 91
+</symbols>
 <p class="lead">In a relaxation test the stress decreases while the strain is held. The test passes through many stresses, so that it can be compared with creep tests and with other relaxation tests at the same stress. This page shows measured curves for a P92 pipe at 650 °C and for Grade 91 steel at 550 °C, applies Theorems 8 and 9 to them, and states which conclusions depend on conditions that were not tested.</p>
 
 <h2>Sources</h2>
@@ -7,50 +11,36 @@
 <tr><td>[[@asayama-2007()]], Figs. 2.3.1 to 2.3.7</td><td>Grade 91</td><td>three at 500 °C and four at 550 °C, up to 2,000 h</td><td>not given for these specimens</td></tr></tbody></table></div>
 <p>All values were read from the figures of the sources, except for the lowest creep rates of the P92 pipe, which are tabulated there. The figure shows the points.</p>
 <figure data-figure="relaxation-measured"></figure>
-<symbols>
-sigma
-t
-$Z$ | elastic follow-up: creep strain divided by the decrease of the elastic strain | none
-</symbols>
+<symbols></symbols>
 
 <h2>Method</h2>
 <h3>Order of evaluation and data</h3>
 <div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Time at which it was fixed</th><th>Outcome</th></tr></thead><tbody>
-<tr><td>P12a. $n_{\mathrm{r}}\ge10$ where the exponent of the minimum creep rate is below 8, unless creep at constant stress accelerates</td><td>before relaxation tests were searched for</td><td>Not satisfied. 8 of 11 points of the P92 pipe below 120 MPa meet it. The values are 7.0 (EFU-1, 60 MPa), 6.5 (EFU-2, 40 MPa) and 6.3 (EFU-4, 40 MPa) at the others</td></tr>
-<tr><td>P12b. $n_{\mathrm{r}}$ shows no trend with stress</td><td>as P12a</td><td>Not satisfied. In the P92 pipe $n_{\mathrm{r}}$ becomes smaller as the stress decreases</td></tr>
-<tr><td>Method of equal state, and the number of points that it requires</td><td>after $n_{\mathrm{r}}$ of the P92 pipe had been seen</td><td>evaluation of data, no test of a prediction</td></tr>
+<tr><td>P12a. $\relaxexponent\ge10$ where the exponent of the minimum creep rate is below 8, unless creep at constant stress accelerates</td><td>before relaxation tests were searched for</td><td>Not satisfied. 8 of 11 points of the P92 pipe below 120 MPa meet it. The values are 7.0 (EFU-1, 60 MPa), 6.5 (EFU-2, 40 MPa) and 6.3 (EFU-4, 40 MPa) at the others</td></tr>
+<tr><td>P12b. $\relaxexponent$ shows no trend with stress</td><td>as P12a</td><td>Not satisfied. In the P92 pipe $\relaxexponent$ becomes smaller as the stress decreases</td></tr>
+<tr><td>Method of equal state, and the number of points that it requires</td><td>after $\relaxexponent$ of the P92 pipe had been seen</td><td>evaluation of data, no test of a prediction</td></tr>
 <tr><td>Theorem 9 for the Grade 91 curves, the times from which points are used, and the widths of the fits</td><td>after these curves had been seen</td><td>evaluation of data, no test of a prediction</td></tr>
 </tbody></table></div>
-<symbols>
-$n_{\mathrm{r}}$ | slope of $\ln\rate$ against $\ln\sigma$ along a relaxation curve, defined below | none
-</symbols>
+<symbols></symbols>
 <h3>Creep rate from the stress</h3>
 <p>With constant Young's modulus and constant follow-up, the creep rate follows from the rate of decrease of the stress. This is the stress rate with follow-up of <a href="state-equation.html#eq-e5">[[state-equation]]</a>, solved for the creep rate:</p>
-<eq id="e1">\rate = -\frac{Z}{E}\,\frac{\dd\sigma}{\dd t}</eq>
-<symbols>
-rate
-$Z$ | elastic follow-up, 1.14 to 1.83 in the tests on P92 and 1 in those on Grade 91 | none
-E
-sigma
-t
-</symbols>
-<p>For the specimens EFU-3 and EFU-4, $E/Z$ is the measured slope of stress against creep strain. For EFU-1 and EFU-2 it is the mean modulus of these two tests divided by the $Z$ of the test.</p>
+<eq id="e1">\rate = -\frac{\followup}{E}\,\frac{\dd\sigma}{\dd t}</eq>
+<symbols></symbols>
+<p>For the specimens EFU-3 and EFU-4, $E/\followup$ is the measured slope of stress against creep strain. For EFU-1 and EFU-2 it is the mean modulus of these two tests divided by the $\followup$ of the test.</p>
 <h3>Slope of a relaxation curve</h3>
-<p>The exponent $n_{\mathrm{r}}$ at a stress is defined by a fit to the points near this stress:</p>
-<eq id="e2">\frac{\dd\sigma}{\dd t} = -a\,\sigma^{\,n_{\mathrm{r}}}</eq>
+<p>The exponent $\relaxexponent$ at a stress is defined by a fit to the points near this stress:</p>
+<eq id="e2">\frac{\dd\sigma}{\dd t} = -a\,\sigma^{\,\relaxexponent}</eq>
 <symbols>
-$a$ | constant of the fit, different at every stress | MPa$^{1-n_{\mathrm{r}}}$/h
-$n_{\mathrm{r}}$ | slope of $\ln\rate$ against $\ln\sigma$ along the relaxation curve | none
+$a$ | constant of the fit, different at every stress | MPa$^{1-\relaxexponent}$/h
 </symbols>
 <p>The fit uses the solution $\sigma(t)$ of [[:e2]], and at least five points. The points lie within a factor of 1.3 of the stress for P92 and of 1.15 to 1.5 for Grade 91. In the tests on P92 the first part, until the stress has decreased by 5 %, is not used, because strain from the loading is not separated there. In the tests on Grade 91 the points before a fixed time are not used. The result is given for 0.3, 1 and 10 h.</p>
+<figure data-figure="relaxation-fit"></figure>
+<symbols></symbols>
 <p>All standard errors on this page contain the scatter of the points about the fit only. The points of one curve come from one record, so that their deviations are not independent and the errors can be too small. Differences between specimens are not included.</p>
 
 <div class="box"><h3>Definition: one state variable</h3>
-<p>On this page, a steel has one state variable if its state $X$ is one number, different values of $X$ have different creep rates at the same stress and temperature, and the creep rate and the rate of change of $X$ follow equations [[state-equation:e1]] of <a href="state-equation.html#eq-e1">[[state-equation]]</a> with a differentiable function $f$. These are the conditions of Theorems 8 and 9 on the material.</p></div>
-<symbols>
-$X$ | state of the microstructure, a single number | depends on the quantity
-$f$ | function that gives the logarithm of the creep rate from stress, temperature and state | none
-</symbols>
+<p>On this page, a steel has one state variable if its state $\state$ is one number, different values of $\state$ have different creep rates at the same stress and temperature, and the creep rate and the rate of change of $\state$ follow equations [[state-equation:e1]] of <a href="state-equation.html#eq-e1">[[state-equation]]</a> with a differentiable function $\ratelaw$. These are the conditions of Theorems 8 and 9 on the material.</p></div>
+<symbols></symbols>
 
 <h2>P92 pipe at 650 °C</h2>
 <h3>Creep rate at equal stress</h3>
@@ -63,28 +53,22 @@ $f$ | function that gives the logarithm of the creep rate from stress, temperatu
 
 <h3>Calculated stress after 100 h</h3>
 <figure data-figure="predicted-stress"></figure>
-<symbols>
-sigma
-</symbols>
+<symbols></symbols>
 <p><status kind="data">Data: calculation and measurement of the source</status> The authors of the tests calculated the relaxation with both laws. After 100 h, the stress calculated with strain hardening is lower than measured by 18, 8 and 2 % in three tests, and about twice the measured value in EFU-4. With time hardening, the calculated stress is 26 to 40 % lower in three tests and 58 % higher in EFU-4. The sign of the deviation differs between the tests, so that neither law is on one side of the measurement.</p>
 
 <h3>Exponent at constant state</h3>
-<p>A relaxation test and a creep test of the same pipe are compared at the stresses of the creep tests. A point is used if the creep test has the creep rate of the relaxation test within its measured range, with at least five measured points before and after it, and if the error of $n_{\mathrm{i}}$ is smaller than $n_{\mathrm{i}}$. Three points meet this. <a href="equal-state.html">Theorem 8</a> then gives</p>
-<eq id="e3">n_{\mathrm{i}} = n_{\mathrm{r}}+\frac{Z\,\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq>
+<p>A relaxation test and a creep test of the same pipe are compared at the stresses of the creep tests. A point is used if the creep test has the creep rate of the relaxation test within its measured range, with at least five measured points before and after it, and if the error of $\rapidexponent$ is smaller than $\rapidexponent$. Three points meet this. <a href="equal-state.html">Theorem 8</a> then gives</p>
+<eq id="e3">\rapidexponent = \relaxexponent+\frac{\followup\,\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq>
 <symbols>
-$n_{\mathrm{i}}$ | stress exponent at constant state | none
-$n_{\mathrm{r}}$ | slope of the relaxation curve, equation [[:e2]] | none
-$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at the common point | none
-$Z$ | elastic follow-up | none
-E
-strain
+relaxexponent | Equation [[:e2]]
+followup
 </symbols>
 <figure data-figure="p92-states"></figure>
 <div class="box"><h3>Example: EFU-1 at 80 MPa</h3>
-<p>The relaxation test has the creep rate $8.0\cdot10^{-6}$ 1/h after 14 h, and the creep test after 101 h. The measured values are $n_{\mathrm{r}}=10.9$, $E/Z=68{,}700$ MPa and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-615$. Equation [[:e3]] gives</p>
-<eq>n_{\mathrm{i}} = 10.9-\frac{80}{68{,}700}\cdot615 = 10.2</eq></div>
+<p>The relaxation test has the creep rate $8.0\cdot10^{-6}$ 1/h after 14 h, and the creep test after 101 h. The measured values are $\relaxexponent=10.9$, $E/\followup=68{,}700$ MPa and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-615$. Equation [[:e3]] gives</p>
+<eq>\rapidexponent = 10.9-\frac{80}{68{,}700}\cdot615 = 10.2</eq></div>
 <datatable file="tables" name="constant-state"></datatable>
-<p>Column 3 is $n_{\mathrm{r}}$ and column 4 is $n_{\mathrm{i}}$. The error contains the scatter of the points only. The range contains other widths of the fit, from 1.1 to 1.5, and creep rates changed by the factors 0.65 and 1.5.</p>
+<p>Column 3 is $\relaxexponent$ and column 4 is $\rapidexponent$. The error contains the scatter of the points only. The range contains other widths of the fit, from 1.1 to 1.5, and creep rates changed by the factors 0.65 and 1.5.</p>
 <p>Two further points have equal creep rates and are not used. At 120 MPa, EFU-1 gives $11.6\pm1.0$, but the creep curve has only one point at shorter times. At 40 MPa, EFU-4 gives $25\pm36$, which is not a determination. In the seven other combinations of a relaxation test and a stress, the creep rate lies outside the measured range of the creep test.</p>
 <p><status kind="data">Data: P92 pipe, 650 °C, one state variable as a condition</status> If the state of this steel has one variable, the exponent at constant state is about 10 at 60 and 80 MPa. Two relaxation tests with different slopes give the same value at 60 MPa within the error.</p>
 <div class="box"><h3>Condition that is not verified</h3>
@@ -92,31 +76,24 @@ strain
 
 <h3>Comparison with the minimum creep rate</h3>
 <figure data-figure="p92-minimum-rates"></figure>
-<symbols>
-rate
-sigma
-</symbols>
-<p>The creep tests of this pipe at 40 to 100 MPa were interrupted without tertiary creep. Their lowest rates are not necessarily minimum creep rates, and an exponent from them has no clear meaning. Exponents $n_{\mathrm{m}}$ of the minimum creep rate are available for other P92 products, collected in Fig. 7 of the same source:</p>
+<symbols></symbols>
+<p>The creep tests of this pipe at 40 to 100 MPa were interrupted without tertiary creep. Their lowest rates are not necessarily minimum creep rates, and an exponent from them has no clear meaning. Exponents $\minexponent$ of the minimum creep rate are available for other P92 products, collected in Fig. 7 of the same source:</p>
 <datatable file="tables" name="other-products"></datatable>
-<symbols>
-$n_{\mathrm{m}}$ | stress exponent of the minimum creep rate | none
-</symbols>
+<symbols></symbols>
 <p>The source fits all these tests and those of its own pipe together. Its fits have the exponents 3.3 from 40 to 85 MPa, 5.8 from 85 to 140 MPa and 22 above. The first range contains the interrupted tests at 40, 60 and 80 MPa.</p>
-<p><status kind="data">Data: different P92 products</status> The central values of $n_{\mathrm{i}}$, 9.7 to 10.2, exceed the exponents of references 23, 35 and 41 by factors of 1.1 to 1.6, and that of the first fit by a factor of about 3. The values of references 13 and 22 are not determined well enough for a comparison. The result depends on the source, the products and the stresses differ, and $n_{\mathrm{i}}$ holds under the condition of one variable. A difference between $n_{\mathrm{i}}$ and $n_{\mathrm{m}}$ is therefore not established for P92. For a tube of T91 steel it is indicated by tests with increments of stress (<a href="rapid-changes.html">[[rapid-changes]]</a>).</p>
+<p><status kind="data">Data: different P92 products</status> The central values of $\rapidexponent$, 9.7 to 10.2, exceed the exponents of references 23, 35 and 41 by factors of 1.1 to 1.6, and that of the first fit by a factor of about 3. The values of references 13 and 22 are not determined well enough for a comparison. The result depends on the source, the products and the stresses differ, and $\rapidexponent$ holds under the condition of one variable. A difference between $\rapidexponent$ and $\minexponent$ is therefore not established for P92. For a tube of T91 steel it is indicated by tests with increments of stress (<a href="rapid-changes.html">[[rapid-changes]]</a>).</p>
 
 <h2>Grade 91 steel at 550 °C</h2>
 <h3>Common points of two relaxation curves</h3>
-<p>By <a href="equal-state.html">Theorem 9</a>, two relaxation tests with the same stress and the same creep rate have the same slope there, if the state has one variable and the other conditions of the theorem hold. Both tests have $Z=1$ and the same modulus, so that equal creep rates mean equal rates of decrease of the stress.</p>
+<p>By <a href="equal-state.html">Theorem 9</a>, two relaxation tests with the same stress and the same creep rate have the same slope there, if the state has one variable and the other conditions of the theorem hold. Both tests have $\followup=1$ and the same modulus, so that equal creep rates mean equal rates of decrease of the stress.</p>
 <figure data-figure="crossing-measured"></figure>
 <symbols>
-$-\dd\sigma/\dd t$ | rate of decrease of the stress, $E\,\rate$ at constant total strain | MPa/h
-sigma
-$n_{\mathrm{r}}$ | slope of a curve, equation [[:e2]] | none
+relaxexponent | Equation [[:e2]]
 </symbols>
 <p><status kind="data">Data: Grade 91, 500 and 550 °C</status> The four tests at 550 °C and the three tests at 500 °C form nine pairs. Each pair is evaluated with points after 0.3, 1 and 10 h and with five widths of the fit from 1.15 to 1.5. Three pairs have a common point in at least one evaluation. There the order of the two rates reverses within the measured range, and the common point follows from continuity (<a href="equal-state.html">statement and proof in [[equal-state]]</a>).</p>
 <p>A rate is used if the standard error of its logarithm is below 0.3. The change of the order is significant if the ratio of the rates differs from 1 on both sides of the common point. The logarithm of this ratio reaches at least 3.1 standard errors below and 54 above 71 MPa, and at least 11 below and 3.7 above 165 MPa. For the third pair with points after 10 h it reaches 1.1 and 0.6, which is not significant.</p>
 <datatable file="tables" name="common-points"></datatable>
-<p class="note">First and second slope: $n_{\mathrm{r}}$ of the first and of the second test at the common point. Difference: first minus second slope in standard errors. Common points that differ by less than 2 % in stress are counted as one. Where a fit gives several, the slopes are not given.</p>
+<p class="note">First and second slope: $\relaxexponent$ of the first and of the second test at the common point. Difference: first minus second slope in standard errors. Common points that differ by less than 2 % in stress are counted as one. Where a fit gives several, the slopes are not given.</p>
 <ul>
 <li><b>0.1 and 0.2 %:</b> the common point at 71 MPa is found in every evaluation. The tests reach it after about 500 and 1,650 h. It lies near the end of the test at 0.2 %, whose last point is at 68.7 MPa.</li>
 <li><b>0.3 and 0.4535 %:</b> the tests reach the common point after 1.3 to 2.0 h and 2.3 to 2.7 h. Without the points of the first hour no common point is found, because the range of stress above it is then missing. This point is not independent of the evaluation.</li>
@@ -126,11 +103,12 @@ $n_{\mathrm{r}}$ | slope of a curve, equation [[:e2]] | none
 <h3>Conclusion and its conditions</h3>
 <p>At 71 MPa the slopes of the tests with 0.1 and 0.2 % differ in every evaluation. At least one condition of Theorem 9 is therefore not met by this pair. The point near 165 MPa points in the same direction, but it depends on the use of the first hour. One state variable as defined above is excluded for this steel only if the conditions on the tests are met:</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Condition</th><th>Evidence</th></tr></thead><tbody>
-<tr><td>Same functions $f$ and $g$ in both specimens</td><td>not verified. The report does not state for these tests from which heat the specimens were taken, nor the scatter between specimens</td></tr>
+<tr><td>Same functions $\ratelaw$ and $\statelaw$ in both specimens</td><td>not verified. The report does not state for these tests from which heat the specimens were taken, nor the scatter between specimens</td></tr>
 <tr><td>Same temperature and stiffness</td><td>nominally met: 550 °C and constant total strain</td></tr>
 <tr><td>Recorded stress without drift</td><td>not verified, see the calculation below</td></tr></tbody></table></div>
 <symbols>
-$f,\ g$ | functions that give the creep rate and the rate of change of the state, equation [[state-equation:e1]] of [[state-equation]] | none, unit of the state per h
+ratelaw | Equation [[state-equation:e1]] of [[state-equation]]
+statelaw | Equation [[state-equation:e1]] of [[state-equation]]
 </symbols>
 <p><status kind="computed">Computed from the curves with 0.1 and 0.2 % strain</status> At a recorded stress of 72 MPa both slopes would be 10 if the recorded stress had drifted by +3.4 MPa per 1,000 h in the first test and by −3.4 MPa per 1,000 h in the second. This is a strain of $2.0\cdot10^{-5}$ per 1,000 h at a modulus of 170,000 MPa. Such a drift would remove the contradiction at 71 MPa. The common point near 165 MPa is reached within 3 h, where a drift of this rate is negligible. There the early part of the curves contains anelastic strain, which is not separated.</p>
 
@@ -147,21 +125,21 @@ $f,\ g$ | functions that give the creep rate and the rate of change of the state
 <li>The results for P92 are from one pipe and one temperature, and from three common points.</li>
 <li>All tests are uniaxial. The creep tests were made at constant load. At strains below 2 % the difference between true and nominal stress is neglected.</li>
 <li>The decrease of the stress contains anelastic strain, which is counted as creep. Its share is largest at short times.</li>
-<li>The creep rate of EFU-3 calculated from the stress exceeds the rate plotted in the source by a factor of up to 1.5. The range of $n_{\mathrm{i}}$ includes this.</li>
+<li>The creep rate of EFU-3 calculated from the stress exceeds the rate plotted in the source by a factor of up to 1.5. The range of $\rapidexponent$ includes this.</li>
 <li>No activation energy is given. <a href="equal-state.html">Theorem 10</a> requires that two tests at different temperatures pass one stress in the same state, and no pair of tests is known to meet this.</li>
 </ul>
 
 <h2>What remains unknown</h2>
 <ul>
 <li><status kind="open"></status> The number of state variables that P92 and Grade 91 need, and the features of the microstructure they stand for.</li>
-<li><status kind="open"></status> The exponent at constant state without the condition of one variable. A relaxation test that is followed by creep at the final stress would measure the last term of [[:e3]] in the same specimen and state. Theorem 2 then gives $n_{\mathrm{i}}$ for any number of variables.</li>
+<li><status kind="open"></status> The exponent at constant state without the condition of one variable. A relaxation test that is followed by creep at the final stress would measure the last term of [[:e3]] in the same specimen and state. Theorem 2 then gives $\rapidexponent$ for any number of variables.</li>
 <li><status kind="open"></status> The activation energy at constant state. It needs creep and relaxation tests on one heat at two temperatures or more.</li>
 </ul>
 
 <div class="box"><h3>Exercise</h3>
-<p>A relaxation test at constant total strain passes 150 MPa with $n_{\mathrm{r}}=12$. Young's modulus is 150,000 MPa. The specimen is then held at 150 MPa. Its creep rate falls initially with the slope $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-2{,}000$. Find $n_{\mathrm{i}}$. Is the condition of one state variable needed?</p>
+<p>A relaxation test at constant total strain passes 150 MPa with $\relaxexponent=12$. Young's modulus is 150,000 MPa. The specimen is then held at 150 MPa. Its creep rate falls initially with the slope $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-2{,}000$. Find $\rapidexponent$. Is the condition of one state variable needed?</p>
 <details class="more"><summary>Solution</summary>
-<p>The Lean file checks the numbers. Theorem 2 gives $n_{\mathrm{i}}=n_{\mathrm{r}}+(\sigma/E)(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=12-0.001\cdot2{,}000=10$. The creep curve starts from the state of the relaxation test, because it is the same specimen without an interruption. One variable is not needed.</p></details></div>
+<p>The Lean file checks the numbers. Theorem 2 gives $\rapidexponent=\relaxexponent+(\sigma/E)(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=12-0.001\cdot2{,}000=10$. The creep curve starts from the state of the relaxation test, because it is the same specimen without an interruption. One variable is not needed.</p></details></div>
 
 <h2>References</h2>
 <references>

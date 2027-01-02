@@ -6,12 +6,7 @@
 <p>Each chapter states the question and the classical theory, gives the results with their conditions, and opens into pages with the proofs step by step, graphs and data. Every symbol is defined where it is used. Every result carries a label that says how well it is founded.</p>
 
 <figure data-figure="book-map"></figure>
-<symbols>
-n
-sigma
-rate
-tr
-</symbols>
+<symbols></symbols>
 
 <h2>Labels</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Label</th><th>Meaning</th></tr></thead><tbody>
@@ -24,27 +19,23 @@ tr
 <h2>Main results</h2>
 <p>The table gives each result in short, with the conditions without which it is false. The pages behind the links give all conditions. AICc is a criterion for the comparison of descriptions with different numbers of constants. The lowest value is the best, and a difference above 10 is taken as clear.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Question and result</th><th>Conditions</th><th>Status</th></tr></thead><tbody>
-<tr><td><strong><a href="crack-tip-energy.html">Energy at a growing crack tip</a>.</strong> The elastic energy that flows through a small circle around the tip tends to zero with its radius. Creep around the tip consumes it, and none arrives at the tip</td><td>Steady growth, no inertia, power-law creep with $n \ge 3$, bounded creep strain ahead of the disc, stress below an envelope that does not increase with the distance from the tip and has a finite creep power. Anti-plane shear. For loading in the plane a weighted mean of the energy flow vanishes. The energy flow itself vanishes under <a href="opening-mode-proof.html">further conditions</a>, among them no load on the crack faces and no jump of the tractions ahead of the tip</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><strong><a href="crack-life.html">Guaranteed time of crack growth</a>.</strong> The time in which cracks grow by a given area has a lower bound. It follows from the creep power of the whole component. The value of $\Cstar$ at each crack is not needed</td><td>Constant loads, steady creep, speed of each front at most $D(\Cstar)^q$, energy balance, limited total length of the fronts</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><strong><a href="crack-tip-energy.html">Energy at a growing crack tip</a>.</strong> The elastic energy that flows through a small circle around the tip tends to zero with its radius. Creep around the tip consumes it, and none arrives at the tip</td><td>Steady growth, no inertia, power-law creep with $n \ge 3$, bounded creep strain ahead of the disc, stress below an envelope that does not increase with the distance from the tip and has a finite creep power. Anti-plane shear. For loading in the plane a weighted mean of the energy flow vanishes. The energy flow itself vanishes under <a href="opening-mode-conditions.html#monotone">further conditions</a>, among them no load on the crack faces and no jump of the tractions ahead of the tip</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><strong><a href="crack-life.html">Guaranteed time of crack growth</a>.</strong> The time in which cracks grow by a given area has a lower bound. It follows from the creep power of the whole component. The value of $\Cstar$ at each crack is not needed</td><td>Constant loads, steady creep, speed of each front at most $\growthfactor(\Cstar)^\growthexponent$, energy balance, limited total length of the fronts</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><strong><a href="stress-exponent.html">Exponent other than 3</a>.</strong> It requires that the creep rate depends on a characteristic length or strength of the material. The excess $n-3$ is the sum of the sensitivities of the creep rate to the lengths minus the sum of those to the strengths. A sensitivity is the relative change of the creep rate per relative change of the quantity</td><td>Straight, parallel dislocations with a velocity proportional to the force, complete list of lengths and strengths, no process with a fixed rate, steady creep with a positive rate. For the sum also: $\ln\rate$ totally differentiable in the logarithms of all quantities</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><strong><a href="temperature-test.html">Test for the strength</a>.</strong> If one strength $s(T)$ sets the scale of the stress, the exponent and the activation energy are linked: $Q - Q_D = \theta\,(n-k)$</td><td>Creep rate $D(T)\,\sigma^k F(\sigma/s(T))$ with a differentiable $F$</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><strong><a href="temperature-test.html">Test for the strength</a>.</strong> If one strength $\strength(T)$ sets the scale of the stress, the exponent and the activation energy are linked: $Q - \QD = \strengthdrop\,(n-\baseexponent)$</td><td>Creep rate $\ratefactor(T)\,\sigma^\baseexponent \form(\sigma/\strength(T))$ with a differentiable $\form$</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><strong><a href="exponent-data.html">Application to Grade 91</a>.</strong> The strength that the test requires decreases with temperature much faster than the shear modulus. A strength proportional to the modulus describes these tests clearly worse than one with a free temperature dependence: AICc is higher by 59 for tubes and 12 for plates. For tubes the difference depends on the whole range of temperature, and is 7 or 5 without the tests at 575 or 625 °C</td><td>Minimum creep rates of tubes at 575 to 675 °C and plates at 575 and 625 °C. Forms of the law that were compared</td><td><status kind="data">Data</status></td></tr>
 <tr><td><strong><a href="strength-evolution.html">State of the material</a>.</strong> Creep, relaxation and tests at constant rate are linked without a model of the microstructure. Two tests of one material at the same temperature, stress and creep rate are in the same state if the state is one number</td><td>The creep rate and the change of the state depend on stress, temperature and state only. Second sentence: both tests follow the same equations, and different states have different creep rates</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><strong><a href="heats.html">Differences between heats</a>.</strong> Equal exponents at equal stress mean one factor on time, equal exponents at equal life one factor on strength</td><td>One temperature, an interval of stress or life that both heats reach, continuous and differentiable curves, exponents not zero</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><strong><a href="composition-results.html">Application to heats of four steels</a>.</strong> One factor on strength and one factor on time for each heat, both the same at all lives and temperatures, are not sufficient, neither alone nor together. At least one further quantity differs between heats</td><td>2.25Cr, 9Cr and 12Cr steels. For Type 304 shown for each factor alone only. Common curve of the form of a polynomial, normally distributed scatter with one standard deviation, normally distributed constants of the heats</td><td><status kind="data">Data</status></td></tr>
+<tr><td><strong><a href="composition-results.html">Application to heats of four steels</a>.</strong> One factor on strength and one factor on time for each heat, both the same at all lives and temperatures, are not sufficient, neither alone nor together. At least one further quantity differs between heats</td><td>2.25Cr, 9Cr and 12Cr steels. For Type 304 shown for each factor alone only. Each heat also has an activation energy of its own. Common curve of the form of a polynomial, normally distributed scatter with one standard deviation, normally distributed constants of the heats. These are independent between heats and can be correlated within a heat, on which the result for the 9Cr steels depends</td><td><status kind="data">Data</status></td></tr>
 </tbody></table></div>
 <symbols>
-n
-$k$ | exponent of the creep law without the influence of the strength. For a velocity proportional to the force, $k=3$ under the conditions that the table gives for an exponent other than 3, and without an influence of a length | none
-Cstar
-$D,\ q$ | in the second row: constant and exponent of the law of crack growth | m/h per (MJ/(m² h))$^q$, none
-$D(T)$ | in the fourth row: factor of the creep rate that depends on temperature only | 1/(h MPa$^k$)
-$F$ | form of the creep law: function of the ratio of stress and strength | none
-$s(T)$ | characteristic strength of the material at the temperature $T$: the stress enters the creep rate through $\sigma/s$ | MPa
-$Q,\ Q_D$ | activation energies of creep and of the factor $D(T)$ | kJ/mol
-$\theta$ | decrease of the strength with temperature, $-R\,T^2\,\dd\ln s/\dd T$, with the gas constant $R$ | kJ/mol
-T
-sigma
+baseexponent | For a velocity proportional to the force, $\baseexponent=3$ under the conditions that the table gives for an exponent other than 3, and without an influence of a length
+growthfactor | In the second row of the table
+growthexponent | In the second row of the table
+ratefactor | In the fourth row of the table
+form | Positive
+QD | Here of the factor $\ratefactor(T)$
+strengthdrop | $R$ is the gas constant
 </symbols>
 
 <h2>What is not known</h2>

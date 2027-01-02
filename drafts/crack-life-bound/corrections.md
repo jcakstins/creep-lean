@@ -9,7 +9,7 @@ random cases. Corrected were:
 39. "At a constant C\* it is an equality" (Theorem 1). Condition 3 lets Ω rise by more than C\* per new area, and then there is no equality. For
     D = S = q = C\* = 1, a new area of 1 and a rise of Ω by 2, the time is 1 and the bound is 0.5. The text now says that Ω rises by exactly C\* per
     new area, that the fronts have the constant length S and that they move exactly by the growth law. The same was missing in the case of
-    equality of Theorem 6, and on `theory.html`. Lean had these conditions (`steady_sharp`, `Transient.sharp`);
+    equality of Theorem 6, and on the former page `theory.html`. Lean had these conditions (`steady_sharp`, `Transient.sharp`);
 40. "The creep law and the ductility are those of Type 316H steel at 550 °C" (the pipe). `example.py` takes the constant A twice as
     high as that of the steel. The text now says so and names the source and the reason, a margin. The times do not change. With the constant of the
     steel itself the times in steady creep would be 1.80 times as long for q = 0.85;
@@ -39,7 +39,7 @@ random cases. Corrected were:
     part of the bar. For a bundle of wires with n = q = 1, of which a tenth lies between walls and is cut, the estimates without c give 0.18 and the true time is 0.14. With
     c in U₀ they give 0.055 (`test_the_start_needs_the_factor_if_a_part_of_the_bar_is_hindered`);
 51. the two values of the tool, called proved "for bodies of revolution". The theorem (`Mesh.two_sides_ring`) needs a radius above zero in every triangle, so the
-    body must not reach the axis. This text and `theory.html` left that out. The tool refuses a body that reaches the axis.
+    body must not reach the axis. This text and the former page `theory.html` left that out. The tool refuses a body that reaches the axis.
 
 **Second review** (the same reviewer). Corrections 39 to 51 were confirmed. New were four points of the textbook page on the bar with hindered contraction
 and on the computed bounds:

@@ -1,0 +1,190 @@
+<symbols page>
+sigma | Here in the wall without the crack, at the place of the crack
+t | Here since the start of the dwell
+E | For a multiaxial stress state the equivalent modulus
+followup | Here constant
+strain | Here accumulated since the start of the dwell
+</symbols>
+<p class="lead">In a hold at high temperature a thermal stress relaxes, and the crack that it drives slows down. The creep rate that causes the relaxation also causes the growth. This page treats a dwell without a primary stress, with a constant follow-up factor and a stress that is at no time compressive. It proves a bound on the growth load that holds for every creep law, and adds the transient at the crack tip after loading. Without this transient it finds the creep rate that is most severe if creep follows the Norton law.</p>
+
+<h2>Creep work of a dwell</h2>
+<p>The wall has the stress $\startstress$ at the place of the crack when the hold begins. It is caused by a difference in temperature or by a residual strain, and no external load maintains it. Creep strain replaces elastic strain, and the surrounding structure adds elastic follow-up ([[elastic-follow-up]]):</p>
+<eq id="e1">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\;\rate(t)</eq>
+<p>The creep rate is left open. It may follow the Norton law, a law of primary creep with any hardening rule, or a measured curve.</p>
+<symbols></symbols>
+<div class="statement" id="work"><h3>Theorem: creep work of a dwell</h3><status kind="proved" by="Part6.relaxation_work"></status>
+<p>Let $E$ and $\followup$ be positive, and let the stress be continuous in time and follow [[:e1]] at every time between the start and the end with a creep rate that has a finite integral over the dwell. Then the creep work per volume is</p>
+<eq id="e2">\int_0^{\dwelltime}\sigma\,\rate\,\dd t=\followup\,\frac{\startstress^2-\finalstress^2}{2E}</eq></div>
+<p><b>Proof.</b> By [[:e1]] $\sigma\,\rate=-(\followup/E)\,\sigma\,\dd\sigma/\dd t$, and $\sigma\,\dd\sigma/\dd t$ is the derivative of $\sigma^2/2$. Integration from 0 to $\dwelltime$ gives [[:e2]].</p>
+<lean name="Part6.relaxation_work"></lean>
+<p>In Lean <code>r</code> is the creep rate, a function of the time, and <code>T</code> is $\dwelltime$. The work is $\followup$ times the decrease of the elastic energy $\sigma^2/(2E)$ of a unit volume. For $\followup=1$ creep uses the energy that this volume has stored. For $\followup\gt1$ the surrounding structure supplies the remainder. The creep law decides only how much of the energy is used in the time available.</p>
+<symbols></symbols>
+<figure data-figure="creep-work"></figure>
+
+<h2>Bound for every creep law</h2>
+<p>The depth of a crack that grows by creep is decided by the growth load ([[^growth-load]])</p>
+<eq id="e3">\growthload=\int_0^{\dwelltime}\pointpower^{\growthexponent}\,\dd t,\qquad \pointpower=\sigma\,\rate</eq>
+<symbols>
+growthload | Here of one dwell
+</symbols>
+<div class="statement" id="anylaw"><h3>Theorem: bound on the growth load of a dwell</h3><status kind="proved" by="Part6.growthLoad_le_work Part6.dwell_growthLoad_le"></status>
+<p>Let $0\lt\growthexponent\le1$ and $\dwelltime\gt0$.</p>
+<ol>
+<li>For every creep power $\pointpower\ge0$ with a finite integral,</li>
+</ol>
+<eq id="e4">\growthload\le\Bigl(\int_0^{\dwelltime}\pointpower\,\dd t\Bigr)^{\growthexponent}\,\dwelltime^{\,1-\growthexponent}</eq>
+<ol start="2">
+<li>In a dwell that meets the conditions of [[:e2]], in which the stress is at no time compressive and the creep rate at no time negative,</li>
+</ol>
+<eq id="e5">\growthload\le\Bigl(\frac{\followup\,\startstress^2}{2E}\Bigr)^{\growthexponent}\,\dwelltime^{\,1-\growthexponent}</eq></div>
+<p><b>Idea.</b> The work is limited. Since $\growthexponent$ is at most 1, a given work causes the most growth if it is spread evenly over the dwell.</p>
+<ol class="proof">
+<li><h4>Tangent of a concave function</h4><p>Let $\bar\pointpower$ be the mean of $\pointpower$ over the dwell, and let it be positive. For $0\lt\growthexponent\le1$ the curve $\pointpower^{\growthexponent}$ lies nowhere above its tangent at $\bar\pointpower$:</p><eq>\pointpower^{\growthexponent}\le\bar\pointpower^{\,\growthexponent}+\growthexponent\,\bar\pointpower^{\,\growthexponent-1}\,(\pointpower-\bar\pointpower)</eq></li>
+<li><h4>Integration</h4><p>Over the dwell the integral of $\pointpower-\bar\pointpower$ is zero. What remains is $\growthload\le\bar\pointpower^{\,\growthexponent}\,\dwelltime$. With $\bar\pointpower$ equal to the work divided by $\dwelltime$ this is [[:e4]]. If the mean is zero, $\pointpower$ is zero at almost every time, and both sides are zero.</p></li>
+<li><h4>Work of the dwell</h4><p>By [[:e2]] the work is at most $\followup\startstress^2/(2E)$, because $\finalstress^2\ge0$. The right side of [[:e4]] increases with the work. This gives [[:e5]].</p></li>
+</ol>
+<symbols>
+$\bar\pointpower$ | mean of the creep power per volume over the dwell | MJ/(m³ h)
+</symbols>
+<lean name="Part6.growthLoad_le_work"></lean>
+<lean name="Part6.dwell_growthLoad_le"></lean>
+<p>If the stress at the end of the dwell is known, for instance from a measurement, [[:e4]] with the work [[:e2]] is sharper: $\startstress^2$ is replaced by $\startstress^2-\finalstress^2$.</p>
+<h3>Example with numbers</h3><status kind="computed"></status>
+<p>Let $\startstress=300$ MPa, $\followup=1$, $\dwelltime=1000$ h and $\growthexponent=0.85$. The equivalent modulus is 184.6 GPa, for a Young's modulus of 160 GPa and a Poisson's ratio of 0.3.</p>
+<ol>
+<li>The elastic energy at the start is $300^2/(2\times184\,600)=0.244$ MJ/m³.</li>
+<li>The bound is $0.244^{0.85}\times1000^{0.15}=0.301\times2.82=0.85$ h (MJ/(m³ h))$^{0.85}$.</li>
+<li>With Norton creep by the secondary part of a published mean law for Type 316H steel at 550 °C ([[@coules-2020]]) the growth load is 0.53, and the stress relaxes to 0.58 of its initial value.</li>
+</ol>
+<figure data-figure="dwell-growth"></figure>
+<p>The creep rate can be changed in the graph by a factor of ten thousand. The growth load stays below the bound, for Norton creep and for primary creep. The table gives the growth load as a part of the bound for a published law with primary and secondary creep, for dwells from 300 MPa.</p>
+<symbols></symbols>
+<div class="scroll"><datatable file="load-history" name="dwells"></datatable></div>
+<p>In these cases the bound is too high by a factor of about two to three. It increases with the length of the dwell only as $\dwelltime^{\,1-\growthexponent}$, by a factor of 1.4 for a dwell ten times as long.</p>
+
+<h2>Dwell with a primary stress</h2><status kind="computed"></status>
+<p>The bound does not hold if a part $\primarystress$ of the stress balances an external load. This part does not relax, and the external load supplies work as long as the hold lasts. The stress follows equation [[elastic-follow-up:e7]] of [[elastic-follow-up]] in place of [[:e1]]. The table compares dwells of 10 000 h from 300 MPa with $\followup=1$ and Norton creep with $n=8.2$. The growth loads are in h (MJ/(m³ h))$^{0.85}$.</p>
+<symbols></symbols>
+<div class="scroll"><datatable file="load-history" name="primary"></datatable></div>
+<p>The bound [[:e5]] is 1.2 for the first column of growth loads. Without a primary stress a hundred times the creep coefficient reduces the growth load. With a primary stress the same change increases it by a factor of 45, and every value exceeds the bound. Such a dwell needs the creep law.</p>
+
+<h2>Transient at the crack tip</h2>
+<h3>Crack tip parameter after loading</h3><status kind="assumed">Assumption: [[@riedel-1980]] for the term with $1/t$. The sum of both terms is a choice of this page</status>
+<p>After an elastic start the field at the tip is at first that of the elastic crack, and it is stronger than in steady creep. For a stationary crack in power-law creep its excess decreases as $1/t$. The parameter $\Ct$ is taken as the sum of the steady value and this term:</p>
+<eq id="e6">\Ct=\pointpower\,\drivinglength+\frac{\elasticlength\,\startstress^2}{(n+1)\,E\,t}</eq>
+<symbols>
+cracklength | Here the depth of a surface crack
+elasticlength | Here of the stress at the start of the dwell
+ductility | Here at the tip of the crack, constant during the dwell
+</symbols>
+<p>Here $\elasticlength\startstress^2=K^2$. In plane strain the elastic energy release rate contains a factor below 1 that is omitted, which makes the term slightly too large. The crack grows in the dwell by $\ductilegrowth/\ductility$ times the integral of $(\Ct)^{\growthexponent}$.</p>
+<div class="statement" id="transient"><h3>Theorem: bound with the transient</h3><status kind="proved" by="Part6.growthLoad_add_transient_le Part6.dwell_growthLoad_with_transient_le"></status>
+<p>Let the dwell meet the conditions of [[:e5]], let $0\lt\growthexponent\lt1$ and $n\gt0$, and let $\drivinglength\ge0$ and $\elasticlength\ge0$ be constant, which requires a depth that hardly changes in the dwell. With [[:e6]]</p>
+<eq id="e7">\begin{aligned}&\int_0^{\dwelltime}(\Ct)^{\growthexponent}\,\dd t\le\Bigl(\frac{\startstress^2}{E}\Bigr)^{\growthexponent}\dwelltime^{\,1-\growthexponent}\\ &\;\times\biggl[\Bigl(\frac{\drivinglength\,\followup}{2}\Bigr)^{\growthexponent}+\frac{\elasticlength^{\,\growthexponent}}{(1-\growthexponent)(n+1)^{\growthexponent}}\biggr]\end{aligned}</eq></div>
+<ol class="proof">
+<li><h4>Separate the terms</h4><p>For two numbers $u,v\ge0$ and $0\lt\growthexponent\lt1$, $(u+v)^{\growthexponent}\le u^{\growthexponent}+v^{\growthexponent}$. The two terms of [[:e6]] can thus be integrated one by one.</p></li>
+<li><h4>First term</h4><p>$\drivinglength^{\,\growthexponent}$ is a factor of the integral. The rest is the growth load, and [[:e5]] gives the first term in the brackets.</p></li>
+<li><h4>Second term</h4><p>The integral of $1/t$ from zero is infinite. That of its power $\growthexponent\lt1$ is finite:</p><eq>\int_0^{\dwelltime}t^{-\growthexponent}\,\dd t=\frac{\dwelltime^{\,1-\growthexponent}}{1-\growthexponent}</eq></li>
+</ol>
+<symbols>
+$u$ | a number that is not negative | none
+$v$ | a second number that is not negative | none
+</symbols>
+<lean name="Part6.growthLoad_add_transient_le"></lean>
+<lean name="Part6.dwell_growthLoad_with_transient_le"></lean>
+<p>In Lean <code>R</code> is $\drivinglength$ and <code>R₀</code> is $\elasticlength$. The creep law enters the second term only through $n$.</p>
+
+<h3>Sum and interpolation</h3><status kind="proved" by="Part6.interpolation_le_transient"></status>
+<p>A common estimate interpolates between the two limits ([[@hughes-2019]]). For a steady stress $\sigma$ and a steady creep rate $\rate$, both positive, with positive $E$, $\drivinglength$ and $\elasticlength$, and $n\ge0$, it is</p>
+<eq id="e8">\Ct=\pointpower\,\drivinglength\;\frac{y^{\,n+1}}{y^{\,n+1}-1},\qquad y=1+\frac{\drivinglength}{\elasticlength}\,\frac{E\,\rate\,t}{\sigma}</eq>
+<p>At every time $t\gt0$ it is at most the sum [[:e6]] with $\startstress=\sigma$.</p>
+<symbols>
+$y$ | 1 plus the creep strain divided by the elastic strain, times $\drivinglength/\elasticlength$ | none
+</symbols>
+<p><b>Proof.</b> Let $y=1+z$ with $z\gt0$. By Bernoulli's inequality $y^{\,n+1}\ge1+(n+1)z$. The fraction in [[:e8]] is $1+1/(y^{\,n+1}-1)$, so it is at most $1+1/((n+1)z)$. With the definition of $z$ the product with $\pointpower\drivinglength=\sigma\rate\drivinglength$ is the sum [[:e6]].</p>
+<symbols>
+$z$ | $y-1$ | none
+</symbols>
+<lean name="Part6.interpolation_le_transient"></lean>
+<figure data-figure="transient-sum"></figure>
+
+<h3>Example: one crack and one dwell</h3><status kind="computed"></status>
+<p>A single crack of 0.25 mm in bulk material with the ductility 21 % is exposed to the dwell of the example above. The driving lengths are $10.4\,\cracklength$ in creep with $n=8.2$ and $3.95\,\cracklength$ for the elastic crack. The constant is $\ductilegrowth=3$ mm/h at $\Cstar=1$ MJ/(m² h), for plane stress.</p>
+<ol>
+<li>With this driving length the relaxation contributes at most 0.077 mm, whatever the creep rate is as a function of time. The driving length itself depends on the creep law: for $n=12$ it is $12.4\,\cracklength$, and the limit is 0.090 mm.</li>
+<li>The transient contributes at most 0.062 mm. It is not negligible after an elastic start.</li>
+<li>The sum is 0.14 mm, which is more than half of the depth. The driving lengths are then not constant. If both increase in proportion to the depth, the growth is at most 0.18 mm.</li>
+</ol>
+
+<h2>Greatest growth load for Norton creep</h2>
+<p>For Norton creep, $\rate=\norton\sigma^n$, the integral can be evaluated. It has the form of the creep damage of a dwell ([[^damage-maximum]]): the creep power to the power $\growthexponent$ is a creep rate divided by a formal ductility,</p>
+<eq id="e9">\begin{aligned}\pointpower^{\growthexponent}&=\frac{\rate}{(\rate)^{\ductilityrate}\,\sigma^{-\ductilitystress}},\\ \ductilityrate&=1-\growthexponent,\qquad \ductilitystress=\growthexponent\end{aligned}</eq>
+<p>The results for the damage apply with these two exponents. The factor of the master curve is $(\followup\startstress^2/E)^{\growthexponent}\,\dwelltime^{\,1-\growthexponent}$.</p>
+<symbols>
+ductilityrate | Here only the number $1-\growthexponent$
+ductilitystress | Here only the number $\growthexponent$
+mastercurve | Here the same function with the two exponents of [[:e9]]. It gives the growth load
+damagepower | Here $(n+1)\,\growthexponent-n+1$
+</symbols>
+<div class="statement" id="norton"><h3>Theorem: growth load of a dwell with Norton creep</h3><status kind="proved" by="Part6.norton_growthLoad_eq Part6.norton_growthLoad_eq_log Part6.norton_growthLoad_le_worst Part6.norton_relaxes_to"></status>
+<p>Let the creep law be $\rate=\norton\sigma^n$ with $n\gt1$, let $E$, $\norton$, $\followup$, $\startstress$ and $\dwelltime$ be positive, and let there be no primary stress and no transient. Let $\relaxationratio=\finalstress/\startstress$ and $\damagepower=(n+1)\,\growthexponent-n+1$.</p>
+<ol>
+<li>The growth load is</li>
+</ol>
+<eq id="e10">\begin{aligned}\growthload&=\Bigl(\frac{\followup\,\startstress^2}{E}\Bigr)^{\growthexponent}\dwelltime^{\,1-\growthexponent}\;\mastercurve(\relaxationratio),\\ \mastercurve(\relaxationratio)&=\Bigl(\frac{n-1}{\relaxationratio^{\,1-n}-1}\Bigr)^{1-\growthexponent}\,\frac{1-\relaxationratio^{\,\damagepower}}{\damagepower}\end{aligned}</eq>
+<p>For $\damagepower=0$ the last fraction is $-\ln\relaxationratio$.</p>
+<ol start="2">
+<li>For $0\lt\growthexponent\lt1$ there is one ratio $\worstratio$ between 0 and 1, which depends only on $n$ and $\growthexponent$, such that for every $\norton$, $E$, $\followup$, $\startstress$ and $\dwelltime$</li>
+</ol>
+<eq id="e11">\growthload\le\Bigl(\frac{\followup\,\startstress^2}{E}\Bigr)^{\growthexponent}\dwelltime^{\,1-\growthexponent}\;\mastercurve(\worstratio)</eq>
+<p>with equality exactly if the stress relaxes to $\worstratio\startstress$. For given $E$, $\followup$, $\startstress$ and $\dwelltime$ there is a creep coefficient for which it does so.</p></div>
+<ol class="proof">
+<li><h4>From the time to the stress</h4><p>By [[:e1]] $\dd t=-(\followup/E)\,\dd\sigma/(\norton\sigma^n)$. The power of the stress under the integral is $(n+1)\growthexponent-n=\damagepower-1$:</p><eq>\growthload=\frac{\followup}{E}\,\norton^{\,\growthexponent-1}\int_{\finalstress}^{\startstress}\sigma^{\,\damagepower-1}\,\dd\sigma</eq></li>
+<li><h4>Creep coefficient from the relaxation</h4><p>The solution of the relaxation with Norton creep gives</p><eq>\norton=\frac{\followup\,\startstress^{\,1-n}}{E\,\dwelltime}\;\frac{\relaxationratio^{\,1-n}-1}{n-1}</eq><p>Inserted in step 1, with the integral evaluated, this is [[:e10]].</p></li>
+<li><h4>One maximum</h4><p>By [[:e9]] $\mastercurve$ is the master curve of the damage with $0\lt\ductilityrate\lt1$ and $\ductilitystress\gt0$. For these exponents it increases to one maximum and then decreases (<a href="damage-maximum.html#maximum">greatest damage of a dwell</a>). This gives [[:e11]] and the case of equality.</p></li>
+<li><h4>The maximum is reached</h4><p>The equation of step 2 gives a positive $\norton$ for every $\relaxationratio$ between 0 and 1, so also for $\worstratio$.</p></li>
+</ol>
+<lean name="Part6.norton_growthLoad_eq"></lean>
+<lean name="Part6.norton_growthLoad_eq_log"></lean>
+<lean name="Part6.norton_growthLoad_le_worst"></lean>
+<lean name="Part6.norton_relaxes_to"></lean>
+<details class="more"><summary>Definitions in Lean: dwell, Norton creep, growth load and master curve</summary>
+<lean name="Part1.IsDwell"></lean>
+<lean name="Part1.norton"></lean>
+<lean name="Part6.growthLoad"></lean>
+<lean name="Part1.masterCurve"></lean>
+</details>
+<figure data-figure="growth-relaxation"></figure>
+<p>A small creep rate leaves the stress high but causes little creep. A large creep rate consumes the energy early and leaves the rest of the dwell without creep power. Between them lies the maximum.</p>
+<h3>Place and height of the maximum</h3><status kind="computed"></status>
+<p>The table gives the place of the maximum for $\growthexponent=0.85$ and its height as a part of the bound for every creep law.</p>
+<div class="scroll"><datatable file="load-history" name="worst"></datatable></div>
+<p>For $n=8.2$, $\startstress=300$ MPa, $\followup=1$ and the modulus of the example, the greatest growth load is 0.55 in a dwell of 1000 h and 0.78 in one of 10 000 h. The creep coefficient that gives it is 3.9 times the mean for 1000 h and 0.39 times the mean for 10 000 h. The highest creep rate of a scatter band is therefore not in every case the most severe one for the growth in a dwell without a primary stress.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>The crack does not change the relaxation. In fact it makes the wall more flexible, which adds follow-up.</li>
+<li>The follow-up factor is constant in the theorems. A factor that varies during the dwell is not covered.</li>
+<li>Plastic strain at the tip shortens the transient and is not included.</li>
+<li>A compressive stress is excluded. It can occur if the temperature differs from that of the loading.</li>
+<li>No relaxation test on a specimen with a crack was found to compare with. The bound was compared with calculations.</li>
+</ul>
+
+<h2>Exercises</h2>
+<p><b>1.</b> A crack of 0.5 mm in bulk material with 21 % ductility is exposed to a dwell of 500 h from 250 MPa without a primary stress and with $\followup=3$. Use the constants of the examples and omit the transient. How much does the crack grow at most?</p>
+<details class="more"><summary>Solution</summary>
+<p>The work is at most $3\times250^2/(2\times184\,600)=0.508$ MJ/m³. By [[:e5]] $\growthload\le0.508^{0.85}\times500^{0.15}=0.562\times2.54=1.43$. With $\drivinglength=10.4\times0.5\times10^{-3}=5.2\times10^{-3}$ m the growth is $3/0.21\times(5.2\times10^{-3})^{0.85}\times1.43=0.23$ mm for a constant driving length. This is not small compared with the depth. With $\drivinglength$ proportional to the depth, $\cracklength^{0.15}$ increases in proportion to the growth load, and the result is 0.29 mm.</p>
+</details>
+<p><b>2.</b> A hold of the length $\dwelltime$ is divided into $N$ dwells of equal length. Each starts from the same stress $\startstress$. By which factor does the bound on the sum of the growth loads change?</p>
+<symbols>
+$N$ | number of dwells | none
+</symbols>
+<details class="more"><summary>Solution</summary>
+<p>Each dwell has the bound [[:e5]] with $\dwelltime/N$. The sum is $N\,(1/N)^{1-\growthexponent}=N^{\growthexponent}$ times the bound of the single hold. For $N=10$ and $\growthexponent=0.85$ this is a factor of 7. Each reloading supplies new elastic energy.</p>
+</details>
+
+<h2>References</h2>
+<references>
+riedel-1980 | Cited from its abstract and from later works.
+hughes-2019 | Describes the interpolation of R5. The procedure itself was not read.
+</references>

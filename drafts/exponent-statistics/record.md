@@ -35,29 +35,33 @@ A p value is that of the test named beside it. The conditions of each test are s
    strength, constant in time, have equal exponents at equal life. Heats that differ only by a factor on
    time have equal exponents at equal stress (Theorems 1 and 2). Each heat also has an activation energy of
    its own.
-   - *Likelihood ratio.* Both descriptions are rejected in each of the four larger groups (p ≤ <!-- =pemax -->0.002<!-- = --> at equal
-     life, p ≤ <!-- =psmax -->0.002<!-- = --> at equal stress). These two tests were not in the plan.
+   - *Likelihood ratio.* Under the assumptions A1 to A3, A5 and A6 of [`assumptions.md`](assumptions.md)
+     both descriptions are rejected in each of the four larger groups (p ≤ <!-- =pemax -->0.002<!-- = --> at equal life, p ≤ <!-- =psmax -->0.002<!-- = --> at
+     equal stress). These two tests were not in the plan. The assumptions include a polynomial as the common
+     curve, normally distributed scatter, heats that are independent of each other, and tests that were not
+     selected by their lives.
    - *Exact test, factor on strength.* It is rejected for the 2.25Cr (p = <!-- =p2hs -->0.001<!-- = -->), 9Cr (p = <!-- =p9hs -->0.002<!-- = -->) and 12Cr steels (p
      = <!-- =p12hs -->0.001<!-- = -->). For the 2.25Cr and 12Cr steels this holds for each of the five forms of the curve and of the
      scatter. For the 9Cr steels it does not hold for the curve with more terms (p = <!-- =p9hsmore -->1.000<!-- = -->) and for scatter with
      Student's t distribution (p = <!-- =p9hsheavy -->0.014<!-- = -->).
-   - *Exact test, factor on time.* It is rejected for the 2.25Cr (p = <!-- =p2ht -->0.001<!-- = -->) and 12Cr steels (p = <!-- =p12ht -->0.001<!-- = -->), and not
-     for the 9Cr steels (p = <!-- =p9ht -->0.116<!-- = -->).
+   - *Exact test, factor on time.* It is rejected for the 2.25Cr (p = <!-- =p2ht -->0.001<!-- = -->) and 12Cr steels (p = <!-- =p12ht -->0.001<!-- = -->),
+     and not for the 9Cr steels with the planned curve (p = <!-- =p9ht -->0.116<!-- = -->).
    - *Exact test, Type 304.* Neither factor is rejected (p = <!-- =p304ts -->0.294<!-- = --> on strength, <!-- =p304tt -->0.131<!-- = --> on time). If the exponents of
      the heats differ at equal creep rate with a standard deviation of 15, 30 or 50 %, the test rejects a
      factor on strength in <!-- =w304ts -->0 / 31 / 82<!-- = --> % of the cases. It gives no information on differences of the size that the
      regression finds, <!-- =db304 -->16<!-- = --> %.
 3. **Factor on strength with a value for each temperature.** The exact test rejects it for the 2.25Cr steels
-   (p = <!-- =p2ts -->0.001<!-- = -->, and at most <!-- =p2tsmax -->0.002<!-- = --> for the other forms). It is not rejected for the 12Cr steels (p = <!-- =p12ts -->0.050<!-- = -->) and the 9Cr
-   steels (p = <!-- =p9ts -->1.000<!-- = -->). With standard deviations of the exponents of 15, 30 and 50 % the test rejects it in <!-- =w12ts -->1 / 14 / 37<!-- = --> %
-   of the cases in the 12Cr group and in <!-- =w9ts -->0 / 0 / 1<!-- = --> % in the 9Cr group. By the definition under [Power](#power) the
-   test gives no information on such differences in either group.
-4. **Both factors together (P20).** The planned test rejects a factor on strength together with a factor on
-   time and an activation energy of each heat in each of the four larger groups (p ≤ <!-- =ppmax -->0.002<!-- = -->). For the 2.25Cr, 9Cr
-   and 12Cr steels the likelihood ratio is <!-- =three -->44 to 224<!-- = --> in all planned variants, with a simulated limit of at most <!-- =threelimit -->12.3<!-- = --> as
-   planned. If the common curve, the scatter and the distribution of the constants of the heats have the
-   assumed forms, at least one further quantity therefore differs between the heats of each of these three
-   groups.
+   (p = <!-- =p2ts -->0.001<!-- = -->, and at most <!-- =p2tsmax -->0.002<!-- = --> for the other forms). With the planned curve it is not rejected for the
+   12Cr steels (p = <!-- =p12ts -->0.050<!-- = -->) and the 9Cr steels (p = <!-- =p9ts -->1.000<!-- = -->). With standard deviations of the exponents of 15,
+   30 and 50 % the test rejects it in <!-- =w12ts -->1 / 14 / 37<!-- = --> % of the cases in the 12Cr group and in <!-- =w9ts -->0 / 0 / 1<!-- = --> % in the
+   9Cr group. By the definition under [Power](#power) the test gives no information on such differences in
+   either group.
+4. **Both factors together (P20).** The likelihood ratio rejects a factor on strength together with a factor
+   on time and an activation energy of each heat in each of the four larger groups (p ≤ <!-- =ppmax -->0.002<!-- = -->), under the
+   assumptions named in result 2. The constants of a heat can be correlated, which was not in the plan. For
+   the 2.25Cr, 9Cr and 12Cr steels the ratio is <!-- =three -->44 to 224<!-- = --> in all planned variants. The limit was simulated
+   for the planned degree of the curve and all tests only, and is at most <!-- =threelimit -->12.3<!-- = -->. If the assumptions are met,
+   at least one further quantity therefore differs between the heats of each of these three groups.
    - For Type 304 the result depends on the degree of the common curve. With the planned degree, <!-- =degree304 -->3<!-- = -->, the
      description is rejected. With one degree more the likelihood ratio is <!-- =more304 -->3.9<!-- = --> (limit <!-- =morelimit304 -->13.5<!-- = -->, p = <!-- =pmore304 -->0.232<!-- = -->), and the
      description is not rejected. If the exponents of the heats differ at equal creep rate with a standard
@@ -81,8 +85,10 @@ A p value is that of the test named beside it. The conditions of each test are s
    activation energy and gives a difference of <!-- =nineplan -->69<!-- = --> in favour of a factor on strength. For Type 304 the two are
    not distinguished.
 6. **Exponent at equal life.** In the regression model heats of equal life at the reference temperature
-   differ in exponent, with a standard deviation of <!-- =db2 -->9<!-- = --> % (2.25Cr), <!-- =db9 -->21<!-- = --> % (9Cr), <!-- =db12 -->30<!-- = --> % (12Cr) and <!-- =db304 -->16<!-- = --> % (Type 304,
-   equal creep rate). Equal exponents are rejected under the assumptions of the likelihood ratio (result 2).
+   differ in exponent, with a standard deviation of <!-- =db2 -->9<!-- = --> % (2.25Cr), <!-- =db9 -->21<!-- = --> % (9Cr), <!-- =db12 -->30<!-- = --> % (12Cr) and <!-- =db304 -->16<!-- = --> % (Type
+   304, equal creep rate). Equal exponents are rejected under the assumptions of the likelihood ratio
+   (result 2). At other temperatures the model compares heats at equal reduced stress, and this is equal
+   life only for heats with q = 0.
 7. **Single parameters.** The test compares only compositions of the same grade. An association is
    established for two parameters, both in Type 304 and both with strength: the tensile strength at 593 °C
    (<!-- =UTS -->+10<!-- = --> % for one standard deviation, p ≤ <!-- =pUTS -->0.0004<!-- = -->) and the niobium content (<!-- =Nb -->+10<!-- = --> %, p ≤ <!-- =pNb -->0.0004<!-- = -->). The two are correlated with
@@ -237,7 +243,8 @@ a group, with up to four constants for each heat: a factor on time k, a factor o
 the activation energy q, and a relative departure of the exponent d. This is a nonlinear mixed-effects
 regression. The heat constants are normally distributed with a general covariance, so that the constants of
 one heat can be correlated, and the covariance is estimated by maximum likelihood ([`model.py`](model.py)).
-This holds for the estimates, for the comparisons of P19 and P20 and for the simulated limits.
+The heats are taken as independent of each other. This holds for the estimates, for the comparisons of P19
+and P20 and for the simulated limits.
 
 - In the model with m, q and d, d is the relative difference of the exponent from that of the average heat
   at equal life, at the reference temperature (T1). m is the logarithm of the strength at the reference
@@ -255,7 +262,9 @@ This holds for the estimates, for the comparisons of P19 and P20 and for the sim
 Three descriptions without an exponent of the heat are compared with the same description and a free d: k, m
 and q, which is the planned test P20, m and q, and k and q. The second and the third are called the **test
 of equal exponents at equal life** and the **test of equal exponents at equal stress** (Theorems 1 and 2).
-They were not in the plan. At a single temperature q is left out.
+For tests at several temperatures the equal life of the second description is that at the reference
+temperature, and at any temperature for heats with q = 0. They were not in the plan. At a single temperature
+q is left out.
 
 The test quantity is twice the gain of the logarithm of the likelihood. Its limit comes from <!-- =samples -->499<!-- = --> sets of
 data that are simulated from the fit without d, with the estimated covariance of the heat constants. The
@@ -746,6 +755,7 @@ compositions left out, a prediction without value can give less.
 | The common curve is a polynomial of ln σ and 1/T of the stated degree | A choice of the plan. The degree was chosen from the same data. Curves with fewer and with more terms are evaluated beside it |
 | The strength ratio of two heats is at most <!-- =strongest -->10<!-- = --> | The largest ratio of two estimated strengths is <!-- =widest -->5.3<!-- = --> |
 | The constants of the heats are normally distributed, with any correlation between the constants of one heat (P19, P20, the tests of equal exponents and the estimates of the spread) | Assumed. The exact test does not need it |
+| The heats of a group are independent of each other (the same results) | Assumed. Heats of one grade resemble each other, so that the condition is doubtful for the 9Cr and 12Cr groups, which consist of several grades. The exact test does not need it |
 | The tests were not selected by their lives (all tests of hypotheses) | Not met for the lives: the source [1] contains ruptured tests only. Tests that were stopped or still running are missing |
 
 ## Changes to the plan

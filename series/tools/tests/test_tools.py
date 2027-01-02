@@ -682,6 +682,26 @@ class Forbidden(unittest.TestCase):
         self.assertEqual(self.found(sound), [])
 
 
+class Cited(unittest.TestCase):
+    def found(self, text: str) -> int:
+        return len(list(gate.cited(Path("File.lean"), text)))
+
+    def test_a_number_of_a_text(self):
+        for words in (
+            "Theorem 5",
+            "Theorems C1 to C4",
+            "By Proposition\n12,",
+            "Statement A",
+            "README.md",
+        ):
+            with self.subTest(words=words):
+                self.assertEqual(self.found(f"/-- {words}. -/\n"), 1)
+
+    def test_what_belongs_to_lean(self):
+        sound = "/-- **F9 (the wall).** By `Growth.life`. Table 5.1 of a book. -/"
+        self.assertEqual(self.found(sound), 0)
+
+
 class Printed(unittest.TestCase):
     def test_a_formula_printed_as_its_source(self):
         """Papers on the first kit have no formulas in captions: one printed its source instead."""

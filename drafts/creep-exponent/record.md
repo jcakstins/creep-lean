@@ -101,13 +101,13 @@ standard error. The settings are in `sum_rule.py`. The simulation has m = 1, so 
 <!-- sum -->
 | Exponent of | weak friction, 1.25 times larger and smaller | strong friction, 1.25 times larger and smaller | weak friction, 1.5 times larger and smaller |
 |---|---|---|---|
-| stress | 2.17 ± 0.02 | 2.98 ± 0.04 | 2.16 ± 0.01 |
-| cell | 0.12 ± 0.02 | 0.42 ± 0.09 | 0.23 ± 0.03 |
-| core | -0.13 ± 0.02 | -0.13 ± 0.03 | -0.16 ± 0.01 |
-| path | -1.97 ± 0.02 | -2.30 ± 0.07 | -2.04 ± 0.01 |
-| width | 0.92 ± 0.02 | 0.99 ± 0.03 | 0.87 ± 0.01 |
-| friction | -0.31 ± 0.02 | -1.13 ± 0.03 | -0.31 ± 0.01 |
-| **stress + friction - lengths** | **2.92 ± 0.05** | **2.87 ± 0.13** | **2.95 ± 0.04** |
+| stress | 2.19 ± 0.02 | 2.96 ± 0.05 | 2.17 ± 0.01 |
+| cell | 0.11 ± 0.02 | 0.46 ± 0.09 | 0.24 ± 0.03 |
+| core | -0.14 ± 0.02 | -0.11 ± 0.03 | -0.16 ± 0.01 |
+| path | -1.98 ± 0.02 | -2.33 ± 0.08 | -2.02 ± 0.01 |
+| width | 0.87 ± 0.02 | 0.96 ± 0.03 | 0.89 ± 0.01 |
+| friction | -0.32 ± 0.02 | -1.16 ± 0.04 | -0.32 ± 0.01 |
+| **stress + friction - lengths** | **3.01 ± 0.05** | **2.81 ± 0.14** | **2.91 ± 0.04** |
 <!-- end of sum -->
 
 **Table 2. Theorem 1 directly.**
@@ -116,7 +116,7 @@ standard error. The settings are in `sum_rule.py`. The simulation has m = 1, so 
 | Material | Rate at 1.5 times the stress, over the rate at 1.5 times the lengths and 1/1.5 of the friction | 1.5³ |
 |---|---|---|
 | weak friction | 3.39 ± 0.03 | 3.38 |
-| strong friction | 3.35 ± 0.03 | 3.38 |
+| strong friction | 3.34 ± 0.03 | 3.38 |
 <!-- end of trade -->
 
 **Table 3. Theorem 2.** Without friction, and with all lengths but the cell set by the stress. For a large enough cell the columns should be constant.
@@ -124,13 +124,14 @@ standard error. The settings are in `sum_rule.py`. The simulation has m = 1, so 
 <!-- free -->
 | Stress | Creep rate over stress³ | Density over stress² |
 |---|---|---|
-| 0.8 | 0.713 ± 0.004 | 0.404 ± 0.002 |
-| 1 | 0.714 ± 0.003 | 0.408 ± 0.001 |
-| 1.25 | 0.711 ± 0.002 | 0.409 ± 0.001 |
+| 0.8 | 0.712 ± 0.004 | 0.403 ± 0.002 |
+| 1 | 0.709 ± 0.003 | 0.405 ± 0.001 |
+| 1.25 | 0.711 ± 0.002 | 0.408 ± 0.001 |
 <!-- end of free -->
 
-**The sums in Table 1 are a little too low.** Each is below 3 by 1.0 to 1.6 standard errors. Another run of the third column (`SEEDS = 40`, `FIRST = 700_000` in `sum_rule.py`) gave 2.90 ± 0.04. Together the four
-sums give 2.92 ± 0.02, which is 3 standard errors below 3. So scatter alone does not explain it. The likely reason is that the steps are finite, while Theorem 4 has derivatives. Table 2 has no such error, because all
+**The sums in Table 1** differ from 3 by 0.2, −1.3 and −2.2 standard errors. Their weighted mean is 2.94 ± 0.03, 1.9 standard errors below 3. Earlier runs with the
+arithmetic of one kind of processor, which cannot be repeated on another, gave 2.92 ± 0.05, 2.87 ± 0.13 and 2.95 ± 0.04, and with other random numbers 2.90 ± 0.04 for the third column. Six of these seven sums lie below 3, so that a small
+deviation is probable. Theorem 4 has derivatives, and the steps are finite. Whether this explains the deviation was not examined. Table 2 has no such error, because all
 quantities change together, and its two rows give 3.01 ± 0.02 and 2.98 ± 0.02 for the same sum. With a factor of 2 and the same random numbers the program gives exactly 8 times the rate, which it checks at each start.
 
 These tables show what the balance looks like, and they can find errors in the program and in the reasoning. They cannot break the theorems, because the program was written to meet condition 1.

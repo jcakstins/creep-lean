@@ -11,6 +11,7 @@ rows and columns, rounds the numbers, and writes words and signs as the pages do
 import json
 from fractions import Fraction
 from itertools import accumulate, groupby, pairwise
+from math import log
 from pathlib import Path
 
 from calculix_life import down, up
@@ -62,7 +63,7 @@ def power_of_ten(number, digits):
 
 
 def random_fields():
-    head = ["$n$", "$s$", "$r=0.1$", "$r=10^{-4}$", "$r=10^{-7}$", "$r=10^{-10}$"]
+    head = ["$n$", r"$\singularity$", "$r=0.1$", "$r=10^{-4}$", "$r=10^{-7}$", "$r=10^{-10}$"]
     return head, [
         [f"{n:g}", decimals(s, 3), *(f"{rounded(x, '.2g'):g}" for x in flux)]
         for n, s, *flux in load("crack-tip-energy/random-fields").rows
@@ -72,7 +73,7 @@ def random_fields():
 def cracks(name):
     """The estimate of the exponent of r holds from n = 3 on."""
     radii = [f"$r={r}$" for r in ("0.1", "0.01", "10^{-3}", "10^{-4}", "10^{-5}")]
-    results = ["$g$", r"$\frac{n-3}{n-1}$", "$s$", r"$\frac2{n+1}$", "balance"]
+    results = ["$g$", r"$\frac{n-3}{n-1}$", r"$\singularity$", r"$\frac2{n+1}$", "balance"]
     rows = []
     for n, size, cells, *flux, slope, stress, error in load(f"crack-tip-energy/{name}").rows:
         estimate = decimals((n - 3) / (n - 1)) if n >= 3 else ""
@@ -83,7 +84,7 @@ def cracks(name):
                 minus(f"{100 * error:+.1f} %"),
             ]
         )
-    return ["$n$", "$R$", "cells", *radii, *results], rows
+    return ["$n$", r"$\disc$", "cells", *radii, *results], rows
 
 
 def elastic_fields():
@@ -188,7 +189,7 @@ def grade91():
         "Grade 91, tube": "Tubes, {:.0f} to {:.0f} °C",
         "Grade 91, plate": "Plates, {:.0f} and {:.0f} °C",
     }
-    limits = [r"$\theta$ in (iii), kJ/mol", "95 % range", "<i>θ</i><sub><i>G</i></sub>"]
+    limits = [r"$\strengthdrop$ in (iii), kJ/mol", "95 % range", r"$\modulusdrop$"]
     rows = []
     for name, *celsius, _, i, ii, iii, iv, theta, low, high, modulus in DESCRIPTIONS.rows:
         if name in words:
@@ -219,7 +220,7 @@ def tubes():
     for product, kept, *values in load("stress-exponent/subsets").rows:
         if product == "tube" and kept.startswith("without"):
             sets.append([kept, *values])
-    return ["Tubes", "Tests", "(ii) minus (iii)", r"$\theta$, kJ/mol", "95 % range"], [
+    return ["Tubes", "Tests", "(ii) minus (iii)", r"$\strengthdrop$, kJ/mol", "95 % range"], [
         [kept, str(tests), decimals(apart, 0), decimals(theta, 0), between(low, high)]
         for kept, tests, apart, theta, low, high in sets
     ]
@@ -227,20 +228,20 @@ def tubes():
 
 def activation_energies():
     words = {"pipe": "Pipe", "tube": "Tubes", "plate": "Plates"}
-    return ["Product", "$Q_D$ for $k=3$, kJ/mol", "95 % range"], [
+    return ["Product", r"$\QD$ for $\baseexponent=3$, kJ/mol", "95 % range"], [
         [words[product], decimals(energy, 0), between(low, high)]
         for product, energy, low, high, *_ in load("stress-exponent/activation-energies").rows
     ]
 
 
 def strains():
-    exponents = [r"$n_{\mathrm{i}}$, 665 °C", "Difference", r"$n_{\mathrm{i}}$, 700 °C"]
+    exponents = [r"$\rapidexponent$, 665 °C", "Difference", r"$\rapidexponent$, 700 °C"]
     rows = []
     for name, n, error, apart, *second, both in load("stress-exponent/strain-choices").rows:
         words = name.removeprefix("strains of ")
         values = with_error(n, error), one_decimal(apart)
         rows.append([words, *values, with_error(*second[:2]), *map(one_decimal, (second[2], both))])
-    return [r"Strains used for $n_{\mathrm{i}}$", *exponents, "Difference", "Both"], rows
+    return [r"Strains used for $\rapidexponent$", *exponents, "Difference", "Both"], rows
 
 
 def two_strengths():
@@ -261,8 +262,8 @@ def two_strengths():
 
 def formula_at_tip():
     words = {"sin(θ/2)": r"$\sin(\vartheta/2)$", "sin θ": r"$\sin\vartheta$"}
-    head = ["$n$", "Stress on the rim", "Greatest computed $C(t)$ over the formula"]
-    return [*head, r"Needed $\tred\,\Cstar/G$"], [
+    head = ["$n$", "Stress on the rim", r"Greatest computed $\Ct$ over the formula"]
+    return [*head, r"Needed $\tred\,\Cstar/\releaserate$"], [
         [f"{n:g}", words[stress], *map(decimals, values)]
         for n, stress, *values in load("crack-life-bound/formula-at-tip").rows
     ]
@@ -293,7 +294,8 @@ def early_pipe():
     table = load("crack-life-bound/early-creep-pipe")
     late = f"{rounded(table.records()[0]['redistribution time'], '.3g'):,.0f}".replace(",", r"\,")
     early = [rf"Early creep, $\tred={late}$" + "\u00a0h", r"Early creep, twice this $\tred$"]
-    return ["Growth law", "$D$", "$q$", "Steady creep, h", *early], [
+    head = ["Growth law", r"$\growthfactor$", r"$\growthexponent$", "Steady creep, h", *early]
+    return head, [
         [label, f"{constant:.4g}", f"{q:g}", *map(hours, times)]
         for label, (_, constant, q, _, *times) in zip(words, table.rows, strict=True)
     ]
@@ -333,12 +335,12 @@ def pipe_input():
     areas, powers, growth, q, front = pipe()
     whole, part = f"{areas[-1]:.1f}".split(".")
     return ["Quantity", "Value", "Unit"], [
-        [r"Grown area $\alpha$", f"{thousands(int(whole))}.{part}", "mm²"],
+        [r"Grown area $\grownarea$", f"{thousands(int(whole))}.{part}", "mm²"],
         ["Creep power at the start, lower value", powers[0], "N mm/h"],
         ["Creep power at the end, upper value", powers[-1], "N mm/h"],
-        ["Constant of the growth law $D$", growth, f"mm/h per (N/(mm h))$^{{{q}}}$"],
-        ["Exponent $q$", q, "none"],
-        ["Greatest front length $S$", front, "mm"],
+        [r"Constant of the growth law $\growthfactor$", growth, f"mm/h per (N/(mm h))$^{{{q}}}$"],
+        [r"Exponent $\growthexponent$", q, "none"],
+        [r"Greatest front length $\frontlength$", front, "mm"],
     ]
 
 
@@ -351,11 +353,38 @@ def pipe_steps():
         times.append((b - a) * factor / (float(growth) * float(front)))
         steps.append([f"{b - a:.1f}", low, high, power_of_ten(slope, 3), thousands(factor)])
     sums = accumulate(times)
-    powers_and_slope = ["$U_i$", "$U_{i+1}$", "$p_i$", "$p_i^{-q}$"]
-    head = ["Step $i$", r"$\alpha_{i+1}-\alpha_i$", *powers_and_slope]
+    powers_and_slope = [
+        r"$\estimate_i$",
+        r"$\estimate_{i+1}$",
+        r"$\slope_i$",
+        r"$\slope_i^{-\growthexponent}$",
+    ]
+    head = ["Step $i$", r"$\grownarea_{i+1}-\grownarea_i$", *powers_and_slope]
     return [*head, "Time of the step in h", "Sum in h"], [
         [str(i), *step, thousands(time), thousands(total)]
         for i, (step, time, total) in enumerate(zip(steps, times, sums, strict=True))
+    ]
+
+
+def sum_rule():
+    """Sum of the exponents of the simulation: from single quantities, and from all together."""
+    change = 1.5  # factor of the stress and of the lengths in the second test
+    _, *cases = list(load("creep-exponent/sum-rule").columns)
+    _, *total = load("creep-exponent/sum-rule").rows[-1]
+    rows = [
+        (name.capitalize(), *v)
+        for name, *v in zip(cases[::2], total[::2], total[1::2], strict=True)
+    ]
+    rows += [
+        (
+            f"{name.capitalize()}, all quantities together",
+            log(ratio) / log(change),
+            e / ratio / log(change),
+        )
+        for name, ratio, e in load("creep-exponent/together").rows
+    ]
+    return ["Case", "Sum ± one standard error", "(Sum − 3)/(standard error)"], [
+        [name, with_error(v, e, 2), decimals((v - 3) / e, 1)] for name, v, e in rows
     ]
 
 
@@ -381,6 +410,7 @@ def main():
         "energy-balance": energy_balance(),
         "plate-files": plate_files(),
         "pipe-steps": pipe_steps(),
+        "sum-rule": sum_rule(),
     }
     tables = {name: {"head": head, "rows": rows} for name, (head, rows) in numbers.items()}
     head, rows = pipe_input()

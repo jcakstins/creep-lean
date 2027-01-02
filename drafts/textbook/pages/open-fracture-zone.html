@@ -1,33 +1,28 @@
 <!-- known: d i j -->
+<symbols page>
+$\varGamma$ | energy that the separation needs, per area of new crack | MJ/m²
+$r_0$ | radius of the fracture zone | m
+$\delta_0,\ \sigma_0,\ N$ | constants of the rate law of the strip, all above zero | m/h, MPa, none
+</symbols>
 <status kind="open"></status>
 <p class="lead">Which energy and which length control the separation of the material at the tip of a growing creep crack, if the energy flux into the tip vanishes for $n\ge3$?</p>
 
 <h2>Known</h2>
 <ul>
-<li><b>Proved.</b> In steady growth with $n\ge3$ the energy flux $\varPhi(r)$ tends to zero with the radius in anti-plane shear, under the conditions of T1 ([[antiplane-proof]]). For loading in the plane its mean over neighbouring circles tends to zero under the conditions of T3 ([[opening-mode-proof]]).</li>
-<li><b>Assumed.</b> For $n\gt3$ the stress close to the tip of a growing crack is $[v/(A\,E\,r)]^{1/(n-1)}$ multiplied by a number that depends on $n$ and on the angle ([[@hui-1981]]). Its height follows from the speed of the crack and not from the load.</li>
+<li><b>Proved.</b> In steady growth with $n\ge3$ the energy flux $\flux(r)$ tends to zero with the radius in anti-plane shear, under the conditions of T1 ([[antiplane-proof]]). For loading in the plane its mean over neighbouring circles tends to zero under the conditions of T3 ([[opening-mode-proof]]).</li>
+<li><b>Assumed.</b> For $n\gt3$ the stress close to the tip of a growing crack is $[\speed/(\norton\,E\,r)]^{1/(n-1)}$ multiplied by a number that depends on $n$ and on the angle ([[@hui-1981]]). Its height follows from the speed of the crack and not from the load.</li>
 <li><b>Computed.</b> For $n=4$ this field gives the flux the power $(n-3)/(n-1)=0.33$ of $r$. In the finite element fields of a body of the size 1 the power between $r=10^{-5}$ and $10^{-3}$ is 0.30 in anti-plane shear and 0.21 in the opening mode. In the opening mode it reaches 0.31 only between $10^{-8}$ and $10^{-6}$ ([[flux-numbers]]).</li></ul>
-<symbols>
-$n$ | stress exponent of the creep law | none
-$\varPhi(r)$ | energy flux through the circle of radius $r$, per new crack area | MJ/m²
-$r$ | distance from the crack tip | m
-$v$ | speed of the crack | m/h
-$A$ | constant of the creep law $\rate=A\sigma^n$ | 1/(h MPa$^n$)
-$\rate,\ \sigma$ | creep rate and stress | 1/h, MPa
-$E$ | Young's modulus | MPa
-</symbols>
+<symbols></symbols>
 <p>In this field the flux is a number $B_n$ multiplied by $\sigma^2r/E$. Inserting the stress gives</p>
-<eq id="e1">\varPhi(r) = \frac{B_n}{E}\left(\frac{v}{A\,E}\right)^{\frac{2}{n-1}} r^{\frac{n-3}{n-1}}</eq>
+<eq id="e1">\flux(r) = \frac{B_n}{E}\left(\frac{\speed}{\norton\,E}\right)^{\frac{2}{n-1}} r^{\frac{n-3}{n-1}}</eq>
 <p>If separation needs the energy $\varGamma$ per area, a zone at the tip receives it only if its radius is at least</p>
-<eq id="e2">r_0 = r_1\left(\frac{\varGamma}{\varPhi(r_1)}\right)^{\frac{n-1}{n-3}}</eq>
+<eq id="e2">r_0 = r_1\left(\frac{\varGamma}{\flux(r_1)}\right)^{\frac{n-1}{n-3}}</eq>
 <p>If $\varGamma$ and $r_0$ are constants of the material, [[:e1]] fixes the speed:</p>
-<eq id="e3">v = A\,E\left(\frac{\varGamma\,E}{B_n}\right)^{\frac{n-1}{2}} r_0^{-\frac{n-3}{2}}</eq>
+<eq id="e3">\speed = \norton\,E\left(\frac{\varGamma\,E}{B_n}\right)^{\frac{n-1}{2}} r_0^{-\frac{n-3}{2}}</eq>
 <symbols>
 $B_n$ | number that depends on $n$ and Poisson's ratio, $B_n\gt0$ | none
-$\varGamma$ | energy that the separation needs, per area of new crack | MJ/m²
-$r_0$ | radius of the fracture zone | m
 $r_1$ | reference radius inside the field | m
-$\varPhi(r_1)$ | energy flux at the reference radius | MJ/m²
+flux | $\flux(r_1)$ is that at the reference radius $r_1$
 </symbols>
 <status kind="proved" by="OpenNotes.fluxScaling OpenNotes.smallestZone OpenNotes.oneSpeed">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
 <lean name="OpenNotes.fluxScaling"></lean>
@@ -35,11 +30,8 @@ $\varPhi(r_1)$ | energy flux at the reference radius | MJ/m²
 <lean name="OpenNotes.oneSpeed"></lean>
 <figure data-figure="zone-energy"></figure>
 <h2>Not known</h2>
-<p>Equation [[:e3]] contains no load. A crack would have one speed, whereas measured speeds are described by $v=D\,(\Cstar)^q$ ([[crack-life]]). At least one of the assumptions therefore does not hold in such tests. The zone can be larger than the assumed field, $\varGamma$ or $r_0$ can depend on the speed, or the growth is not steady. It is not known which.</p>
-<symbols>
-$D,\ q$ | constants of the growth law | m/h per (MJ/(m² h))$^q$, none
-$\Cstar$ | crack tip parameter for steady creep | MJ/(m² h)
-</symbols>
+<p>Equation [[:e3]] contains no load. A crack would have one speed, whereas measured speeds are described by $\speed=\growthfactor\,(\Cstar)^\growthexponent$ ([[crack-life]]). At least one of the assumptions therefore does not hold in such tests. The zone can be larger than the assumed field, $\varGamma$ or $r_0$ can depend on the speed, or the growth is not steady. It is not known which.</p>
+<symbols></symbols>
 <h2>Significance</h2>
 <p>A finite element calculation of the energy at the tip depends on the size of its elements if the flux vanishes with the radius. A length of the material then has to enter the criterion for growth. This length would also decide how results of small specimens are transferred to components.</p>
 
@@ -48,7 +40,7 @@ $\Cstar$ | crack tip parameter for steady creep | MJ/(m² h)
 <eq id="e4">\dot\delta=\delta_0\left(\frac{\sigma_y}{\sigma_0}\right)^{N}</eq>
 <p>and rupture at $\delta=\delta_{\mathrm c}$. For which $n$, $N$ and $\Cstar$ does steady growth exist, and with how many speeds? No exact form is proposed, for two reasons.</p>
 <ol>
-<li><b>Existence.</b> Far ahead of the tip let the traction be that of the field of $\Cstar$, $\sigma_y\propto x^{-1/(n+1)}$. In steady growth the opening that the strip has collected up to the distance $X$ is $\frac1v\int_X^\infty\dot\delta\,\dd x$. The integral is finite only for
+<li><b>Existence.</b> Far ahead of the tip let the traction be that of the field of $\Cstar$, $\sigma_y\propto \ahead^{-1/(n+1)}$. In steady growth the opening that the strip has collected up to the distance $X$ is $\frac1\speed\int_X^\infty\dot\delta\,\dd \ahead$. The integral is finite only for
 <eq id="e5">N\gt n+1</eq>
 For $N\le n+1$ a strip of unlimited length would open without limit ahead of the crack, and the size of the body enters the result.</li>
 <li><b>Number of speeds.</b> [[@landis-2000()]] calculate steady growth with a strip that has a strength and a rate, in a material with its own rate. The energy for growth increases or decreases with the speed, depending on which of the two rates is stronger. One load can then belong to more than one speed.</li>
@@ -56,22 +48,26 @@ For $N\le n+1$ a strip of unlimited length would open without limit ahead of the
 <symbols>
 $\delta,\ \dot\delta$ | opening of the strip and its rate | m, m/h
 $\sigma_y$ | traction across the strip | MPa
-$\delta_0,\ \sigma_0,\ N$ | constants of the rate law of the strip, all above zero | m/h, MPa, none
 $\delta_{\mathrm c}$ | opening at rupture | m
-$x$ | distance ahead of the tip | m
 $X$ | distance from which the opening is collected, $X\gt0$ | m
 </symbols>
-<status kind="proved" by="OpenNotes.stripOpening">Proved: condition [[:e5]], for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
+<status kind="proved" by="OpenNotes.stripOpening">Proved: condition [[:e5]], for the traction $\ahead^{-1/(n+1)}$ and $n\gt0$</status>
 <lean name="OpenNotes.stripOpening"></lean>
+
+<h3>Opening of the strip</h3>
+<figure data-figure="strip-ahead"></figure>
+<symbols>
+$L$ | length of the strip | m
+</symbols>
 
 <h2>Investigation and decision</h2>
 <h3>Theory</h3>
-<p>Answer the question first in anti-plane shear, where the field equations are those of [[crack-tip-energy]]. Then determine the exponent $q$ as a function of $n$ and $N$.</p>
+<p>Answer the question first in anti-plane shear, where the field equations are those of [[crack-tip-energy]]. Then determine the exponent $\growthexponent$ as a function of $n$ and $N$.</p>
 <h3>Creep rate near the tip of a growing crack</h3>
 <p>Two fields can surround the fracture zone. In the field of the growing crack the creep rate is, apart from a number,</p>
-<eq id="e6">\rate = A\left(\frac{v}{A\,E}\right)^{\frac{n}{n-1}}r^{-\frac{n}{n-1}}</eq>
+<eq id="e6">\rate = \norton\left(\frac{\speed}{\norton\,E}\right)^{\frac{n}{n-1}}r^{-\frac{n}{n-1}}</eq>
 <p>In the field of a stationary crack it is $\rate=k\,r^{-n/(n+1)}$, where $k$ follows from $\Cstar$ ([[crack-tip-fields]]). The creep strain that is left on the path of a growing tip is not proportional to this rate. Between the distances $L$ and $r$ it increases by</p>
-<eq id="e7">\int_r^L\frac{\rate}{v}\,\dd s=\frac{(n+1)\,k}{v}\Big(L^{\frac1{n+1}}-r^{\frac1{n+1}}\Big)</eq>
+<eq id="e7">\int_r^L\frac{\rate}{\speed}\,\dd s=\frac{(n+1)\,k}{\speed}\Big(L^{\frac1{n+1}}-r^{\frac1{n+1}}\Big)</eq>
 <p>This is finite at the tip. A strain that varies as $r^{-n/(n+1)}$ would show creep from the time before the growth.</p>
 <symbols>
 $k$ | factor of the creep rate in the field of a stationary crack, a function of $\Cstar$ | m$^{n/(n+1)}$/h
@@ -84,6 +80,12 @@ $s$ | distance from the tip, variable of integration | m
 <ul>
 <li><b>Test.</b> Map the creep strain within a few grains of the tip of a growing crack in a 9 % Cr steel at two times, and calculate the creep rate from the difference at the same material point. Plot it against the distance from the tip. In steady growth the strain in coordinates that move with the tip does not change, so that a difference in these coordinates gives no rate. Repeat this at two loads.</li>
 <li><b>Decision.</b> For $n=10$ the two powers of the rate are $-1.11$ and $-0.91$ and are difficult to distinguish. The size differs more: by [[:e6]] the rate at a given distance depends on the speed alone, and in the field of a stationary crack on $\Cstar$. If [[:e6]] is found at distances above one grain, separation is controlled inside the field of the growing crack, and a law of the zone with a rate is necessary. If the field of $\Cstar$ extends to the grain at the tip, the field of the growing crack lies inside the fracture zone and does not control the growth in this steel.</li></ul>
+<h3>Comparison of the two fields</h3>
+<figure data-figure="two-creep-rates"></figure>
+<symbols>
+$r_{\mathrm e}$ | distance at which both rates of the graph are equal at the reference speed | m
+</symbols>
+
 <h2>Literature</h2>
 <p>The speed of a crack with a fracture zone was calculated by [[@elmukashfi-2017 elmukashfi-2021()]] for power-law creep and by [[@landis-2000()]] for a rate-dependent plastic material with a yield stress. [[@hart-1980()]] treated the speed of slow crack growth, and [[@mccartney-1982()]] its energy. None of the sources read states a proof that the flux vanishes, or the consequence [[:e3]].</p>
 

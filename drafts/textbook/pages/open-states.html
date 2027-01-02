@@ -21,16 +21,24 @@ $\dot y$ | its rate of change | 1/h
 $f$ | rate of change as a function of the state, Lipschitz continuous | 1/h
 $g$ | creep rate as a function of the state | 1/h
 $\rate_1,\ \rate_2$ | creep rates of the two specimens at the same stress and temperature | 1/h
-t
-sigma
 </symbols>
 <status kind="proved" by="OpenNotes.oneVariable">Proved: implication [[:e1]], for one variable</status>
 <lean name="OpenNotes.oneVariable"></lean>
 <ul>
 <li><b>Proposal.</b> Creep one specimen at the stress $\sigma$. Let a second one relax from a higher stress to $\sigma$ and continue it at constant $\sigma$. Shift the time until both have the same creep rate, and compare the following curves.</li>
-<li><b>More than one variable</b> if the curves separate by more than the scatter between equal specimens.</li>
+<li><b>More than one variable, or equal creep rates in different states of one variable,</b> if the curves separate by more than the scatter between equal specimens.</li>
 <li><b>One variable is sufficient in this range</b> if they agree, and agree also for a second pair of histories. The agreement is a support and not a proof.</li>
-<li><b>Nature of the variable.</b> The number of dislocations in the subgrains, the subgrain size and the particles are measured at the moment of equal creep rate. A quantity that differs between the two specimens is not the variable that controls the creep rate alone.</li></ul>
+<li><b>Nature of the variable.</b> The number of dislocations in the subgrains, the subgrain size and the particles are measured at the moment of equal creep rate. If different states have different creep rates, a quantity that differs between the two specimens is not the variable that controls the creep rate alone.</li></ul>
+<h3>Calculated example of the proposal</h3>
+<figure data-figure="equal-rate-test"></figure>
+<symbols>
+sigma | In the figure divided by the final stress
+strain | In the figure divided by the product of the reference rate and $t_0$
+t | In the figure from the moment of equal creep rates
+$t_0$ | unit of the time in the figure | h
+$y_1,\ y_2$ | fast and slow state variable of the example with two variables | none
+$y$ | state variable of the example with one variable | none
+</symbols>
 <h2>Literature</h2>
 <p>The use of equal states to define one variable is due to [[@hart-1970()]]. [[@alden-1977()]] rejected it for aluminium. [[@blum-1999()]] describe creep of martensitic Cr-Mo-V steels with the evolution of dislocations and subgrains. Creep after relaxation at constant final stress in a 9 % Cr steel was not found.</p>
 

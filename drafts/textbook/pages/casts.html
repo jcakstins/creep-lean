@@ -1,0 +1,96 @@
+<!-- known: d i -->
+<symbols page>
+$m$ | number of casts on which creep tests were made | none
+</symbols>
+<p class="lead">The rupture life of one steel can differ between casts by a factor of more than ten at equal stress and temperature. A component is usually made of a cast that was not tested. This chapter asks how the scatter of the creep tests carries over to the creep damage of a component, and which part of a probabilistic assessment holds without an assumed distribution.</p>
+
+<figure data-figure="casts-scatter"></figure>
+<symbols>
+tred | Here at the reference stress of the component, for the reference material
+refstress | Here of the component without a crack
+</symbols>
+
+<h2>Casts of one steel</h2>
+<p>A <em>cast</em> is an individual melt from which products are made. [[^heats]] calls it a heat. Both words mean the same. In creep tests on Type 304 stainless steel at 593 °C the life of 18 casts differed by a factor of up to 29 at equal stress, the minimum creep rate by a factor of up to 130 and the creep ductility by a factor of up to 6.5 ([[@sikka-1975]], [[@mcafee-1980]]).</p>
+<p>These are results of tests at constant stress. In a component the stress redistributes and relaxes, and the rate at which it does so depends on the cast. A cast that creeps fast accumulates creep strain faster, but its stress also relaxes sooner. The scatter of the damage is therefore not that of the tests. It is needed for austenitic components of advanced gas-cooled reactors and of sodium-cooled fast reactors, whose life is limited by creep.</p>
+
+<h2>Usual treatment</h2>
+<table class="stack"><thead><tr><th>Method</th><th>Procedure</th><th>What it does not give</th></tr></thead><tbody>
+<tr><td>Lower-bound data</td><td>One calculation with a lower curve of rupture stress and a lower limit of ductility</td><td>The probability of the result. It is not in general that of the curves</td></tr>
+<tr><td>Monte Carlo analysis ([[@holt-2012]], [[@bradford-2013]], [[@zentuti-2017]], [[@zentuti-2020]])</td><td>A distribution for each parameter and assumed correlations. The assessment is repeated many times. The practice was reviewed in [[@chavoshi-2021a]]</td><td>The reason for the scatter of the result, and a result that holds without the assumed distributions</td></tr>
+<tr><td>Chart ([[@chavoshi-2021b]])</td><td>Probability of failure against a reference damage, from 188 Monte Carlo analyses of one benchmark problem</td><td>Validity for other components and distributions</td></tr>
+<tr><td>Surrogate model ([[@chavoshi-2023]])</td><td>Machine learning trained on Monte Carlo analyses</td><td>The same</td></tr>
+<tr><td>Steady stress and fitted life ([[@nicolas-2021a]], [[@nicolas-2021b]])</td><td>Monte Carlo analysis of the steady stress with a fitted distribution of the life</td><td>The relation between creep rate and life of one cast. The two were treated as independent for lack of paired data</td></tr>
+<tr><td>Random material properties within the body ([[@broberg-1978]], [[@popov-2012]])</td><td>Steady creep with small fluctuations</td><td>Large differences between casts, and relaxation</td></tr>
+</tbody></table>
+
+<h2>Model of a cast</h2><status kind="assumed"></status>
+<p>A cast is described by two ratios to a reference material: the life ratio $\liferatio$ and the ductility ratio $\ductilityratio$. Both are taken as independent of stress and strain. Loads, prescribed displacements, temperature and thermal strains are steady, and the damage is creep strain divided by ductility. One calculation with the reference material, with the damage $\referencedamage(t)$ at the point considered, then gives the damage of every cast ([[damage-of-a-cast]]):</p>
+<eq id="cast">\referencedamage_{\liferatio,\ductilityratio}(\finaltime)=\frac1{\ductilityratio}\,\referencedamage\!\left(\frac{\ductilityratio}{\liferatio}\,\finaltime\right)</eq>
+<symbols>
+$\referencedamage_{\liferatio,\ductilityratio}$ | damage at the same point of the component if it is made of a cast with these two ratios | none
+</symbols>
+<p>The shape of the damage curve enters through the weight of life</p>
+<eq id="weight">\lifeweight(t)=\frac{t\,\referencerateofdamage(t)}{\referencedamage(t)}</eq>
+<symbols></symbols>
+<p>If the damage is positive for $t\gt0$ and the mean damage rate $\referencedamage(t)/t$ does not increase with time, $\lifeweight$ lies between 0 and 1, and</p>
+<eq id="variance">\operatorname{Var}\ln\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\le\operatorname{Var}\ln\liferatio+\operatorname{Var}\ln\ductilityratio</eq>
+<symbols>
+$\operatorname{Var}$ | variance of a quantity over all casts of the steel | none
+</symbols>
+
+<h2>Results</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Statement</th><th>Conditions</th><th>Status</th></tr></thead><tbody>
+<tr><td><a href="damage-of-a-cast.html">One calculation.</a> The damage of every cast follows from the solution for the reference material by [[:cast]]</td><td>Constant ratios $\liferatio$ and $\ductilityratio$, steady operation, equal elastic constants and equal creep strain at the start, no yielding, a unique history</td><td>Proved in Lean</td></tr>
+<tr><td><a href="damage-of-a-cast.html">Two casts.</a> The ratio of their damage lies between the inverse ratio of their lives and the inverse ratio of their ductilities</td><td>As before. In addition the mean damage rate of the reference material does not increase with time at the point considered</td><td>Proved in Lean</td></tr>
+<tr><td><a href="damage-of-a-cast.html">Scatter.</a> The variance of the logarithm of the damage is at most the sum of the variances for life and ductility, [[:variance]]</td><td>As before. The damage is positive for $t\gt0$. Any joint distribution with finite variances of the logarithms</td><td>Proved in Lean</td></tr>
+<tr><td><a href="single-strength.html">One strength.</a> For one power of time the damage of all casts is equal, although their strengths differ</td><td>As in the first row. Creep rate and life are powers of the stress, and each cast differs from the reference material in one strength. The damage of the reference material is the power $1-\ruptureexponent/n$ of the time</td><td>Proved in Lean</td></tr>
+<tr><td><a href="single-strength.html">Relaxing bar.</a> The derivative of the logarithm of the damage with respect to that of the strength tends to $\ruptureexponent/(n-1)$ with time. In the creep test it is $-\ruptureexponent$</td><td>The same powers of the stress and one strength for each cast, with $0\lt\ruptureexponent\lt n-1$. Bar held at constant length after loading</td><td>Proved in Lean</td></tr>
+<tr><td><a href="untested-casts.html">Untested cast.</a> Any number of components are made of a new cast. The probability that the damage of at least one of them exceeds the highest scatter factor of $m$ tested casts times the damage of the reference material is at most $1/(m+1)$</td><td>The new cast is exchangeable with the tested ones. Conditions of the first two rows in every component</td><td>Proved in Lean</td></tr>
+<tr><td><a href="untested-casts.html">Best level.</a> No rule for a limit from $m$ tested scores gives a level below $1/(m+1)$ for all populations</td><td>Casts drawn independently. The population may depend on the rule</td><td>Proved in Lean</td></tr>
+<tr><td><a href="unknown-dependence.html">Unknown dependence.</a> The highest probability of failure for all dependences between creep rate and ductility follows from one calculation</td><td>As in the first row, but with one constant factor on the creep rate of each cast and a ductility that does not depend on the state. Both distributions are known. Failure means that the creep strain reaches the ductility</td><td>Proved in Lean</td></tr>
+<tr><td>Four components of Type 304 steel at 593 °C: in those with relaxation or redistribution the standard deviation of the logarithm of the damage of 18 casts is about half that of their life, at the redistribution time</td><td>Mean laws of the steel, no yielding, Young's modulus assumed</td><td>Computed</td></tr>
+</tbody></table></div>
+<symbols>
+n | Here the constant power of the stress in the creep rate
+ruptureexponent | Here the constant power of the stress in the reciprocal life
+</symbols>
+
+<h3>Example</h3><status kind="computed"></status>
+<p>The graph at the start shows four components made of 18 casts. In the creep test the standard deviation of the logarithm of the damage is 1.07. At the redistribution time it is 0.54 near the bore of the tube, 0.50 at the edge of the hole and 0.56 in the bar at constant length. In the tube and the plate the stress then approaches its steady state, and the scatter increases again towards that of the life. In the bar at constant length the stress continues to relax, and the scatter continues to decrease up to ten redistribution times, the end of the graph.</p>
+
+<h2>Use in an assessment</h2>
+<table class="stack"><thead><tr><th>Available information</th><th>Method</th><th>What it gives</th></tr></thead><tbody>
+<tr><td>Life and ductility of each cast from the same tests, steady loads, prescribed displacements, temperature and thermal strains, a mean damage rate that does not increase</td><td>One calculation of each component with the reference material, times the highest scatter factor of $m$ casts ([[untested-casts]])</td><td>A probability of at most $1/(m+1)$ of an exceedance, for one further exchangeable cast in any number of components</td></tr>
+<tr><td>Creep laws of different form, varying loads</td><td>Trial solution for a band whose width is the highest score of the tested casts ([[trial-solution]], [[untested-casts]])</td><td>The same probability for an exchangeable cast, if it stays in all bands that are at least as wide as its score. The bands of all widths are fixed before the tests. The elastic constants are equal and do not vary with time. No yielding and no creep strain at the start</td></tr>
+<tr><td>Creep rate and ductility from different casts</td><td>Sum of two probabilities ([[unknown-dependence]])</td><td>A bound for every dependence. The new cast must be exchangeable with the casts of both groups</td></tr>
+<tr><td>A probability below $1/(m+1)$ is required</td><td>Distribution of life and ductility, or of the strength ([[single-strength]])</td><td>A result that depends on the assumed distribution, which $m$ casts cannot confirm</td></tr>
+<tr><td>Choice of further tests</td><td>Weight of life at the point considered ([[damage-of-a-cast]])</td><td>For casts that differ little: the life governs the scatter if $\lifeweight$ is close to 1, and the ductility if it is close to 0</td></tr>
+</tbody></table>
+<ul>
+<li>The condition on the mean damage rate must be checked on the reference solution. Where stress is transferred to a point, it can fail.</li>
+<li>In the components under load that were calculated, the reduction of the scatter is temporary. The scatter must be determined for the time assessed, as a multiple of the redistribution time.</li>
+<li>In the model of one strength with $0\lt\ruptureexponent\lt n$ the weakest cast is not always the most damaged one. Where the stress has relaxed almost completely, a strong cast with its low ductility can be less favourable ([[single-strength]]).</li>
+</ul>
+
+<h2>What is not known</h2>
+<status kind="open"></status>
+<ul>
+<li>No creep tests and relaxation tests on one set of casts were found with which the lower scatter in relaxation could be tested.</li>
+<li>The life ratio and the ductility ratio of a cast were compared with tests only between 207 and 241 MPa, and the creep rate of three casts down to 69 MPa. The values of the two ratios at the stresses of service are not known.</li>
+<li>Two of ten pressurised tubes have a higher scatter factor than all bars of the other casts. Whether this is chance or an effect of the product form or of the stress state is not known ([[untested-casts]]).</li>
+<li>The part of the scatter in ductility that one strength does not explain has no known origin.</li>
+<li>For loads that vary with time, and for points at which the mean damage rate increases, no relation between the two kinds of scatter is proved here.</li>
+<li>Questions on the creep of steels that are open more generally are collected in [[open-questions]].</li>
+</ul>
+
+<h2>References</h2>
+<references>
+chavoshi-2023 | Only the abstract was read.
+broberg-1978 | Only the abstract or later descriptions were read.
+popov-2012 | Only the abstract or later descriptions were read.
+</references>
+
+<h2>Sections</h2>
+<sections></sections>
+<p>The proofs, the calculations and their data are in <file path="series/papers/part-9-probabilistic-creep/README.md"></file>.</p>

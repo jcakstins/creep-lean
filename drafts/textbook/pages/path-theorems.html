@@ -1,49 +1,54 @@
 <!-- known: d u -->
+<symbols page>
+sigma | Here the equivalent stress at the material point
+$\sigma_0$ | stress at the start of the path | MPa
+logstress | Here relative to the stress at the start of the path
+lograte | Here relative to a constant reference rate
+$\logstress',\ \lograte',\ \excess'$ | derivatives of $\logstress$, $\lograte$ and $\excess$ with respect to $t$ | 1/h
+rapidexponent | $\rapidexponent(t)$ is that in the state reached at $t$
+creepchange | $\creepchange(t)$ is that at the stress $\sigma(t)$ in the same state. Negative if creep hardens the material, positive if creep softens it
+$\rate_{\mathrm a}$ | adapted creep rate at the stress $\sigma$ | 1/h
+$S$ | logarithm of the adapted rate as a function of $\logstress$ | none
+$S'(\logstress)$ | exponent of the adapted rate at the stress that belongs to $\logstress$ | none
+$F,\ F'$ | any function that satisfies the conditions of the lemma, and its derivative | none, 1/h
+$u$ | a value in the interval | h
+$N$ | upper limit of the exponent at constant state on the path | none
+$n_1$ | lower limit of the exponent at constant state on the path | none
+$a$ | limit of the part of the excess at the start that lies above $\excesslimit$ | none
+</symbols>
 <p class="lead">A material point ahead of a growing crack is loaded and creeps at the same time. This page sets up the equation for its creep rate and proves four theorems on the path to the tip: limits between two exponents, a limit for small and one for large creep strain, and the creep strain per increase of the stress ahead of a moving crack. They hold for any number of state variables.</p>
 
 <h2>Equation along the path</h2>
 <status kind="proved" by="StrengthEvolution.chain">Proved in [[state-equation]]</status>
 <p>Let $t$ be the time on the path of the material point. The two variables are logarithms:</p>
-<eq>x(t) = \ln\frac{\sigma}{\sigma_0},\qquad y(t) = \ln\frac{\rate}{\rate_{*}}</eq>
+<eq>\logstress(t) = \ln\frac{\sigma}{\sigma_0},\qquad \lograte(t) = \ln\frac{\rate}{\rate_{*}}</eq>
 <p>The creep rate changes for two reasons: because the stress changes at constant state, and because creep changes the state at constant stress. The equation of state of [[state-equation]] gives at constant temperature</p>
-<eq id="e1">y' = n_{\mathrm i}(t)\,x' + c(t)</eq>
+<eq id="e1">\lograte' = \rapidexponent(t)\,\logstress' + \creepchange(t)</eq>
 <symbols>
-$t$ | time | h
-$\sigma$ | equivalent stress at the material point | MPa
-$\sigma_0$ | stress at the start of the path | MPa
-rate
-$x$ | logarithm of the stress relative to the stress at the start of the path | none
-$y$ | logarithm of the creep rate relative to a constant reference rate | none
 $\rate_{*}$ | reference rate, for example 1/h | 1/h
-$x',\ y'$ | derivatives with respect to $t$ | 1/h
-$n_{\mathrm i}(t)$ | exponent at constant state in the state reached at $t$ | none
-$c(t)$ | rate of change of $y$ in a creep test at the constant stress $\sigma(t)$ in the same state. Negative if creep hardens the material, positive if creep softens it | 1/h
 </symbols>
-<p>Equation [[:e1]] holds for any number of state variables under five conditions. The creep rate and the rate of change of the state depend on stress, temperature and state only. The logarithm of the creep rate is a differentiable function of them. The temperature is constant. The function $x(t)$ is differentiable. The creep test has the constant stress $\sigma(t)$ and the temperature of the material point, and it passes through the same state. The theorems of this page that contain $n_{\mathrm i}$ and $c$ have the equation as a condition.</p>
+<p>Equation [[:e1]] holds for any number of state variables under five conditions. The creep rate and the rate of change of the state depend on stress, temperature and state only. The logarithm of the creep rate is a differentiable function of them. The temperature is constant. The function $\logstress(t)$ is differentiable. The creep test has the constant stress $\sigma(t)$ and the temperature of the material point, and it passes through the same state. The theorems of this page that contain $\rapidexponent$ and $\creepchange$ have the equation as a condition.</p>
 <lean name="StrengthEvolution.chain"></lean>
 
 <h3>Adapted rate and excess</h3>
-<p>The <b>adapted rate</b> $\rate_{\mathrm a}(\sigma)$ is the creep rate at which creep at the constant stress $\sigma$ neither hardens nor softens the material. Its exponent is that of the minimum creep rate. Let $S$ be its logarithm. The <b>excess</b> $L$ measures how far the material is from the adapted state:</p>
-<eq id="e2">\begin{aligned}S(x) &= \ln\frac{\rate_{\mathrm a}(\sigma)}{\rate_{*}}\\ L &= y - S(x) = \ln\frac{\rate}{\rate_{\mathrm a}(\sigma)}\end{aligned}</eq>
-<symbols>
-$\rate_{\mathrm a}$ | adapted creep rate at the stress $\sigma$ | 1/h
-$S$ | logarithm of the adapted rate as a function of $x$ | none
-$S'(x)$ | exponent of the adapted rate at the stress that belongs to $x$ | none
-$L$ | excess: logarithm of the creep rate divided by the adapted rate at the same stress. $L=0$ is the adapted state | none
-$\sigma$ | equivalent stress at the material point | MPa
-</symbols>
+<p>The <b>adapted rate</b> $\rate_{\mathrm a}(\sigma)$ is the creep rate at which creep at the constant stress $\sigma$ neither hardens nor softens the material. Its exponent is that of the minimum creep rate. Let $S$ be its logarithm. The <b>excess</b> $\excess$ measures how far the material is from the adapted state:</p>
+<eq id="e2">\begin{aligned}S(\logstress) &= \ln\frac{\rate_{\mathrm a}(\sigma)}{\rate_{*}}\\ \excess &= \lograte - S(\logstress) = \ln\frac{\rate}{\rate_{\mathrm a}(\sigma)}\end{aligned}</eq>
+<symbols></symbols>
+<p>The figure divides a path into steps. In each step the stress first increases at constant state, and creep at constant stress then changes the state. The two parts are the two terms of [[:e1]].</p>
+<figure data-figure="path-steps"></figure>
 <div class="statement"><h3>Change of the excess</h3><status kind="proved" by="CrackTipExponentNotes.excess"></status>
-<p>Let $x$ and $y$ be differentiable at $t$, let $S$ be differentiable at $x(t)$, and let [[:e1]] hold. Then</p>
-<eq id="e3">L' = \left(n_{\mathrm i} - S'(x)\right)x' + c</eq></div>
-<p>If $n_{\mathrm i}\gt S'(x)$, the first term raises the excess while the stress increases. If creep at constant stress reduces the creep rate, $c\lt0$, the second term reduces the excess.</p>
+<p>Let $\logstress$ and $\lograte$ be differentiable at $t$, let $S$ be differentiable at $\logstress(t)$, and let [[:e1]] hold. Then</p>
+<eq id="e3">\excess' = \left(\rapidexponent - S'(\logstress)\right)\logstress' + \creepchange</eq></div>
+<p>If $\rapidexponent\gt S'(\logstress)$, the first term raises the excess while the stress increases. If creep at constant stress reduces the creep rate, $\creepchange\lt0$, the second term reduces the excess.</p>
 <lean name="CrackTipExponentNotes.excess"></lean>
 
 <h2>Lemma on a function that cannot become negative</h2>
+<p>The lemma concerns a function whose slope is known only where the function is negative.</p>
+<figure data-figure="lemma-sign"></figure>
 <div class="statement"><h3>Lemma</h3><status kind="proved" by="CrackTipExponent.stays"></status>
 <p>Let $F$ be differentiable on $[0,t]$ and $F(0)\ge 0$. At every $u$ in $[0,t]$ with $F(u)\lt 0$ let $F'(u)\ge 0$. Then $F(t)\ge 0$.</p></div>
 <symbols>
-$F$ | any function that satisfies the conditions of the lemma | none
-$t,\ u$ | end of the interval, and a value in the interval | h
+t | In the lemma the end of the interval
 </symbols>
 <ol class="proof">
 <li><h4>Assumption of the contrary</h4><p>Let $F(t)\lt 0$. The set of all $u$ in $[0,t]$ with $F(u)\ge 0$ is not empty, because it contains 0. It is closed, because $F$ is continuous.</p></li>
@@ -57,29 +62,28 @@ $u_1$ | last point of the interval at which $F$ is not negative | h
 <p>Theorems A to C apply the lemma to suitable functions $F$. Theorem A uses two, one for each limit. The work lies in the choice of these functions.</p>
 
 <h2>Limits between the two exponents</h2>
+<p>Theorem A encloses the creep rate between the adapted rate and the rate that the highest exponent at constant state gives.</p>
+<figure data-figure="theorem-a-range"></figure>
 <div class="statement"><h3>Theorem A</h3><status kind="proved" by="CrackTipExponent.bounds CrackTipExponentNotes.inRates"></status>
-<p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $x$, $y$ and $S$ be differentiable. At every point of the path let the following hold:</p>
+<p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$ and $S$ be differentiable. At every point of the path let the following hold:</p>
 <ul>
-<li>the stress does not decrease: $x'\ge 0$;</li>
-<li>the exponent at constant state lies between that of the adapted rate and a number $N$: $S'(x)\le n_{\mathrm i}\le N$;</li>
-<li>creep at constant stress does not increase a rate that is at or above the adapted rate: $c\le 0$ if $L\ge 0$;</li>
-<li>creep at constant stress does not decrease a rate that is below the adapted rate: $c\ge 0$ if $L\lt 0$.</li></ul>
-<p>At the start let the rate be at least the adapted rate, $L(0)\ge 0$. Then, at the end of the path,</p>
+<li>the stress does not decrease: $\logstress'\ge 0$;</li>
+<li>the exponent at constant state lies between that of the adapted rate and a number $N$: $S'(\logstress)\le \rapidexponent\le N$;</li>
+<li>creep at constant stress does not increase a rate that is at or above the adapted rate: $\creepchange\le 0$ if $\excess\ge 0$;</li>
+<li>creep at constant stress does not decrease a rate that is below the adapted rate: $\creepchange\ge 0$ if $\excess\lt 0$.</li></ul>
+<p>At the start let the rate be at least the adapted rate, $\excess(0)\ge 0$. Then, at the end of the path,</p>
 <eq id="e4">\rate_{\mathrm a}(\sigma) \;\le\; \rate \;\le\; \rate(0)\left(\frac{\sigma}{\sigma_0}\right)^{N}</eq></div>
 <symbols>
-$N$ | upper limit of the exponent at constant state on the path | none
-$\rate(0)$ | creep rate at the start of the path | 1/h
-$\sigma_0$ | stress at the start of the path | MPa
-$n_{\mathrm i}$ | exponent at constant state | none
-$c$ | rate of change of $y$ by creep at constant stress | 1/h
-$L$ | excess over the adapted rate | none
+rate | $\rate(0)$ is that at the start of the path
+rapidexponent
+creepchange
 </symbols>
 <ol class="proof">
-<li><h4>Lower limit: choice of the function</h4><p>Take $F = y - S(x) = L$. Then $F(0)\ge 0$ is the condition at the start.</p></li>
-<li><h4>Sign of the derivative</h4><p>By [[:e3]], $F' = (n_{\mathrm i}-S'(x))\,x' + c$. The first term is not negative, because $n_{\mathrm i}\ge S'(x)$ and $x'\ge 0$. Where $F\lt 0$, the last condition gives $c\ge 0$. Hence $F'\ge 0$ wherever $F\lt 0$.</p></li>
-<li><h4>Lemma</h4><p>The lemma applies to every end point $u$ of the path between 0 and $t$, so that</p><eq>S(x(u)) \le y(u)\quad\text{for all } u \text{ in } [0,t]</eq><p>This is the lower limit, and it holds on the whole path.</p></li>
-<li><h4>Upper limit: choice of the function</h4><p>Take $F = y(0) + N\,(x - x(0)) - y$. Then $F(0)=0$.</p></li>
-<li><h4>Sign of the derivative</h4><eq>F' = N x' - n_{\mathrm i}x' - c = (N-n_{\mathrm i})\,x' - c</eq><p>The first term is not negative. By step 3, $L\ge 0$ everywhere on the path, so that $c\le 0$. Hence $F'\ge 0$ everywhere, and the lemma gives $F(t)\ge 0$:</p><eq>y(t) \le y(0) + N\,\bigl(x(t)-x(0)\bigr)</eq></li>
+<li><h4>Lower limit: choice of the function</h4><p>Take $F = \lograte - S(\logstress) = \excess$. Then $F(0)\ge 0$ is the condition at the start.</p></li>
+<li><h4>Sign of the derivative</h4><p>By [[:e3]], $F' = (\rapidexponent-S'(\logstress))\,\logstress' + \creepchange$. The first term is not negative, because $\rapidexponent\ge S'(\logstress)$ and $\logstress'\ge 0$. Where $F\lt 0$, the last condition gives $\creepchange\ge 0$. Hence $F'\ge 0$ wherever $F\lt 0$.</p></li>
+<li><h4>Lemma</h4><p>The lemma applies to every end point $u$ of the path between 0 and $t$, so that</p><eq>S(\logstress(u)) \le \lograte(u)\quad\text{for all } u \text{ in } [0,t]</eq><p>This is the lower limit, and it holds on the whole path.</p></li>
+<li><h4>Upper limit: choice of the function</h4><p>Take $F = \lograte(0) + N\,(\logstress - \logstress(0)) - \lograte$. Then $F(0)=0$.</p></li>
+<li><h4>Sign of the derivative</h4><eq>F' = N \logstress' - \rapidexponent \logstress' - \creepchange = (N-\rapidexponent)\,\logstress' - \creepchange</eq><p>The first term is not negative. By step 3, $\excess\ge 0$ everywhere on the path, so that $\creepchange\le 0$. Hence $F'\ge 0$ everywhere, and the lemma gives $F(t)\ge 0$:</p><eq>\lograte(t) \le \lograte(0) + N\,\bigl(\logstress(t)-\logstress(0)\bigr)</eq></li>
 <li><h4>Return to rates</h4><p>The exponential function of both limits gives [[:e4]].</p></li>
 </ol>
 <lean name="CrackTipExponent.bounds"></lean>
@@ -87,111 +91,111 @@ $L$ | excess over the adapted rate | none
 <p>The theorem gives a range and no value. The next two theorems say when the creep rate lies near one end of it: Theorem B for the upper end, if the exponent at constant state hardly changes along the path, and Theorem C for the lower end.</p>
 
 <h2>Constant state after small creep strain</h2>
+<p>Theorem B compares the path with the same increase of the stress at constant state. It gives a lower limit, which contains a factor that depends on the creep strain.</p>
+<figure data-figure="theorem-b-loss"></figure>
 <div class="statement"><h3>Theorem B</h3><status kind="proved" by="CrackTipExponent.smallStrain"></status>
-<p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $x$, $y$ and the creep strain $\strain$ be differentiable. At every point of the path let $x'\ge 0$, let the exponent at constant state be at least $n_1$, and let creep at constant stress decrease $y$ by at most $H$ per unit of creep strain: $c\ge -H\,(\strain)'$. Then</p>
-<eq id="e5">\begin{aligned}\rate \;\ge\;{}& \rate(0)\left(\frac{\sigma}{\sigma_0}\right)^{n_1}\\ &\times\exp\!\left[-H\left(\strain-\strain(0)\right)\right]\end{aligned}</eq></div>
+<p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$ and the creep strain $\strain$ be differentiable. At every point of the path let $\logstress'\ge 0$, let the exponent at constant state be at least $n_1$, and let creep at constant stress decrease $\lograte$ by at most $\hardening$ per unit of creep strain: $\creepchange\ge -\hardening\,(\strain)'$. Then</p>
+<eq id="e5">\begin{aligned}\rate \;\ge\;{}& \rate(0)\left(\frac{\sigma}{\sigma_0}\right)^{n_1}\\ &\times\exp\!\left[-\hardening\left(\strain-\strain(0)\right)\right]\end{aligned}</eq></div>
 <symbols>
-strain
-$\strain(0)$ | creep strain at the start of the path | none
-$n_1$ | lower limit of the exponent at constant state on the path | none
-$H$ | largest decrease of $\ln\rate$ per unit of creep strain in creep at constant stress | none
+strain | $\strain(0)$ is that at the start of the path
 </symbols>
 <ol class="proof">
-<li><h4>Choice of the function</h4><eq>\begin{aligned}F ={}& y - y(0) - n_1\,\bigl(x-x(0)\bigr)\\ &+ H\,\bigl(\strain-\strain(0)\bigr)\end{aligned}</eq><p>At the start $F(0)=0$.</p></li>
-<li><h4>Derivative</h4><p>With [[:e1]],</p><eq>F' = (n_{\mathrm i}-n_1)\,x' + \bigl(c + H\,(\strain)'\bigr)</eq><p>The first term is not negative by the conditions on $n_{\mathrm i}$ and $x'$. The second is not negative by the condition on $c$.</p></li>
+<li><h4>Choice of the function</h4><eq>\begin{aligned}F ={}& \lograte - \lograte(0) - n_1\,\bigl(\logstress-\logstress(0)\bigr)\\ &+ \hardening\,\bigl(\strain-\strain(0)\bigr)\end{aligned}</eq><p>At the start $F(0)=0$.</p></li>
+<li><h4>Derivative</h4><p>With [[:e1]],</p><eq>F' = (\rapidexponent-n_1)\,\logstress' + \bigl(\creepchange + \hardening\,(\strain)'\bigr)</eq><p>The first term is not negative by the conditions on $\rapidexponent$ and $\logstress'$. The second is not negative by the condition on $\creepchange$.</p></li>
 <li><h4>Lemma</h4><p>$F'\ge 0$ everywhere, so that $F(t)\ge 0$. The exponential function gives [[:e5]].</p></li>
 </ol>
 <lean name="CrackTipExponent.smallStrain"></lean>
-<p>If $H(\strain-\strain(0))$ is much smaller than 1, the last factor is close to 1, and the creep rate is not much lower than after the same increase of the stress at constant state with the exponent $n_1$. The theorem is a lower limit. An upper limit follows from Theorem A under its own conditions. Theorem B does not use the adapted rate.</p>
+<p>If $\hardening(\strain-\strain(0))$ is much smaller than 1, the last factor is close to 1, and the creep rate is not much lower than after the same increase of the stress at constant state with the exponent $n_1$. The theorem is a lower limit. An upper limit follows from Theorem A under its own conditions. Theorem B does not use the adapted rate.</p>
 
 <h2>Adapted state after large creep strain</h2>
+<p>Under the conditions of Theorem C the stress increases the excess by at most $\exponentgap\,\stressgain$ per unit of creep strain, and creep reduces an excess $\excess\ge 0$ by at least $\adaptation\,\excess$.</p>
+<figure data-figure="excess-balance"></figure>
 <div class="statement"><h3>Theorem C</h3><status kind="proved" by="CrackTipExponent.largeStrain"></status>
-<p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $x$, $y$, $S$ and $\strain$ be differentiable. At every point of the path let the following hold, with $h\gt 0$ and $d\ge 0$:</p>
+<p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$, $S$ and $\strain$ be differentiable. At every point of the path let the following hold, with $\adaptation\gt 0$ and $\exponentgap\ge 0$:</p>
 <ul>
-<li>the stress does not decrease, and $\ln\sigma$ increases by at most $\kappa$ per unit of creep strain: $0\le x'\le\kappa\,(\strain)'$;</li>
+<li>the stress does not decrease, and $\ln\sigma$ increases by at most $\stressgain$ per unit of creep strain: $0\le \logstress'\le\stressgain\,(\strain)'$;</li>
 <li>the creep strain does not decrease: $(\strain)'\ge 0$;</li>
-<li>the exponent at constant state exceeds that of the adapted rate by at most $d$: $n_{\mathrm i}-S'(x)\le d$;</li>
-<li>at or above the adapted rate, creep at constant stress removes at least the part $h$ of the excess per unit of creep strain: $c\le -h\,L\,(\strain)'$ if $L\ge 0$.</li></ul>
-<p>Let $B\ge 0$ be a number with $d\,\kappa/h\le B$, and let $L(0)\le B$. Then, at the end of the path,</p>
-<eq id="e6">L = \ln\frac{\rate}{\rate_{\mathrm a}(\sigma)} \;\le\; B</eq></div>
+<li>the exponent at constant state exceeds that of the adapted rate by at most $\exponentgap$: $\rapidexponent-S'(\logstress)\le \exponentgap$;</li>
+<li>at or above the adapted rate, creep at constant stress removes at least the part $\adaptation$ of the excess per unit of creep strain: $\creepchange\le -\adaptation\,\excess\,(\strain)'$ if $\excess\ge 0$.</li></ul>
+<p>Let $\excesslimit\ge 0$ be a number with $\exponentgap\,\stressgain/\adaptation\le \excesslimit$, and let $\excess(0)\le \excesslimit$. Then, at the end of the path,</p>
+<eq id="e6">\excess = \ln\frac{\rate}{\rate_{\mathrm a}(\sigma)} \;\le\; \excesslimit</eq></div>
 <symbols>
-$h$ | adaptation per unit of creep strain. The strain $1/h$ reduces the excess by the factor e at constant stress | none
-$\kappa$ | largest increase of $\ln\sigma$ per unit of creep strain on the path | none
-$d$ | upper limit of the difference between the exponent at constant state and that of the adapted rate | none
-$B$ | upper limit of the excess. The smallest value that the theorem permits is the larger of $L(0)$, $d\kappa/h$ and 0 | none
-$L$ | excess over the adapted rate | none
+adaptation | The strain $1/\adaptation$ reduces the excess by the factor e at constant stress
+stressgain | Here the largest on the path
+excesslimit | The smallest value that the theorem permits is the larger of $\excess(0)$, $\exponentgap\stressgain/\adaptation$ and 0
 </symbols>
 <ol class="proof">
-<li><h4>Choice of the function</h4><p>Take $F = B - L$. Then $F(0)\ge 0$ by the condition at the start.</p></li>
-<li><h4>Region to be examined</h4><p>The lemma needs the sign of $F'$ only where $F\lt 0$, that is where $L\gt B\ge 0$. There the condition on adaptation applies.</p></li>
-<li><h4>Rise by the stress</h4><p>By the conditions on the exponents and on the stress,</p><eq>\left(n_{\mathrm i}-S'(x)\right)x' \;\le\; d\,x' \;\le\; d\,\kappa\,(\strain)'</eq></li>
-<li><h4>Decrease by creep</h4><p>Because $L\gt B\ge d\,\kappa/h$ and $(\strain)'\ge 0$,</p><eq>c \;\le\; -h\,L\,(\strain)' \;\le\; -d\,\kappa\,(\strain)'</eq></li>
-<li><h4>Sum</h4><p>With [[:e3]], $L' \le d\,\kappa\,(\strain)' - d\,\kappa\,(\strain)' = 0$. Hence $F' = -L'\ge 0$ wherever $F\lt 0$, and the lemma gives $L(t)\le B$.</p></li>
+<li><h4>Choice of the function</h4><p>Take $F = \excesslimit - \excess$. Then $F(0)\ge 0$ by the condition at the start.</p></li>
+<li><h4>Region to be examined</h4><p>The lemma needs the sign of $F'$ only where $F\lt 0$, that is where $\excess\gt \excesslimit\ge 0$. There the condition on adaptation applies.</p></li>
+<li><h4>Rise by the stress</h4><p>By the conditions on the exponents and on the stress,</p><eq>\left(\rapidexponent-S'(\logstress)\right)\logstress' \;\le\; \exponentgap\,\logstress' \;\le\; \exponentgap\,\stressgain\,(\strain)'</eq></li>
+<li><h4>Decrease by creep</h4><p>Because $\excess\gt \excesslimit\ge \exponentgap\,\stressgain/\adaptation$ and $(\strain)'\ge 0$,</p><eq>\creepchange \;\le\; -\adaptation\,\excess\,(\strain)' \;\le\; -\exponentgap\,\stressgain\,(\strain)'</eq></li>
+<li><h4>Sum</h4><p>With [[:e3]], $\excess' \le \exponentgap\,\stressgain\,(\strain)' - \exponentgap\,\stressgain\,(\strain)' = 0$. Hence $F' = -\excess'\ge 0$ wherever $F\lt 0$, and the lemma gives $\excess(t)\le \excesslimit$.</p></li>
 </ol>
 <lean name="CrackTipExponent.largeStrain"></lean>
-<p>Theorem C keeps an excess below $B$ that is below $B$ at the start. It does not say what happens to a larger one. This is the subject of the next statement.</p>
+<p>Theorem C keeps an excess below $\excesslimit$ that is below $\excesslimit$ at the start. It does not say what happens to a larger one. This is the subject of the next statement.</p>
+<figure data-figure="excess-decay"></figure>
 <div class="statement"><h3>Theorem C, larger excess at the start</h3><status kind="proved" by="CrackTipExponent.decay"></status>
-<p>Let all conditions of Theorem C on the path hold, and let $B\ge0$ with $d\,\kappa/h\le B$. Let the excess at the start be at most $B+a$ with $a\ge0$. Then, at the end of the path,</p>
-<eq id="e7">L \;\le\; B + a\,\exp\!\left[-h\left(\strain-\strain(0)\right)\right]</eq></div>
+<p>Let all conditions of Theorem C on the path hold, and let $\excesslimit\ge0$ with $\exponentgap\,\stressgain/\adaptation\le \excesslimit$. Let the excess at the start be at most $\excesslimit+a$ with $a\ge0$. Then, at the end of the path,</p>
+<eq id="e7">\excess \;\le\; \excesslimit + a\,\exp\!\left[-\adaptation\left(\strain-\strain(0)\right)\right]</eq></div>
 <symbols>
-$a$ | limit of the part of the excess at the start that lies above $B$ | none
-$B,\ h,\ d,\ \kappa,\ L$ | as in Theorem C | none
-$\strain(0)$ | creep strain at the start of the path | none
+excesslimit | Here the limit that remains after a large creep strain. The smallest value that the theorem permits is the larger of $\exponentgap\stressgain/\adaptation$ and 0
+adaptation
+stressgain
 </symbols>
 <ol class="proof">
-<li><h4>Choice of the function</h4><p>Let $q = a\,\exp[-h(\strain-\strain(0))]\ge0$ and $F = B + q - L$. At the start $q=a$, so that $F(0)\ge0$.</p></li>
-<li><h4>Derivative of the limit</h4><eq>q' = -h\,q\,(\strain)'</eq></li>
-<li><h4>Derivative of the excess</h4><p>Only the region $F\lt0$ is needed. There $L\gt B+q\ge0$, so that the condition on adaptation applies. As in the proof of Theorem C,</p><eq>L' \;\le\; (d\,\kappa-h\,L)\,(\strain)'</eq></li>
-<li><h4>Sign</h4><p>With $d\,\kappa\le h\,B$ and $L\gt B+q$,</p><eq>\begin{aligned}F' &= q'-L'\\ &\ge (h\,L-h\,B-h\,q)\,(\strain)' \ge 0\end{aligned}</eq><p>The lemma gives $F(t)\ge0$.</p></li>
+<li><h4>Choice of the function</h4><p>Let $q = a\,\exp[-\adaptation(\strain-\strain(0))]\ge0$ and $F = \excesslimit + q - \excess$. At the start $q=a$, so that $F(0)\ge0$.</p></li>
+<li><h4>Derivative of the limit</h4><eq>q' = -\adaptation\,q\,(\strain)'</eq></li>
+<li><h4>Derivative of the excess</h4><p>Only the region $F\lt0$ is needed. There $\excess\gt \excesslimit+q\ge0$, so that the condition on adaptation applies. As in the proof of Theorem C,</p><eq>\excess' \;\le\; (\exponentgap\,\stressgain-\adaptation\,\excess)\,(\strain)'</eq></li>
+<li><h4>Sign</h4><p>With $\exponentgap\,\stressgain\le \adaptation\,\excesslimit$ and $\excess\gt \excesslimit+q$,</p><eq>\begin{aligned}F' &= q'-\excess'\\ &\ge (\adaptation\,\excess-\adaptation\,\excesslimit-\adaptation\,q)\,(\strain)' \ge 0\end{aligned}</eq><p>The lemma gives $F(t)\ge0$.</p></li>
 </ol>
 <symbols>
-$q$ | part of the limit that decreases with the creep strain | none
+$q,\ q'$ | part of the limit that decreases with the creep strain, and its derivative with respect to $t$ | none, 1/h
 </symbols>
 <lean name="CrackTipExponent.decay"></lean>
 <h3>Strain that removes the excess</h3>
 <status kind="proved" by="CrackTipExponent.removed"></status>
-<p>For $h\gt0$, $a\gt0$ and a small number $\delta\gt0$, the second term of [[:e7]] is at most $\delta$ once the creep strain satisfies</p>
-<eq>\strain-\strain(0) \;\ge\; \frac1h\,\ln\frac a\delta</eq>
-<p>For a start at 20 above $B$, for instance, the strain $3/h$ is sufficient for an excess of at most 1 above $B$.</p>
+<p>For $\adaptation\gt0$, $a\gt0$ and a small number $\delta\gt0$, the second term of [[:e7]] is at most $\delta$ once the creep strain satisfies</p>
+<eq>\strain-\strain(0) \;\ge\; \frac1\adaptation\,\ln\frac a\delta</eq>
+<p>For a start at 20 above $\excesslimit$, for instance, the strain $3/\adaptation$ is sufficient for an excess of at most 1 above $\excesslimit$.</p>
 <symbols>
-$\delta$ | permitted excess over $B$ | none
+$\delta$ | permitted excess over $\excesslimit$ | none
+excesslimit
 </symbols>
 <lean name="CrackTipExponent.removed"></lean>
 <h3>Limits of the creep rate</h3>
 <status kind="proved" by="CrackTipExponent.decay CrackTipExponent.removed CrackTipExponent.bounds CrackTipExponent.largeStrain CrackTipExponentNotes.rates"></status>
-<p>Let the conditions of Theorem C on the path hold with a value of $d\,\kappa/h$ much smaller than 1. By [[:e7]] with $B=d\,\kappa/h$, the creep rate is close to the adapted rate or below it once the creep strain has removed the excess at the start.</p>
-<p>Theorem A gives $L\ge 0$ under its own conditions. If all conditions of Theorems A and C hold, with $0\le L(0)\le B$ at the start, the creep rate lies between $\rate_{\mathrm a}(\sigma)$ and $e^{B}\,\rate_{\mathrm a}(\sigma)$.</p>
+<p>Let the conditions of Theorem C on the path hold with a value of $\exponentgap\,\stressgain/\adaptation$ much smaller than 1. By [[:e7]] with $\excesslimit=\exponentgap\,\stressgain/\adaptation$, the creep rate is close to the adapted rate or below it once the creep strain has removed the excess at the start.</p>
+<p>Theorem A gives $\excess\ge 0$ under its own conditions. If all conditions of Theorems A and C hold, with $0\le \excess(0)\le \excesslimit$ at the start, the creep rate lies between $\rate_{\mathrm a}(\sigma)$ and $\euler^{\excesslimit}\,\rate_{\mathrm a}(\sigma)$.</p>
 <lean name="CrackTipExponentNotes.rates"></lean>
-<symbols>
-$e$ | base of the natural logarithm | none
-</symbols>
+<symbols></symbols>
 
 <h2>Creep strain ahead of a moving crack</h2>
-<div class="statement"><h3>Theorem D</h3><status kind="proved" by="CrackTipExponent.perStress"></status>
-<p>Let the stress field move with the crack tip at the speed $v\gt 0$, and let the stress on the line ahead of the tip be $\sigma = s_r\,r^{-p}$ with constants $s_r\gt 0$ and $p\gt 0$. A material point has the distance $r = r_0 - v\,t\gt 0$ from the tip. Then</p>
-<eq id="e8">\frac{\dd\ln\sigma}{\dd t} = \frac{p\,v}{r},\quad \frac{\rate}{\dd\ln\sigma/\dd t} = \frac{\rate\,r}{p\,v}</eq></div>
+<p>Theorem C contains the increase of $\ln\sigma$ per unit of creep strain. Theorem D gives it for a material point in the path of a crack.</p>
+<figure data-figure="equal-stress-steps"></figure>
 <symbols>
-$s_r$ | constant of the stress field | MPa m$^p$
-$p$ | power of the stress field | none
-$v$ | speed of the crack tip | m/h
-r
+n | Here of the creep law and of the field at the crack tip
+</symbols>
+<div class="statement"><h3>Theorem D</h3><status kind="proved" by="CrackTipExponent.perStress"></status>
+<p>Let the stress field move with the crack tip at the speed $\speed\gt 0$, and let the stress on the line ahead of the tip be $\sigma = \fieldconstant\,r^{-\fieldpower}$ with constants $\fieldconstant\gt 0$ and $\fieldpower\gt 0$. A material point has the distance $r = r_0 - \speed\,t\gt 0$ from the tip. Then</p>
+<eq id="e8">\frac{\dd\ln\sigma}{\dd t} = \frac{\fieldpower\,\speed}{r},\quad \frac{\rate}{\dd\ln\sigma/\dd t} = \frac{\rate\,r}{\fieldpower\,\speed}</eq></div>
+<symbols>
 $r_0$ | distance of the material point from the tip at $t=0$ | m
 </symbols>
 <ol class="proof">
-<li><h4>Logarithm of the stress</h4><eq>\ln\sigma = \ln s_r - p\,\ln(r_0 - v\,t)</eq></li>
-<li><h4>Derivative</h4><eq>\frac{\dd\ln\sigma}{\dd t} = -p\cdot\frac{-v}{r_0-v\,t} = \frac{p\,v}{r}</eq></li>
-<li><h4>Quotient</h4><p>In the time $\dd t$ the creep strain grows by $\rate\,\dd t$ and $\ln\sigma$ by $(p\,v/r)\,\dd t$. Their quotient is the second equation.</p></li>
+<li><h4>Logarithm of the stress</h4><eq>\ln\sigma = \ln \fieldconstant - \fieldpower\,\ln(r_0 - \speed\,t)</eq></li>
+<li><h4>Derivative</h4><eq>\frac{\dd\ln\sigma}{\dd t} = -\fieldpower\cdot\frac{-\speed}{r_0-\speed\,t} = \frac{\fieldpower\,\speed}{r}</eq></li>
+<li><h4>Quotient</h4><p>In the time $\dd t$ the creep strain grows by $\rate\,\dd t$ and $\ln\sigma$ by $(\fieldpower\,\speed/r)\,\dd t$. Their quotient is the second equation.</p></li>
 </ol>
 <lean name="CrackTipExponent.perStress"></lean>
-<p>The quotient $\rate\,r/(p\,v)$ is the creep strain per unit of $\ln\sigma$ at this distance. Its reciprocal is the increase of $\ln\sigma$ per unit of creep strain. The largest value of this reciprocal on the path can be taken as $\kappa$ in Theorem C.</p>
+<p>The quotient $\rate\,r/(\fieldpower\,\speed)$ is the creep strain per unit of $\ln\sigma$ at this distance. Its reciprocal is the increase of $\ln\sigma$ per unit of creep strain. The largest value of this reciprocal on the path can be taken as $\stressgain$ in Theorem C.</p>
 
 <h2>Worked example of the theorems</h2>
-<p>The Lean file applies Theorems A, B and C to one case with numbers, so that their conditions do not contradict each other. On the path $x=t$, $\strain=t$, $S = 5x$ and $n_{\mathrm i}=10$, let $y = 5t+1$. Then $L = 1$ and [[:e1]] gives $c = y'-n_{\mathrm i}x' = 5-10=-5$.</p>
+<p>The Lean file applies Theorems A, B and C to one case with numbers, so that their conditions do not contradict each other. On the path $\logstress=t$, $\strain=t$, $S = 5\logstress$ and $\rapidexponent=10$, let $\lograte = 5t+1$. Then $\excess = 1$ and [[:e1]] gives $\creepchange = \lograte'-\rapidexponent \logstress' = 5-10=-5$.</p>
 <ul>
 <li>Theorem A with $N=10$ at $t=2$: $10\le 11\le 1+20$.</li>
-<li>Theorem C with $d=5$, $\kappa=1$ and $h=5$: $c = -h\,L\,(\strain)' = -5$, so that the condition on adaptation holds with equality. The limit is $B = d\,\kappa/h = 1$, which the excess reaches.</li>
-<li>Theorem C with a larger excess: at constant stress with $h=1$, $B=0$ and $a=1$, the excess $L=e^{-t}$ reaches the limit [[:e7]].</li>
-<li>Theorem B with $n_1=10$ and $H=5$ after the strain 0.1: the right side of [[:e5]] is $\exp(1+1-0.5)=\exp(1.5)$, and the rate is $\exp(1.5)$. The sides are equal.</li></ul>
+<li>Theorem C with $\exponentgap=5$, $\stressgain=1$ and $\adaptation=5$: $\creepchange = -\adaptation\,\excess\,(\strain)' = -5$, so that the condition on adaptation holds with equality. The limit is $\excesslimit = \exponentgap\,\stressgain/\adaptation = 1$, which the excess reaches.</li>
+<li>Theorem C with a larger excess: at constant stress with $\adaptation=1$, $\excesslimit=0$ and $a=1$, the excess $\excess=\euler^{-t}$ reaches the limit [[:e7]].</li>
+<li>Theorem B with $n_1=10$ and $\hardening=5$ after the strain 0.1: the right side of [[:e5]] is $\exp(1+1-0.5)=\exp(1.5)$, and the rate is $\exp(1.5)$. The sides are equal.</li></ul>
 
 <h2>Limits</h2>
 <ul>
@@ -201,9 +205,9 @@ $r_0$ | distance of the material point from the tip at $t=0$ | m
 <li>Equation [[:e1]] needs a creep rate that depends on the stress and on the state without delay.</li></ul>
 
 <div class="box"><h3>Exercise</h3>
-<p>Let the stress decrease along the path, $x'\le 0$. Which steps of the proof of Theorem A fail?</p>
-<details class="more"><summary>Solution</summary><p>Steps 2 and 5. In step 2 the term $(n_{\mathrm i}-S'(x))\,x'$ is not positive, so that the sign of $F'$ is not known, and the lower limit is not proved. In step 5 the term $(N-n_{\mathrm i})\,x'$ is not positive either, and the upper limit is not proved.</p>
+<p>Let the stress decrease along the path, $\logstress'\le 0$. Which steps of the proof of Theorem A fail?</p>
+<details class="more"><summary>Solution</summary><p>Steps 2 and 5. In step 2 the term $(\rapidexponent-S'(\logstress))\,\logstress'$ is not positive, so that the sign of $F'$ is not known, and the lower limit is not proved. In step 5 the term $(N-\rapidexponent)\,\logstress'$ is not positive either, and the upper limit is not proved.</p>
 <p><status kind="proved" by="CrackTipExponentNotes.unloading CrackTipExponentNotes.unloadingCase">Proved: the signs of both terms, and a case with numbers in which both limits fail</status></p>
 <lean name="CrackTipExponentNotes.unloading"></lean>
-<p>Both limits can be violated. At constant state with $n_{\mathrm i}=10$, an exponent of the adapted rate of 5 and $N=11$, let a rate start at the adapted rate and let $\ln\sigma$ decrease by 1. Then $y$ changes by $-10$, $S$ by $-5$ and $N\,x$ by $-11$. The rate is below the adapted rate and above the upper limit. Theorem A makes no statement on material that is unloaded, for example behind the tip.</p>
+<p>Both limits can be violated. At constant state with $\rapidexponent=10$, an exponent of the adapted rate of 5 and $N=11$, let a rate start at the adapted rate and let $\ln\sigma$ decrease by 1. Then $\lograte$ changes by $-10$, $S$ by $-5$ and $N\,\logstress$ by $-11$. The rate is below the adapted rate and above the upper limit. Theorem A makes no statement on material that is unloaded, for example behind the tip.</p>
 <lean name="CrackTipExponentNotes.unloadingCase"></lean></details></div>
