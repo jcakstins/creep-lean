@@ -1,15 +1,21 @@
 <!-- known: d -->
+<symbols page>
+grownarea | $\grownarea(t)$ is that at the time $t$
+speed | Normal to the front and in the crack plane. Never negative
+frontlength | At any time
+fronts | $\fronts(t)$ are those at the time $t$
+$t_1,\,t_2$ | any two times with $0\le t_1\le t_2\le \growthtime$ | h
+$x$ | any number that is not negative. Later $x=\Cstar/p$ | none
+$\varphi,\ \varphi'$ | left side of the inequality as a function of $x$, and its derivative | none
+$p$ | free positive number with the unit of $\Cstar$ | MJ/(m² h)
+$\psi$ | expression for one point of a front | m/h per (MJ/(m² h))$^\growthexponent$
+</symbols>
 <p class="lead">In a given time, under a constant load and in steady creep, the area by which all cracks grow is limited by the rise of the creep power of the whole component. This holds if no front moves faster than the growth law, if all fronts together are at no time longer than a known length, and if each grown area raises the creep power at least by the crack tip parameter. This page proves the limit from one inequality for a single point of a crack front.</p>
 
 <h2>Situation</h2>
 <p>A component contains one or several cracks. Each crack has an edge inside the material, the crack front. The fronts move and sweep new crack area. The quantities of interest are the swept area, the total length of the fronts and the rise of the creep power.</p>
 <figure data-figure="swept-area"></figure>
-<symbols>
-grownarea | $\grownarea(t)$ is that at the time $t$
-speed | Normal to the front and in the crack plane. Never negative
-frontlength | At any time
-fronts | $\fronts(t)$ are those at the time $t$
-</symbols>
+<symbols></symbols>
 <eq id="e1">\grownarea(t) = \int_0^{t}\!\!\int_{\fronts(t')} \speed\;\dd \arc\,\dd t'</eq>
 <symbols>
 $t'$ | time as variable of integration | h
@@ -35,7 +41,6 @@ Cstar | At a point of a front
 creeppower | $\creeppower(t)$ is that at the time $t$ (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>)
 powerrise | Between the times 0 and $\growthtime$
 growthfactor | Here an upper value
-$t_1,\,t_2$ | any two times with $0\le t_1\le t_2\le \growthtime$ | h
 sigma | In a uniaxial test
 n | It does not enter the theorem
 </symbols>
@@ -49,11 +54,7 @@ n | It does not enter the theorem
 <p>For every $\growthexponent\gt0$ and every $x\ge0$</p>
 <eq id="e4">\varphi(x) = (1+\growthexponent)\,x^{\growthexponent}-\growthexponent\,x^{1+\growthexponent}\;\le\;1</eq>
 <p>Equality holds only at $x=1$.</p></div>
-<symbols>
-$x$ | any number that is not negative. Later $x=\Cstar/p$ | none
-$\varphi(x)$ | left side of the inequality | none
-$p$ | free positive number with the unit of $\Cstar$ | MJ/(m² h)
-</symbols>
+<symbols></symbols>
 <figure data-figure="young-inequality"></figure>
 
 <h3>Proof by calculus</h3>
@@ -136,8 +137,7 @@ $c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts of the graph | MJ/(m
 <p>If $\grownarea=0$, the left side of [[:e2]] is 0, and [[:e2]] holds because $\powerrise\ge0$ by condition 3. The case $\grownarea\gt0$ with $\powerrise=0$ cannot occur: [[:e7]] would give $(1+\growthexponent)\,p^{-\growthexponent}\grownarea\le \growthfactor\,\frontlength\,\growthtime$ for every $p\gt0$, but the left side grows without limit for $p\to0$.</p></li>
 </ol>
 <symbols>
-$\psi$ | expression for one point of a front | m/h per (MJ/(m² h))$^\growthexponent$
-$f(p)$ | left side of [[:e7]] for the whole interval, as a function of $p$ | m² per (MJ/(m² h))$^\growthexponent$
+$f,\ f'$ | left side of [[:e7]] for the whole interval as a function of $p$, and its derivative | m² per (MJ/(m² h))$^\growthexponent$, m² per (MJ/(m² h))$^{\growthexponent+1}$
 </symbols>
 <p>Lean follows the same steps. For Theorem 1 it does not maximise over $p$, but inserts $p=\powerrise/\grownarea$ at once. That this $p$ is the best one is a separate statement (<code>best_p</code>, where <code>E</code> is $\powerrise$). In Lean the measure of time and front length replaces the double integral, so that the fronts need no smooth shape.</p>
 <lean name="CrackLife.point_bound"></lean>
@@ -163,6 +163,9 @@ $c$ | constant value of $\Cstar$ | MJ/(m² h)
 <lean name="CrackLife.steady_sharp"></lean>
 
 <figure data-figure="one-step-window"></figure>
+<symbols>
+$\growthfactor_0,\ \frontlength_0,\ \powerrise_0,\ \grownarea_0,\ \growthtime_0$ | values of the reference case. $\growthtime_0$ is the least time for the area $\grownarea_0$ | as without the index
+</symbols>
 
 <h3>One front: the mean of a convex function</h3><status kind="proved" by="CrackLifeNotes.one_front"></status>
 <p>For a single front Theorem 1 can be proved in another way. Let a front of the constant length $\frontlength\gt0$ obey the growth law exactly, with $\growthfactor,\growthexponent\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous and positive function of the grown area, let $\creeppower$ rise exactly by $\Cstar$ per area, and let $\grownarea\gt0$. The time is [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, and</p>

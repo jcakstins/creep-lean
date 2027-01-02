@@ -1,4 +1,19 @@
 <!-- known: d i j -->
+<symbols page>
+$\boldsymbol z$ | state of the material | depends on the variable
+$\boldsymbol f$ | rate of change of the state for $D_2=1$ | unit of $\boldsymbol z$ per h
+strength | The stress enters all rates only through the ratio $\sigma/\strength$
+$y$ | reduced stress $\sigma/\strength(T)$ | none
+$S$ | set of the states that are possible before rupture | none
+$z_1,\ z_2$ | the two state variables of the figure | none
+$D$ | one factor: $D=D_1=D_2$ | none
+$t_0$ | unit of the time in the figures of this page | h
+$T_1,\ T_2,\ T_3$ | temperatures of the tests compared. In the figures with three curves from the lowest to the highest | K
+$g$ | creep rate for $D_1=1$ | 1/h
+$D_1,\ D_2$ | factors of the creep rate and of the changes of the state. With one factor $D=D_1=D_2$ | none
+$\rho$ | function of $\sigma/\strength$: minimum creep rate divided by $D$. Not a dislocation density | 1/h
+$\tau$ | function of $\sigma/\strength$: time to rupture multiplied by $D$ | h
+</symbols>
 <p class="lead">One factor that depends on temperature may multiply the creep rate and every change of the microstructure. This page proves four statements on the minimum creep rate and the time to rupture that follow from this hypothesis and from its extension to two factors. They hold for any number of state variables and for any form of the creep law, under the conditions stated with them.</p>
 
 <h2>Model</h2>
@@ -6,12 +21,8 @@
 <eq id="e1">\frac{\dd\boldsymbol z}{\dd t} = D_2(T)\,\boldsymbol f\!\left(\frac{\sigma}{\strength(T)},\boldsymbol z\right)</eq>
 <eq id="e2">\rate = D_1(T)\,g\!\left(\frac{\sigma}{\strength(T)},\boldsymbol z\right)</eq>
 <symbols>
-$\boldsymbol z$ | state of the material | depends on the variable
 $D_1(T)$ | factor of the creep rate | none
 $D_2(T)$ | factor of the changes of the state | none
-$\boldsymbol f$ | rate of change of the state for $D_2=1$ | unit of $\boldsymbol z$ per h
-$g$ | creep rate for $D_1=1$ | 1/h
-strength | The stress enters all rates only through the ratio $\sigma/\strength$
 </symbols>
 <p>The following are definitions.</p>
 <ul>
@@ -22,8 +33,6 @@ strength | The stress enters all rates only through the ratio $\sigma/\strength$
 <p>If $S$ is open and $\boldsymbol f(y,\cdot)$ is continuously differentiable on $S$, the law is regular. <status kind="proved" by="RuptureTimeScale.regular">Proved: this sentence</status></p>
 <lean name="RuptureTimeScale.regular"></lean>
 <symbols>
-$y$ | reduced stress $\sigma/\strength(T)$ | none
-$S$ | set of the states that are possible before rupture | none
 lipschitz | Here of the law in the neighbourhood of a state
 $\boldsymbol z'$ | another state in this neighbourhood | as $\boldsymbol z$
 </symbols>
@@ -32,20 +41,13 @@ $\boldsymbol z'$ | another state in this neighbourhood | as $\boldsymbol z$
 <h3>Path of the state</h3>
 <p>At a given $\sigma/\strength$, equation [[:e1]] gives the direction in which the state changes. The factor $D_2$ multiplies only the speed of the change.</p>
 <figure data-figure="state-path"></figure>
-<symbols>
-$z_1,\ z_2$ | the two state variables of the figure | none
-$D$ | one factor: $D=D_1=D_2$ | none
-$T_1,\ T_2,\ T_3$ | the three temperatures of the figure, from the lowest to the highest | K
-$t_0$ | unit of the time in the figures of this page | h
-</symbols>
+<symbols></symbols>
 
 <h2>Product of creep rate and life</h2>
 <div class="statement"><h3>Statement A (one factor)</h3><status kind="proved" by="RuptureTimeScale.oneFactor"></status>
 <p>Let a set of creep tests on one steel follow [[:e1]] and [[:e2]] with one factor $D(T)\gt0$. Let the initial state and the criterion of rupture be the same at all temperatures, let the law be regular, and let each test reach rupture and have a minimum creep rate. Then two functions $\tau$ and $\rho$ of $\sigma/\strength(T)$ exist with $D\,\tr=\tau$ and $\minrate=D\,\rho$ in all tests of the set, and</p>
 <eq id="e3">\minrate\,\tr = \psi\!\left(\frac{\sigma}{\strength(T)}\right),\qquad \psi=\rho\,\tau</eq></div>
 <symbols>
-$\tau$ | function of $\sigma/\strength$: time to rupture multiplied by $D$ | h
-$\rho$ | function of $\sigma/\strength$: minimum creep rate divided by $D$. Not a dislocation density | 1/h
 $\psi$ | product of the two functions | none
 </symbols>
 <p><b>Idea.</b> In the changed time $D\,t$ the temperature disappears from the equations. Two tests with the same $\sigma/\strength$ then pass through the same states.</p>
@@ -61,7 +63,7 @@ $\psi$ | product of the two functions | none
 $i$ | number of the test, 1 or 2 | none
 $u$ | changed time $D\,t$ | h
 $\boldsymbol Z_i$ | state of test $i$ as a function of the changed time | as $\boldsymbol z$
-T | $T_1$ and $T_2$ are those of the two tests
+$\sigma_1,\ \sigma_2$ | stresses of tests 1 and 2 | MPa
 $t_{\mathrm r1},\ t_{\mathrm r2}$ | times to rupture of the two tests | h
 </symbols>
 <lean name="RuptureTimeScale.commonFactor"></lean>
@@ -71,7 +73,7 @@ $t_{\mathrm r1},\ t_{\mathrm r2}$ | times to rupture of the two tests | h
 <figure data-figure="product-line"></figure>
 <symbols>
 $\varepsilon_0$ | unit of the creep strain in the figure | none
-$D_1,\ D_2$ | factors of the creep rate and of the changes of the state. With one factor $D=D_1=D_2$ | none
+$z$ | state of the example of a law that is not regular, a number | none
 </symbols>
 <h3>Need for a regular law</h3>
 <p>Without the condition on the law the statement is false. For $\dd z/\dd t = 2\sqrt z$ with $z(0)=0$ and rupture at $z=1$, both $z=t^2$ and the function that is zero until $t=1$ and $(t-1)^2$ afterwards satisfy the equation. They reach rupture at $t=1$ and at $t=2$ under the same stress and temperature. <status kind="proved" by="RuptureTimeScale.uniquenessNeeded"></status></p>
@@ -82,7 +84,6 @@ $D_1,\ D_2$ | factors of the creep rate and of the changes of the state. With on
 <eq id="e4">\begin{aligned} n &= \frac{\pd\ln\minrate}{\pd\ln\sigma}, & Q &= R\,T^2\,\frac{\pd\ln\minrate}{\pd T},\\ \ruptureexponent &= \frac{\pd\ln(1/\tr)}{\pd\ln\sigma}, & \ruptureenergy &= R\,T^2\,\frac{\pd\ln(1/\tr)}{\pd T}\end{aligned}</eq>
 <symbols>
 ruptureenergy | At constant stress
-T
 </symbols>
 <div class="statement"><h3>Statement B (apparent values under one factor)</h3><status kind="proved" by="RuptureTimeScale.fromTests RuptureTimeScale.inTemperature RuptureTimeScale.difference RuptureTimeScale.constantModulusRatio"></status>
 <p>Let $\sigma\gt0$. For all stresses and temperatures near the point considered let $\minrate = D\,\rho(\sigma/\strength)$ and $1/\tr = D/\tau(\sigma/\strength)$ with positive $D$, $\strength$, $\rho$ and $\tau$. Let $D$ and $\strength$ be differentiable functions of temperature, and $\rho$ and $\tau$ differentiable at $\sigma/\strength$. Then</p>
@@ -150,6 +151,7 @@ mgexponent | Here a number that is chosen
 <h3>Example of separate ranges</h3>
 <figure data-figure="separate-ranges"></figure>
 <symbols>
+$D_0$ | constant of the factor, not zero | none
 $h(y)$ | function of the example: life multiplied by $D\,y^2$ | units of the example
 mgexponent
 </symbols>
@@ -161,6 +163,7 @@ mgexponent
 <symbols>
 $\rho$ | function of $\sigma/\strength$: $\minrate/D_1$ | 1/h
 $\tau$ | function of $\sigma/\strength$: $D_2\,\tr$ | h
+$u$ | changed time $D_2\,t$ | h
 </symbols>
 <status kind="proved" by="RuptureTimeScale.twoFactors RuptureTimeScale.fromTests">Proved: [[:e7]] and [[:e8]], near every stress and temperature that is surrounded by such tests</status>
 <lean name="RuptureTimeScale.twoFactors"></lean>
@@ -195,6 +198,9 @@ n | Here of the minimum creep rate
 <lean name="RuptureTimeScale.slopeTemperature"></lean>
 <lean name="RuptureTimeScale.oneExponent"></lean>
 <figure data-figure="rupture-two-factors"></figure>
+<symbols>
+$\rate_0$ | unit of the creep rate in the figure | 1/h
+</symbols>
 <p>One Monkman-Grant relation for all stresses and temperatures thus requires that two ratios agree, $\ruptureexponent/n$ and $Q_2/Q_1$, for which the model gives no common reason. Their measured values are compared in [[rupture-data]].</p>
 
 <h2>Limits</h2>
@@ -213,7 +219,7 @@ n | Here of the minimum creep rate
 <p>A life is converted from 650 °C to 550 °C at constant $\sigma/\strength$. By which factor do the results differ if 408 kJ/mol, the energy of the creep rate of product 796P of Type 304 steel, is used in place of 305 kJ/mol, that of its rupture?</p>
 <details class="more"><summary>Solution</summary><p>With an activation energy $Q_a$ the life at the temperature $T_1$ is the life at $T_2$ multiplied by</p><eq>\exp\!\left[\frac{Q_a}{R}\left(\frac1{T_1}-\frac1{T_2}\right)\right]</eq><symbols>
 $Q_a$ | activation energy used for the conversion, constant between the two temperatures | kJ/mol
-T | $T_1$ is 823.15 K and $T_2$ is 923.15 K
+$T_1,\ T_2$ | the lower and the higher temperature, 823.15 K and 923.15 K | K
 </symbols><p>The quotient of the two results contains the difference of the energies, $408-305=103$ kJ/mol. With $R=0.008314$ kJ/(mol K) it lies between 5.0 and 5.2. The activation energy of the creep rate overestimates the life by this factor if rupture has the energy of 305 kJ/mol.</p>
 <p><status kind="proved" by="RuptureNotes.conversion RuptureNotes.exerciseConversion">Proved: the factor, for a life that is proportional to $\exp[Q_a/(RT)]$ at constant $\sigma/\strength$, and the range of the quotient</status></p>
 <lean name="RuptureNotes.conversion"></lean>

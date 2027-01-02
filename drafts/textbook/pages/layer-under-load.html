@@ -1,4 +1,19 @@
 <!-- known: d i j -->
+<symbols page>
+E | $E(t)$ is that at the time $t$
+t | Counted from the instant after loading
+sigma | Here the stress along the axis
+rate | On this page it includes the rate of plastic strain: it is the rate of all strain that is not elastic
+$\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of bulk and layer along the axis, continuous in time | MPa
+$E_{\mathrm B},\,E_{\mathrm L}$ | moduli of bulk and layer at the time $t$, positive | MPa
+$\rate_{\mathrm B},\,\rate_{\mathrm L}$ | rates of the strain of bulk and layer that is not elastic | 1/h
+$k$ | compliance of the layer together with the bulk beside it | 1/MPa
+$\sigma_{\lim}$ | upper limit of the stress of the layer, usually its stress in steady creep. In Lean <code>s</code> | MPa
+$E_{\mathrm L}'$ | modulus of the finished layer | MPa
+$k'$ | compliance $k$ of [[:rate]] with $E_{\mathrm L}'$ | 1/MPa
+$F$ | creep law that is at least as fast as both parts, as a function of stress | 1/h
+creeplaw | $\creeplaw_{\mathrm B}$ is that of the bulk, $\creeplaw_{\mathrm L}$ that of the finished layer
+</symbols>
 <p class="lead">A component in service is loaded from the first day, and its carburised layer forms in the following years. The specimens of the creep tests that were identified were carburised first and then loaded. This page proves limits for the stress and the creep strain of a layer that forms under a steady tensile load. In the theorems the section stays straight, the creep rate of the bulk depends on its stress alone, and the layer creeps no faster than the bulk at equal stress. Such a layer is compared with one that was formed before the load. Under the further conditions of that theorem it has at no time the higher stress. Its creep strain can be lower or higher.</p>
 
 <h2>Situation</h2>
@@ -12,12 +27,7 @@
 <li><b>Rate form.</b> New stiffness forms without stress and resists only the strain that comes later:</li>
 </ul>
 <eq id="form">\frac{1}{E(t)}\,\frac{\dd\sigma}{\dd t}+\rate=\frac{\dd\varepsilon}{\dd t}</eq>
-<symbols>
-E | $E(t)$ is that at the time $t$
-t | Counted from the instant after loading
-sigma | Here the stress along the axis
-rate | On this page it includes the rate of plastic strain: it is the rate of all strain that is not elastic
-</symbols>
+<symbols></symbols>
 <p>Both forms agree for a constant modulus. For a growing modulus the total form has a defect.</p>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part8.total_form_gains"></status>
 <p>An elastic bar with the modulus $E$ is loaded to the strain $x\ne0$. At this strain its modulus grows to $E'\gt E$, and the bar is unloaded. If the stress is at all times the present modulus times the whole strain, then the work put into a unit of volume during the cycle is negative:</p>
@@ -43,12 +53,8 @@ $E'$ | modulus after the growth. On this page a prime marks the second of two mo
 <p>The stress of the layer rises when the layer at its present stress creeps more slowly than the bulk at its own, and only then. The speed at which the modulus grows does not appear.</p>
 <symbols>
 areafraction | On this page that of the layer, between 0 and 1. The bulk has $1-\areafraction$
-$\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of bulk and layer along the axis, continuous in time | MPa
-$E_{\mathrm B},\,E_{\mathrm L}$ | moduli of bulk and layer at the time $t$, positive | MPa
-$\rate_{\mathrm B},\,\rate_{\mathrm L}$ | rates of the strain of bulk and layer that is not elastic | 1/h
 varepsilon | Equal in bulk and layer, continuous in time
 meanstress | Constant in time
-$k$ | compliance of the layer together with the bulk beside it | 1/MPa
 </symbols>
 
 <h2 id="theorem-2">Limits of the stress</h2>
@@ -63,10 +69,7 @@ $k$ | compliance of the layer together with the bulk beside it | 1/MPa
 <eq id="fast">\rate_{\mathrm L}\ge\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\areafraction\,\sigma_{\lim}}{1-\areafraction}\Bigr)</eq>
 <p>Then at every time</p>
 <eq id="limits">\meanstress\le\sigma_{\mathrm L}(t)\le\sigma_{\lim}</eq></div>
-<symbols>
-creeplaw | $\creeplaw_{\mathrm B}$ is that of the bulk, $\creeplaw_{\mathrm L}$ that of the finished layer
-$\sigma_{\lim}$ | upper limit of the stress of the layer, usually its stress in steady creep. In Lean <code>s</code> | MPa
-</symbols>
+<symbols></symbols>
 <ol class="proof">
 <li><h4>Lower limit</h4>
 <p>At a time with $\sigma_{\mathrm L}\lt\meanstress$ the balance of forces gives $\sigma_{\mathrm B}\gt\meanstress$. Since $\creeplaw_{\mathrm B}$ does not fall,</p>
@@ -137,8 +140,6 @@ minductility | Here the least ductility of the layer during its formation and af
 <symbols>
 $\sigma_{\mathrm L}',\,\sigma_{\mathrm B}'$ | stresses of layer and bulk in the second section, continuous in time | MPa
 $\strain_{\mathrm L}{}'$ | creep strain of the layer in the second section since loading, continuous in time | none
-$E_{\mathrm L}'$ | modulus of the finished layer | MPa
-$k'$ | compliance $k$ of [[:rate]] with $E_{\mathrm L}'$ | 1/MPa
 $x$ | in [[:slow]] any stress of the layer | MPa
 </symbols>
 <h3>Idea of the proof</h3>
@@ -239,7 +240,6 @@ $C,\,P_C$ | set of the fibres in compression, and the sum of their area fraction
 <tr><td>If the bulk of the second section yields again, the right side of [[:excess]] increases by $p_{\meanstress}-p_0$.</td><td>Conditions of Theorem 4, but the bulk of the second section also flows plastically in tension after loading, whenever its stress has reached a yield stress that rises with its plastic strain. $p_0\le p_{\meanstress}$.</td><td><a href="#lean-Part8.IsLayered.whole_life_of_yield"><code>whole_life_of_yield</code></a></td></tr>
 </table></div>
 <symbols>
-$F$ | creep law that is at least as fast as both parts, as a function of stress | 1/h
 $p_{\meanstress}$ | plastic strain at which the yield stress of the bulk is $\meanstress$: that of the bulk alone under this stress | none
 $p_0$ | plastic strain of the bulk in the second section just after loading | none
 </symbols>

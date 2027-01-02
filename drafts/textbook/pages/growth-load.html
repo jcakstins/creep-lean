@@ -1,14 +1,18 @@
+<symbols page>
+cracklength | Here the depth of a surface crack
+sigma | Here in the wall without the crack, at the place of the crack
+ductility | Here at the depth of the tip
+$\cracklength_1$ | a depth of the crack | m
+$\cracklength_2$ | a greater depth of the crack | m
+$x$ | depth: variable of integration, or any depth of the range considered | m
+</symbols>
 <p class="lead">If the ductility and the driving length depend on the depth only, the speed of a crack that grows by creep is a product of two factors. One contains the depth, the geometry and the material, the other the stress and the creep rate. This page proves that one number, the growth load, then decides the depth that is reached from a given start, and derives what a low ductility, a layer and a step in the material do to the crack.</p>
 
 <h2>Separation of material and load</h2>
 <p>A surface crack of the depth $\cracklength(t)$ grows in a wall. Without the crack the wall has the stress $\sigma(t)$ and the creep rate $\rate(t)$ at this place. The crack tip parameter is $\Cstar=\pointpower\,\drivinglength(\cracklength)$ with the creep power $\pointpower=\sigma\,\rate$, and the ductility and the driving length depend on the depth only. The growth law is then ([[load-history]])</p>
 <eq id="e1">\frac{\dd\cracklength}{\dd t}=\frac{\ductilegrowth\,\bigl(\pointpower\,\drivinglength(\cracklength)\bigr)^{\growthexponent}}{\ductility(\cracklength)}</eq>
 <p>A crack with the depth $\initialcrack$ is present at the start. It does not change the stress and the creep rate that drive it.</p>
-<symbols>
-cracklength | Here the depth of a surface crack
-sigma | Here in the wall without the crack, at the place of the crack
-ductility | Here at the depth of the tip
-</symbols>
+<symbols></symbols>
 <div class="statement" id="separation"><h3>Theorem: separation</h3><status kind="proved" by="Part6.growth_law_separates"></status>
 <p>Let $\sigma$, $\rate$ and $\drivinglength$ not be negative. Then [[:e1]] is</p>
 <eq id="e2">\frac{\dd\cracklength}{\dd t}=\growthfunction(\cracklength)\;\pointpower(t)^{\growthexponent},\qquad \growthfunction(\cracklength)=\frac{\ductilegrowth\,\drivinglength(\cracklength)^{\growthexponent}}{\ductility(\cracklength)}</eq></div>
@@ -24,7 +28,6 @@ ductility | Here at the depth of the tip
 <eq id="e3">\begin{aligned}\growthload(t)&=\int_0^{t}\pointpower(t')^{\growthexponent}\,\dd t',\\ \resistance(\initialcrack,\cracklength)&=\int_{\initialcrack}^{\cracklength}\frac{\dd x}{\growthfunction(x)}\end{aligned}</eq>
 <symbols>
 $t'$ | time as the variable of integration | h
-$x$ | depth as the variable of integration | m
 </symbols>
 <div class="statement" id="balance"><h3>Theorem: balance of resistance and growth load</h3><status kind="proved" by="Part6.resistance_eq_growthLoad Part6.depth_le_iff_growthLoad_le Part6.isGrowth_depthAt"></status>
 <p>Let $\growthfunction$ be positive in the range of depth considered and continuous but for steps, with a finite resistance over this range. At a step it has the value of the material ahead. Let $\pointpower\ge0$, and let the growth load be finite. Let the depth of the crack be continuous in time, stay in the range, and follow [[:e2]] at every time between the start and the end, where the derivative is taken to the right.</p>
@@ -81,8 +84,6 @@ $x$ | depth as the variable of integration | m
 <li>Let $\ductilegrowth\ge0$, $\drivinglength\ge0$ and $\pointpower\ge0$, and let the growth load be finite. Let the speed of a crack be given by [[:e1]] with a ductility at its tip that changes with depth, stress, creep rate and time in any way. Let this ductility never be below a positive function $\phi(\cracklength)$ of the depth for which $\growthfunction$ meets the conditions of the balance. Then the crack is at no time deeper than a crack in material of the ductility $\phi(\cracklength)$, from the same depth and under the same creep power. The depth of each crack is continuous in time and stays in the range considered.</li>
 </ol></div>
 <symbols>
-$\cracklength_1$ | a depth of the crack | m
-$\cracklength_2$ | a greater depth of the crack | m
 $\phi(\cracklength)$ | lower bound of the ductility as a function of the depth | none
 $\growthfunction_\phi$ | growth function with the ductility $\phi(\cracklength)$ | as $\growthfunction$
 </symbols>

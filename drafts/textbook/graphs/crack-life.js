@@ -264,7 +264,7 @@
     alt: "Crack tip parameter in early creep relative to its steady value, against creep strain over elastic strain", height: 390,
     controls: { q: { label: "Exponent of the growth law [[$growthexponent]]", min: 0.3, max: 0.95, step: 0.05, value: 0.85 }, n: { label: "Stress exponent [[$n]]", min: 3, max: 12, step: 1, value: 5 } },
     draw({ q, n }, g) {
-      const a = g.axes({ x: { from: 1e-3, to: 10, log: true, ticks: Book.decades(-3, 1), label: "creep strain over elastic strain *ξ*" }, y: { from: 1, to: 1000, log: true, ticks: Book.decades(0, 3), label: "factor [[$earlyfactor]]_{m} = [[$Ct]]/([[$primary]] [[$Cstar]])" } }), f = m => x => 1 / -Math.expm1(-m * Math.log1p(x));
+      const a = g.axes({ x: { from: 1e-3, to: 10, log: true, ticks: Book.decades(-3, 1), label: "creep strain over elastic strain *ξ*" }, y: { from: 1, to: 1000, log: true, ticks: Book.decades(0, 3), label: "factor [[$earlyfactor]]_{[[$earlyexponent]]} = [[$Ct]]/([[$primary]] [[$Cstar]])" } }), f = m => x => 1 / -Math.expm1(-m * Math.log1p(x));
       a.curve(x => 1 + 1 / x, { colour: "soft", dash: true, width: 1.5 }); a.curve(f(n + 1), { colour: "red" }); a.curve(f(1 / (1 - q)), { colour: "blue", width: 3 });
     },
     legend: ({ q, n }) => [["line", "blue", `[[$earlyexponent]] = 1/(1 − [[$growthexponent]]) = ${num(1 / (1 - q), 1)}, taken by R5`], ["line", "red", `[[$earlyexponent]] = [[$n]] + 1 = ${n + 1}, taken by Webster and Ainsworth`], ["dash", "soft", "[[$earlyexponent]] = 1, limit for small [[$growthexponent]]: 1 + 1/*ξ*"]],

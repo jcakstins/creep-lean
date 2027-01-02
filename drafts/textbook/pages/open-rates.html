@@ -1,4 +1,11 @@
 <!-- known: d i j -->
+<symbols page>
+$u$ | time at which a cavity forms | h
+$N$ | number of cavities that form per time and per area of grain boundary, multiplied by the area of a cavity for $B\,(t-u)=1$ | 1/h
+$B$ | factor of the growth of a cavity | 1/h
+$\commonfactor_1,\ \commonfactor_2$ | factors of the formation and of the growth, which depend on temperature only | none
+$Q_1,\ Q_2$ | activation energies of $\commonfactor_1$ (creep) and of $\commonfactor_2$ (growth) | kJ/mol
+</symbols>
 <status kind="open"></status>
 <p class="lead">Do the creep rate and the changes of the material up to rupture follow one thermally activated rate, or several with different activation energies?</p>
 
@@ -23,13 +30,8 @@ commonfactor | It depends on temperature only
 <eq id="e3">Q_2 = \ruptureenergy-\frac{Q_1-\ruptureenergy}{p}</eq>
 <symbols>
 $a(t)$ | area of all cavities at the time $t$, divided by the area of the grain boundaries | none
-$u$ | time at which a cavity forms | h
-$N$ | number of cavities that form per time and per area of grain boundary, multiplied by the area of a cavity for $B\,(t-u)=1$ | 1/h
-$B$ | factor of the growth of a cavity | 1/h
 $p$ | power of the age in the area of a cavity: $\tfrac23$ for a constant shape and a volume in proportion to the age | none
-$\commonfactor_1,\ \commonfactor_2$ | factors of the formation and of the growth, which depend on temperature only | none
 $c_1,\ c_2$ | constants at a given $\sigma/\strength$ | 1/h
-$Q_1,\ Q_2$ | activation energies of $\commonfactor_1$ (creep) and of $\commonfactor_2$ (growth) | kJ/mol
 ruptureenergy | Here at constant $\sigma/\strength$
 </symbols>
 <status kind="proved" by="OpenNotes.cavityArea OpenNotes.constantShape OpenNotes.cavityEnergy OpenNotes.growthEnergy">Proved: equations [[:e1]] to [[:e3]], for the model</status>

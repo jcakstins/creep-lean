@@ -1,4 +1,24 @@
 <!-- known: d i j k -->
+<symbols page>
+share | $\share_i$ belongs to the point $i$
+$b_i$ | strain at the point $i$ for $\displacement=1$ | none
+sigma | $\sigma_i$ is the stress at the point $i$
+E | $E_i$ belongs to the point $i$
+pointstrain | $\pointstrain_i$ belongs to the point $i$
+prescribed | It may vary with time
+displacement | Divided by a length of the structure, for example the elongation over the length of the bars | none
+lowercurve | $\lowercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
+uppercurve | $\uppercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
+$\pointstrain_i^{-},\ \pointstrain_i^{+}$ | creep strain at the point $i$ in the slow and in the fast solution | none
+$W_i$ | stiffness of the point $i$: $\share_iE_i$ | MPa
+$W$ | stiffness of the structure: $\sum_iW_ib_i^2$ | MPa
+$v_i$ | $b_i$ where it is positive, otherwise 1 | none
+$\pointrate_i^{-},\ \pointrate_i^{+}$ | creep rate at the point $i$ in the slow and in the fast solution | 1/h
+$q$ | creep rate of fibre 3 divided by that of the others at equal stress | none
+$\gamma$ | $(2/(1+q))^{1/n}$ | none
+$\sigma_i^{\mathrm{el}}$ | stress at the point $i$ without creep | MPa
+$x,\ \dot x$ | additional stress of fibres 1 and 3, divided by $\sigma$, and its rate | none, 1/h
+</symbols>
 <p class="lead">The creep rate of a material lies between a lower and an upper curve. A component is calculated twice: with the lower curve at every point, and with the upper curve at every point. This page proves for which structures the creep strain of every material between the curves lies between the two solutions. It also shows a section of three fibres for which it does not.</p>
 
 <h2>Model</h2>
@@ -7,16 +27,7 @@
 <eq id="fit">\frac{\sigma_i}{E_i} + \pointstrain_i + \prescribed_i(t) = b_i\,\displacement</eq>
 <eq id="curves">\lowercurve_i(\sigma_i,t) \le \pointrate_i \le \uppercurve_i(\sigma_i,t)</eq>
 <symbols>
-share | $\share_i$ belongs to the point $i$
-$b_i$ | strain at the point $i$ for $\displacement=1$ | none
-sigma | $\sigma_i$ is the stress at the point $i$
 bandload | Here its work for $\displacement=1$. It may vary with time
-E | $E_i$ belongs to the point $i$
-pointstrain | $\pointstrain_i$ belongs to the point $i$
-prescribed | It may vary with time
-displacement | Divided by a length of the structure, for example the elongation over the length of the bars | none
-lowercurve | $\lowercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
-uppercurve | $\uppercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
 </symbols>
 <p>Creep strains are continuous in time, and creep rates may jump. A <em>material in the band</em> is any history that satisfies the three equations. It may harden or soften, and it may differ from point to point. The <em>slow solution</em> has $\pointrate_i=\lowercurve_i(\sigma_i,t)$ at every point, and the <em>fast solution</em> $\pointrate_i=\uppercurve_i(\sigma_i,t)$. Their quantities have the superscripts $-$ and $+$. Each solution has its own stresses, because the faster material relaxes more.</p>
 <figure data-figure="band-one"></figure>
@@ -29,7 +40,6 @@ uppercurve | $\uppercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
 <eq id="e1">\begin{aligned}\pointstrain_i^{-}(t)&\le \pointstrain_i(t)\le \pointstrain_i^{+}(t)\\ \displacement^{-}(t)&\le\displacement(t)\le\displacement^{+}(t)\end{aligned}</eq>
 </div>
 <symbols>
-$\pointstrain_i^{-},\ \pointstrain_i^{+}$ | creep strain at the point $i$ in the slow and in the fast solution | none
 $\displacement^{-},\ \displacement^{+}$ | displacement in the slow and in the fast solution, divided by the same length as $\displacement$ | none
 </symbols>
 <p>The load and the prescribed strains may vary and reverse. The stress is allowed to be negative. At a point in compression the upper curve then belongs to the creep rate of the smallest magnitude.</p>
@@ -58,12 +68,8 @@ $\displacement^{-},\ \displacement^{+}$ | displacement in the slow and in the fa
 </ol>
 <symbols>
 $\Delta$ | quantity of the material less that of the fast solution | that of the quantity
-$W_i$ | stiffness of the point $i$: $\share_iE_i$ | MPa
-$W$ | stiffness of the structure: $\sum_iW_ib_i^2$ | MPa
-$v_i$ | $b_i$ where it is positive, otherwise 1 | none
 $d_i$ | lead of the material at the point $i$ over the fast solution: $(\pointstrain_i-\pointstrain_i^{+})/v_i$ | none
 $\sigma_i^{-},\ \sigma_i^{+}$ | stress at the point $i$ in the slow and in the fast solution | MPa
-$\pointrate_i^{-},\ \pointrate_i^{+}$ | creep rate at the point $i$ in the slow and in the fast solution | 1/h
 </symbols>
 <p>In Lean <code>lo</code> and <code>hi</code> are the two curves, <code>b</code> and <code>φ</code> are $b_i$ and $\share_i$, <code>w</code> is the displacement and <code>c</code>, <code>cLo</code>, <code>cHi</code> are the creep strains. The second theorem compares two histories of which the first has nowhere more creep strain.</p>
 <lean name="Part7.oneParameter_creepStrain"></lean>
@@ -123,9 +129,7 @@ $W_C$ | part of the stiffness $W$ from the points of $C$ | MPa
 <h2>Condition for two solutions</h2>
 <p>The next question is which structures other than those with one displacement allow the use of two solutions. In an elastic structure the creep strain $\pointstrain_j$ at the point $j$ causes the total strain $\redistribution_{ij}\,\pointstrain_j$ at the point $i$. The stresses are</p>
 <eq id="coupling">\sigma_i=\sigma_i^{\mathrm{el}}(t)+E_i\Bigl(\sum_j \redistribution_{ij}\,\pointstrain_j-\pointstrain_i\Bigr)</eq>
-<symbols>
-$\sigma_i^{\mathrm{el}}$ | stress at the point $i$ without creep | MPa
-</symbols>
+<symbols></symbols>
 <p>$\redistribution$ depends on the elastic stiffness and the geometry alone. It is a projection, $\sum_k \redistribution_{ik}\redistribution_{kj}=\redistribution_{ij}$, and symmetric in the elastic energy, $W_i\redistribution_{ij}=W_j\redistribution_{ji}$. If $\redistribution_{ij}$ is positive, creep at $j$ transfers stress to $i$. If it is negative, creep at $j$ unloads $i$. For a structure with one displacement, equation [[:move]] gives</p>
 <eq id="single">\redistribution_{ij}=\frac{b_i\,W_j\,b_j}{\sum_k W_k\,b_k^2}</eq>
 <p>which is not negative if no $b_i$ is negative.</p>
@@ -178,9 +182,7 @@ $\delta_{ij}$ | 1 for $i=j$ and 0 otherwise | none
 <p>are in equilibrium with the load, and the three creep rates lie on a straight line over the depth. In this steady state $0\lt x\lt\tfrac12$, and fibre 1 creeps $(1+x)^n\gt1$ times as fast as it does if all three fibres follow the higher creep rate. For $n=1$ and equal moduli, and with the same stress $\sigma$ in all fibres at the start, its creep strain is larger than in that case at every time after the start, and its stress tends to $6\,\sigma/(5+q)$.</p>
 </div>
 <symbols>
-$q$ | creep rate of fibre 3 divided by that of the others at equal stress | none
-$x$ | in this section: additional stress of fibres 1 and 3, divided by $\sigma$ | none
-$\gamma$ | $(2/(1+q))^{1/n}$ | none
+sigma | Here the mean stress. $\sigma_i$ is the stress of the fibre $i$
 </symbols>
 <ol class="proof">
 <li><h4>Equilibrium</h4>

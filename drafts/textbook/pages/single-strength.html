@@ -1,16 +1,17 @@
 <!-- known: d i -->
+<symbols page>
+norton | For the reference material
+n | Here the constant power of the stress in the creep rate
+$B$ | factor of the life of the reference material | h MPa<sup>$\ruptureexponent$</sup>
+ruptureexponent | Here a constant
+</symbols>
 <p class="lead">Casts with a long life tend to have a low ductility. This page considers a simple model that can describe this: each cast differs from the reference material in one number, its strength. The model predicts the ratios between the scatter of life, creep rate and ductility, and it shows in which components a slightly stronger cast is the more damaged one.</p>
 
 <h2>Model</h2>
 <h3>Strength of a cast</h3><status kind="assumed"></status>
 <p>Within the range of the tests the creep rate and the life of the reference material are powers of the stress, $\referencerate=\norton\,\sigma^n$ and $\referencelife=B\,\sigma^{-\ruptureexponent}$. The casts differ in one property, the <em>strength</em> $\caststrength$: at the stress $\sigma$ a cast has the creep rate and the life that the reference material has at the stress $\sigma/\caststrength$. The ratios of [[damage-of-a-cast]] are then</p>
 <eq id="ratios">\liferatio=\caststrength^{\ruptureexponent},\qquad \ductilityratio=\caststrength^{\ruptureexponent-n}</eq>
-<symbols>
-norton | For the reference material
-n | Here the constant power of the stress in the creep rate
-$B$ | factor of the life of the reference material | h MPa<sup>$\ruptureexponent$</sup>
-ruptureexponent | Here a constant
-</symbols>
+<symbols></symbols>
 <p>If $0\lt\ruptureexponent\lt n$, as in the mean laws below, a strong cast has a long life and a low ductility.</p>
 <figure data-figure="casts-shift"></figure>
 <p>Normalisation of the stress by a property of the cast is an established method. Life and creep rate of Type 304 and Type 316 steel were correlated with the tensile strength of each cast at the test temperature ([[@sikka-1977]]), and the stress was normalised by the tensile strength for chromium steels ([[@wilshire-2008]]). The strength used here is not measured separately. It follows from the creep test. [[^heats]] treats the same factor between two heats without a power law and compares it with tests over a range of stress.</p>
@@ -124,6 +125,7 @@ $\gamma$ | factor of a damage that is a power of time | $1/\mathrm h^{\lifeweigh
 </div>
 <symbols>
 $\sigma_0$ | stress of the bar at the start | MPa
+sigma | $\dot\sigma$ is its change per unit of time, in MPa/h
 $x$ | relaxation variable: $(\sigma_0/\sigma)^{n-1}$ | none
 </symbols>
 <h3>Proof</h3>

@@ -1,10 +1,14 @@
 <!-- known: d i j -->
+<symbols page>
+G | At the test temperature
+$n-\ruptureexponent$ | difference of the stress exponents of the minimum creep rate and of the reciprocal time to rupture | none
+$k$ | number of the heats | none
+$Q-\ruptureenergy$ | difference of the activation energies at constant $\sigma/G$ | kJ/mol
+</symbols>
 <p class="lead">This page compares individual creep tests on 15 heats of four steels with the hypothesis that one factor governs the temperature dependence of creep and of rupture. It gives the criterion, which was fixed before the evaluation, the tests that were used and those that were left out, the result for each heat, and the changes of the result when the evaluation is changed.</p>
 
 <figure data-figure="rupture-product"></figure>
-<symbols>
-G | At the test temperature
-</symbols>
+<symbols></symbols>
 <p>If one factor multiplies all rates and the strength of the steel is proportional to the shear modulus $G$, the product $\minrate\,\tr$ depends on $\sigma/G$ only (statement A of [[common-factor]]). The points of all temperatures then lie on one curve, apart from scatter. In Type 304, heat 796, the product at equal $\sigma/G$ increases with temperature.</p>
 
 <h2>Criterion</h2>
@@ -32,8 +36,6 @@ nu | $1+\nu\gt0$
 $c_0$ | constant of the heat | none
 $\bar T$ | temperature at which $1/T$ has the mean value of the tests | K
 G | Linear in $T$ ([[@frost-1982]], Table 8.1)
-$Q-\ruptureenergy$ | difference of the activation energies at constant $\sigma/G$ | kJ/mol
-$n-\ruptureexponent$ | difference of the stress exponents of the minimum creep rate and of the reciprocal time to rupture | none
 </symbols>
 <p>Types 304 and 316 have the modulus that the source gives for these steels. Grade 91 and 2.25Cr-1Mo have that of a 1 % Cr-Mo-V steel, because the source contains no closer steel. The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size.</p>
 <figure data-figure="rupture-plane"></figure>
@@ -117,9 +119,7 @@ ruptureenergy | In this figure at constant $\sigma/G$
 <div class="statement"><h3>Signs of several results</h3><status kind="proved" by="RuptureNotes.allPositive RuptureNotes.tenHeats"></status>
 <p>Let the results of $k$ heats be independent, and let none of them be positive with a probability above one half. Then all $k$ results are positive with a probability of at most</p>
 <eq id="e3">\left(\tfrac12\right)^k</eq></div>
-<symbols>
-$k$ | number of the heats | none
-</symbols>
+<symbols></symbols>
 <p>For independent events the probability of all is the product of the single ones, and each factor is at most one half. For $k=10$ the limit is below 0.1 %. If the difference were zero or negative in every one of the 10 heats not known before, and if the errors of the heats were independent and equally probable in both directions, all 10 positive results would be this improbable. The size and the law of the errors do not enter. This comparison was added after the evaluation and is not part of the criterion. It does not exclude an error that acts in the same direction in all heats, such as curvature or a wrong modulus.</p>
 <lean name="RuptureNotes.allPositive"></lean>
 <lean name="RuptureNotes.tenHeats"></lean>
@@ -155,6 +155,9 @@ $k$ | number of the heats | none
 <h2>Strengths that one factor permits</h2>
 <p>The result above assumes strengths in proportion to $G$, for which $\strengthdrop$ is 3 to 7 kJ/mol. For a strength with another $\strengthdrop$, statement B of [[common-factor]] requires $Q-\ruptureenergy=\strengthdrop\,(n-\ruptureexponent)$ at constant stress. The last column of the first table gives the values of $\strengthdrop$ that are not below zero and agree with this relation at the 95 % level, for $\strengthdrop$ constant over the range of the tests.</p>
 <figure data-figure="rupture-strengths"></figure>
+<symbols>
+$Q-\ruptureenergy$ | difference of the activation energies at constant stress | kJ/mol
+</symbols>
 <ul>
 <li><b>Grade 91.</b> The forging F4 and the plate F6 have common values, 44 to 47 kJ/mol. F4 permits 41.5 to 47.8 and F2 47.8 to 187 kJ/mol, so that the ranges of these two products meet only at their ends. One $\strengthdrop$ for all four products, at best 46.5 kJ/mol, has the probability $p=0.04$. The minimum creep rates of this steel alone give 20 kJ/mol for a pipe and 42 and 47 kJ/mol for plates and tubes, without a common value ([[exponent-data]]).</li>
 <li><b>Type 304.</b> Heat 813 permits 43 to 51 kJ/mol, heat 796 83 to 115 and heat 697 73 to 221. At least two values are needed for the three heats. If the two products of heat 796 are treated separately, at least three are needed for the four sets, two of them for products of one heat.</li>

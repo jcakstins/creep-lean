@@ -1,4 +1,10 @@
 <!-- known: d i j -->
+<symbols page>
+$t_{\mathrm{c}}$ | time of the creep test at which its creep rate equals that of the relaxation test | h
+rapidexponent | It is the derivative of $\ratelaw$ with respect to $\ln\sigma$
+$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at $t_{\mathrm{c}}$, measured | none
+followup | $E/\followup$ replaces $E$
+</symbols>
 <p class="lead">The exponent at constant microstructure is needed for the response of a component to a change of the stress. It cannot be read directly from a creep curve or a relaxation curve. If the microstructure has one state variable and different states have different creep rates, two tests of one material that reach the same stress with the same creep rate at the same temperature are in the same state, and the exponent follows from two measured slopes. This page proves the relation and shows how it fails for two variables.</p>
 
 <div class="box"><h3>Known principle</h3>
@@ -6,11 +12,13 @@
 
 <h2>Two tests at the same point</h2>
 <figure data-figure="equal-point"></figure>
+<symbols>
+state | Here the first of two state variables
+$Y$ | second state variable | none
+</symbols>
 <p>A relaxation test passes the stress $\sigma$ at the time $t$. A creep test of the same material is made at this stress. At the time $t_{\mathrm{c}}$ it has the creep rate that the relaxation test had at $t$. The durations differ. The question is whether the states are equal.</p>
 <symbols>
 $\sigma_0$ | initial stress of the relaxation test | MPa
-$t_{\mathrm{c}}$ | time of the creep test at which its creep rate equals that of the relaxation test | h
-state | In the figure $\state$ and $Y$ are two state variables. In the statements below, $\state$ is the state in the first test and $Y$ that in the second
 </symbols>
 <p>The creep rate and the state follow the equations of <a href="state-equation.html#eq-e1">[[state-equation]]</a>, here with one state variable:</p>
 <eq id="e1">\begin{aligned}\ln\rate &= \ratelaw(\ln\sigma,\,T,\,\state)\\ \frac{\dd \state}{\dd t} &= \statelaw(\ln\sigma,\,T,\,\state)\end{aligned}</eq>
@@ -31,9 +39,7 @@ state
 <eq id="e2">\rapidexponent = \relaxexponent+\frac{\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq>
 <p>If the creep rate of the creep test is stationary at $t_{\mathrm{c}}$, then $\rapidexponent=\relaxexponent$.</p></div>
 <symbols>
-rapidexponent | It is the derivative of $\ratelaw$ with respect to $\ln\sigma$
 relaxexponent | At $t$, measured
-$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of $\ln\rate$ against creep strain in the creep test at $t_{\mathrm{c}}$, measured | none
 </symbols>
 <p><b>Idea of the proof.</b> With one variable and condition 2, the creep rate identifies the state. Theorem 2 then contains only measured quantities and $\rapidexponent$.</p>
 <ol class="proof">
@@ -59,9 +65,7 @@ $Y$ | state of the creep test at $t_{\mathrm{c}}$ | as $\state$
 <p>The relaxation test EFU-1 passes 80 MPa after 14 h with the creep rate $8.0\cdot10^{-6}$ 1/h and the slope $\relaxexponent=10.9$. The creep test at 80 MPa has this rate after 101 h, and its slope there is $-619$ or $-610$, depending on the evaluation. The stiffness of the relaxation test is $E/\followup=68{,}700$ MPa. With the mean slope of $-615$,</p>
 <eq>\rapidexponent = 10.9-\frac{80}{68{,}700}\cdot615 = 10.2</eq>
 <p>The correction is small here. The result depends on the condition of one state variable, which is not verified for this steel.</p></div>
-<symbols>
-followup | $E/\followup$ replaces $E$
-</symbols>
+<symbols></symbols>
 
 <h3>Failure with two state variables</h3>
 <p><status kind="computed">Computed, for the law of the figure</status> Select "two state variables" in the figure above. The first variable hardens with strain. The second increases the creep rate with time. The creep test takes longer to reach the point and has hardened more, while its second variable is also larger. Both effects compensate, so that the creep rates are equal although the states are not. Equation [[:e2]] gives an exponent of 10.5 instead of 10.0 in this case. The curves of the two tests do not show this error.</p>
@@ -95,7 +99,8 @@ $t_1,\ t_2$ | times at which the tests reach the common point | h
 <p>By the chain rule, $\dd\ln\rate/\dd t$ is determined by the quantities of steps 1 to 3 and by the derivatives of $\ratelaw$ at the common state. It is equal in both tests. Division by the equal and non-zero $\dd\ln\sigma/\dd t$ gives [[:e3]].</p></li>
 </ol>
 <symbols>
-state | $\state(t_1)$ and $Y(t_2)$ are the states of the first and the second test at the common point
+state | Here that of the first test. At the common point it is $\state(t_1)$
+$Y$ | state of the second test. At the common point it is $Y(t_2)$ | as $\state$
 </symbols>
 <lean name="StrengthEvolution.sameExponent"></lean>
 <figure data-figure="crossing-model"></figure>
@@ -126,7 +131,7 @@ $\logstress_{\mathrm{a}},\ \logstress_{\mathrm{b}}$ | ends of the range of stres
 form | Positive
 strength | Here the only state variable
 $\rate_1,\ \rate_2$ | creep rates of the two tests at the same stress | 1/h
-$b_1,\ b_2$ | slopes of $\ln\rate$ against creep strain in creep from the states of the two tests | none
+$b,\ b_1,\ b_2$ | slope of $\ln\rate$ against creep strain in creep from the state of a test, and its values for the two tests | none
 </symbols>
 <ol class="proof">
 <li><h4>Order of the strengths</h4>

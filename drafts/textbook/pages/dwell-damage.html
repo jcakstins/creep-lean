@@ -1,4 +1,10 @@
 <!-- known: d -->
+<symbols page>
+sigma | Here at one point of the component
+strain | Here the creep strain of one dwell, zero at its start
+followup | Here for one dwell
+creeplaw | For Norton creep it is $\norton\sigma^n$
+</symbols>
 <p class="lead">A component at high temperature is loaded at start-up and then held for hundreds of hours. During the hold, creep replaces elastic strain: the stress decreases and creep damage accumulates. This chapter asks how large the damage of one hold can become if the creep rate of the steel is known only within a scatter band, and which creep rate of the band is the conservative choice.</p>
 
 <h2>Component and service cycle</h2>
@@ -10,9 +16,7 @@
 <li><b>Shut-down.</b> Load and temperature decrease. The stress changes sign at many points, because the material has stretched during the dwell. The next start-up begins from this state.</li>
 </ol>
 <figure data-figure="dwell-cycle"></figure>
-<symbols>
-sigma | Here at one point of the component
-</symbols>
+<symbols></symbols>
 
 <h3>Two kinds of stress</h3>
 <p>A <em>primary</em> stress balances the external load, for instance the pressure in a tube. It cannot disappear while the load acts, however far the material creeps. A <em>secondary</em> stress is caused by strains that do not fit together, for instance by a difference in temperature between two parts of a wall. It is in equilibrium with itself and disappears if the material deforms enough ([[@webster-1994]], pp. 226 to 228). At the start of a dwell both act together. During the dwell the secondary part relaxes, and the stress approaches the primary part.</p>
@@ -25,9 +29,6 @@ sigma | Here at one point of the component
 <p>For a constant follow-up factor and without a primary stress, the stress satisfies ([[@ainsworth-2006]], Eq. 16)</p>
 <eq id="e1">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\creeplaw(\sigma),\qquad \sigma(0)=\startstress</eq>
 <symbols>
-strain | Here the creep strain of one dwell, zero at its start
-followup | Here for one dwell
-creeplaw | For Norton creep it is $\norton\sigma^n$
 equivalentmodulus | For a multiaxial stress state it takes the place of $E$
 mises | For a multiaxial stress state it takes the place of $\sigma$
 </symbols>

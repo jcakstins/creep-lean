@@ -1,4 +1,9 @@
 <!-- known: d i -->
+<symbols page>
+$E'$ | Young's modulus after the change | MPa
+$z,\ \dot z$ | displacement of the second history less that of the first, and its rate | m, m/h
+storedenergy | $\storedenergy_t$ is calculated with the compliance at the time $t$
+</symbols>
 <p class="lead">The properties of a steel can change while it carries load, for example where carbon diffuses into its surface. This page states the elastic law for a stiffness that increases under stress. It then proves that such an increase never raises the elastic energy of the difference between two histories, and that the bound on the damage remains valid without an additional term.</p>
 
 <h2>Change of the properties in service</h2>
@@ -14,7 +19,6 @@
 <p>In the total form the stress is the present modulus times the strain. In the rate form the stress does not change when the modulus increases, and the present modulus relates the rates of stress and strain.</p>
 </div>
 <symbols>
-$E'$ | Young's modulus after the change | MPa
 $x$ | strain at which the modulus changes | none
 </symbols>
 <ol class="proof">
@@ -60,7 +64,6 @@ $\operatorname{tr}\tau$ | trace of $\tau$: sum of its three normal stresses | MP
 trialstress | Here the stress of the second history, in Theorem 3 that of the trial solution. $\trialstress_i$ belongs to the point $i$
 trialrate | Here the rate of all inelastic strain of the second history, in Theorem 3 the creep rate of the trial solution. $\trialrate_i$ belongs to the point $i$
 sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
-storedenergy | $\storedenergy_t$ is calculated with the compliance at the time $t$
 </symbols>
 <div class="statement">
 <h3>Theorem 2. Energy of the difference</h3>
@@ -89,16 +92,16 @@ n | Here the constant power of the stress
 </ol>
 <symbols>
 $x_i$ | in this proof: stress of the second history less that of the first at the point $i$ | MPa
-$z$ | displacement of the second history less that of the first | m
 $e_i$ | inelastic strain rate of the second history less that of the first | 1/h
 $v$ | any displacement that the supports admit | m
 $\dot{\compliance}_i$ | rate of the compliance | 1/(MPa h)
 </symbols>
 <figure data-figure="band-histories"></figure>
-<p>The theorem concerns the energy of the whole structure. It does not state that the stresses become equal. At a single point the deviation can increase, and the creep strains and the damage of the two histories can move apart. In the graph with a creep rate that depends on the creep strain, the energy starts from zero and increases.</p>
 <symbols>
 tred | At the mean stress
 </symbols>
+<p>The theorem concerns the energy of the whole structure. It does not state that the stresses become equal. At a single point the deviation can increase, and the creep strains and the damage of the two histories can move apart. In the graph with a creep rate that depends on the creep strain, the energy starts from zero and increases.</p>
+<symbols></symbols>
 <p>In Lean <code>A</code> is the structure, and <code>A.now t</code> is the structure with the compliance at the time <code>t</code>. <code>IsRun</code> contains [[:rateform]] in the following form: at each time, the strain that is not elastic with the present compliance is continuous and has the derivative $\pointrate_i$ from the right. The second theorem is the step before [[:monotone]] is used, for an additional load that is constant in time.</p>
 <lean name="Part8.GrowingSolid.IsRun.energy_le"></lean>
 <lean name="Part8.GrowingSolid.energy_growth_le"></lean>
@@ -108,7 +111,7 @@ tred | At the mean stress
 <p>The same applies to the hardening modulus $\backmodulus$. In the rate form, the back stress $X$ of the kinematic hardening changes only with plastic flow, and its energy per unit of volume is $\|X\|^2/(2\backmodulus)$:</p>
 <eq id="back">\dot X=\backmodulus(t)\,\dot{\plasticstrain}</eq>
 <symbols>
-$X$ | back stress: centre of the yield surface. $\hat X$ is that of the trial solution | MPa
+$X$ | back stress: centre of the yield surface. $\hat X$ is that of the trial solution, and $\dot X$ is its rate | MPa
 backmodulus | $\backmodulus_i(t)$ is that of the point $i$ at the time $t$
 plasticstrain | $\dot{\plasticstrain}$ is its rate
 </symbols>
@@ -135,7 +138,7 @@ regionweight | $\regionweight_i$ belongs to the point $i$
 damage | $\damage_i$ belongs to the point $i$ and the time $\finaltime$
 minductility | It may depend on the point and on time
 gap | $\gap_i$ belongs to the point $i$
-$\hat a_i$ | rate of the plastic strain of the trial solution at the point $i$ | 1/h
+$\hat a,\ \hat a_i$ | rate of the plastic strain of the trial solution, and its value at the point $i$ | 1/h
 flowcost | $\flowcost_i$ belongs to the point $i$
 $\operatorname{dev}$ | deviator of a tensor | that of the tensor
 </symbols>
@@ -186,6 +189,7 @@ balancedstress | $\balancedstress_i$ belongs to the point $i$
 <symbols>
 $\sigma_1$ | stress of bar 1 in the first history | MPa
 $E_1,\ E_2$ | Young's moduli of the two bars | MPa
+$x$ | stress of bar 1 in the second history less that in the first | MPa
 </symbols>
 
 <h2>References</h2>

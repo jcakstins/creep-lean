@@ -1,15 +1,5 @@
 <!-- known: d i j k r -->
-<p class="lead">The components that carburise are tubes and headers under internal pressure. Their stress is multiaxial, and the creep ductility depends on the stress state. This page derives the steady creep of a tube with a creep strength that varies through the wall, for the Norton law with one exponent. It then proves what a layer at the outer surface changes there in the steady state, the creep rate and the stress, and what it does not change, the triaxiality at the free surface.</p>
-
-<h2>Situation</h2>
-<p>A long tube with closed ends carries the pressure $P$ in its bore and none outside. The layer is at the outer surface, where the gas of the reactor is in contact with the steel. The creep strength may vary with the radius in any way, with jumps where one material ends and another begins. The properties do not change in time.</p>
-<figure data-figure="tube-section"></figure>
-<p>The axis of the tube gives three principal stresses at each radius. Creep follows the equivalent stress of von Mises, and the creep rates are in proportion to the deviations of the three stresses from their mean. Considered is the steady state, in which the stresses are constant in time and the tube does not creep along its axis. By Theorem 1 the axial force is then that of closed ends. That the stresses approach this state at constant pressure is assumed.</p>
-<eq id="equil">\begin{aligned}\frac{\dd\sigma_r}{\dd\radius}&=\frac{\sigma_\theta-\sigma_r}{\radius}\\ \sigma_r(a)&=-P,\qquad \sigma_r(b)=0\end{aligned}</eq>
-<eq id="flow">\rate_j=\frac32\Bigl(\frac{\mises}{\creepstrength}\Bigr)^{n}\,\frac{\sigma_j-\sigma_{\mathrm m}}{\mises},\qquad j=r,\,\theta,\,z</eq>
-<eq id="kin">\rate_r=\frac{\dd v}{\dd\radius},\qquad \rate_\theta=\frac{v}{\radius},\qquad \rate_z=0</eq>
-<eq id="mises">\begin{aligned}2\,\mises^{\,2}={}&(\sigma_r-\sigma_\theta)^2+(\sigma_\theta-\sigma_z)^2\\&+(\sigma_z-\sigma_r)^2\end{aligned}</eq>
-<symbols>
+<symbols page>
 radius | At the bore it is $a$, at the outer surface $b$ | mm
 $a,\,b$ | inner and outer radius, $0\lt a\lt b$ | mm
 $P$ | pressure in the bore, positive | MPa
@@ -19,6 +9,25 @@ rate | $\rate_r$, $\rate_\theta$ and $\rate_z$ are the rates in the three direct
 $v$ | radial velocity: increase of the radius per unit of time, continuous | mm/h
 creepstrength | Here a function of the radius, positive at every radius
 n | One value for the whole wall, $n\gt0$
+$W$ | integral of the creep strength over the wall, weighted by $s^{-1-2/n}$: the strength of the wall against pressure. Its unit depends on $n$ | –
+$s$ | radius as variable of integration | mm
+$F$ | multiaxial factor: creep ductility under the stress state considered over the uniaxial ductility | none
+$W_0$ | the integral $W$ for the tube without a layer | as $W$
+$F_0$ | value of the multiaxial factor at the free surface | none
+$p,\,q$ | constants of the factor of Spindler, fitted to steels without a layer | none
+$k$ | $(n-\frac12)/(n+\frac12)$ with $n=9.82$ | none
+</symbols>
+<p class="lead">The components that carburise are tubes and headers under internal pressure. Their stress is multiaxial, and the creep ductility depends on the stress state. This page derives the steady creep of a tube with a creep strength that varies through the wall, for the Norton law with one exponent. It then proves what a layer at the outer surface changes there in the steady state, the creep rate and the stress, and what it does not change, the triaxiality at the free surface.</p>
+
+<h2>Situation</h2>
+<p>A long tube with closed ends carries the pressure $P$ in its bore and none outside. The layer is at the outer surface, where the gas of the reactor is in contact with the steel. The creep strength may vary with the radius in any way, with jumps where one material ends and another begins. The properties do not change in time.</p>
+<figure data-figure="tube-section"></figure>
+<p>The axis of the tube gives three principal stresses at each radius. Creep follows the equivalent stress of von Mises, and the creep rates are in proportion to the deviations of the three stresses from their mean. Considered is the steady state, in which the stresses are constant in time and the tube does not creep along its axis. By Theorem 1 the axial force is then that of closed ends. That the stresses approach this state at constant pressure is assumed.</p>
+<eq id="equil">\begin{aligned}\frac{\dd\sigma_r}{\dd\radius}&=\frac{\sigma_\theta-\sigma_r}{\radius}\\ \sigma_r(a)&=-P,\qquad \sigma_r(b)=0\end{aligned}</eq>
+<eq id="flow">\rate_j=\frac32\Bigl(\frac{\mises}{\creepstrength}\Bigr)^{n}\,\frac{\sigma_j-\sigma_{\mathrm m}}{\mises}</eq>
+<eq id="kin">\rate_r=\frac{\dd v}{\dd\radius},\qquad \rate_\theta=\frac{v}{\radius},\qquad \rate_z=0</eq>
+<eq id="mises">\begin{aligned}2\,\mises^{\,2}={}&(\sigma_r-\sigma_\theta)^2+(\sigma_\theta-\sigma_z)^2\\&+(\sigma_z-\sigma_r)^2\end{aligned}</eq>
+<symbols>
 </symbols>
 <p>The steady creep of pressurised cylinders is a classical subject. The creep rate in proportion to $1/\radius^2$, the axial force, and a wall whose creep rate varies with the radius through the temperature are given in [[@boyle-1983]], <work>Section 4.3</work>, and two concentric cylinders of unequal strength in [[@hyde-1996]], <work>Section 3.4</work>. In [[@cakstins-2020]] this solution was applied to rings that represent carburised Type 316H steel.</p>
 
@@ -31,8 +40,6 @@ n | One value for the whole wall, $n\gt0$
 <eq id="record">\rate=\Bigl(\frac{\sqrt3\,P}{2W}\Bigr)^{n}\frac1{\radius^2}=\frac2{\sqrt3}\,\frac{b^2}{\radius^2}\,\rate_\theta(b)</eq>
 <p>The axial force in the wall is $\pi a^2P$, that of the pressure on the closed ends.</p></div>
 <symbols>
-$W$ | integral of the creep strength over the wall, weighted by $s^{-1-2/n}$: the strength of the wall against pressure. Its unit depends on $n$ | –
-$s$ | radius as variable of integration | mm
 $\rate_\theta(b)$ | hoop creep rate of the outer surface, which is the relative growth of the outer diameter per unit of time | 1/h
 </symbols>
 <h3>Idea of the proof</h3>
@@ -87,7 +94,6 @@ $c$ | constant of the solution, $c^{\,n}$ is the equivalent creep rate times $\r
 </ul></div>
 <symbols>
 triaxiality | $\triaxiality=\sigma_{\mathrm m}/\mises$
-$F$ | multiaxial factor: creep ductility under the stress state considered over the uniaxial ductility | none
 </symbols>
 <ol class="proof">
 <li><h4>Two ratios</h4>
@@ -131,7 +137,6 @@ $F$ | multiaxial factor: creep ductility under the stress state considered over 
 <p>Two tubes have the same radii, pressure and exponent $n$, and both are in the steady state of Theorem 1 under its conditions. The first has a layer and the integral $W$, the second none and the integral $W_0$. The uniaxial ductility at the outer surface is constant in time, and in the second tube it is $f\gt0$ times that in the first. The damage rate is the equivalent creep rate divided by the uniaxial ductility and by any factor $F$ that is a function of the two ratios of [[:state]] and is positive at the free surface. Then the times $t_{\mathrm{layer}}$ and $t_{\mathrm{plain}}$ to one and the same damage at the outer surface have the ratio</p>
 <eq id="time">\frac{t_{\mathrm{layer}}}{t_{\mathrm{plain}}}=\frac1f\Bigl(\frac W{W_0}\Bigr)^{n}</eq></div>
 <symbols>
-$W_0$ | the integral $W$ for the tube without a layer | as $W$
 $f$ | uniaxial creep ductility at the surface without a layer over that with one | none
 $t_{\mathrm{layer}},\,t_{\mathrm{plain}}$ | times to a given damage at the outer surface, with and without a layer | h
 damage | Here with the multiaxial factor: $\damage=\int\rate/(F\,\ductility)\,\dd t$
@@ -144,9 +149,7 @@ ductility | Here at the depth considered
 <li><h4>Ratio of the times</h4>
 <p>The rate is constant, so that the time is the damage over the rate, in proportion to $W^n\,\ductility$. The pressure, $b$ and $F_0$ cancel. In the second tube $W_0$ and $f\,\ductility$ take the places.</p></li>
 </ol>
-<symbols>
-$F_0$ | value of the multiaxial factor at the free surface | none
-</symbols>
+<symbols></symbols>
 <p><b>Meaning.</b> In the steady state a layer acts on the damage of its own surface in two ways only. It slows the creep of the whole wall, and it is less ductile. Its high stress does not appear in [[:time]] by itself. If the ductility of the layer depends on the stress, this is part of $f$.</p>
 <figure data-figure="surface-time"></figure>
 <lean name="Part4.surface_damage_time_ratio"></lean>
@@ -182,9 +185,7 @@ $\varepsilon_\theta(b)$ | hoop creep strain of the outer surface: relative growt
 <p>The factors were fitted to steels without a layer. The table gives their value at the free surface of the tube and the hoop strain of [[:hoop]] at a damage of one through the whole layer, for three layers and three tubes with a wall of 3 mm. The value at the free surface is used at every depth. At the carburised depth of these layers the factors are higher by up to about 11 %, and the hoop strain by [[:hoop]] is higher in the same proportion. For $\ductility$ it takes the creep strain at which the mean crack depth in tensile tests reaches the depth of the layer, 1.36 to 1.44 %. This is an assumption. As shown in [[graded-layer]], the crack depths do not establish a ductility of the layer, and the deepest cracks had passed the layer at lower strains. The hoop strains are then lower in the same proportion, so that these values are not conservative.</p>
 <datatable file="layers" name="factors"></datatable>
 <symbols>
-$p,\,q$ | constants of the factor of Spindler, fitted to steels without a layer | none
 $\sigma_1$ | largest principal stress, in the tube the hoop stress | MPa
-$k$ | $(n-\frac12)/(n+\frac12)$ with $n=9.82$ | none
 </symbols>
 <p>All forms of the table are quoted from the review [[@wen-2016()]]. The original papers were not read. At one and the same stress state the seven factors of the table range from 0.47 to 0.69. An eighth form ([[@kim-2012]]), which is not from this review, was fitted to a fracture toughness test. It gives 1.14 and not 1 in uniaxial tension, and 0.84 here. It is not included. A creep test on a carburised tube under pressure, stopped and sectioned, could distinguish those that differ most, if the depths of the cracks scatter little. No such test was identified.</p>
 

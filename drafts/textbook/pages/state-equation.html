@@ -1,4 +1,8 @@
 <!-- known: d i j -->
+<symbols page>
+$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of the creep curve, plotted as $\ln\rate$ against creep strain, at the same stress, temperature and state. Negative during hardening | none
+$h$ | rate of change of the state at constant stress and temperature, $h(\state)=\statelaw(\ln\sigma,T,\state)$. Any function, also a discontinuous one | unit of $\state$ per h
+</symbols>
 <p class="lead">The creep rate depends on the stress, the temperature and the microstructure. This page writes this dependence as an equation of state and derives seven consequences. They connect creep tests, relaxation tests and tests at constant creep rate. Theorems 1, 2, 3 and 6 need no assumption on which features of the microstructure matter. Theorem 4 assumes one state variable, and Theorems 5 and 7 assume one strength.</p>
 
 <h2>State of the material</h2>
@@ -100,7 +104,6 @@ followup | $\followup=1$ at constant total strain
 <eq id="e6">\relaxexponent = \rapidexponent-\frac{\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq></div>
 <symbols>
 rapidexponent
-$(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$ | slope of the creep curve, plotted as $\ln\rate$ against creep strain, at the same stress, temperature and state. Negative during hardening | none
 </symbols>
 <ol class="proof">
 <li><h4>Theorem 1 at constant temperature</h4>
@@ -170,7 +173,6 @@ rapidexponent | Here the slope of the line of constant state at the stress of th
 <eq id="e8">\frac{\dd \state}{\dd t} = h(\state)</eq>
 <symbols>
 state | Here a single number
-$h$ | rate of change of the state at constant stress and temperature, $h(\state)=\statelaw(\ln\sigma,T,\state)$. Any function, also a discontinuous one | unit of $\state$ per h
 </symbols>
 <div class="statement"><h3>Theorem 4. One direction of change</h3><status kind="proved" by="StrengthEvolution.oneDirection StrengthEvolution.noMinimum"></status>
 <p>At constant true stress and constant temperature, let the state be one number that satisfies [[:e8]] at every time from $t_1$ to $t_2$. Then $\state$ does not decrease anywhere in this interval, or it does not increase anywhere.</p>
@@ -204,7 +206,8 @@ $y$ | argument of $h^*$, a value of $-\state$ | as $\state$
 <lean name="StrengthEvolution.noMinimum"></lean>
 <figure data-figure="one-direction"></figure>
 <symbols>
-state | In this example $\state$ and $Y$ are the first and the second state variable
+state | Here the first of the two state variables of the example
+$Y$ | second state variable of the example | none
 $t_0,\ \dot\varepsilon_0$ | constants of the example: unit of time and unit of the creep rate | h, 1/h
 </symbols>
 <p><b>Consequence.</b> A creep curve at constant true stress and temperature that has a minimum with higher creep rates before and after needs at least two state variables, if the creep rate is a monotonic function of one variable. In a test at constant load the true stress rises with strain, and the theorem does not apply directly.</p>
@@ -234,7 +237,6 @@ $N$ | upper bound of the exponent at the strength $\strength_1$ between the two 
 <figure data-figure="stress-increase"></figure>
 <symbols>
 $N$ | largest stress exponent | none
-$\sigma_1,\ \rate_1$ | stress and creep rate before the increase | MPa, 1/h
 </symbols>
 <p>Example: for $N=10$ and $\ln(\sigma_2/\sigma_1)=0.1$, the creep rate increases at most by the factor $\euler^1=2.7$. A larger increase shows that the strength has decreased, or that another condition is not met. A further state quantity that changes the rate is such a case.</p>
 
@@ -247,7 +249,8 @@ $\sigma_1,\ \rate_1$ | stress and creep rate before the increase | MPa, 1/h
 <symbols>
 commonfactor | In Theorem 6. 1 in the first test. For creep $\commonfactor\ge0$, which the proof does not need
 statechange | For $\commonfactor=1$
-state | $\state(u)$ and $Y(t)$ are the states of the two tests
+state | Here that of the first test
+$Y$ | state of the second test | as $\state$
 $u$ | time in the first test | h
 $t_{\mathrm{e}}$ | end of the second test | h
 $\varrho$ | function of the state that gives a rate for $\commonfactor=1$, for example the creep rate | 1/h
@@ -285,7 +288,8 @@ $t_0,\ \varepsilon_0$ | constants of the example: unit of time and unit of strai
 <eq id="e12">\frac{\pd\ln\rate}{\pd\ln \initialstrength} = -(n-\baseexponent)</eq></div>
 <symbols>
 ratefactor | In Theorem 7
-form | Positive. Here of the ratio $\sigma/\strength_0$
+form | Positive. Here of the ratio $\sigma/\initialstrength$
+n | Here at the ratio $\sigma/\initialstrength$ considered and constant $\initialstrength$
 </symbols>
 <ol class="proof">
 <li><h4>Exponent</h4>
@@ -296,7 +300,7 @@ form | Positive. Here of the ratio $\sigma/\strength_0$
 <eq>\frac{\pd\ln\rate}{\pd\ln \initialstrength} = -\ratioeffect = -(n-\baseexponent)</eq></li>
 </ol>
 <symbols>
-ratioeffect | Here the derivative of $\ln \form$ with respect to $\ln(\sigma/\strength_0)$
+ratioeffect | Here the derivative of $\ln \form$ with respect to $\ln(\sigma/\initialstrength)$
 </symbols>
 <lean name="StrengthEvolution.initial"></lean>
 <figure data-figure="strength-shift"></figure>

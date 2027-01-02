@@ -1,15 +1,16 @@
 <!-- known: d i j -->
+<symbols page>
+ductility | Here that of the cast
+$x(t)$ | equivalent creep strain of the reference material at the point considered up to the time $t$ | none
+$\Pr$ | probability over the population of casts | none
+</symbols>
 <p class="lead">Creep rate and ductility are often measured in different test programmes. Two distributions are then known, but not which creep rate belongs to which ductility. This page derives the highest probability of failure for all possible dependences, and states what a measured correlation can and cannot change.</p>
 
 <h2>Model</h2>
 <h3>Creep factor and ductility</h3><status kind="assumed"></status>
 <p>The assumptions of [[damage-of-a-cast]] on steady operation, equal elastic constants, equal creep strain at the start, no yielding and a unique history apply. A cast creeps at $\creepfactor$ times the rate of the reference material in the same state. Its ductility $\ductility$ is one number that does not depend on the state. Let $x(t)$ be the equivalent creep strain that the reference material accumulates at the point considered up to the time $t$. By the scaling of [[damage-of-a-cast]] the creep strain of the cast at the time $\finaltime$ is $x(\creepfactor\finaltime)$. <em>Failure</em> means that this strain reaches the ductility. The probability of failure is</p>
 <eq id="failure">\failureprobability=\Pr\{\ductility\le x(\creepfactor\finaltime)\}</eq>
-<symbols>
-ductility | Here that of the cast
-$x(t)$ | equivalent creep strain of the reference material at the point considered up to the time $t$ | none
-$\Pr$ | probability over the population of casts | none
-</symbols>
+<symbols></symbols>
 <p>The distributions of $\creepfactor$ and $\ductility$ are known. Their joint distribution is not. In assessments it is replaced by an assumed correlation, which has a strong effect. With correlations between −0.80 and −0.73 of creep rate and rupture strength approximately 7 times fewer failures were predicted than without them ([[@bradford-2013]]). In an example for Type 316H steel a correlation of 0.8 between creep rate and ductility reduced the probability of failure from 9.6 to 1.4 % ([[@zentuti-2018]]).</p>
 
 <h2>Bound for every dependence</h2>
@@ -114,6 +115,7 @@ $m,\ m'$ | number of casts tested for the creep rate and for the ductility | non
 $z_{(i)}$ | $i$-th highest score in creep rate of the tested casts | none
 $z'_{(j)}$ | $j$-th highest score in ductility of the tested casts | none
 $\Omega_c$ | bound of the trial solution for the component $c$ and the two widths | none
+$c$ | number of the component | none
 </symbols>
 <figure data-figure="casts-union"></figure>
 <p><b>Proof.</b> If the damage exceeds the bound in any component, it did not stay in the band of these two widths. One of its two scores is then above the tested one. The probability of each event is limited by its rank, and the probability that at least one occurs is at most the sum.</p>

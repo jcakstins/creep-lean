@@ -1,4 +1,10 @@
 <!-- known: z -->
+<symbols page>
+K | Here of the anti-plane shear mode. Any real number
+norton | Here of the law in shear, $\dot\creepshear=\norton\lvert\shear\rvert^{n-1}\shear$
+$\ell$ | unit of length of the creep part, for $n\ne3$ | m
+$a,\ b$ | powers of the stress behind the tip and in the strip | none
+</symbols>
 <p class="lead">Theorem T1 requires a stress exponent of at least 3. This page shows that the requirement is not an artefact of the proof. For $1\lt n\lt3$ the elastic field of a crack, with the creep strain that it leaves behind, satisfies all other conditions of T1 and brings the energy $K^2/(2G)$ to the tip. The page also compares the creep strain with the elastic strain in this field, and gives a field that shows why T1 asks for an envelope of the stress.</p>
 
 <h2>Situation</h2>
@@ -12,8 +18,6 @@
 <p>The creep strain is what this stress leaves in the material, counted from the front of the disc at $\entrance=\sqrt{\disc^2-\across^2}$:</p>
 <eq id="e3">\creepshear(\ahead,\across)=\frac \norton \speed\int_\ahead^{\entrance}|\shear|^{n-1}\,\shear\;\dd \xi</eq>
 <symbols>
-K | Here of the anti-plane shear mode. Any real number
-norton | Here of the law in shear, $\dot\creepshear=\norton\lvert\shear\rvert^{n-1}\shear$
 $\xi$ | position on the line, variable of integration. The stress is taken at the point $(\xi,\across)$ | m
 </symbols>
 <figure data-figure="crack-field-map"></figure>
@@ -71,7 +75,6 @@ $\flux_{\mathrm e},\ \flux_{\mathrm c}$ | elastic part of the flux, and part wit
 <p class="note">Theorems: <a href="#lean-CrackTipNotes.crack_flux_creep"><code>crack_flux_creep</code></a> and <a href="#lean-CrackTipNotes.creep_length"><code>creep_length</code></a> for [[:e9]] and [[:e10]], <a href="#lean-CrackTipNotes.crack_flux_cases"><code>crack_flux_cases</code></a> for the three cases.</p></div>
 <symbols>
 fieldstrength | For $\singularity=\frac12$, $\fieldstrength=K/\sqrt{2\pi}$
-$\ell$ | unit of length of the creep part, for $n\ne3$ | m
 $C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[antiplane-proof:e15]] of [[^antiplane-proof]]</a>. Computed: $C(1.25)=7.361$ for $n=2.5$, $C(1.5)=9.870$ for $n=3$ | none
 </symbols>
 <lean name="CrackTipNotes.crack_flux_creep"></lean>
@@ -119,7 +122,6 @@ strainangle | Equation [[antiplane-proof:e13]] of [[^antiplane-proof]]
 </ul>
 <p>For every $n\gt1$ there are such powers $a$ and $b$.</p></div>
 <symbols>
-$a,\ b$ | powers of the stress behind the tip and in the strip | none
 $\beta(\ahead)$ | profile of the strip: a triangle of height 1 on $\frac14\lt \ahead\lt\frac34$ ahead of the tip, zero elsewhere | none
 </symbols>
 <lean name="CrackTipNotes.finite_dissipation_not_enough"></lean>

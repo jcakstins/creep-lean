@@ -217,14 +217,14 @@
     draw({ s }, g) {
       const w = g.width, k = (w - 68) / 8, X = u => 54 + (u + 4.5) * k, y0 = 168, h = Math.min(k * 1.25, 84), px = X(0), tx = X(s), py = y0 - h;
       g.raw(`<path d="M${X(-4.5)} ${y0}H${w - 14}" stroke="var(--line)"/>`); wedge(g, tx, y0, X(-4.5), 7); g.arrow(tx + 6, y0 + 26, tx + 50, y0 + 26, { colour: "blue" }); g.text(tx + 2, y0 + 48, "speed [[$speed]]");
-      g.raw(`<path d="M${tx} ${y0}L${px} ${py}" stroke="var(--red)" stroke-width="2"/><path d="M${px} ${py}V${y0}" stroke="var(--soft)" stroke-dasharray="4 3"/>`); g.dot(px, py, { colour: "red", size: 7 }); g.text(px + 12, py - 8, "point [[$load]]"); g.text(px + 7, y0 - h / 2 + 5, "*h*");
+      g.raw(`<path d="M${tx} ${y0}L${px} ${py}" stroke="var(--red)" stroke-width="2"/><path d="M${px} ${py}V${y0}" stroke="var(--soft)" stroke-dasharray="4 3"/>`); g.dot(px, py, { colour: "red", size: 7 }); g.text(px + 12, py - 8, "point P"); g.text(px + 7, y0 - h / 2 + 5, "*h*");
       if (Math.abs(s) > 0.7) g.text((tx + px) / 2 + (s < 0 ? -8 : 8), (y0 + py) / 2 - 6, "[[$r]]", { at: s < 0 ? "end" : "start" });
-      const a = g.axes({ x: { from: -4.5, to: 3.5, ticks: Book.ticks(-4, -2, 0, 2), label: "position of the tip ([[$cracklength]] − [[$ahead]]_{P})/*h*" }, y: { from: 0.5, to: 1.05, ticks: Book.ticks(0.6, 0.8, 1), label: "stress at [[$load]], [[$sigma]]/[[$sigma]]([[$r]] = *h*)" }, box: [54, 292, w - 14, 430] }), f = u => (u * u + 1) ** -0.125;
+      const a = g.axes({ x: { from: -4.5, to: 3.5, ticks: Book.ticks(-4, -2, 0, 2), label: "position of the tip ([[$cracklength]] − [[$ahead]]_{P})/*h*" }, y: { from: 0.5, to: 1.05, ticks: Book.ticks(0.6, 0.8, 1), label: "stress at P, [[$sigma]]/[[$sigma]]([[$r]] = *h*)" }, box: [54, 292, w - 14, 430] }), f = u => (u * u + 1) ** -0.125;
       a.curve(f, { colour: "red" }); a.point(s, f(s), { colour: "red", size: 7 });
     },
-    legend: () => [["dot", "red", "material point [[$load]], which does not move"], ["line", "red", "distance [[$r]] from the tip (above) and stress at [[$load]] (below)"], ["arrow", "blue", "growth of the crack with the speed [[$speed]]"]],
+    legend: () => [["dot", "red", "material point P, which does not move"], ["line", "red", "distance [[$r]] from the tip (above) and stress at P (below)"], ["arrow", "blue", "growth of the crack with the speed [[$speed]]"]],
     values: ({ s }) => [[Book.num(Math.sqrt(s * s + 1), 2), "distance [[$r]]/*h*"], [Book.num((s * s + 1) ** -0.125, 2), "stress [[$sigma]]/[[$sigma]]([[$r]] = *h*)"]],
-    caption: () => "Schematic for [[$sigma]] ∝ [[$r]]^{−[[$fieldpower]]} with [[$fieldpower]] = 1/4, which is the Hui-Riedel exponent for [[$n]] = 5. The dependence on the angle is left out. [[$cracklength]]: crack length. [[$ahead]]_{P}, *h*: coordinates of the point [[$load]] along and across the crack plane."
+    caption: () => "Schematic for [[$sigma]] ∝ [[$r]]^{−[[$fieldpower]]} with [[$fieldpower]] = 1/4, which is the Hui-Riedel exponent for [[$n]] = 5. The dependence on the angle is left out. [[$cracklength]]: crack length. [[$ahead]]_{P}, *h*: coordinates of the point P along and across the crack plane."
   });
   Book.figure("three-fields", {
     alt: "Stress against distance from the crack tip for the elastic field, the HRR field and the Hui-Riedel field", height: 430,

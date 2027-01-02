@@ -1,12 +1,18 @@
 <!-- known: d e i j -->
+<symbols page>
+$v_i$ | velocity of dislocation $i$ | m/s
+$\boldsymbol k$ | pair of integers that numbers the copies of the cell | none
+$\boldsymbol g,\ g_x,\ g_y$ | dependence of the elastic force between two edge dislocations of the same sign on their distance, with the components along the glide plane and in the direction of climb | 1/m
+$\hat{\varepsilon}^{\mathrm c}$ | creep strain of the scaled history | none
+$f$ | component of the force per unit length along the glide plane | N/m
+$v_x,\ v_y$ | velocity of glide and velocity of climb | m/s
+</symbols>
 <p class="lead">The elastic stress field of a dislocation contains no length of its own. An arrangement of dislocations can therefore be reduced in size, and the reduced copy moves in the same way at a higher stress. This page derives from it how the creep rate changes with stress, lengths and strengths, and why the stress exponent is $\velocitypower+2$ if no length and no strength of the material enters. The derivation holds for straight, parallel dislocations in steady creep without a process of fixed rate.</p>
 
 <h2>Situation</h2>
 <p>A square cell of the crystal contains straight, parallel edge dislocations. Each is pushed by the applied stress and by all others. Consider the same arrangement with all distances divided by a factor $\scale$, and apply $\scale$ times the stress. The question is how the two arrangements move.</p>
 <figure data-figure="scaling-copy"></figure>
-<symbols>
-$v_i$ | velocity of dislocation $i$ | m/s
-</symbols>
+<symbols></symbols>
 
 <h2>Model</h2>
 <h3>Force on a dislocation</h3>
@@ -18,8 +24,6 @@ force | $\force_i$ is that on dislocation $i$, from the applied stress and all o
 $\chi_i$ | sign of dislocation $i$, $+1$ or $-1$ | none
 $\boldsymbol e_x$ | unit vector along the glide planes | none
 position | $\position_i$ is that of dislocation $i$ in the plane perpendicular to the lines
-$\boldsymbol k$ | pair of integers that numbers the copies of the cell | none
-$\boldsymbol g,\ g_x,\ g_y$ | dependence of the elastic force between two edge dislocations of the same sign on their distance, with the components along the glide plane and in the direction of climb | 1/m
 $x, y$ | components of the distance of two dislocations | m
 </symbols>
 <figure data-figure="scaling-force"></figure>
@@ -73,7 +77,7 @@ l | $l_i$ are those of the material
 <symbols>
 $\hat{\position}_i$ | position of dislocation $i$ in the scaled history. The hat denotes the quantities of the scaled history | m
 position | $\position_i$ is that of dislocation $i$ in the given history
-$\hat{\varepsilon}^{\mathrm c}$ | creep strain of the scaled history | none
+$x,\ y$ | components of the distance of two dislocations | m
 $\hat{\force}_i,\ \hat{\velocity}_i$ | force per unit length and velocity in the scaled history | N/m, m/s
 velocity | $\velocity_i$ is that of dislocation $i$ in the given history
 </symbols>
@@ -100,7 +104,6 @@ velocity | $\velocity_i$ is that of dislocation $i$ in the given history
 </ol>
 <symbols>
 $t_{\mathrm{ev}}$ | time of an event | h
-$f$ | component of the force per unit length along the glide plane | N/m
 $\strength_1,\ l_1$ | in the examples: friction stress and annihilation distance | MPa, m
 </symbols>
 <lean name="CreepExponent.IsHistory.zoom"></lean>
@@ -219,7 +222,6 @@ strength | $\strength_j$ are those of the material
 <tr><td>The same with $v_y=\mobility_{\mathrm c}f_y$ and a mobility $\mobility_{\mathrm c}$ of climb that is fixed and not listed</td><td>$\strength_1$</td><td>$\velocitypower=0$ only without climb, $\mobility_{\mathrm c}=0$</td><td><code>thermal_climb</code></td></tr>
 </tbody></table></div>
 <symbols>
-$v_x,\ v_y$ | velocity of glide and velocity of climb | m/s
 mobility | $\mobility$ is that in glide and $\mobility_{\mathrm{c}}$ that in climb
 $f_x,\ f_y$ | components of the force per unit length along the glide plane and in the direction of climb | N/m
 $d_{\mathrm{ev}}$ | slipped length of an event, with its sign, as in [[:e3]] | m

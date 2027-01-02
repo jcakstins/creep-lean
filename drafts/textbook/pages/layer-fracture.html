@@ -1,21 +1,21 @@
+<symbols page>
+sigma | Here of the bulk, perpendicular to the crack
+$x$ | depth below the surface | m
+cracklength | Here the depth of a surface crack
+$h(x)$ | weight: contribution of a unit of stress at the depth $x$ to the stress intensity factor, per depth | 1/$\sqrt{\mathrm{m}}$
+geometryfactor | Here for the actual depth of the crack
+</symbols>
 <p class="lead">A surface layer can be stronger and more brittle than the steel behind it. A crack that has passed the layer is still opened by the high stress of the layer. For a bulk stress that is uniform over the depth of the crack and an additional stress of the layer that does not increase with depth, this page bounds the effect on the stress intensity factor by an additional depth, under a condition on the geometry of the crack. In a wall that cannot rotate at the crack, an assessment with the properties of the bulk, this depth and the geometry factor of the actual depth is then conservative. The page also states when a crack that becomes unstable in the layer stops at the edge of the layer at the latest.</p>
 
 <h2>Stress of a strong layer</h2>
 <p>A layer of the depth $\layerdepth$ is bonded to the bulk. Both have the same strain. After creep or yielding the stronger layer therefore carries a higher stress, $\layerratio$ times that of the bulk. At the place of the crack, without the crack, the stress at the depth $x$ is $\sigma+\extrastress(x)$. The bulk stress $\sigma$ is uniform over the depth of the crack. The additional stress $\extrastress$ of the layer does not increase with depth. It may end at a sharp edge or decrease gradually.</p>
-<symbols>
-sigma | Here of the bulk, perpendicular to the crack
-$x$ | depth below the surface | m
-cracklength | Here the depth of a surface crack
-</symbols>
+<symbols></symbols>
 <figure data-figure="layer-weight"></figure>
 <p>The stress intensity factor of a crack under a stress that varies with depth is an integral over the crack. The weight $h(x)$ is the contribution of a unit of stress at the depth $x$. It depends on the geometry and the depth of the crack, and not on the stress:</p>
 <eq id="e1">\begin{aligned}K&=\int_0^{\cracklength}h(x)\,\bigl(\sigma+\plasticityfactor\,\extrastress(x)\bigr)\,\dd x,\\ \int_0^{\cracklength}h\,\dd x&=\geometryfactor\sqrt{\pi\cracklength}\end{aligned}</eq>
 <p><status kind="assumed">Assumption: elastic superposition, and the treatment of a residual stress in [[@zerbst-2007]], <work>Section 6.6.2</work></status></p>
 <p>The second equation defines the geometry factor $\geometryfactor$ for a uniform stress. The additional stress of the layer is not caused by the load alone. It is treated as the procedure treats a residual stress: its stress intensity factor is multiplied by the factor $\plasticityfactor$ for plasticity and added.</p>
-<symbols>
-$h(x)$ | weight: contribution of a unit of stress at the depth $x$ to the stress intensity factor, per depth | 1/$\sqrt{\mathrm{m}}$
-geometryfactor | Here for the actual depth of the crack
-</symbols>
+<symbols></symbols>
 
 <h2>Bound on the stress intensity factor</h2>
 <div class="statement" id="intensity"><h3>Theorem: strong layer as additional depth</h3><status kind="proved" by="Part6.extra_stress_le Part6.layer_as_extra_depth Part6.extra_depth_of_layer"></status>
@@ -71,12 +71,12 @@ toughness | Here of the bulk, in which the tip lies
 load | Here per width of the wall, along the crack | MN/m
 limitload | Here per width of the wall | MN/m
 wall | Here in m | m
-$\sigma_{\mathrm{y}}(x)$ | proof stress at the depth $x$ | MPa
+proofstress | $\proofstress(x)$ is the proof stress at the depth $x$
 $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bulk | none
 </symbols>
 <h3>Limit load of the ligament</h3><status kind="proved" by="Part6.limit_load_ratio"></status>
 <p>In a wall that cannot rotate at the crack, the limit load is the proof stress integrated over the ligament, from $\cracklength$ to $\wall$. For a sharp layer that is not deeper than the wall, a bulk of uniform positive proof stress and $\cracklength\lt\wall$, it is, relative to a wall of bulk material,</p>
-<eq id="e4">\begin{aligned}&\frac{1}{\proofstress\,(\wall-\cracklength)}\int_{\cracklength}^{\wall}\sigma_{\mathrm{y}}(x)\,\dd x\\ &\quad=1+(\layerratio_{\mathrm{y}}-1)\,\frac{\max(\layerdepth-\cracklength,\,0)}{\wall-\cracklength}\end{aligned}</eq>
+<eq id="e4">\begin{aligned}&\frac{1}{\proofstress\,(\wall-\cracklength)}\int_{\cracklength}^{\wall}\proofstress(x)\,\dd x\\ &\quad=1+(\layerratio_{\mathrm{y}}-1)\,\frac{\max(\layerdepth-\cracklength,\,0)}{\wall-\cracklength}\end{aligned}</eq>
 <p><b>Proof.</b> The part of the ligament in the layer has the length $\max(\layerdepth-\cracklength,0)$ and carries the additional stress $(\layerratio_{\mathrm{y}}-1)\,\proofstress$.</p>
 <lean name="Part6.limit_load_ratio"></lean>
 <p>The strength of the layer contributes only until the crack has passed it. Its stress then still opens the crack, but it no longer carries load in the ligament.</p>
@@ -87,7 +87,7 @@ $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bu
 <p>then the state with the layer is acceptable by [[:e3]], with the actual $K$ of [[:e1]] and the actual limit load, which is the proof stress integrated over the ligament.</p></div>
 <ol class="proof">
 <li><h4>Toughness ratio</h4><p>By [[:e2]] the actual $K$ is not greater than the one in [[:e5]]. The actual $\toughnessratio$ is at most the left side.</p></li>
-<li><h4>Load ratio</h4><p>The wall cannot rotate at the crack, so the limit load with the layer is the integral of $\sigma_{\mathrm{y}}(x)\ge\proofstress$ over the ligament. It is at least $\proofstress\,(\wall-\cracklength)$, so the actual $\loadratio$ is at most that in [[:e5]].</p></li>
+<li><h4>Load ratio</h4><p>The wall cannot rotate at the crack, so the limit load with the layer is the integral of $\proofstress(x)\ge\proofstress$ over the ligament. It is at least $\proofstress\,(\wall-\cracklength)$, so the actual $\loadratio$ is at most that in [[:e5]].</p></li>
 <li><h4>Assessment curve</h4><p>The curve does not increase. At the smaller load ratio it is at least as high as at the larger one, and [[:e3]] follows.</p></li>
 </ol>
 <lean name="Part6.bulk_assessment_safe"></lean>

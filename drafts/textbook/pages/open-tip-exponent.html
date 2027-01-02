@@ -1,4 +1,8 @@
 <!-- known: d i j -->
+<symbols page>
+rateratio | Here in the zone
+sigma | Here the equivalent stress at the material point near the tip
+</symbols>
 <status kind="open"></status>
 <p class="lead">Does the material at the tip of a growing crack creep with the exponent at constant microstructure, with that of the minimum creep rate, or with neither?</p>
 
@@ -9,10 +13,7 @@
 <h2>Not known</h2>
 <p>The adaptation $\adaptation$ at the stresses near a tip, and so the value of $\group$ for any crack in a steel. In the zone where elastic and creep strain rates have the same size, $\group=\rateratio\,\adaptation\,\sigma/E$. The criterion for the exponent of the minimum creep rate, $\group\gt10\,(\rapidexponent-\minexponent)$ at every point of the path, then requires at every stress of the path</p>
 <eq id="e1">\adaptation\gt\frac{10\,(\rapidexponent-\minexponent)\,E}{\rateratio\,\sigma}</eq>
-<symbols>
-rateratio | Here in the zone
-sigma | Here the equivalent stress at the material point near the tip
-</symbols>
+<symbols></symbols>
 <status kind="proved" by="OpenNotes.adaptedZone OpenNotes.adaptedZoneNumber">Proved: equation [[:e1]], for linear adaptation</status>
 <lean name="OpenNotes.adaptedZone"></lean>
 <p>For $E=150{,}000$ MPa, $\sigma=150$ MPa, $\rateratio=1$ and a difference of 5 the limit is 50,000: the material would have to adapt within a creep strain of the order of $10^{-5}$. The values are chosen for illustration.</p>

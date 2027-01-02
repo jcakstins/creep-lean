@@ -1,7 +1,13 @@
 <!-- known: d -->
+<symbols page>
+$\sigma_0$ | reference stress, to which the graphs relate the stress | MPa
+</symbols>
 <p class="lead">Creep of a steel results from the motion of dislocations, which are line defects of the crystal, from sliding of the grain boundaries and from diffusion ([[@webster-1994]], p. 10). The simplest model of the motion of dislocations gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
 
 <figure data-figure="dislocation-box"></figure>
+<symbols>
+$\density_0,\ \glide_0,\ \rate_0$ | values at the reference stress | 1/m², m/s, 1/h
+</symbols>
 
 <h2>Three relations</h2>
 <p>Three relations lead from the stress to the creep rate. The stress sets the density and the velocity of the dislocations, and both together give the creep rate.</p>
@@ -34,6 +40,9 @@ $L$ | mean distance between dislocations | nm
 <h2>Derivation of the exponent</h2>
 <p>The stress enters the creep rate twice, by the density and by the velocity.</p>
 <figure data-figure="cubic-slopes"></figure>
+<symbols>
+velocitypower | Here the power of the stress in the velocity
+</symbols>
 <div class="statement"><h3>Natural creep law</h3><status kind="proved" by="Foundations.cubic"></status>
 <p>If relations [[:e1]] to [[:e3]] hold at every stress $\sigma>0$ with positive $\mobility$, $G$, $\taylor$ and $\burgers$ that do not depend on stress, and with a density $\density\ge0$, then at every stress $\sigma>0$</p>
 <eq id="e4">\rate = \frac{\mobility}{\taylor^2 G^2}\,\sigma^3, \qquad n = 3</eq></div>
@@ -43,7 +52,7 @@ $L$ | mean distance between dislocations | nm
 <p>Square both sides and divide by $\taylor^2G^2\burgers^2$. As $\density\ge0$, the square of its root is $\density$.</p>
 <eq>\density = \frac{\sigma^2}{\taylor^2 G^2 \burgers^2}</eq></li>
 <li><h4>Insert density and velocity in [[:e1]]</h4>
-<eq>\rate = \underbrace{\frac{\sigma^2}{\taylor^2 G^2 \burgers^2}}_{\density}\; \burgers\; \underbrace{\mobility \burgers\,\sigma}_{v}</eq></li>
+<eq>\rate = \underbrace{\frac{\sigma^2}{\taylor^2 G^2 \burgers^2}}_{\density}\; \burgers\; \underbrace{\mobility \burgers\,\sigma}_{\glide}</eq></li>
 <li><h4>Collect the powers</h4>
 <p>The Burgers vector cancels: $\burgers\cdot \burgers/\burgers^2 = 1$. The density contributes $\sigma^2$ and the velocity $\sigma^1$.</p>
 <eq>\rate = \frac{\mobility}{\taylor^2 G^2}\,\sigma^{3}</eq></li>
