@@ -96,13 +96,13 @@ A p value is that of the test named beside it. The conditions of each test are s
    - *Missing long tests.* The values of the data are larger than all <!-- =samples -->199<!-- = --> values simulated under either
      assumption of result 2 (p = <!-- =pselbmax -->0.005<!-- = -->).
    - *Grades.* The 9Cr and 12Cr groups contain <!-- =grades9 -->11<!-- = --> and <!-- =grades12 -->6<!-- = --> grades, which are classes of composition. The classes
-     with at least 8 heats were tested by themselves, and so were the heats within the specification of Grade 91. Within 9Cr-1Mo-V steel (<!-- =heatsV -->14<!-- = --> heats, at least 0.1 %
+     with at least 8 heats were tested by themselves, and so were the heats with a composition within the ranges of Grade 91. Within 9Cr-1Mo-V steel (<!-- =heatsV -->14<!-- = --> heats, at least 0.1 %
      V) the test with free constants rejects the description (p ≤ <!-- =uVb -->0.005<!-- = -->), and the exact test does not
      (p = <!-- =xVb -->0.959<!-- = -->). Within 12Cr steel without Mo, V and W (<!-- =heatsC -->9<!-- = --> heats) both tests reject it (p ≤ <!-- =uCb -->0.005<!-- = --> and p =
      <!-- =xCb -->0.001<!-- = -->), the exact test not with more terms (p = <!-- =xmoreCb -->0.967<!-- = -->). Within 9Cr-1Mo steel without this content of V
      (<!-- =heatsP -->8<!-- = --> heats) neither test rejects it, and one factor on time alone is not rejected either (p = <!-- =uminPt -->0.165<!-- = --> to
      <!-- =uPt -->0.240<!-- = -->). With free constants this last test rejects it in <!-- =zPt -->100 / 100 / 100<!-- = --> % of the cases if the exponents at equal
-     stress have a standard deviation of 15 / 30 / 50 %, and in <!-- =zsPt -->61 / 97<!-- = --> % for 5 / 10 %. Within the specification of Grade 91
+     stress have a standard deviation of 15 / 30 / 50 %, and in <!-- =zsPt -->61 / 97<!-- = --> % for 5 / 10 %. Within the ranges of composition of Grade 91
      (<!-- =heatsG -->9<!-- = --> heats) a further quantity is not established: with free constants both factors together are rejected as
      planned (p = <!-- =plannedGb -->0.010<!-- = -->) and not with one degree more (p = <!-- =degreeGb -->0.045<!-- = -->). The exact test does not reject them (p = <!-- =xGb -->0.955<!-- = -->).
    - The data do not show what the quantity is. A strength ratio that depends on temperature, a decrease of
@@ -138,7 +138,7 @@ A p value is that of the test named beside it. The conditions of each test are s
    departure from the mean of the other grades are predicted. For the <!-- =n2 -->15<!-- = --> compositions of 2.25Cr steels the
    fraction is at most <!-- =none2 -->12<!-- = --> % in every variant, for the strength and for the exponents.
    Within single grades all parameters predict <!-- =fpsV -->8<!-- = --> % (9Cr-1Mo-V), <!-- =fpsP -->77<!-- = --> % (9Cr-1Mo) and <!-- =fpsC -->33<!-- = --> % (12Cr without Mo, V and W) of the
-   squared departure of the strength, and nothing for the heats within the specification of Grade 91 (fraction <!-- =fsG -->−0.11<!-- = -->).
+   squared departure of the strength, and nothing for the heats with a composition within the ranges of Grade 91 (fraction <!-- =fsG -->−0.11<!-- = -->).
    Most of the predicted fraction of the 9Cr and 12Cr groups is due to differences between the grades.
 9. **Prediction of the exponent at equal life.** The same parameters predict <!-- =b9all -->45 to 74<!-- = --> % (9Cr),
    <!-- =b12all -->19 to 73<!-- = --> % (12Cr) and <!-- =b304all -->69 to 70<!-- = --> % (Type 304, equal creep rate) of the mean squared departure of the estimated
@@ -167,8 +167,8 @@ A p value is that of the test named beside it. The conditions of each test are s
 - **Factor on time**: a ratio of lives that is the same at every stress.
 - **Exponent at equal stress, at equal life**: the exponents of two heats compared at the same stress,
   or at the stresses that give both heats the same life.
-- **Heat**: for the lives, one composition with one heat treatment. For the creep rates, one melt. The heats
-  of Type 304 contain tests in the as-received and in the reannealed condition. **Composition**: all heats
+- **Heat**: for the lives, one composition with one heat treatment. For the creep rates, one melt. About half of the
+  heats of Type 304 contain tests in the as-received and in the reannealed condition. **Composition**: all heats
   with the same chemical analysis.
 - **Grade**: in the 9Cr and 12Cr groups the compositions with the same answer to "at least 0.1 % V", the same
   molybdenum content rounded to 1 %, and the same range of tungsten (below 0.5 %, 0.5 to 1.4 %, above). The
@@ -507,7 +507,11 @@ tests, so that the last column repeats the first one.
   heats, it rejects both factors together at the limit of the level (p = <!-- =pfm9b -->0.010<!-- = -->), and not with a t
   distribution of the scatter (p = <!-- =pfm9bheavy -->0.030<!-- = -->). The exact test with one value for all
   temperatures rejects a factor on time for the 2.25Cr-1Mo steel (p = <!-- =pr2ht -->0.006<!-- = -->) and no description for the modified
-  9Cr-1Mo steel (p = <!-- =pm9ht -->0.015<!-- = -->, <!-- =pm9hs -->0.998<!-- = --> and <!-- =pm9hb -->1.000<!-- = -->). No conclusion is drawn for these two groups.
+  9Cr-1Mo steel (p = <!-- =pm9ht -->0.015<!-- = -->, <!-- =pm9hs -->0.998<!-- = --> and <!-- =pm9hb -->1.000<!-- = -->). No conclusion is drawn for the 2.25Cr-1Mo steel. For the
+  modified 9Cr-1Mo steel the test with free constants rejects each single factor as planned, with one degree more and
+  with a t distribution (p ≤ <!-- =pfm9most -->0.010<!-- = -->). As for Type 304, each factor alone is therefore not sufficient under the
+  assumptions of this test, and a further quantity is not established. This steel is Grade 91: the contents of its heats lie
+  within the ranges used for the group of lives with this composition, for which one factor on strength is not rejected.
 
 For normally distributed scatter the power of the tests with free constants that do not reject is:
 
@@ -697,8 +701,11 @@ Each pair of heats has a curve of its own, and the limit holds for all values of
 free constants uses one curve for all heats, and its limit holds for the estimated constants. A description
 can therefore be rejected by the second and not by the first. With the planned curve this is the case for a factor on strength in
 Type 304 and for both factors in the 9Cr steels and in Type 304. Within the class
-9Cr-1Mo-V it is the case for a factor on strength and for both factors. In these cases the exact test does not
-confirm the rejection.
+9Cr-1Mo-V it is the case for a factor on strength and for both factors, for the composition of Grade 91 for both
+factors, and for the creep rates of modified 9Cr-1Mo steel for all three descriptions with one value for all
+temperatures. In these cases the exact test does not
+confirm the rejection. For the creep rates of modified 9Cr-1Mo steel it rejects one factor on time if the factor can
+have another value at each temperature (p = <!-- =pm9tt -->0.004<!-- = -->).
 
 ### Differences between heats and their prediction (P22)
 
@@ -840,8 +847,9 @@ temperature vary together (correlation coefficients <!-- =corV -->0.57 to 0.80<!
 Many of the contents in the source [1] are probably entered values and not analyses, because the same small
 values of B, W and V occur in many heats.
 
-A relation with the grain size of Type 304 cannot be examined with these data. Most heats were tested in the
-as-received and in the reannealed condition with different grain sizes, and the two are evaluated together.
+A relation with the grain size of Type 304 cannot be examined with these data. About half of the heats
+were tested in the as-received and in the reannealed condition, in all but one of them with different grain sizes, and
+the two are evaluated together.
 
 ### Strength of the heats and duration
 
@@ -871,7 +879,9 @@ without this content, and 12Cr steel without molybdenum, vanadium and tungsten.
 A class is wider than a specification. The class 9Cr-1Mo-V contains one heat with more C, Cr and Mo than Grade 91
 permits, and others with more Ni or with less Si, Nb or N. The <!-- =heatsG -->9<!-- = --> heats of this class whose contents of C, Mn, Si,
 Cr, Mo, Ni, V, Nb and N lie within the ranges of ASTM A387 Grade 91 for product analysis [14] are tested as a
-further group.
+further group. The heat treatment is no criterion: <!-- =coldheats -->3<!-- = --> of these <!-- =heatsG -->9<!-- = --> heats, with <!-- =coldtests -->49<!-- = --> of the <!-- =testsG -->107<!-- = --> tests, were
+tempered below 730 °C, at 660 or 704 °C. So the group is one of composition and not of the specification. (ASTM
+A387 is quoted in search results with a tempering range of 730 to 800 °C for this grade. The standard was not read.)
 
 <!-- onegrade -->
 | Grade | Heats | Tests | Temperature, °C | Stress, MPa | Degree of the curve | Standard deviation, strength | Standard deviation, exponent at equal stress | Standard deviation, exponent at equal life |
@@ -965,13 +975,14 @@ that the test as planned rejects if the exponents of the heats have a standard d
   t distribution of the scatter, with one degree more, and for missing long tests. The exact test rejects one
   factor on time only, and not with more terms. It has little power for both factors together. The planned
   curve of this grade has the third degree, so that the curve with fewer terms is the same.
-- **Grade 91.** With free constants both factors together are rejected as planned (p = <!-- =plannedGb -->0.010<!-- = -->), with a t
+- **Composition of Grade 91.** With free constants both factors together are rejected as planned, at the limit of the level (p = <!-- =plannedGb -->0.010<!-- = -->), with a t
   distribution of the scatter (p = <!-- =heavyGb -->0.010<!-- = -->) and for missing long tests (p ≤ <!-- =yGb -->0.010<!-- = -->), and not with one degree more (p =
   <!-- =degreeGb -->0.045<!-- = -->). The result depends on the degree of the curve, and a further quantity is not established, as for Type
   304. One factor on time is rejected as planned (p = <!-- =plannedGt -->0.005<!-- = -->) and with one degree more (p = <!-- =degreeGt -->0.010<!-- = -->), and
   neither with a t distribution (p = <!-- =heavyGt -->0.025<!-- = -->) nor for missing long tests. One factor on strength is not rejected (p
-  between <!-- =uminGs -->0.030<!-- = --> and <!-- =uGs -->0.075<!-- = -->). The exact test rejects one factor on time only (p = <!-- =xGt -->0.003<!-- = -->). The group has <!-- =testsG -->107<!-- = --> tests, the
-  class <!-- =testsV -->205<!-- = -->. Its result can differ from that of the class because of the heats outside the specification or
+  between <!-- =uminGs -->0.030<!-- = --> and <!-- =uGs -->0.075<!-- = -->), and this test rejects in only <!-- =zsGs -->3 / 26<!-- = --> % of the cases for a standard deviation of
+  5 / 10 %, where <!-- =dbG -->9<!-- = --> % was found. The exact test rejects one factor on time only (p = <!-- =xGt -->0.003<!-- = -->). The group has <!-- =testsG -->107<!-- = --> tests, the
+  class <!-- =testsV -->205<!-- = -->. Its result can differ from that of the class because of the heats outside the ranges or
   because of the smaller number of tests.
 - **9Cr-1Mo steel.** One factor on time is not rejected (p between <!-- =uminPt -->0.165<!-- = --> and <!-- =uPt -->0.240<!-- = -->), and neither are both
   factors (p between <!-- =uminPb -->0.260<!-- = --> and <!-- =uPb -->0.385<!-- = -->). One factor on strength is not rejected at the level of 1 % either (p
@@ -1062,11 +1073,11 @@ compositions left out, a prediction without value can give less.
   they cannot be assigned to one element.
 - **Single grades.** The 9Cr and 12Cr groups contain several grades, and a quantity can differ between two
   grades only. Within the classes 12Cr without Mo, V and W and 9Cr-1Mo-V a further quantity differs
-  between heats, under the assumptions of the test with free constants. For the heats within the specification of
-  Grade 91 this is not established. Within 9Cr-1Mo steel one factor on time and an activation energy of each heat
+  between heats, under the assumptions of the test with free constants. For the lives of the heats with a composition
+  within the ranges of Grade 91 neither this nor the insufficiency of one factor on strength is established. Within 9Cr-1Mo steel one factor on time and an activation energy of each heat
   are not rejected, and the test would find a standard deviation of the exponents at equal stress of 15 % in
-  nearly every case. By the same rule of composition the 2.25Cr steels are one class. The composition predicts the
-  strength within a grade for the 9Cr-1Mo steel only.
+  nearly every case. By the same rule of composition the 2.25Cr steels are one class. Within the single
+  grades of the 9Cr and 12Cr groups the composition predicts the strength for the 9Cr-1Mo steel only.
 - **9Cr-1Mo-V and 9Cr-1Mo steel.** The results differ. The two grades differ in the contents of V, Nb and N, in
   the heat treatment and in the range of stress of their tests. The data do not show which of these is the
   reason.
@@ -1163,7 +1174,7 @@ Changes made after a comparison of every sentence with the results, with the res
 - Every grade of the 9Cr and 12Cr groups with at least 8 heats is tested by itself. The rule was written down
   before any result for a single grade was known.
 - The fraction predicted from composition alone is given beside that from all parameters.
-- The heats within the specification of Grade 91 are tested as a further group. The rule was set when the results
+- The heats with a composition within the ranges of Grade 91 are tested as a further group. The rule was set when the results
   of the classes were known.
 - For single grades the power is given for smaller differences too, and the predicted fractions are given.
 

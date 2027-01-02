@@ -20,6 +20,7 @@ Every task has a fixed seed and one thread, so that a second run gives the same 
 import json
 import os
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 from multiprocessing import get_context
@@ -492,6 +493,19 @@ SETTINGS = {  # of the evaluation, for the text
 EVERY = (*NAMES, *GRADES)
 LIVES = [n for n in EVERY if "life" in n]
 DEGREES = (PLANNED[0], PLANNED[2])
+
+
+def treatment(name, variant):
+    """Tempering temperatures of the heats of a group in °C, with their heats and tests."""
+    group, *_ = data(name, variant)
+    tests = Counter(group.heat.tolist())
+    found = {}
+    for i, celsius in enumerate(group.tempering):
+        heats, count = found.get(round(celsius), (0, 0))
+        found[round(celsius)] = heats + 1, count + tests[i]
+    return {"tempering": [[c, *found[c]] for c in sorted(found)]}
+
+
 PARTS = {  # the tasks are in the order of the time that they need, the longest first
     "likelihood": (
         ds.likelihood,
@@ -509,6 +523,7 @@ PARTS = {  # the tasks are in the order of the time that they need, the longest 
     "fits": (one, [(n, v) for n in EVERY for v in variants(n)]),
     "checks": (false, [(n, PLANNED[0]) for n in ("9Cr, life", "12Cr, life")]),
     "values": (undecided, [("304 at 593 °C, rate", PLANNED[0])]),
+    "treatment": (treatment, [("Grade 91, life", PLANNED[0])]),
 }
 
 

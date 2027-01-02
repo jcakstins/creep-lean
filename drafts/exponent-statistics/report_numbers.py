@@ -32,6 +32,7 @@ HERE = Path(__file__).parent
 SHORT = ("2", "9", "12", "304", "r2", "m9")  # of the groups, in the names of the numbers
 LETTERS = "tsb"  # factor on time, factor on strength, both
 CASES = ("planned", "heavy", "degree")  # evaluations of a single grade with free constants
+TEMPERED = 730  # °C: the heats of the group Grade 91 are on either side of a gap below it
 ONE = ("V", "P", "C", "G")  # the grades tested by themselves, in the names of the numbers
 
 
@@ -76,7 +77,7 @@ def numbers(data):
         "other": len(data["other data"]),
     }
     out |= settings(data) | singles(data, first) | own(data) | exact(data) | elsewhere()
-    out |= single_grades(data)
+    out |= single_grades(data) | same_steel(data)
     for n, short in zip(STEELS, SHORT, strict=False):
         r = first[n]
         out[f"r{short}"] = f"{r['mean stress']:.0f}"
@@ -312,6 +313,25 @@ def single_grades(data):
             out["f" + name + short] = signed(e["predicted"]["linear"])
             out["fp" + name + short] = f"{100 * e['predicted']['linear']:.0f}"
     return out
+
+
+def same_steel(data):
+    """Grade 91 in both kinds of tests.
+
+    The heats and tests for the lives that were tempered below TEMPERED, and the largest p value of
+    the single factors for the creep rates in the evaluations with free constants.
+    """
+    cold = [x for x in data["Grade 91, life"][FIRST]["tempering"] if x[0] < TEMPERED]
+    tests = [
+        data[GRADE91][v]["free constants"][f]
+        for v in (FIRST, MORE)
+        for f in ("factor on time", "factor on strength")
+    ]
+    return {
+        "coldheats": sum(heats for _, heats, _ in cold),
+        "coldtests": sum(tests for _, _, tests in cold),
+        "pfm9most": small(max(x[k]["p"] for x in tests for k in ("normal", "t") if k in x)),
+    }
 
 
 def exact(data):

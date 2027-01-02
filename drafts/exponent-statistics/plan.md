@@ -204,7 +204,7 @@ groups were known.
 20. **Composition alone.** The parameters of Type 304 contain the grain size and the tensile strength at 593 °C. The
     fraction predicted from the contents of the elements alone is given beside that from all parameters, for
     every group.
-21. **Grade 91 by its specification.** The grades of item 19 are classes of composition and wider than a
+21. **Composition of Grade 91.** The grades of item 19 are classes of composition and wider than a
     specification. The class 9Cr-1Mo-V contains one heat of a rotor steel and heats with little nitrogen. The heats
     whose contents of C, Mn, Si, Cr, Mo, Ni, V, Nb and N lie in the ranges of ASTM A387 Grade 91 for product analysis
     are therefore tested as one more group, with the tests of item 19. The ranges are those printed in [14] of

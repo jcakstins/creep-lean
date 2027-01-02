@@ -114,6 +114,7 @@ def ferritic(shortest=0.0, fewest=8):
             np.log([r["rupture_h"] for _, r in tests]),
         )
         group.grade = np.array([grade(rows[0]) for _, rows in found[name]])
+        group.tempering = np.array([rows[0]["tempering_K"] - KELVIN for _, rows in found[name]])
         params = {i: parameters(rows[0]) for i, (_, rows) in enumerate(found[name])}
         kinds = [tuple(rows[0][e] for e in ELEMENTS) for _, rows in found[name]]
         number = {k: i for i, k in enumerate(dict.fromkeys(kinds))}
@@ -136,6 +137,7 @@ def single_grade(kept, kind):
     heats = np.flatnonzero(belongs)
     tests = np.isin(group.heat, heats)
     part = Group(*(v[tests] for v in (group.heat, group.stress, group.kelvin, group.y)))
+    part.tempering = group.tempering[heats]
     return (
         part,
         usable({i: {k: v[i] for k, v in params.items()} for i in heats}, heats),

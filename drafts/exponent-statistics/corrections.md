@@ -113,7 +113,7 @@ A reader who had not taken part compared the sentences of the record and of the 
 | "Composition and heat treatment predict most of the differences in strength" for Type 304, with a fraction of 0.69. The parameters of this group are composition, grain size and the tensile strength at 593 °C, and no heat treatment. This sentence stood in the results, in the interpretation, in the assumptions and in the textbook since the first version | The fraction from composition alone is computed for every group and given beside the other. For Type 304 it is about half |
 | "The same holds for the sums and ratios that contain these contents": parameters that cannot be examined within the grades. C + N and Ni + Co + Cu + Mn/2 are examined in the 9Cr steels | The parameters are named for each group |
 | "The number of tests is small for the number of constants" as the reason for no conclusion from the two smaller groups of creep rates | For 2.25Cr-1Mo the power for both factors together is low. For modified 9Cr-1Mo the rejection of both is at the limit of the level and is not found with a t distribution of the scatter. |
-| The 9Cr and 12Cr groups were described without the number of their grades, and the open question asked for the property that differs "between heats of one grade". The descriptions had been tested for whole groups only | The number of grades and the spread within the grades are given. Each grade with at least 8 heats is tested by itself, and so are the heats within the specification of Grade 91 |
+| The 9Cr and 12Cr groups were described without the number of their grades, and the open question asked for the property that differs "between heats of one grade". The descriptions had been tested for whole groups only | The number of grades and the spread within the grades are given. Each grade with at least 8 heats is tested by itself, and so are the heats with a composition within the ranges of Grade 91 |
 | "Composition and heat treatment predict most of the differences in strength" for the 9Cr and 12Cr steels, in a chapter on heats of one grade. The fraction is that of groups with several grades | The fractions within single grades are given. The strength is predicted well in one of four cases |
 | "The exact test rejects each factor" for the 9Cr steels, without "one value for all temperatures", and without the outcome for both factors together | Both stated, with the power |
 | "A factor on strength with a value for each temperature is not rejected" for the 12Cr steels, without the largest permitted ratio of two strengths | Ratio of up to 10. It is rejected with a ratio of up to 5 |
@@ -123,3 +123,16 @@ A reader who had not taken part compared the sentences of the record and of the 
 | A dash or an empty cell in the table of variants was explained with "the variant does not apply" | Not evaluated |
 | Missing long tests "do not account for the results" | The simulation covers one value of each factor for all temperatures |
 | For the 2.25Cr steels the assumptions did not say that a factor on strength is not rejected with a t distribution of the scatter | Added |
+
+A second look at these changes found the following, and it is corrected:
+
+| Error | Correction |
+|---|---|
+| "The heats within the specification of Grade 91". The heats were selected by nine contents only, and three of the nine were tempered at 660 or 704 °C. The specification also prescribes the heat treatment | "The heats with a composition within the ranges of Grade 91", with the tempering temperatures |
+| For these heats only the missing result for both factors together was named in the summaries. One factor on strength is not rejected either, and the low power of this test was not said | Both stated |
+| "No conclusion is drawn" for the creep rates of modified 9Cr-1Mo steel. Each single factor is rejected in every evaluation with free constants, as for Type 304, where the conclusion was drawn | The same rule for both. That this steel is Grade 91 is said |
+| Open question on the heats: "measurements at several creep rates distinguish" a different temperature dependence of the strength from one of the factor A(T). This needs the same difference of θ at all creep rates. The sentence had been proposed by the reviewer and taken over without a test | The condition is named. Without it the measurements need not distinguish the two |
+| "Within single grades" the composition predicts the strength for the 9Cr-1Mo steel only. Type 304 is a single grade too | "Within the single grades of the 9Cr and 12Cr groups" |
+| "With the same contents of Mo and W after rounding" as the definition of a grade | For W there are three classes |
+| "Most heats" of Type 304 were tested in two conditions, and the grain sizes differ | About half of them, and in all but one the grain sizes differ |
+| The list of cases in which the exact test does not confirm a rejection lacked four | Added |

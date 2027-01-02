@@ -2468,11 +2468,11 @@ lean = "2074905b6a7ca14e"
 [[review]]
 result = "open-heats: Investigation and decision"
 verdict = "holds"
-tried = "sinh^3 and q^5 at 873 K with strengths of 100 and 140 MPa and θ of 20 and 5 kJ/mol. With equal D both parts of equation (1) hold (67.887 and 75.000 kJ/mol on both sides). With a D that differs in value and temperature dependence, sinh^3 gives n of 4.53 and 3.99, and q^5 gives equal n but 70 in place of 75 kJ/mol, as the second and third point say."
-compared = "The new line no longer contradicts the two points that treat different D. That D is common is the single D and QD of equalRate. The same form is its F and N, and 'increasing' gives its injectivity. Remark without effect on the verdict: D does not occur in equation (1) but in the law above it, so that 'For equation (1)' is more exact than 'In equation (1)' (stat5-d.md). The other twelve lines are unchanged and right, with kJ/mol for Q and θ and 8.314e-3 kJ/(mol K) for R."
+tried = "Tried to break equation (1) and each sentence of the three conclusions with numbers, for F = x^3 exp(4x) at 873 K and three creep rates with n_i = 4.20, 6.03 and 8.72 in both heats. A different A(T) alone gives differences of Q_i of 60, 60 and 60 kJ/mol. A constant theta_1 - theta_2 of 15 kJ/mol gives 63, 90 and 131, in proportion to n_i. A strength of two contributions whose share changes with the creep rate gives 33, 63 and 113, which excludes A(T) alone, or with other shares 60, 60 and 60, which does not exclude the strength. This is what the final sentences say. For a power law n_i does not change, and the text makes this a condition of the distinction. The two sentences that failed in the earlier looks (the missing condition on theta_1 - theta_2, and 'do not distinguish') are corrected."
+compared = "Equation (1) agrees with Lean condition by condition. OpenNotes.equalRate has the same D (not zero), an injective F, equal creep rates, and one N and one QD for both heats, and gives n_1 = n_2 and Q_1 - Q_2 = (theta_1 - theta_2) n_1. The text asks for the same A(T), the same increasing F, one temperature and equal creep rates, which is no less. StressExponent.line with k = 0 gives Q = Q_D + theta n from F, s and A(T), with theta = -R T^2 d ln s/dT as in the list of symbols, so that a different Q_D alone shifts Q_i by the same amount at every creep rate. Both speak of one creep rate, and the text names the condition for several. The conclusions of the list are not in Lean, and the status line claims the equation only."
 by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-02
-words = "fcfe0a8199f51440"
+words = "c77d301bced07e60"
 lean = "19225ee240e55acf"
 
 [[review]]
