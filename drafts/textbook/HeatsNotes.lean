@@ -7,10 +7,9 @@ public import Mathlib
 
 The theorems on two heats are in `exponent-statistics/HeatFactors.lean`, those on the regression in
 `exponent-statistics/StatisticalInference.lean`. This file proves the remaining relations that the
-pages `two-heats` and `equal-life` print: the slope of the rupture stress, the change of the stress for
-ten times the life, tests with a gap in stress, the Norton law, the exponential law, and two mechanisms in
-parallel.
--/
+pages `two-heats` and `equal-life` print: the slope of the rupture stress, the change of the stress
+for ten times the life, tests with a gap in stress, the Norton law, the exponential law, and two
+mechanisms in parallel. -/
 
 @[expose] public section
 
@@ -18,10 +17,10 @@ open Set Real
 
 namespace HeatsNotes
 
-/-- **Slope of the rupture stress.** `f` is the logarithm of the life as a function of the logarithm of
-the stress. Its slope at the stress considered is `-n`, with `n ≠ 0`. `X` is the logarithm of the
-rupture stress as a function of the logarithm `y` of the life, continuous on an interval. Then the slope
-of `X` is `-1/n`. -/
+/-- **Slope of the rupture stress.** `f` is the logarithm of the life as a function of the logarithm
+of the stress. Its slope at the stress considered is `-n`, with `n ≠ 0`. `X` is the logarithm of the
+rupture stress as a function of the logarithm `y` of the life, continuous on an interval. Then the
+slope of `X` is `-1/n`. -/
 theorem ruptureStressSlope {f X : ℝ → ℝ} {a b y n : ℝ} (hy : y ∈ Ioo a b)
     (hX : ContinuousOn X (Ioo a b)) (inv : ∀ y ∈ Ioo a b, f (X y) = y)
     (hf : HasDerivAt f (-n) (X y)) (hn : n ≠ 0) : HasDerivAt X (-(1 / n)) y := by
@@ -30,8 +29,8 @@ theorem ruptureStressSlope {f X : ℝ → ℝ} {a b y n : ℝ} (hy : y ∈ Ioo a
   convert h using 1
   rw [inv_neg, one_div]
 
-/-- **Ten times the life.** With a constant exponent `n > 0` the life is `A σ^(-n)`. If the stress `σ'`
-gives ten times the life of the stress `σ`, then `σ' = σ / 10^(1/n)`. -/
+/-- **Ten times the life.** With a constant exponent `n > 0` the life is `A σ^(-n)`. If the stress
+`σ'` gives ten times the life of the stress `σ`, then `σ' = σ / 10^(1/n)`. -/
 theorem decade {A n σ σ' : ℝ} (hA : 0 < A) (hn : 0 < n) (hσ : 0 < σ) (hσ' : 0 < σ')
     (ten : A * σ' ^ (-n) = 10 * (A * σ ^ (-n))) : σ' = σ / 10 ^ (1 / n) := by
   have h1 : σ' ^ (-n) = 10 * σ ^ (-n) := by
@@ -45,8 +44,8 @@ theorem decade {A n σ σ' : ℝ} (hA : 0 < A) (hn : 0 < n) (hσ : 0 < σ) (hσ'
     mul_comm (log 10)]
 
 /-- **Gap in the stresses.** The exponents of two heats can be equal at every stress of two separate
-intervals without one factor on time for both: each interval can have its own constant. The functions are
-the logarithms of the two creep rates, with the exponent 5 in both heats. -/
+intervals without one factor on time for both: each interval can have its own constant. The
+functions are the logarithms of the two creep rates, with the exponent 5 in both heats. -/
 theorem gapInStress : ∃ f g : ℝ → ℝ,
     (∀ x ∈ Ioo (0 : ℝ) 1 ∪ Ioo 2 3, HasDerivAt f 5 x ∧ HasDerivAt g 5 x) ∧
       ¬ ∃ k, ∀ x ∈ Ioo (0 : ℝ) 1 ∪ Ioo 2 3, g x = f x + k := by
@@ -82,9 +81,9 @@ theorem exponentialExponent {B s x : ℝ} (hB : B ≠ 0) :
   rw [e]
   exact ((hasDerivAt_exp x).div_const s).const_add _
 
-/-- **Exponential law, two heats.** Two heats with the same constant `B` and the strengths `s` and `S s`
-have the same creep rate if and only if the second has `S` times the stress of the first. The exponents
-`σ/s` are then equal. -/
+/-- **Exponential law, two heats.** Two heats with the same constant `B` and the strengths `s` and
+`S s` have the same creep rate if and only if the second has `S` times the stress of the first. The
+exponents `σ/s` are then equal. -/
 theorem exponentialStrength {B s S σA σB : ℝ} (hB : B ≠ 0) (hs : 0 < s) (hS : 0 < S) :
     (B * exp (σB / (S * s)) = B * exp (σA / s) ↔ σB = S * σA) ∧
     (σB = S * σA → σB / (S * s) = σA / s) := by
@@ -102,8 +101,8 @@ The creep rate is `(σ/S)^p + c σ^q`. The page has `p = 12`, `q = 2` and `c = 1
 `S` differs between the heats.
 -/
 
-/-- **Exponent of two mechanisms.** The exponent is the mean of `p` and `q`, weighted with the shares of
-the two terms in the creep rate. The variable is the logarithm of the stress. -/
+/-- **Exponent of two mechanisms.** The exponent is the mean of `p` and `q`, weighted with the
+shares of the two terms in the creep rate. The variable is the logarithm of the stress. -/
 theorem meanExponent {r₁ r₂ : ℝ → ℝ} {p q x : ℝ} (h₁ : HasDerivAt r₁ (p * r₁ x) x)
     (h₂ : HasDerivAt r₂ (q * r₂ x) x) (pos : r₁ x + r₂ x ≠ 0) :
     HasDerivAt (fun x => log (r₁ x + r₂ x)) ((p * r₁ x + q * r₂ x) / (r₁ x + r₂ x)) x :=
@@ -119,10 +118,10 @@ lemma powerSlope (a k : ℝ) (p : ℕ) (x : ℝ) :
   rw [e, e']
   exact ((((hasDerivAt_id x).const_mul (p : ℝ)).exp).const_mul _)
 
-/-- **Ratio of the stresses for equal creep rate.** Heat A has the strength `S` and heat B the strength
-`ρ S` with `ρ ≥ 1`. The stresses `σ` of A and `q σ` of B give the same creep rate
-`(σ/S)^12 + c σ²`. Then `q` lies between 1 and `ρ`. With `w = (σ/S)^12 / (c σ²)`, the ratio of the two
-terms of heat A, `q² ≤ 1 + w` and `(q/ρ)^12 ≥ 1 - ρ²/w`. -/
+/-- **Ratio of the stresses for equal creep rate.** Heat A has the strength `S` and heat B the
+strength `ρ S` with `ρ ≥ 1`. The stresses `σ` of A and `q σ` of B give the same creep rate `(σ/S)^12
++ c σ²`. Then `q` lies between 1 and `ρ`. With `w = (σ/S)^12 / (c σ²)`, the ratio of the two terms
+of heat A, `q² ≤ 1 + w` and `(q/ρ)^12 ≥ 1 - ρ²/w`. -/
 theorem ratioOfStresses {S ρ c σ q : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 0 < c) (hσ : 0 < σ)
     (hq : 0 < q) (equal : (q * σ / (ρ * S)) ^ 12 + c * (q * σ) ^ 2 = (σ / S) ^ 12 + c * σ ^ 2) :
     (1 ≤ q ∧ q ≤ ρ) ∧ q ^ 2 ≤ 1 + (σ / S) ^ 12 / (c * σ ^ 2) ∧
@@ -157,9 +156,10 @@ theorem ratioOfStresses {S ρ c σ q : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 
     nlinarith
 
 /-- **Limits of this ratio.** For a fixed `ρ` the ratio `q` tends to 1 if the second term governs
-(`w → 0`), and to `ρ` if the first one governs (`w → ∞`): for every `ε > 0` it differs from 1 by less than
-`ε` if `w < ε`, and from `ρ` by less than `ε` if `w > ρ³/ε`. -/
-theorem ratioLimits {S ρ c σ q ε : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 0 < c) (hσ : 0 < σ) (hq : 0 < q)
+(`w → 0`), and to `ρ` if the first one governs (`w → ∞`): for every `ε > 0` it differs from 1 by
+less than `ε` if `w < ε`, and from `ρ` by less than `ε` if `w > ρ³/ε`. -/
+theorem ratioLimits {S ρ c σ q ε : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 0 < c) (hσ : 0 < σ)
+    (hq : 0 < q)
     (equal : (q * σ / (ρ * S)) ^ 12 + c * (q * σ) ^ 2 = (σ / S) ^ 12 + c * σ ^ 2) (hε : 0 < ε) :
     ((σ / S) ^ 12 / (c * σ ^ 2) < ε → |q - 1| < ε) ∧
       (ρ ^ 3 / ε < (σ / S) ^ 12 / (c * σ ^ 2) → |q - ρ| < ε) := by
@@ -184,17 +184,20 @@ theorem ratioLimits {S ρ c σ q ε : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 0
     have h8 : ρ * (1 - ρ ^ 2 / w) = ρ - ρ ^ 3 / w := by ring
     linarith
 
-/-- **Change of the ratio and exponents.** For positive exponents at equal life, the relative strength of
-heat B increases with the logarithm of the life, `1/nA - 1/nB > 0`, if and only if B has the higher
-exponent. -/
+/-- **Change of the ratio and exponents.** For positive exponents at equal life, the relative
+strength of heat B increases with the logarithm of the life, `1/nA - 1/nB > 0`, if and only if B has
+the higher exponent. -/
 theorem gainIff {nA nB : ℝ} (hA : 0 < nA) (hB : 0 < nB) : 0 < 1 / nA - 1 / nB ↔ nA < nB := by
   rw [sub_pos, one_div_lt_one_div hB hA]
 
 /-! ## Examples with numbers -/
 
-/-- The life `σ^(-5)`: exactly one stress gives ten times the life of the stress 100. By `decade` it is `100 / 10^(1/5)`. -/
-theorem Example.decade_applied : ∃! σ : ℝ, 0 < σ ∧ 1 * σ ^ (-5 : ℝ) = 10 * (1 * 100 ^ (-5 : ℝ)) := by
-  refine ⟨100 / 10 ^ (1 / (5 : ℝ)), ⟨by positivity, ?_⟩, fun σ ⟨hσ, ten⟩ => decade one_pos (by norm_num) (by norm_num) hσ ten⟩
+/-- The life `σ^(-5)`: exactly one stress gives ten times the life of the stress 100. By `decade` it
+is `100 / 10^(1/5)`. -/
+theorem Example.decade_applied :
+    ∃! σ : ℝ, 0 < σ ∧ 1 * σ ^ (-5 : ℝ) = 10 * (1 * 100 ^ (-5 : ℝ)) := by
+  refine ⟨100 / 10 ^ (1 / (5 : ℝ)), ⟨by positivity, ?_⟩, fun σ ⟨hσ, ten⟩ =>
+    decade one_pos (by norm_num) (by norm_num) hσ ten⟩
   rw [div_rpow (by norm_num) (by positivity), ← rpow_mul (by norm_num), one_mul, one_mul]
   rw [show 1 / (5 : ℝ) * -5 = -1 by norm_num, rpow_neg_one]
   field_simp
@@ -204,7 +207,8 @@ theorem Example.ruptureStressSlope_applied : HasDerivAt (fun y : ℝ => -y / 5) 
   ruptureStressSlope (f := fun x => -5 * x) (a := 0) (b := 2) ⟨one_pos, one_lt_two⟩ (by fun_prop)
     (fun y _ => by ring) (by simpa using (hasDerivAt_id (-1 / 5 : ℝ)).const_mul (-5)) (by norm_num)
 
-/-- Exercise of the page: `s = 1`, `S = 1.25`, stress 5. The exponents at equal stress are 5 and 4. -/
+/-- Exercise of the page: `s = 1`, `S = 1.25`, stress 5. The exponents at equal stress are 5 and 4.
+-/
 theorem Example.factors_value : (5 : ℝ) / 1 = 5 ∧ (5 : ℝ) / (1.25 * 1) = 4 := by norm_num
 
 /-- A heat with twice the strength and the exponent 5 has 1/32 of the creep rate at every stress. -/
@@ -229,14 +233,15 @@ theorem Example.gainIff_applied : 0 < 1 / (6 : ℝ) - 1 / 10 :=
   (gainIff (by norm_num) (by norm_num)).2 (by norm_num)
 
 /-- Equal shares of the exponents 12 and 2 give the exponent 7. -/
-theorem Example.meanExponent_applied : HasDerivAt (fun x : ℝ => log (1 * (exp x / 1) ^ 12 + 1 * (exp x / 1) ^ 2)) 7 0 := by
+theorem Example.meanExponent_applied :
+    HasDerivAt (fun x : ℝ => log (1 * (exp x / 1) ^ 12 + 1 * (exp x / 1) ^ 2)) 7 0 := by
   have h := meanExponent (p := (12 : ℕ)) (q := (2 : ℕ)) (powerSlope 1 1 12 0) (powerSlope 1 1 2 0)
     (by norm_num)
   convert h using 1
   norm_num
 
-/-- Heat B has four times the strength of heat A. With `c = 4095/12288` and the stress 1 of heat A, the
-stress of heat B for the same creep rate is 2, between 1 and 4. -/
+/-- Heat B has four times the strength of heat A. With `c = 4095/12288` and the stress 1 of heat A,
+the stress of heat B for the same creep rate is 2, between 1 and 4. -/
 theorem Example.ratioOfStresses_applied : (1 : ℝ) ≤ 2 ∧ (2 : ℝ) ≤ 4 :=
   (ratioOfStresses (S := 1) (ρ := 4) (c := 4095 / 12288) (σ := 1) (q := 2) one_pos (by norm_num)
     (by norm_num) one_pos (by norm_num) (by norm_num)).1

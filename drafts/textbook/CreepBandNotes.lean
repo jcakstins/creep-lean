@@ -7,11 +7,10 @@ public import Part8.GrowingMetal
 /-!
 # Relations for the chapter on a band of creep rates
 
-The theorems of the chapter are in `part-7-bounding-creep-data` and `part-8-growing-layer`. This file
-proves the closed forms that its pages print beside them: the bar for which the bound of a trial
-solution is exact, the mean damage of a structure of bars under a steady load, a held bar with a
-short region that creeps, and the work put into a bar whose stiffness grows without stress.
--/
+The theorems of the chapter are in `part-7-bounding-creep-data` and `part-8-growing-layer`. This
+file proves the closed forms that its pages print beside them: the bar for which the bound of a
+trial solution is exact, the mean damage of a structure of bars under a steady load, a held bar with
+a short region that creeps, and the work put into a bar whose stiffness grows without stress. -/
 
 @[expose] public section
 
@@ -20,10 +19,10 @@ open Set MeasureTheory Part7
 namespace CreepBandNotes
 
 /-- **A bar for which the bound is exact.** The bar has the steady stress `q`. At the stress `x ≥ 0`
-it creeps at a rate between `A x / F` and `A F x`. The trial has the stress `q + k` and creeps at the
-rate `A F (q - k)`, with `q (F - 1) / (F + 1) ≤ k ≤ q`. Then its least gap is `A F k²`. The bound on
-the strain at the time `T`, which is the strain of the trial less `k / E` plus the gap times `T / k`,
-is the strain of the bar that creeps fastest. -/
+it creeps at a rate between `A x / F` and `A F x`. The trial has the stress `q + k` and creeps at
+the rate `A F (q - k)`, with `q (F - 1) / (F + 1) ≤ k ≤ q`. Then its least gap is `A F k²`. The
+bound on the strain at the time `T`, which is the strain of the trial less `k / E` plus the gap
+times `T / k`, is the strain of the bar that creeps fastest. -/
 theorem exact_bar {E A F q k T : ℝ} (hA : 0 ≤ A) (hF : 1 ≤ F) (hk : 0 < k)
     (hk1 : q * (F - 1) / (F + 1) ≤ k) (hk2 : k ≤ q) :
     IsLeast {Φ | GapLE {p : ℝ × ℝ | 0 ≤ p.1 ∧ A * p.1 / F ≤ p.2 ∧ p.2 ≤ A * F * p.1}
@@ -56,12 +55,12 @@ theorem exact_bar {E A F q k T : ℝ} (hA : 0 ≤ A) (hF : 1 ≤ F) (hk : 0 < k)
     simp only [RCLike.inner_apply, conj_trivial] at h1
     nlinarith
 
-/-- **Mean damage of bars under a steady load.** A structure of bars has points with one stress each,
-whose shares of the volume add up to 1. Load and thermal strains are steady. The uniform stress `P` is
-in equilibrium with the load. At every point the creep rate `r` has the direction of the stress and is
-at most `A |σ|^n` with `n ≥ 1`. The ductility is at least `δ`. Then the mean damage in the time `T` is
-at most that of the uniform stress, plus `n / (P δ)` times the elastic energy of the difference
-between the initial stress and the uniform one. -/
+/-- **Mean damage of bars under a steady load.** A structure of bars has points with one stress
+each, whose shares of the volume add up to 1. Load and thermal strains are steady. The uniform
+stress `P` is in equilibrium with the load. At every point the creep rate `r` has the direction of
+the stress and is at most `A |σ|^n` with `n ≥ 1`. The ductility is at least `δ`. Then the mean
+damage in the time `T` is at most that of the uniform stress, plus `n / (P δ)` times the elastic
+energy of the difference between the initial stress and the uniform one. -/
 theorem steady_damage {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U] {B : Solid ι U ℝ}
     {Q : U →ₗ[ℝ] ℝ} {m : ι → ℝ} {T A P n δ : ℝ} {u : ℝ → U} {σ c r : ι → ℝ → ℝ} (hT : 0 < T)
     (hA : 0 ≤ A) (hP : 0 < P) (hn : 1 ≤ n) (hδ : 0 < δ) (hφ : ∑ i, B.φ i = 1)
@@ -88,10 +87,10 @@ theorem steady_damage {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U
 
 /-- **A held bar with a short region that creeps.** The region has the length `l` and the area `a`,
 the rest of the bar the length `L` and the area `b`, and both the modulus `E`. The region has the
-stress `s` and the creep strain `c`, and the rest, which does not creep, the stress `a s / b`. The ends
-of the bar are fixed, and the region had the stress `s₀` before it crept. Then with the follow-up
-`Z = 1 + a L / (b l)` the creep strain is `Z (s₀ - s) / E`, and the elastic energy of the bar is
-`Z s² / (2 E)` times the volume of the region. -/
+stress `s` and the creep strain `c`, and the rest, which does not creep, the stress `a s / b`. The
+ends of the bar are fixed, and the region had the stress `s₀` before it crept. Then with the
+follow-up `Z = 1 + a L / (b l)` the creep strain is `Z (s₀ - s) / E`, and the elastic energy of the
+bar is `Z s² / (2 E)` times the volume of the region. -/
 theorem short_region {E a b l L s s₀ c : ℝ} (hE : E ≠ 0) (hb : b ≠ 0) (hl : l ≠ 0)
     (held : l * (s / E + c) + L * (a * s / b / E) = l * (s₀ / E) + L * (a * s₀ / b / E)) :
     c = (1 + a * L / (b * l)) * (s₀ - s) / E ∧
@@ -107,9 +106,9 @@ the Norton law `A s^n`. -/
 noncomputable def relaxing (E A n Z s₀ t : ℝ) : ℝ :=
   Z * s₀ / E * (1 - (1 + (n - 1) / Z * (A * E * s₀ ^ (n - 1) * t)) ^ (-(1 / (n - 1))))
 
-/-- **Creep strain of a stress that relaxes.** With the follow-up `Z` the stress is `s₀ - E c / Z` at
-the creep strain `c`. The creep strain `relaxing` starts from zero and grows at the rate of the Norton
-law at this stress. -/
+/-- **Creep strain of a stress that relaxes.** With the follow-up `Z` the stress is `s₀ - E c / Z`
+at the creep strain `c`. The creep strain `relaxing` starts from zero and grows at the rate of the
+Norton law at this stress. -/
 theorem relaxing_rate {E A n Z s₀ t : ℝ} (hE : 0 < E) (hA : 0 ≤ A) (hn : 1 < n) (hZ : 0 < Z)
     (hs : 0 < s₀) (ht : 0 ≤ t) :
     relaxing E A n Z s₀ 0 = 0 ∧
@@ -142,8 +141,8 @@ theorem relaxing_rate {E A n Z s₀ t : ℝ} (hE : 0 < E) (hA : 0 ≤ A) (hn : 1
   field_simp
 
 /-- **New stiffness that forms without stress.** A bar is strained to `x` with the modulus `E`. Its
-modulus then grows to `E'`, without a change of stress. The bar is unloaded with the modulus `E'` until
-its stress is zero. The work put in over the cycle is not negative. -/
+modulus then grows to `E'`, without a change of stress. The bar is unloaded with the modulus `E'`
+until its stress is zero. The work put in over the cycle is not negative. -/
 theorem rate_form {E E' x : ℝ} (hE : 0 < E) (hE' : E ≤ E') :
     (∫ y in (0 : ℝ)..x, E * y) + (∫ y in x..(x - E * x / E'), (E * x + E' * (y - x)))
       = E * x ^ 2 / 2 * (1 - E / E') ∧
@@ -167,7 +166,8 @@ namespace CreepBandNotes.Example
 
 open Part7.Example (bars)
 
-/-- Scatter factor 2, stress 1, `A = 1`. The choice `k = 1/2` is allowed, and the least gap is 1/2. -/
+/-- Scatter factor 2, stress 1, `A = 1`. The choice `k = 1/2` is allowed, and the least gap is 1/2.
+-/
 theorem exact_bar_applies :
     IsLeast {Φ | GapLE {p : ℝ × ℝ | 0 ≤ p.1 ∧ 1 * p.1 / 2 ≤ p.2 ∧ p.2 ≤ 1 * 2 * p.1}
       (1 + 1 / 2) (1 * 2 * (1 - 1 / 2)) Φ} (1 / 2) := by

@@ -5,8 +5,9 @@ public import Part1.Relaxation
 /-!
 # Relaxation dwell: supplement to `Part1`
 
-`Part1` in `series/papers/part-1-elastic-follow-up` proves the results on the damage of a dwell. This
-file proves the three elementary relations that the page `elastic-follow-up` derives beside them.
+`Part1` in `series/papers/part-1-elastic-follow-up` proves the results on the damage of a dwell.
+This file proves the three elementary relations that the page `elastic-follow-up` derives beside
+them.
 
 * `series_follow_up`: the follow-up factor of a creeping bar in series with an elastic one.
 * `total_strain`: the increase of the total strain while the stress relaxes.
