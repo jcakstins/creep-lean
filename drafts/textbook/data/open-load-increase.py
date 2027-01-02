@@ -168,7 +168,7 @@ def table(coarse, fine):
     ring_error = 100 * abs(fine / fine[:, :, 1:2] - 1).max()
     (low, high), elements = RINGS[1], 2 * FINE[0] * FINE[1]
     note = (
-        f"{elements} triangles. $C(t)$ is the mean over the radii {low:g} to {high:g}. A mesh with "
+        rf"{elements} triangles. $\Ct$ is the mean over the radii {low:g} to {high:g}. A mesh with "
         f"a quarter of the triangles changes the values by at most {mesh_error:.0f} %, and the "
         f"rings next to this one by at most {ring_error:.0f} %."
     )

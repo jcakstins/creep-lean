@@ -273,4 +273,6 @@ One sentence was wrong too. `open-states`: curves that separate after equal cree
 | `creep-power-bound`, lower bound | *x* is a coordinate | It was also the number in an inequality. The inequality has a letter of its own now |
 | `two-solutions`, Theorems 1 and 4, range of the stress | *σ*ᵢ is the stress without creep | It is the stress. The program took the line of a symbol with a label above for that of the letter. A test shows the case now |
 
+A third referee read the corrected lists and found three older lines. In `path-theorems`, *h* is the smallest adaptation on the path, and in `changing-properties` the ductility of the bound for an unknown course is the lowest at any time.
+
 No program can see whether the words of a line suffice. Words that hold on a whole page stand in the list of the page, so that no later list can lose them.

@@ -71,7 +71,7 @@ sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
 <p>Let two histories of one structure have the same load, the same prescribed strains and the same compliance at every point and time from 0 to $\finaltime\ge0$. The load may vary. The inelastic strains of both histories are continuous in time and have the rates $\pointrate_i$ and $\trialrate_i$ from the right. The compliance is symmetric, the energy of every stress that is not zero is positive, and the stiffness increases in the sense above. The initial states may be any. Let the inelastic strain rates satisfy</p>
 <eq id="monotone">(\trialstress_i-\sigma_i):(\trialrate_i-\pointrate_i)\ge0</eq>
 <p>at every point and time. Then</p>
-<eq id="e2">\storedenergy_{\finaltime}\bigl(\trialstress(\finaltime)-\sigma(\finaltime)\bigr)\le\storedenergy_0\bigl(\trialstress(0)-\sigma(0)\bigr)</eq>
+<eq id="e2">\begin{aligned}&\storedenergy_{\finaltime}\bigl(\trialstress(\finaltime)-\sigma(\finaltime)\bigr)\\&\quad\le\storedenergy_0\bigl(\trialstress(0)-\sigma(0)\bigr)\end{aligned}</eq>
 </div>
 <p>Without plastic flow, condition [[:monotone]] holds if both histories follow one creep law at each point and time, in which the creep rate depends on the stress alone and does not decrease with it. Norton's law with the von Mises stress is such a law for $n\ge1$. The condition does not hold in general with kinematic hardening, because the back stresses of the two histories can differ, or if the creep rate also depends on the creep strain.</p>
 <symbols>
@@ -160,6 +160,8 @@ $\operatorname{dev}$ | deviator of a tensor | that of the tensor
 <eq id="steady">\begin{aligned}&\sum_i\share_i\regionweight_i\damage_i\le\frac1\trialfactor\Bigl(\finaltime\sum_i\share_i\gap_i\\&\quad+\storedenergy_0\bigl(\balancedstress-\sigma(0)\bigr)+\frac12\sum_i\share_i\,\frac{\|X_i(0)\|^2}{\backmodulus_i(0)}\Bigr)\end{aligned}</eq>
 <symbols>
 balancedstress | $\balancedstress_i$ belongs to the point $i$
+minductility | Here the lowest at the point at any time, so that it does not depend on time
+band | Here $\band_i$ contains every pair that the point $i$ can have at any time
 </symbols>
 <p>The time at which a layer forms and its rate of growth do not enter, except through the limits. A layer that swells while it forms has a prescribed strain that changes with time, and it is not covered. In Lean the creep rate of the trial solution may also be the strain rate of any constant rate of displacement <code>v</code>. Here it is zero.</p>
 <lean name="Part8.ductilityExhaustion_le_of_steady"></lean>
